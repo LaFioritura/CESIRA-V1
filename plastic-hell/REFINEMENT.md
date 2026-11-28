@@ -1,0 +1,57 @@
+# PLASTIC HELL — Refinement workflow
+
+The machine works. What remains is taste. Each refinement round follows the same loop, so that we are always comparing measured results rather than impressions alone.
+
+```
+listen (human) ──▶ write the problem in plain words ──▶ change numbers in src/tuning.js (or a rule in the brain)
+      ▲                                                                     │
+      └── A/B mp3 (same seed) ◀── mix-report --compare ◀── brain tests stay green
+```
+
+## Tools
+
+| Command | What it gives you |
+|---|---|
+| `node plastic-hell/tests/mix-report.mjs <label> [sec] [seed] [personality]` | Renders the full mix and each of the 11 agents soloed, all with the same seed. Reports how many layers play at once, per-agent level and spectrum, the most masking pairs, the master's band balance and its crest factor. Saved to `plastic-hell/reports/<label>.json`. |
+| `node plastic-hell/tests/mix-report.mjs --compare <a> <b>` | Before → after table for two rounds. |
+| `plastic-hell/tests/listen.sh <label> [sec] [seed] [personality]` | MP3 for listening (`reports/<label>.mp3`). Use the same seed for A/B: the brain is deterministic, so the structure stays comparable as long as the rules don't change. |
+| `npm run test:brain` / `npm run test:e2e` | Guard rails. Taste changes must not break memory, interdependence, recovery or scheduling. |
+
+## Where to turn the screws
+
+* **`src/tuning.js` → `MIX`**: faders, per-channel high-pass and low-pass (each agent gets its own frequency lane), delay and reverb sends, how much of DISTORTION and SATURATION hits the master versus the instruments, and the reverb high-pass.
+* **`src/tuning.js` → `SPACE`**: the layer budget by energy, the maximum number of mid-band voices, which sections may contain the pad, how much background agents keep, and backbeat ownership.
+* **Brain rules**:
+  * `director.js`: the `PRESENCE` table, the section graph and `automationFor`, which sets the level, filter and brightness narrative per section.
+  * `brain.js`: `enforceBudget` and `arbitrate` (who speaks on each step).
+* **Sounds**: one voice class per agent in `src/audio/plastic-worklet.js`, with default timbres in `TIMBRE` in `brain.js`.
+
+## Round log
+
+| Round | Change | Avg layers | % time > 5 layers | Crest dB | Worst masking pairs |
+|---|---|---|---|---|---|
+| r0 baseline | – | 5.12 | 62 % | 6.8 | snare/stab 35, snare/riff 34, riff/stab 29, riff/atmos 26 |
+| r1 space | Layer budget, max 2 mid voices (only 1 in front), pad only in intro/breakdown/valley, background agents thinned, backbeat owned by the snare, mid-band step arbitration, per-channel EQ lanes, less master distortion/saturation, reverb kept out of the low-mids | 3.67 | 19 % | 8.1 | kick/bass 23, snare/riff 21, riff/atmos 11 |
+
+Notes per 3 minutes (seed 23): 4465 → 2693.
+
+## Backlog (proposed order, to confirm by ear)
+
+1. **Kick ↔ bass.** Still the top masking pair. Options:
+   * tune the kick and the bass root so they don't sit on the same fundamental;
+   * a stronger, shorter sidechain on the bass;
+   * a "bass enters after the kick" rule (an offbeat preference in the bass styles).
+2. **Brightness and air.** The highs dropped after round 1. Options:
+   * hats with more body and less harsh air;
+   * riff and stab brighter in the drops only (automation already exists, the amounts need tuning);
+   * a controlled noise layer for sparkle.
+3. **The riff as the protagonist.** In French electro one motif must dominate. Options:
+   * longer *hypnotic* stretches with filter movement instead of new notes;
+   * fewer new motifs per section (the `newMotif` / `develop` weights in `phraseDecision`).
+4. **Dynamics between sections.** More contrast:
+   * true drops after a pause;
+   * breakdowns with only 1–2 elements.
+5. **Per-instrument sound quality.** Go through each voice soloed: kick (punch versus tail), clap, bass (Justice-style distorted saw), stab (disco chord), lead.
+6. **Personality-specific tuning.** Each personality could carry its own `SPACE` and `MIX` overrides. For example, TOTAL NOISE could tolerate 5 layers while BROKEN POP stays at 3.
+
+Each item becomes one round: one change at a time, measured and heard.

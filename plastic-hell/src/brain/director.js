@@ -2,6 +2,7 @@
 import { clamp } from './rng.js';
 import { T } from './patterns.js';
 import { AGENT_IDS } from './agents.js';
+import { SPACE } from '../tuning.js';
 
 export const SECTIONS = {
   INTRO: { energy: [0.2, 0.45], len: { 8: 0.4, 16: 1, 32: 0.3 }, purpose: 'establish rhythmic identity' },
@@ -152,10 +153,20 @@ export class Director {
     }
     for (const id of AGENT_IDS) orch[id] = orch[id] ? (fg.includes(id) || CORE.has(id) && section.energy > 0.5 ? 2 : 1) : 0;
     if (orch.kick && section.type === 'INTRO') orch.kick = 1;
-    // max layer count
-    const maxActive = 5 + Math.round(6 * (0.4 * dens + 0.6 * section.energy));
-    const active = AGENT_IDS.filter((id) => orch[id] && id !== 'fx');
-    if (active.length > maxActive) for (const id of rng.shuffle(active.filter((x) => !CORE.has(x) && !fg.includes(x))).slice(0, active.length - maxActive)) orch[id] = 0;
+    // SPACE BUDGET — the antidote to clutter. Count only non-drum layers.
+    if (!SPACE.atmosSections.includes(section.type) && !fg.includes('atmos')) orch.atmos = 0;
+    const budget = (SPACE.budget.find(([e]) => section.energy < e) || [1, 4])[1];
+    const LAYER = ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos', 'noise'];
+    const prio = (id) => (fg.includes(id) ? 10 : 0) + (id === 'bass' ? 5 : 0) + (P.focus[id] ?? 0.3) * 3 + rng.next() * 0.5;
+    let layers = LAYER.filter((id) => orch[id]).sort((a, b) => prio(b) - prio(a));
+    for (const id of layers.slice(budget)) orch[id] = 0;
+    layers = layers.slice(0, budget);
+    // at most SPACE.maxMid mid-band voices, only one in the foreground
+    const mids = layers.filter((id) => ['riff', 'stab', 'lead'].includes(id));
+    for (const id of mids.slice(SPACE.maxMid)) orch[id] = 0;
+    for (const id of mids.slice(0, SPACE.maxMid)) if (orch[id] === 2 && fg.indexOf(id) !== fg.findIndex((x) => ['riff', 'stab', 'lead'].includes(x))) orch[id] = 1;
+    // acid and bass never both lead the low end
+    if (orch.acid === 2 && orch.bass === 2) orch[fg[0] === 'acid' ? 'bass' : 'acid'] = 1;
     return { levels: orch, fg };
   }
 

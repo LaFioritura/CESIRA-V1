@@ -437,7 +437,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.bpm = 120; this.alive = true; this.nanResets = 0;
     this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), chaosMod: 0 };
     this.vol = new Float32Array(NCH); this.ds = new Float32Array(NCH); this.rs = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
-    this.tkeys = AG.map((a) => TKEYS.map((k) => [k, `${a}.${k}`])); this.ckeys = AG.map((a) => ({ acut: `${a}.acut`, vol: `${a}.vol`, pan: `${a}.pan`, drive: `${a}.drive`, ds: `${a}.dsend`, rs: `${a}.rsend` }));
+    this.eqH = AG.map(() => [new SVF(), new SVF()]); this.eqL = AG.map(() => [new SVF(), new SVF()]); this.hpOn = new Uint8Array(NCH); this.lpOn = new Uint8Array(NCH); this.rvHp = 0; this.rvX = 0;
+    this.tkeys = AG.map((a) => TKEYS.map((k) => [k, `${a}.${k}`])); this.ckeys = AG.map((a) => ({ acut: `${a}.acut`, vol: `${a}.vol`, pan: `${a}.pan`, drive: `${a}.drive`, ds: `${a}.dsend`, rs: `${a}.rsend`, hp: `${a}.hp`, lp: `${a}.lp` }));
     this.defaults();
     this.schedPort = null;
     this.port.onmessage = (e) => this.onMsg(e.data, true);
@@ -464,7 +465,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
     };
     const VOL = [0.8, 0.75, 0.62, 0.66, 0.62, 0.66, 0.52, 0.45, 0.48, 0.55, 0.52];
     for (const [k, v] of Object.entries(D)) this.params.jump(k, v);
-    AG.forEach((a, i) => { for (const [k, v] of Object.entries(T[a])) this.params.jump(`${a}.${k}`, v); this.params.jump(`${a}.vol`, VOL[i]); this.params.jump(`${a}.pan`, 0); this.params.jump(`${a}.acut`, 0); this.params.jump(`${a}.dsend`, 0.5); this.params.jump(`${a}.rsend`, 0.5); });
+    AG.forEach((a, i) => { for (const [k, v] of Object.entries(T[a])) this.params.jump(`${a}.${k}`, v); this.params.jump(`${a}.vol`, VOL[i]); this.params.jump(`${a}.pan`, 0); this.params.jump(`${a}.acut`, 0); this.params.jump(`${a}.dsend`, 0.5); this.params.jump(`${a}.rsend`, 0.5); this.params.jump(`${a}.hp`, 0); this.params.jump(`${a}.lp`, 0); });
+    this.params.jump('m.masterDrive', 0.3); this.params.jump('m.masterSat', 0.5); this.params.jump('m.reverbHp', 380);
   }
 
   onMsg(m, fromMain) {
@@ -561,6 +563,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
       pl[c] = Math.cos((pan + 1) * Math.PI / 4); pr[c] = Math.sin((pan + 1) * Math.PI / 4);
       drv[c] = c === 0 || c === 1 || c === 2 ? 0 : P.get(ck.drive) * (0.5 + aggro + autoDrive * 0.6);
       sca[c] = SC_AMT[c] * (0.55 + pressure * 0.6);
+      const hpf = P.get(ck.hp, 0), lpf = P.get(ck.lp, 0); this.hpOn[c] = hpf > 15 ? 1 : 0; this.lpOn[c] = lpf > 100 ? 1 : 0;
+      if (this.hpOn[c]) { this.eqH[c][0].set(hpf, 0.15); this.eqH[c][1].set(hpf, 0.15); } if (this.lpOn[c]) { this.eqL[c][0].set(lpf, 0.15); this.eqL[c][1].set(lpf, 0.15); }
       this.ds[c] = DLY_SEND[c] * 2 * P.get(ck.ds, 0.5) + (P.get(ck.ds, 0.5) > 0.75 && DLY_SEND[c] === 0 ? (P.get(ck.ds) - 0.75) : 0); this.rs[c] = REV_SEND[c] * 2 * P.get(ck.rs, 0.5) + (P.get(ck.rs, 0.5) > 0.75 && REV_SEND[c] < 0.05 ? (P.get(ck.rs) - 0.75) : 0);
     }
     const dlySend = 1 + P.get('auto.delay') * 2.5, revSend = 1 + P.get('auto.reverb') * 2.5;
@@ -571,8 +575,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const lpF = fval < 0 ? 20000 * Math.pow(2, fval * 9) : 20000, hpF = fval > 0 ? 18 * Math.pow(2, fval * 9.3) : 18;
     const engage = Math.min(1, Math.abs(fval) * 4); const fres = res * 0.92 * engage;
     this.djL.set(lpF, fres); this.djR.set(lpF, fres); this.djHL.set(hpF, fres); this.djHR.set(hpF, fres);
-    const dist = clamp(P.get('m.distortion') * 0.6 + autoDrive * 0.5, 0, 1.2); const dg = 1 + dist * 6; const dnorm = 1 / Math.pow(dg, 0.75);
-    const sat = P.get('m.saturation'); const crush = P.get('m.crush'); const bits = Math.pow(2, 16 - crush * 11); const srRed = 1 + Math.floor(crush * crush * 14);
+    const dist = clamp(P.get('m.distortion') * P.get('m.masterDrive', 0.3) * 2 + autoDrive * 0.4, 0, 1.2); const dg = 1 + dist * 6; const dnorm = 1 / Math.pow(dg, 0.75);
+    const sat = P.get('m.saturation') * P.get('m.masterSat', 0.5) * 2; const rvA = Math.exp(-2 * Math.PI * P.get('m.reverbHp', 380) / SR); const crush = P.get('m.crush'); const bits = Math.pow(2, 16 - crush * 11); const srRed = 1 + Math.floor(crush * crush * 14);
     const thr = Math.pow(10, (-8 - pressure * 9) / 20); const ratio = 1.4 + pressure * 3; const makeup = Math.pow(10, (pressure * 4.5) / 20);
     const cAtk = 1 - Math.exp(-1 / (0.004 * SR)), cRel = 1 - Math.exp(-1 / (0.12 * SR));
     const width = P.get('m.width') * 2; const noiseLvl = P.get('m.noise') * 0.0015 + P.get('auto.noise') * 0.006;
@@ -586,12 +590,15 @@ class PlasticProcessor extends AudioWorkletProcessor {
         let l = this.bufL[c][i], r = this.bufR[c][i];
         if (l === 0 && r === 0) continue;
         if (drv[c] > 0.01) { const g = 1 + drv[c] * 6; const nn = 1 / tanh(g * 0.6); l = tanh(l * g) * nn * 0.6; r = tanh(r * g) * nn * 0.6; }
+        if (this.hpOn[c]) { const e = this.eqH[c]; e[0].run(l); l = e[0].hp; e[1].run(r); r = e[1].hp; }
+        if (this.lpOn[c]) { const e = this.eqL[c]; l = e[0].run(l); r = e[1].run(r); }
         const duck = 1 - sca[c] * sc; const gl = vol[c] * duck;
         l *= gl * pl[c] * 1.414; r *= gl * pr[c] * 1.414;
         L += l; R += r; const dd = this.ds[c]; dS += l * dd; dSR += r * dd; rS += (l + r) * this.rs[c];
       }
       this.delay.run(dS * dlySend, dSR * dlySend, dTime, fb, tmp); L += tmp[0] * 0.7; R += tmp[1] * 0.7;
-      this.rev.run(rS * 0.5 * revSend, revG, damp, tmp); L += tmp[0]; R += tmp[1];
+      this.rvHp = rvA * (this.rvHp + rS - this.rvX); this.rvX = rS;
+      this.rev.run(this.rvHp * 0.5 * revSend, revG, damp, tmp); L += tmp[0]; R += tmp[1];
       // noise bed (pinkish)
       if (noiseLvl > 0.0005) { const w = rnd(); this.pinkB[0] = 0.997 * this.pinkB[0] + w * 0.029; this.pinkB[1] = 0.985 * this.pinkB[1] + w * 0.032; const pk = this.pinkB[0] + this.pinkB[1] + w * 0.02; L += pk * noiseLvl * 4; R += (pk * 0.8 + rnd() * 0.01) * noiseLvl * 4; }
       // DJ filter

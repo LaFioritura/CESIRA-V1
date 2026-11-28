@@ -58,5 +58,51 @@ window.testVoices = async () => {
   }
   return out;
 };
+// Mix analysis: full mix + every agent soloed, same seed → per-agent level, spectrum, layering and masking.
+const BANDS = [[20, 80, 'SUB'], [80, 250, 'LOW'], [250, 800, 'LOWMID'], [800, 3000, 'MID'], [3000, 8000, 'HIGH'], [8000, 20000, 'AIR']];
+const AGS = ['kick', 'snare', 'hat', 'bass', 'acid', 'riff', 'stab', 'noise', 'atmos', 'fx', 'lead'];
+async function renderBuf(seconds, seed, mix, solo) {
+  const sr = 48000; const brain = new Brain({ seed, mix }); const initParams = brain.allParams();
+  if (solo) { for (const p of initParams) if (p.key.endsWith('.vol') && p.key !== solo + '.vol') p.value = 0; brain.mixParams = () => Object.keys(brain.mixer).flatMap((id) => [{ key: id + '.vol', value: id === solo ? brain.mixer[id].vol : 0 }, { key: id + '.pan', value: brain.mixer[id].pan }]); }
+  const r = renderBrain(brain, seconds, sr); const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
+  await ctx.audioWorklet.addModule(workletUrl);
+  const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events: r.events, autos: r.autos, params: initParams, bpm: r.plans[0].bpm } });
+  node.connect(ctx.destination); const buf = await ctx.startRendering(); return { buf, plans: r.plans };
+}
+function profile(buf, win) {
+  const sr = buf.sampleRate; const L = buf.getChannelData(0), R = buf.getChannelData(1); const N = 4096; const out = [];
+  for (let w = 0; w + win <= L.length; w += win) {
+    let acc = 0, pk = 0; for (let i = w; i < w + win; i++) { const a = L[i], b = R[i]; acc += a * a + b * b; const m = Math.abs(a) > Math.abs(b) ? Math.abs(a) : Math.abs(b); if (m > pk) pk = m; }
+    const re = new Float64Array(N), im = new Float64Array(N); const off = w + Math.floor((win - N) / 2);
+    for (let i = 0; i < N; i++) re[i] = (L[off + i] + R[off + i]) * 0.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+    fft(re, im); const bands = BANDS.map(() => 0);
+    for (let k = 1; k < N / 2; k++) { const f = k * sr / N; const p = re[k] * re[k] + im[k] * im[k]; const bi = BANDS.findIndex(([a, b]) => f >= a && f < b); if (bi >= 0) bands[bi] += p; }
+    out.push({ rms: Math.sqrt(acc / (2 * win)), pk, bands });
+  }
+  return out;
+}
+window.analyzeMix = async ({ seconds = 120, seed = 23, mix = { destroyer: 1 } }) => {
+  const win = 24000; const db = (x) => 20 * Math.log10(x + 1e-9);
+  const master = await renderBuf(seconds, seed, mix, null); const M = profile(master.buf, win);
+  const stems = {}; for (const a of AGS) stems[a] = profile((await renderBuf(seconds, seed, mix, a)).buf, win);
+  const nW = M.length; const res = { seconds, seed, mix, windows: nW, agents: {}, pairs: [], layers: [], master: {} };
+  // per-agent stats
+  for (const a of AGS) { const S = stems[a]; const act = S.filter((x, i) => x.rms > 0.003 && db(x.rms) > db(M[i].rms) - 24); const tot = BANDS.map((_, b) => S.reduce((s, x) => s + x.bands[b], 0)); const ts = tot.reduce((x, y) => x + y, 0) || 1;
+    res.agents[a] = { activePct: Math.round(100 * act.length / nW), rmsDb: act.length ? +(db(act.reduce((s, x) => s + x.rms, 0) / act.length)).toFixed(1) : null, bands: Object.fromEntries(BANDS.map(([, , n], b) => [n, Math.round(100 * tot[b] / ts)])) }; }
+  // layers per window
+  for (let i = 0; i < nW; i++) res.layers.push(AGS.filter((a) => stems[a][i].rms > 0.003 && db(stems[a][i].rms) > db(M[i].rms) - 24 && !['fx'].includes(a)).length);
+  // masking: overlapping energy per band between pairs, normalised by the quieter stem
+  const isOn = (a, i) => stems[a][i].rms > 0.003 && db(stems[a][i].rms) > db(M[i].rms) - 24;
+  for (let x = 0; x < AGS.length; x++) for (let y = x + 1; y < AGS.length; y++) {
+    const A = AGS[x], B = AGS[y]; let ov = 0, base = 0, both = 0;
+    for (let i = 0; i < nW; i++) { if (!isOn(A, i) || !isOn(B, i)) continue; both++; const pa = stems[A][i].bands, pb = stems[B][i].bands; const ta = pa.reduce((s, v) => s + v, 0), tb = pb.reduce((s, v) => s + v, 0); for (let b = 0; b < BANDS.length; b++) ov += Math.min(pa[b] / ta, pb[b] / tb); base++; }
+    if (base) res.pairs.push([A + '/' + B, Math.round(100 * ov / base * (both / nW))]); // spectral overlap × time together
+  }
+  res.pairs.sort((a, b) => b[1] - a[1]); res.pairs = res.pairs.slice(0, 10);
+  const mrms = M.map((x) => x.rms), mpk = M.map((x) => x.pk); const totB = BANDS.map((_, b) => M.reduce((s, x) => s + x.bands[b], 0)); const tb = totB.reduce((a, b) => a + b, 0);
+  res.master = { rmsDb: +(db(mrms.reduce((a, b) => a + b, 0) / nW)).toFixed(1), crestDb: +(mpk.reduce((s, p, i) => s + db(p) - db(mrms[i]), 0) / nW).toFixed(1), bands: Object.fromEntries(BANDS.map(([, , n], b) => [n, Math.round(100 * totB[b] / tb)])), avgLayers: +(res.layers.reduce((a, b) => a + b, 0) / nW).toFixed(2), maxLayers: Math.max(...res.layers), pctOver5: Math.round(100 * res.layers.filter((l) => l > 5).length / nW) };
+  res.sections = master.plans.filter((p) => p.section.barInSection === 0).map((p) => [+(p.f / 48000).toFixed(1), p.section.type]);
+  return res;
+};
 document.getElementById('out').textContent = 'harness loaded';
 </script></body></html>

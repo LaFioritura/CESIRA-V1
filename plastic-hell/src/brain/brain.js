@@ -11,11 +11,12 @@ import { GlobalIntelligence, roman } from './intelligence.js';
 import { Evaluator } from './evaluator.js';
 import { mutate, MELODIC } from './mutation.js';
 import { T, clonePattern, fingerprint, similarity, emptyLane, STEPS } from './patterns.js';
+import { MIX, SPACE } from '../tuning.js';
 
 export const BRAIN_MACROS = ['energy', 'chaos', 'density', 'aggression', 'harmony', 'evolution', 'repetition', 'contamination', 'noise'];
 export const SOUND_MACROS = ['distortion', 'saturation', 'crush', 'filter', 'resonance', 'feedback', 'width', 'chaos', 'pressure', 'noise'];
 export const TIMBRE = {
-  kick: { tune: 0.45, decay: 0.5, drive: 0.55, click: 0.5 },
+  kick: { tune: 0.45, decay: 0.38, drive: 0.55, click: 0.6 },
   snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 },
   hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
   bass: { cutoff: 0.45, res: 0.35, drive: 0.6, decay: 0.45 },
@@ -27,7 +28,7 @@ export const TIMBRE = {
   fx: { cutoff: 0.7, res: 0.4, drive: 0.3, size: 0.6 },
   lead: { cutoff: 0.6, res: 0.25, drive: 0.4, fm: 0.45 },
 };
-const DEFAULT_MIX = { kick: 0.8, snare: 0.75, hat: 0.62, bass: 0.66, acid: 0.62, riff: 0.66, stab: 0.52, noise: 0.45, atmos: 0.48, fx: 0.55, lead: 0.52 };
+
 
 export class Brain {
   constructor(opts = {}) {
@@ -44,7 +45,7 @@ export class Brain {
     this.evaluator = new Evaluator();
     this.macros = { energy: 0.6, chaos: this.P.chaos, density: this.P.density, aggression: this.P.aggression, harmony: 0.45, evolution: 0.55, repetition: 0.5, contamination: 0.6, noise: this.P.noiseLove * 0.6 };
     this.sound = { ...this.P.sound, chaos: 0.15 };
-    this.mixer = Object.fromEntries(AGENT_IDS.map((id) => [id, { vol: DEFAULT_MIX[id], pan: 0, mute: false, solo: false, dly: 0.5, rev: 0.5 }]));
+    this.mixer = Object.fromEntries(AGENT_IDS.map((id) => [id, { vol: MIX.vol[id], pan: 0, mute: false, solo: false, dly: MIX.dly[id], rev: MIX.rev[id] }]));
     for (const id of AGENT_IDS) this.agents[id].timbre = { ...TIMBRE[id] };
     this.bar = 0; this.bpm = Math.round((this.P.bpm[0] + this.P.bpm[1]) / 2); this.targetBpm = this.bpm; this.swing = this.P.swing;
     this.key = { root: this.rng.pick([9, 4, 2, 7, 0, 5, 11]), mode: this.rng.weighted(this.P.modes) };
@@ -227,6 +228,7 @@ export class Brain {
     for (const act of due) this.execute(act);
     // phrase-level development
     if (bis > 0 && bip === 0 && this.mode !== 'manual' && !this.freezeAll) this.phraseDecision(sec);
+    if (!this.freezeAll) this.enforceBudget();
 
     const ctx = this.contextForBar();
     const next = d.queue[0];
@@ -276,8 +278,37 @@ export class Brain {
       byAgent[id] = notes;
       void solo;
     }
+    this.arbitrate(byAgent, ctx);
     this.lastBarNotes = byAgent;
     return byAgent;
+  }
+
+  // RHYTHMIC ARBITRATION — the band agrees on who speaks on each step.
+  arbitrate(byAgent, ctx) {
+    if (this.mode === 'manual') return;
+    const A = this.agents; const fg = this.director.section && this.director.section.orch ? this.director.section.orch.fg : [];
+    const step = (n) => Math.floor(n.s + 1e-6);
+    // background agents thin out (deterministic: same bar → same choice)
+    for (const id of ['acid', 'riff', 'stab', 'lead', 'noise']) {
+      if (A[id].level !== 1 || A[id].frozen || !byAgent[id]) continue;
+      byAgent[id] = byAgent[id].filter((n) => step(n) % 4 === 0 || ((step(n) * 7 + ctx.bar * 3) % 10) / 10 < SPACE.bgKeep);
+    }
+    // backbeat belongs to the snare
+    const snareSteps = new Set((byAgent.snare || []).filter((n) => n.v > 0.5).map(step));
+    for (const id of SPACE.avoidSnare) {
+      if (!byAgent[id] || A[id].frozen) continue;
+      if (id === 'riff' && fg[0] === 'riff') continue; // a leading riff may hit with the snare
+      byAgent[id] = byAgent[id].filter((n) => !snareSteps.has(step(n)));
+    }
+    // mid-band hierarchy: lower priority voices yield colliding onsets
+    const order = [...fg.filter((x) => SPACE.midPriority.includes(x)), ...SPACE.midPriority.filter((x) => !fg.includes(x))];
+    const taken = new Set();
+    for (const id of order) {
+      if (!byAgent[id]) continue;
+      if (!A[id].frozen && taken.size) byAgent[id] = byAgent[id].filter((n) => !taken.has(step(n)));
+      for (const n of byAgent[id]) taken.add(step(n));
+    }
+    for (const id of Object.keys(byAgent)) if (A[id]) A[id].lastNotes = byAgent[id];
   }
 
   // Re-render the current bar after a live intervention (the worker swaps unsent notes).
@@ -292,6 +323,24 @@ export class Brain {
     const notes = [];
     for (const id of ids) for (const n of byAgent[id] || []) notes.push({ ...n, ag: AGENT_INDEX[id] });
     return { bar: ctx.bar, agents: ids.map((id) => AGENT_INDEX[id]), notes };
+  }
+
+  // ------------------------------------------------------------ space budget (anti-clutter)
+  enforceBudget() {
+    const sec = this.director.section; if (!sec || this.mode === 'manual') return;
+    const A = this.agents; const fg = sec.orch ? sec.orch.fg : [];
+    const LAYER = ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos', 'noise'];
+    const budget = (SPACE.budget.find(([e]) => sec.energy < e) || [1, 4])[1];
+    const human = (id) => !!A[id].userTouch && this.protectedFor(id) || A[id].locked;
+    const prio = (id) => (human(id) ? 100 : 0) + (fg.includes(id) ? 10 : 0) + (id === 'bass' ? 5 : 0) + (this.P.focus[id] ?? 0.3) * 3 + (A[id].level === 2 ? 2 : 0);
+    const cut = (ids, why) => { for (const id of ids) if (!human(id) && A[id].level > 0) { A[id].level = 0; this.say('space', `${A[id].name} steps out — ${why}`); } };
+    if (!SPACE.atmosSections.includes(sec.type) && A.atmos.level > 0 && !fg.includes('atmos') && !human('atmos')) cut(['atmos'], 'no room for a pad here');
+    const on = LAYER.filter((id) => A[id].enabled && A[id].level > 0).sort((a, b) => prio(b) - prio(a));
+    if (on.length > budget) cut(on.slice(budget), `space budget ${budget} layers`);
+    const mids = LAYER.filter((id) => ['riff', 'stab', 'lead'].includes(id) && A[id].enabled && A[id].level > 0).sort((a, b) => prio(b) - prio(a));
+    if (mids.length > SPACE.maxMid) cut(mids.slice(SPACE.maxMid), 'too many voices in the mid band');
+    const midFg = mids.filter((id) => A[id].level === 2);
+    for (const id of midFg.slice(1)) if (!human(id)) A[id].level = 1;
   }
 
   // ------------------------------------------------------------ phrase-level decisions
@@ -628,13 +677,14 @@ export class Brain {
   }
   mixParams() {
     const solo = AGENT_IDS.some((x) => this.mixer[x].solo);
-    return AGENT_IDS.flatMap((id) => { const m = this.mixer[id]; const audible = !m.mute && (!solo || m.solo); return [{ key: `${id}.vol`, value: audible ? m.vol : 0 }, { key: `${id}.pan`, value: m.pan }, { key: `${id}.dsend`, value: m.dly ?? 0.5 }, { key: `${id}.rsend`, value: m.rev ?? 0.5 }]; });
+    return AGENT_IDS.flatMap((id) => { const m = this.mixer[id]; const audible = !m.mute && (!solo || m.solo); return [{ key: `${id}.vol`, value: audible ? m.vol : 0 }, { key: `${id}.pan`, value: m.pan }, { key: `${id}.dsend`, value: m.dly ?? 0.5 }, { key: `${id}.rsend`, value: m.rev ?? 0.5 }, { key: `${id}.hp`, value: MIX.hp[id] || 0 }, { key: `${id}.lp`, value: MIX.lp[id] || 0 }]; });
   }
   allParams() {
     const out = [];
     for (const k of SOUND_MACROS) out.push({ key: `m.${k}`, value: this.sound[k] ?? 0 });
     for (const id of AGENT_IDS) for (const [k, v] of Object.entries(this.agents[id].timbre)) out.push({ key: `${id}.${k}`, value: v });
     out.push(...this.mixParams());
+    out.push({ key: 'm.masterDrive', value: MIX.masterDrive }, { key: 'm.masterSat', value: MIX.masterSat }, { key: 'm.reverbHp', value: MIX.reverbHp });
     return out;
   }
   progText() { return this.prog.chords.map((c) => chordName(this.key, c)).join('–'); }
