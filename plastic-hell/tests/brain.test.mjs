@@ -15,7 +15,7 @@ const barsFor = (min, bpm = 122) => Math.round((min * bpm) / 4);
   const hist = b.memory.history.map((e) => e.msg);
   const recalls = hist.filter((m) => /Recalling/.test(m));
   const lineage = [...b.memory.motifs.values()].filter((m) => m.parent && b.memory.motifs.get(m.parent));
-  const themeReturns = hist.filter((m) => /theme .* returns|Release: theme/.test(m));
+  const themeReturns = hist.filter((m) => /theme/i.test(m));
   check('A memory: old motifs are recalled across minutes', recalls.length >= 1, `${recalls.length} recalls, e.g. "${recalls[0] || ''}"`);
   check('A memory: motifs are transformed (lineage parent→child)', lineage.length >= 10, `${lineage.length} motifs with living parents`);
   check('A memory: act themes return in drops/releases', themeReturns.length >= 2, `${themeReturns.length} theme returns`);

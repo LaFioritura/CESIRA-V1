@@ -67,7 +67,7 @@ export class Brain {
     return e;
   }
   chaos() { return this.mode === 'chaos' ? Math.max(0.75, this.macros.chaos) : this.macros.chaos; }
-  repetitionTolerance() { const T_ = this.memory.identity.tendencies; return 6 + Math.round(26 * (0.5 * this.macros.repetition + 0.3 * this.P.hypnotic + 0.2 * T_.obsession)) * (this.mode === 'chaos' ? 0.5 : 1); }
+  repetitionTolerance() { const T_ = this.memory.identity.tendencies; return 16 + Math.round(40 * (0.5 * this.macros.repetition + 0.3 * this.P.hypnotic + 0.2 * T_.obsession)) * (this.mode === 'chaos' ? 0.5 : 1); }
   isHypnotic() {
     const sec = this.director.section; if (!sec || !sec.orch) return false;
     if (this.macros.repetition < 0.45) return false;
@@ -168,22 +168,20 @@ export class Brain {
       if (id === 'riff' && !a.pattern) a.ensurePattern(rng, ctx, this);
     }
     if (sec.pending.length) sec.pending = rng.shuffle(sec.pending);
-    // themes: drops crystallise and return the act's theme
+    // THEMES: an act lives on one riff and one bassline. They crystallise as soon as they are heard and keep
+    // returning; drops bring them back intact, releases transform them, breakdowns leave them alone.
     const act = this.intel.act;
-    if (t === 'DROP' || t === 'RELEASE') {
-      for (const k of ['riff', 'bass']) {
-        const a = this.agents[k]; if (!this.canModify(k)) continue;
-        const themeId = act.theme[k];
-        const theme = themeId && this.memory.getMotif(themeId);
-        if (!theme) { if (a.motifId) { act.theme[k] = a.motifId; this.memory.reward(a.motifId, 0.1); this.say('motif', `Theme crystallised: ${a.name} ${a.motifId}`); } }
-        else if (t === 'DROP') { a.setPattern(theme.pattern, theme.id, this, `theme ${theme.id}`); this.say('motif', `${a.name} theme ${theme.id} returns for the drop`); }
-        else {
-          const op = rng.pick(['displace', 'octave', 'varyPitch', 'invert']);
-          const p = op === 'displace' ? T.displace(theme.pattern, rng.pick([2, 3, -1])) : op === 'octave' ? T.octave(theme.pattern, 1) : op === 'invert' ? T.invert(theme.pattern) : T.varyPitch(theme.pattern, rng, 2);
-          const m = this.memory.addMotif({ kind: a.motifKind(), agent: k, pattern: p, bar: this.bar, parent: theme.id, transform: op, fitness: theme.fitness });
-          a.setPattern(p, m.id, this, `theme ${theme.id} ${op} → ${m.id}`); this.say('motif', `Release: theme ${theme.id} transformed (${op}) → ${m.id}`);
-        }
-      }
+    for (const k of ['riff', 'bass']) {
+      const a = this.agents[k]; if (!this.canModify(k) || !a.pattern) continue;
+      const theme = act.theme[k] && this.memory.getMotif(act.theme[k]);
+      if (!theme) { if (a.level > 0 && t !== 'INTRO' && t !== 'BREAKDOWN') { act.theme[k] = a.motifId; this.memory.reward(a.motifId, 0.15); const m = this.memory.getMotif(a.motifId); if (m) m.protected = true; this.say('motif', `Theme of act ${roman(act.n)}: ${a.name} ${a.motifId}`); } continue; }
+      if (t === 'BREAKDOWN' || t === 'BURST') continue;
+      if (t === 'RELEASE' || (t === 'DEVELOPMENT' && rng.chance(0.5))) {
+        const op = rng.pick(['displace', 'octave', 'varyPitch']);
+        const p = op === 'displace' ? T.displace(theme.pattern, rng.pick([2, -2])) : op === 'octave' ? T.octave(theme.pattern, k === 'bass' ? 0 : 1) : T.varyPitch(theme.pattern, rng, 1);
+        const m = this.memory.addMotif({ kind: a.motifKind(), agent: k, pattern: p, bar: this.bar, parent: theme.id, transform: op, fitness: theme.fitness });
+        a.setPattern(p, m.id, this, `theme ${theme.id} ${op} → ${m.id}`); this.say('motif', `${t}: theme ${theme.id} varied (${op}) → ${m.id}`);
+      } else if (a.motifId !== theme.id && (t === 'DROP' || rng.chance(0.75))) { a.setPattern(theme.pattern, theme.id, this, `theme ${theme.id}`); if (t === 'DROP') this.say('motif', `${a.name} theme ${theme.id} returns for the drop`); }
     }
     // relations can shift at development points
     if ((t === 'DEVELOPMENT' || t === 'TENSION') && rng.chance(0.35 + this.chaos() * 0.4)) {
@@ -348,11 +346,11 @@ export class Brain {
     const rng = this.rng; const t = sec.type;
     if (['BUILD', 'BURST'].includes(t)) return;
     const evo = this.macros.evolution;
-    if (!rng.chance(0.3 + evo * 0.55)) { if (this.isHypnotic() && rng.chance(0.3)) this.say('hold', `Hypnotic repetition: holding ${sec.orch.fg.map((id) => this.agents[id].motifId).join('/')} — letting the filter move instead`); return; }
+    if (!rng.chance(0.18 + evo * 0.35)) { if (this.isHypnotic() && rng.chance(0.3)) this.say('hold', `Hypnotic repetition: holding ${sec.orch.fg.map((id) => this.agents[id].motifId).join('/')} — letting the filter move instead`); return; }
     const w = {
       addLayer: t === 'BREAKDOWN' ? 0.2 : 0.8, removeLayer: t === 'VALLEY' || t === 'BREAKDOWN' ? 0.9 : 0.45, rotateFocus: 0.6,
-      newMotif: t === 'DEVELOPMENT' ? 1.4 : 0.5, recall: (t === 'DEVELOPMENT' || t === 'GROOVE' || t === 'VALLEY' ? 1.5 : 0.4) * (this.bar > 128 ? 1 : 0.1),
-      develop: t === 'DROP' || t === 'RELEASE' ? 1 : 0.8, relation: 0.35 + this.chaos() * 0.5, drums: 0.6, hold: this.isHypnotic() ? 0.9 : 0.1,
+      newMotif: t === 'DEVELOPMENT' ? 0.4 : 0.1, recall: (t === 'DEVELOPMENT' || t === 'GROOVE' || t === 'VALLEY' ? 1.5 : 0.4) * (this.bar > 128 ? 1 : 0.1),
+      develop: t === 'DROP' || t === 'RELEASE' ? 0.6 : 0.5, relation: 0.2 + this.chaos() * 0.5, drums: 0.5, hold: this.isHypnotic() ? 1.6 : 0.6,
     };
     const action = rng.weighted(w);
     this.execute({ action, why: 'phrase' });
@@ -404,8 +402,8 @@ export class Brain {
         const id = act.agent || pickMod(sec.orch.fg.length ? sec.orch.fg : melodic);
         if (!id || !A[id].pattern) return;
         const T_ = this.memory.identity.tendencies;
-        const op = rng.weighted({ displace: 0.8 + T_.syncopation, invert: 0.5, octave: 0.4 + T_.octaveJumps, fragment: 0.5, varyPitch: 0.9, transpose: 0.5, retrograde: 0.2 });
-        const p = op === 'displace' ? T.displace(A[id].pattern, rng.pick([1, 2, 3, -2])) : op === 'octave' ? T.octave(A[id].pattern, rng.chance(0.6) ? 1 : -1) : op === 'transpose' ? T.transpose(A[id].pattern, rng.pick([2, 3, -2, 4])) : op === 'varyPitch' ? T.varyPitch(A[id].pattern, rng, 2) : T[op](A[id].pattern);
+        const op = rng.weighted({ displace: 0.5 + T_.syncopation * 0.5, invert: 0.1 + this.chaos() * 0.3, octave: 0.5 + T_.octaveJumps, fragment: 0.15, varyPitch: 1.2, transpose: 0.2, retrograde: 0.05 + this.chaos() * 0.2 });
+        const p = op === 'displace' ? T.displace(A[id].pattern, rng.pick([1, 2, -2])) : op === 'octave' ? T.octave(A[id].pattern, rng.chance(0.6) ? 1 : -1) : op === 'transpose' ? T.transpose(A[id].pattern, rng.pick([2, 3, -2, 4])) : op === 'varyPitch' ? T.varyPitch(A[id].pattern, rng, 1) : T[op](A[id].pattern);
         const m = this.memory.addMotif({ kind: A[id].motifKind(), agent: id, pattern: p, bar: this.bar, parent: A[id].motifId, transform: op, fitness: (this.memory.getMotif(A[id].motifId) || {}).fitness ?? 0.5 });
         const from = A[id].motifId; A[id].setPattern(p, m.id, this, `developing ${from} (${op})`);
         this.say('motif', `Developing ${A[id].name} motif ${from} → ${m.id} (${op})`); break;

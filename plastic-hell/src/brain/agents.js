@@ -5,7 +5,7 @@
 import { degreeToMidi, nearestChordTone, pitchRelation, mod } from './theory.js';
 import { clamp } from './rng.js';
 import {
-  genKick, genSnare, genHat, genMelodic, genAcid, genLead, genStab, genPad, clonePattern, onsets, T, emptyLane, STEPS, fingerprint,
+  genKick, genSnare, genHat, genMelodic, genAcid, genLead, genStab, genPad, genHook, genBassLine, clonePattern, onsets, T, emptyLane, STEPS, fingerprint,
 } from './patterns.js';
 
 export const AGENT_DEFS = [
@@ -58,7 +58,7 @@ export class Agent {
     if (this.locked || this.frozen) { this.style = this.style || style; return false; }
     // return to a remembered pattern for this style if we have one (identity!)
     const remembered = this.styleMotifs[style] && brain.memory.getMotif(this.styleMotifs[style]);
-    if (remembered && rng.chance(0.65)) {
+    if (remembered && rng.chance(this.kind === 'drum' ? 0.9 : 0.75)) {
       this.style = style; this.setPattern(remembered.pattern, remembered.id, brain, `back to ${style} (${remembered.id})`);
       return true;
     }
@@ -190,7 +190,7 @@ class BassAgent extends Agent {
   motifKind() { return 'bass'; }
   generate(rng, ctx, style) {
     const avoid = ctx.bus.kick ? Object.fromEntries(ctx.bus.kick.onsets.map((s) => [s, true])) : null;
-    return genMelodic(rng, 'bass', style || rng.weighted(ctx.P.bassStyles), ctx.P, { avoid: this.relation === 'avoid' ? avoid : null });
+    return genBassLine(rng, ctx.P, style, this.relation === 'avoid' ? avoid : null);
   }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
@@ -234,7 +234,7 @@ class AcidAgent extends Agent {
     if (!this.playing || !this.pattern) return [];
     const { rng } = ctx;
     // acid tweaking: the sequence evolves by itself, one step at a time
-    if (!this.locked && !this.frozen && rng.chance(0.08 + ctx.macros.evolution * 0.3)) {
+    if (!this.locked && !this.frozen && rng.chance(0.03 + ctx.macros.evolution * 0.12)) {
       const lane = this.pattern.lanes.n; const s = rng.int(0, 15);
       if (lane[s]) { if (rng.chance(0.5)) lane[s].a = !lane[s].a; else if (rng.chance(0.5)) lane[s].s = !lane[s].s; else lane[s].d += rng.pick([-1, 1, 2, -2, 7]); }
       else if (rng.chance(0.4)) lane[s] = { d: rng.pick([0, 0, 2, 4, 6]), o: rng.chance(0.3) ? 1 : 0, c: 0, l: 1, v: 0.8, p: 1, a: rng.chance(0.3), s: false };
@@ -266,10 +266,7 @@ class RiffAgent extends Agent {
   motifKind() { return 'riff'; }
   defaultStyle(P) { return null; }
   generate(rng, ctx, style) {
-    const st = style || rng.weighted(ctx.P.riffStyles);
-    const p = genMelodic(rng, 'riff', st, ctx.P, { follow: st === 'pedal' || rng.chance(0.35) ? 'key' : 'chord', anchor: rng.pick([0, 0, 4, 2]) });
-    if (st === 'call') { const resp = T.varyPitch(T.thin(p, rng, 0.3), rng, 2); p.len = 32; p.lanes.n = p.lanes.n.concat(resp.lanes.n); }
-    return p;
+    return genHook(rng, ctx.P, style);
   }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];

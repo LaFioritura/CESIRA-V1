@@ -6,13 +6,13 @@ import { SPACE } from '../tuning.js';
 
 export const SECTIONS = {
   INTRO: { energy: [0.2, 0.45], len: { 8: 0.4, 16: 1, 32: 0.3 }, purpose: 'establish rhythmic identity' },
-  GROOVE: { energy: [0.45, 0.7], len: { 16: 1, 32: 0.6 }, purpose: 'lock the groove' },
-  DEVELOPMENT: { energy: [0.5, 0.75], len: { 16: 1, 32: 0.8 }, purpose: 'introduce new motifs and layers' },
-  BUILD: { energy: [0.55, 0.85], len: { 4: 0.25, 8: 1, 16: 0.45 }, purpose: 'prepare the release' },
+  GROOVE: { energy: [0.45, 0.7], len: { 16: 0.6, 32: 1 }, purpose: 'lock the groove' },
+  DEVELOPMENT: { energy: [0.5, 0.75], len: { 16: 0.7, 32: 1 }, purpose: 'introduce new motifs and layers' },
+  BUILD: { energy: [0.55, 0.85], len: { 4: 0.1, 8: 1, 16: 0.5 }, purpose: 'prepare the release' },
   TENSION: { energy: [0.55, 0.85], len: { 8: 1, 16: 0.6 }, purpose: 'reduce predictability' },
-  DROP: { energy: [0.82, 1], len: { 16: 1, 32: 0.6 }, purpose: 'release the tension' },
+  DROP: { energy: [0.82, 1], len: { 16: 0.7, 32: 1 }, purpose: 'release the tension' },
   BREAKDOWN: { energy: [0.15, 0.4], len: { 8: 0.7, 16: 1 }, purpose: 'expose harmony and texture' },
-  RELEASE: { energy: [0.7, 0.95], len: { 16: 1, 32: 0.5 }, purpose: 'restore force with variations' },
+  RELEASE: { energy: [0.7, 0.95], len: { 16: 0.8, 32: 1 }, purpose: 'restore force with variations' },
   VALLEY: { energy: [0.3, 0.5], len: { 16: 1, 32: 0.4 }, purpose: 'breathe' },
   BURST: { energy: [0.85, 1], len: { 4: 1, 8: 0.5 }, purpose: 'controlled destruction' },
 };
@@ -35,15 +35,15 @@ const PREPARES_DROP = new Set(['BUILD', 'TENSION', 'BREAKDOWN', 'BURST']);
 // presence per section type: kick snare hat bass acid riff stab noise atmos fx lead
 const PRESENCE = {
   INTRO: [0.95, 0.3, 0.75, 0.4, 0.25, 0.2, 0.2, 0.4, 0.85, 0.5, 0.05],
-  GROOVE: [1, 0.9, 0.95, 0.95, 0.35, 0.6, 0.45, 0.35, 0.35, 0.4, 0.2],
+  GROOVE: [1, 0.9, 0.95, 0.95, 0.35, 0.6, 0.45, 0.35, 0.35, 0.4, 0.06],
   DEVELOPMENT: [1, 0.9, 0.95, 0.9, 0.5, 0.6, 0.5, 0.45, 0.4, 0.5, 0.4],
-  BUILD: [0.75, 1, 1, 0.6, 0.45, 0.55, 0.4, 0.7, 0.5, 1, 0.25],
-  TENSION: [0.85, 0.8, 0.9, 0.7, 0.7, 0.5, 0.35, 0.75, 0.5, 0.7, 0.2],
+  BUILD: [0.75, 1, 1, 0.6, 0.45, 0.55, 0.4, 0.7, 0.5, 1, 0.05],
+  TENSION: [0.85, 0.8, 0.9, 0.7, 0.7, 0.5, 0.35, 0.75, 0.5, 0.7, 0.05],
   DROP: [1, 1, 1, 1, 0.45, 0.9, 0.6, 0.6, 0.25, 1, 0.4],
   BREAKDOWN: [0.08, 0.25, 0.4, 0.35, 0.35, 0.3, 0.6, 0.5, 1, 0.8, 0.5],
   RELEASE: [1, 1, 1, 1, 0.5, 0.75, 0.6, 0.5, 0.35, 0.8, 0.55],
-  VALLEY: [0.9, 0.6, 0.85, 0.8, 0.3, 0.3, 0.35, 0.3, 0.6, 0.3, 0.15],
-  BURST: [0.9, 1, 1, 0.8, 0.4, 0.5, 0.3, 1, 0.2, 1, 0.1],
+  VALLEY: [0.9, 0.6, 0.85, 0.8, 0.3, 0.3, 0.35, 0.3, 0.6, 0.3, 0.05],
+  BURST: [0.9, 1, 1, 0.8, 0.4, 0.5, 0.3, 1, 0.2, 1, 0],
 };
 const CORE = new Set(['kick', 'snare', 'hat', 'bass']);
 const FG_CANDIDATES = ['riff', 'acid', 'stab', 'lead', 'bass', 'noise', 'atmos'];
@@ -172,15 +172,16 @@ export class Director {
 
   styleChoices(section, rng) {
     const P = this.brain.P; const t = section.type; const out = {};
+    const A = this.brain.agents; const keep = (id, s) => (['BREAKDOWN', 'TENSION', 'BURST'].includes(t) || !A[id].style || rng.chance(0.3) ? s : A[id].style);
     let ks = rng.weighted(P.kickStyles);
     if (t === 'BREAKDOWN') ks = rng.chance(0.6) ? 'half' : ks;
     if (t === 'TENSION' && rng.chance(0.5)) ks = 'broken';
     if (['DROP', 'RELEASE', 'BUILD', 'GROOVE'].includes(t) && ks === 'half') ks = 'four';
-    out.kick = ks;
+    out.kick = keep('kick', ks);
     out.snare = t === 'BREAKDOWN' ? 'half' : t === 'TENSION' && rng.chance(0.5) ? 'broken' : rng.chance(P.syncopation * 0.25) ? 'broken' : 'back';
     let hs = rng.weighted(P.hatStyles);
     if (t === 'DROP' && hs === 'swing') hs = 'sixteen';
-    out.hat = hs;
+    out.hat = keep('hat', hs); out.snare = keep('snare', out.snare);
     return out;
   }
 

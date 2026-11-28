@@ -98,7 +98,7 @@ export function buildProgression(rng, key, personality, harmony, avoidId) {
   const id = rng.weighted(w);
   const p = PROGRESSIONS.find((x) => x.id === id);
   // bars per chord: 4 chords over 4 or 8 bars, 2 chords over 2/4, pedal any.
-  const barsPer = p.degs.length >= 4 ? rng.weighted([[1, 0.6], [2, 0.4]]) : rng.weighted([[1, 0.3], [2, 0.5], [4, 0.2]]);
+  const barsPer = p.degs.length >= 4 ? rng.weighted([[1, 0.25], [2, 0.75]]) : rng.weighted([[1, 0.1], [2, 0.5], [4, 0.4]]);
   return {
     id: p.id,
     chords: p.degs.map((d) => ({ deg: d, seventh: harmony > 0.55 && rng.chance(harmony - 0.3) })),

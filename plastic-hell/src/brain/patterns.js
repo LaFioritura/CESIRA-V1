@@ -279,3 +279,53 @@ export function features(p) {
   for (const s of on) { const c = lane[s]; if (prev && c.d !== undefined && (c.o !== prev.o || Math.abs(c.d - prev.d) >= 4)) jumps++; prev = c; }
   return { density: on.length / lane.length, syncopation: sync, octaveJumps: on.length > 1 ? jumps / (on.length - 1) : 0 };
 }
+
+// ---------- COMPOSITIONAL GRAMMAR (round C1): hooks built from short cells, idiomatic basslines ----------
+const HOOK_CELLS = {
+  4: [[[0, 1], [2, 1]], [[0, 1], [1, 1], [2, 1]], [[0, 2], [3, 1]], [[0, 1], [2, 1], [3, 1]], [[0, 1], [3, 1]]],
+  8: [[[0, 2], [3, 2], [6, 2]], [[0, 1], [2, 1], [3, 1], [6, 2]], [[0, 2], [3, 1], [4, 1], [6, 1]], [[0, 1], [1, 1], [3, 2], [6, 1], [7, 1]], [[0, 3], [4, 1], [6, 2]], [[0, 1], [3, 1], [6, 1], [7, 1]]],
+};
+// a palette is a tiny pitch vocabulary: [degree, octave]
+const PALETTES = {
+  pedal: [[0, 0], [0, 0], [6, -1]],
+  octave: [[0, 0], [0, 1]],
+  power: [[0, 0], [4, 0], [0, 1]],
+  minor: [[0, 0], [2, 0], [4, 0]],
+  seventh: [[0, 0], [6, 0], [4, 0]],
+  climb: [[0, 0], [2, 0], [3, 0], [4, 0]],
+};
+
+export function genHook(rng, P, style) {
+  const st = style || rng.weighted(P.riffStyles);
+  const cellLen = st === 'octave' || st === 'stutter' ? 4 : st === 'sixteenth' ? rng.pick([4, 8]) : 8;
+  let cell = rng.pick(HOOK_CELLS[cellLen]);
+  if (st === 'stutter') cell = [[0, 1], [1, 1], [2, 1]];
+  if (st === 'tresillo') cell = [[0, 2], [3, 2], [6, 2]];
+  const palName = st === 'octave' ? 'octave' : st === 'pedal' ? 'pedal' : rng.weighted({ power: 1, seventh: 0.9, minor: 0.7, octave: 0.5 + P.octaveJumps * 0.5, climb: P.popness * 0.8, pedal: P.hypnotic * 0.5 });
+  const pal = PALETTES[palName];
+  // pitch order inside the cell: start on the root, then walk the palette with repetition
+  const seq = cell.map((_, i) => (i === 0 ? pal[0] : pal[(i + (rng.chance(0.3) ? 1 : 0)) % pal.length]));
+  const answer = seq.map((p, i) => (i === seq.length - 1 ? rng.pick(pal.filter((q) => q !== p).concat([[4, 0], [6, 0]])) : p));
+  const len = st === 'call' || (cellLen === 8 && rng.chance(0.35)) ? 32 : 16;
+  const lane = emptyLane(len); const reps = len / cellLen;
+  for (let r = 0; r < reps; r++) {
+    const last = r === reps - 1 || (len === 32 && r === reps / 2 - 1 && rng.chance(0.3));
+    const pitches = last ? answer : seq;
+    cell.forEach(([s, l], i) => { const [d, o] = pitches[i]; lane[r * cellLen + s] = { d, o, c: 0, l, v: s === 0 ? 0.95 : 0.82, p: 1, a: i === 0, s: false }; });
+  }
+  return { len, lanes: { n: lane }, style: st, follow: palName === 'pedal' ? 'key' : 'chord', palette: palName };
+}
+
+export function genBassLine(rng, P, style, avoid) {
+  const st = style || rng.weighted(P.bassStyles);
+  const lane = emptyLane(STEPS);
+  const put = (s, d, o, l = 1, v = 0.85) => { if (!(avoid && avoid[s] && st !== 'sustained' && st !== 'syncop')) lane[s] = { d, o, c: 0, l, v, p: 1, a: false, s: false }; };
+  if (st === 'octave') for (let s = 0; s < 16; s += 2) put(s + (rng.chance(0.3) ? 0 : 0), 0, (s / 2) % 2, 1, s % 4 === 0 ? 0.9 : 0.8);
+  else if (st === 'offbeat') { [2, 6, 10, 14].forEach((s) => put(s, 0, 0, 2)); if (rng.chance(0.5)) put(15, rng.pick([4, 6]), 0, 1, 0.7); }
+  else if (st === 'rolling') { for (let s = 0; s < 16; s++) if (s % 4 !== 0) put(s, 0, s % 4 === 3 ? 1 : 0, 1, s % 2 ? 0.78 : 0.85); }
+  else if (st === 'syncop') { [[0, 0, 0], [3, 0, 0], [6, 0, 1], [8, 0, 0], [11, 6, 0], [14, 4, 0]].forEach(([s, d, o]) => put(s, d, o, 2)); }
+  else if (st === 'sustained') { put(0, 0, 0, 6, 0.9); put(8, 0, 0, 5); put(14, rng.pick([4, 6]), 0, 2, 0.75); }
+  else { [1, 3, 5, 7, 9, 11, 13, 15].forEach((s) => put(s, 0, s % 8 === 7 ? 1 : 0, 1, 0.8)); } // pump
+  if (!lane.some(Boolean)) lane[2] = { d: 0, o: 0, c: 0, l: 2, v: 0.85, p: 1, a: false, s: false };
+  return { len: STEPS, lanes: { n: lane }, style: st, follow: 'chord' };
+}

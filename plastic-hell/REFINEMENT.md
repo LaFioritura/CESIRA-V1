@@ -35,6 +35,13 @@ listen (human) ──▶ write the problem in plain words ──▶ change numbe
 
 Notes per 3 minutes (seed 23): 4465 → 2693.
 
+### Composition rounds (`node plastic-hell/tests/composition-report.mjs [min] [seed] [personality]`)
+
+| Round | Change | Motifs / 10 min | Bass stretch (avg / max bars) | Riff pitches per bar |
+|---|---|---|---|---|
+| c0 | – | 46 | 27 / 72 | 3.3 (random contour) |
+| C1 grammar | Hooks built from repeated cells (A A A A′) with a 2–3-note palette; idiomatic basslines; slower harmony (2–4 bars per chord); one riff + bass theme per act that returns in almost every section; longer sections; far fewer new motifs / mutations; hypnotic holds | 27 | 33 / 80 | 1.9 |
+
 ## Backlog (proposed order, to confirm by ear)
 
 1. **Kick ↔ bass.** Still the top masking pair. Options:
