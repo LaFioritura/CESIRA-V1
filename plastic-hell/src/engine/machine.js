@@ -63,6 +63,7 @@ export class Machine {
       case 'acted': if (m.state) this.s = { ...this.s, state: m.state }; if (m.snapshot) this.toast(`SNAPSHOT ${m.snapshot.id} saved — still playing`); this.emit(); this.resolve(m.id, m); break;
       case 'bar': this.onBar(m); break;
       case 'barUpdate': { const b = this.bars.find((x) => x.bar === m.bar && x.source === this.s.source); if (b) b.notes = m.notes; if (this.s.daw.armed && this.s.source === 'brain') this.captureUpdate(m); break; }
+      case 'error': console.error('brain error', m.message, m.stack); (this.errors = this.errors || []).push(m); this.toast('Brain hiccup: ' + m.message); this.resolve(m.id, m); break;
       case 'transport': this.set({ playing: m.playing }); break;
       case 'source': this.set({ source: m.source }); break;
       case 'arrangementEnd': this.set({ playing: false }); break;
@@ -70,7 +71,7 @@ export class Machine {
     }
   }
   resolve(id, m) { const p = this.pending.get(id); if (p) { this.pending.delete(id); p(m); } }
-  request(msg) { const id = this.reqId++; return new Promise((res) => { this.pending.set(id, res); this.worker.postMessage({ ...msg, id }); }); }
+  request(msg, timeout = 8000) { const id = this.reqId++; return new Promise((res) => { this.pending.set(id, res); this.worker.postMessage({ ...msg, id }); setTimeout(() => { if (this.pending.has(id)) { this.pending.delete(id); res(null); } }, timeout); }); }
 
   onBar(m) {
     this.bars.push(m); while (this.bars.length > 6) this.bars.shift();
