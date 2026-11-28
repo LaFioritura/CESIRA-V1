@@ -165,7 +165,7 @@ class BassVoice extends Voice { // mono, legato
     const tp = P.t[3]; const acut = P.ac[3]; const chaos = P.chaosMod;
     const glide = this.slide ? 1 - Math.exp(-1 / (0.045 * SR)) : 1 - Math.exp(-1 / (0.003 * SR));
     const fc0 = 55 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 7.2); const envAmt = 1 + (0.4 + tp.decay) * 5;
-    const envC = decayCoef(0.05 + tp.decay * 0.35); const g = 1 + tp.drive * 11; const norm = 1 / tanh(g * 0.5);
+    const envC = decayCoef(0.05 + tp.decay * 0.35); const g = 1 + tp.drive * 6; const norm = 1 / tanh(g * 0.5);
     const aAtk = 1 - Math.exp(-1 / (0.002 * SR)), aRel = 1 - Math.exp(-1 / (0.025 * SR));
     for (let i = this.delay; i < n; i++) {
       this.freq += (this.target - this.freq) * glide;
@@ -238,7 +238,7 @@ class RiffVoice extends Voice { // distorted 3-saw stereo synth
       const gateOn = this.t < this.gate;
       this.amp += ((gateOn ? (this.t < SR * 0.08 ? 1 : 0.82) : 0) - this.amp) * (gateOn ? atk : rel);
       const l = this.fl.run(s0 * 0.5 + s2 * 0.4) * this.amp * this.vel; const rr = this.fr.run(s1 * 0.5 + s2 * 0.4) * this.amp * this.vel;
-      L[i] += l * 0.5; R[i] += rr * 0.5; this.fenv *= envC; this.t++;
+      L[i] += l * 0.78; R[i] += rr * 0.78; this.fenv *= envC; this.t++;
       if (!gateOn && this.amp < 0.0005) { this.active = false; break; }
     }
     this.delay = 0;
@@ -257,7 +257,7 @@ class StabVoice extends Voice { // pluck chord voice
       this.p1 += dt; if (this.p1 >= 1) this.p1 -= 1; this.p2 += dt2; if (this.p2 >= 1) this.p2 -= 1;
       const s = (2 * this.p1 - 1 - blep(this.p1, dt)) + (2 * this.p2 - 1 - blep(this.p2, dt2));
       const gateOn = this.t < this.gate + SR * 0.03;
-      const y = this.f.run(s * 0.35) * this.amp * this.vel * (this.t < 48 ? this.t / 48 : 1);
+      const y = this.f.run(s * 0.45) * this.amp * this.vel * (this.t < 48 ? this.t / 48 : 1);
       L[i] += y * lg; R[i] += y * rg; this.amp *= gateOn ? ac : ac * 0.995; this.fenv *= fcC; this.t++;
       if (this.amp < 0.0006) { this.active = false; break; }
     }
@@ -438,7 +438,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), chaosMod: 0 };
     this.vol = new Float32Array(NCH); this.ds = new Float32Array(NCH); this.rs = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
     this.eqH = AG.map(() => [new SVF(), new SVF()]); this.eqL = AG.map(() => [new SVF(), new SVF()]); this.hpOn = new Uint8Array(NCH); this.lpOn = new Uint8Array(NCH); this.rvHp = 0; this.rvX = 0;
-    this.tkeys = AG.map((a) => TKEYS.map((k) => [k, `${a}.${k}`])); this.ckeys = AG.map((a) => ({ acut: `${a}.acut`, vol: `${a}.vol`, pan: `${a}.pan`, drive: `${a}.drive`, ds: `${a}.dsend`, rs: `${a}.rsend`, hp: `${a}.hp`, lp: `${a}.lp` }));
+    this.tkeys = AG.map((a) => TKEYS.map((k) => [k, `${a}.${k}`])); this.ckeys = AG.map((a) => ({ acut: `${a}.acut`, vol: `${a}.vol`, pan: `${a}.pan`, drive: `${a}.drive`, ds: `${a}.dsend`, rs: `${a}.rsend`, hp: `${a}.hp`, lp: `${a}.lp`, ag: `${a}.again` }));
     this.defaults();
     this.schedPort = null;
     this.port.onmessage = (e) => this.onMsg(e.data, true);
@@ -465,7 +465,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     };
     const VOL = [0.8, 0.75, 0.62, 0.66, 0.62, 0.66, 0.52, 0.45, 0.48, 0.55, 0.52];
     for (const [k, v] of Object.entries(D)) this.params.jump(k, v);
-    AG.forEach((a, i) => { for (const [k, v] of Object.entries(T[a])) this.params.jump(`${a}.${k}`, v); this.params.jump(`${a}.vol`, VOL[i]); this.params.jump(`${a}.pan`, 0); this.params.jump(`${a}.acut`, 0); this.params.jump(`${a}.dsend`, 0.5); this.params.jump(`${a}.rsend`, 0.5); this.params.jump(`${a}.hp`, 0); this.params.jump(`${a}.lp`, 0); });
+    AG.forEach((a, i) => { for (const [k, v] of Object.entries(T[a])) this.params.jump(`${a}.${k}`, v); this.params.jump(`${a}.vol`, VOL[i]); this.params.jump(`${a}.pan`, 0); this.params.jump(`${a}.acut`, 0); this.params.jump(`${a}.dsend`, 0.5); this.params.jump(`${a}.rsend`, 0.5); this.params.jump(`${a}.hp`, 0); this.params.jump(`${a}.lp`, 0); this.params.jump(`${a}.again`, 0); });
     this.params.jump('m.masterDrive', 0.3); this.params.jump('m.masterSat', 0.5); this.params.jump('m.reverbHp', 380);
   }
 
@@ -561,7 +561,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
     for (let c = 0; c < NCH; c++) {
       const ck = this.ckeys[c]; vol[c] = P.get(ck.vol); const pan = clamp(P.get(ck.pan), -1, 1);
       pl[c] = Math.cos((pan + 1) * Math.PI / 4); pr[c] = Math.sin((pan + 1) * Math.PI / 4);
-      drv[c] = c === 0 || c === 1 || c === 2 ? 0 : P.get(ck.drive) * (0.5 + aggro + autoDrive * 0.6);
+      drv[c] = c === 0 || c === 1 || c === 2 ? 0 : P.get(ck.drive) * (0.25 + aggro * 0.6 + autoDrive * 0.4);
+      vol[c] *= Math.pow(10, P.get(ck.ag, 0) / 20);
       sca[c] = SC_AMT[c] * (0.55 + pressure * 0.6);
       const hpf = P.get(ck.hp, 0), lpf = P.get(ck.lp, 0); this.hpOn[c] = hpf > 15 ? 1 : 0; this.lpOn[c] = lpf > 100 ? 1 : 0;
       if (this.hpOn[c]) { this.eqH[c][0].set(hpf, 0.15); this.eqH[c][1].set(hpf, 0.15); } if (this.lpOn[c]) { this.eqL[c][0].set(lpf, 0.15); this.eqL[c][1].set(lpf, 0.15); }
@@ -589,7 +590,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       for (let c = 0; c < NCH; c++) {
         let l = this.bufL[c][i], r = this.bufR[c][i];
         if (l === 0 && r === 0) continue;
-        if (drv[c] > 0.01) { const g = 1 + drv[c] * 6; const nn = 1 / tanh(g * 0.6); l = tanh(l * g) * nn * 0.6; r = tanh(r * g) * nn * 0.6; }
+        if (drv[c] > 0.01) { const g = 1 + drv[c] * 3.5; const nn = 1 / tanh(g * 0.6); l = tanh(l * g) * nn * 0.6; r = tanh(r * g) * nn * 0.6; }
         if (this.hpOn[c]) { const e = this.eqH[c]; e[0].run(l); l = e[0].hp; e[1].run(r); r = e[1].hp; }
         if (this.lpOn[c]) { const e = this.eqL[c]; l = e[0].run(l); r = e[1].run(r); }
         const duck = 1 - sca[c] * sc; const gl = vol[c] * duck;

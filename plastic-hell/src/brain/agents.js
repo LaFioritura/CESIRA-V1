@@ -375,14 +375,14 @@ class NoiseAgent extends Agent {
     const notes = [];
     const amount = clamp(macros.noise * 0.7 + ctx.P.noiseLove * 0.3, 0, 1);
     if (L && this.relation !== 'silence') {
-      const ps = (0.3 + amount * 0.9) * (this.level === 2 ? 1.2 : 0.6) * (this.relation === 'burst' ? 1.4 : 0.8);
+      const ps = (0.15 + amount * 0.6) * (this.level === 2 ? 1 : 0.45) * (this.relation === 'burst' ? 1.3 : 0.7);
       notes.push(...this.cellsToNotes(L.burst, NOISE_N.burst, ctx, { probScale: ps }));
-      notes.push(...this.cellsToNotes(L.crackle, NOISE_N.crackle, ctx, { probScale: ps * 0.8, velScale: 0.7 }));
-      notes.push(...this.cellsToNotes(L.glitch, NOISE_N.glitch, ctx, { probScale: ps * (0.5 + ctx.macros.chaos) }));
+      notes.push(...this.cellsToNotes(L.crackle, NOISE_N.crackle, ctx, { probScale: ps * 0.35, velScale: 0.5 }));
+      notes.push(...this.cellsToNotes(L.glitch, NOISE_N.glitch, ctx, { probScale: ps * ctx.macros.chaos * 0.8, velScale: 0.7 }));
     }
-    if (f.fill || f.sectionEnd) notes.push({ s: 8, n: NOISE_N.sweep, v: 0.5 + amount * 0.4, l: 8 });
+    if (f.sectionEnd || (f.fill && ctx.rng.chance(0.3))) notes.push({ s: 8, n: NOISE_N.sweep, v: 0.35 + amount * 0.3, l: 8 });
     if (f.sectionStart && ctx.section.type !== 'BREAKDOWN') notes.push({ s: 0, n: NOISE_N.metal, v: 0.8, l: 4 });
-    if (ctx.prevChord && ctx.prevChord.deg !== ctx.chord.deg && rng.chance(0.3 + amount * 0.3)) notes.push({ s: 0, n: NOISE_N.glitch, v: 0.6, l: 1 });
+    if (ctx.prevChord && ctx.prevChord.deg !== ctx.chord.deg && rng.chance(amount * 0.25)) notes.push({ s: 0, n: NOISE_N.glitch, v: 0.6, l: 1 });
     return f.gap ? notes.filter((n) => n.s < f.gap) : notes;
   }
 }

@@ -7,16 +7,16 @@
 // ---------------------------------------------------------------- AUDIO MIX (sent to the worklet as params)
 export const MIX = {
   // default channel faders
-  vol: { kick: 0.82, snare: 0.7, hat: 0.68, bass: 0.64, acid: 0.6, riff: 0.6, stab: 0.44, noise: 0.38, atmos: 0.34, fx: 0.5, lead: 0.5 },
+  vol: { kick: 0.78, snare: 0.7, hat: 0.82, bass: 0.76, acid: 0.78, riff: 0.9, stab: 0.62, noise: 0.3, atmos: 0.46, fx: 0.42, lead: 0.64 },
   // per-channel EQ: high-pass / low-pass corner in Hz (0 = off). Carves a lane for each agent.
   hp: { kick: 28, snare: 150, hat: 0, bass: 52, acid: 110, riff: 230, stab: 320, noise: 380, atmos: 300, fx: 120, lead: 340 },
-  lp: { kick: 0, snare: 0, hat: 0, bass: 4500, acid: 7000, riff: 11000, stab: 10000, noise: 0, atmos: 5500, fx: 0, lead: 12000 },
+  lp: { kick: 0, snare: 13000, hat: 12500, bass: 4500, acid: 6500, riff: 9000, stab: 9000, noise: 7500, atmos: 5500, fx: 9000, lead: 10000 },
   // send multipliers (0.5 = engine default amount)
   dly: { kick: 0.5, snare: 0.4, hat: 0.4, bass: 0.5, acid: 0.5, riff: 0.45, stab: 0.4, noise: 0.5, atmos: 0.4, fx: 0.5, lead: 0.5 },
   rev: { kick: 0.5, snare: 0.32, hat: 0.4, bass: 0.5, acid: 0.4, riff: 0.35, stab: 0.32, noise: 0.4, atmos: 0.3, fx: 0.45, lead: 0.4 },
   // master: how much of the DISTORTION / SATURATION knobs hit the whole mix (the rest drives instruments)
   masterDrive: 0.3,
-  masterSat: 0.5,
+  masterSat: 0.35,
   reverbHp: 380, // Hz — keeps the reverb out of the low-mids
 };
 
@@ -33,4 +33,21 @@ export const SPACE = {
   // rhythmic arbitration: lower-priority mid voices drop notes that collide with these
   avoidSnare: ['stab', 'riff'], // never stack a stab/riff hit on the backbeat
   midPriority: ['riff', 'lead', 'stab'], // default order when nobody is in the foreground
+};
+
+// ---------------------------------------------------------------- BRAIN: MIX ENGINEER (role-based gain, dB)
+// Applied as an automatic offset on top of the human faders (`<agent>.again` in the worklet).
+export const MIXENG = {
+  background: -5, // a background layer sits this far under the front
+  drumBackground: -2.5,
+  frontBoost: 1, // the leading mid voice
+  noise: -3, // NOISE agent outside BURST/TENSION
+  noiseBurst: 0,
+  fx: -1.5,
+  atmosOutsideRoom: -4, // pad when it is not in INTRO/BREAKDOWN/VALLEY
+  hatEnergySlope: 6, // hats: dB per unit of energy away from 0.7 (quieter in calm sections)
+  breakdownKick: -4,
+  lowEndYield: -3, // acid under a leading bass (and vice versa: -1.5)
+  rampSteps: 8, // gain moves glide over half a bar
+  clamp: [-12, 3],
 };

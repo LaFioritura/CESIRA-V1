@@ -118,6 +118,7 @@ function Mixer({ m, st }) {
         return (
           <div className="strip" key={a.id}>
             <span className="nm" style={{ color: AGENT_COLORS[a.id] }}>{a.name}</span>
+            <span className="muted" title="automatic gain set by the brain's mix engineer (on top of your fader)" style={{ fontFamily: 'var(--f-lcd)', fontSize: 13 }}>{st.mixGain && st.mixGain[a.id] ? `AUTO ${st.mixGain[a.id] > 0 ? '+' : ''}${st.mixGain[a.id]}` : 'AUTO 0'}</span>
             <div style={{ display: 'flex', gap: 3 }}>
               <input className="vfader" type="range" min="0" max="1" step="0.01" value={mx.vol} aria-label={`${a.name} volume`} onChange={(e) => m.act({ type: 'mix', agent: a.id, prop: 'vol', value: Number(e.target.value) })} />
               <div className="vu"><b ref={(el) => { vus.current[i] = el; }} /></div>

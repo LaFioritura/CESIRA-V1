@@ -32,6 +32,7 @@ listen (human) ──▶ write the problem in plain words ──▶ change numbe
 |---|---|---|---|---|---|
 | r0 baseline | – | 5.12 | 62 % | 6.8 | snare/stab 35, snare/riff 34, riff/stab 29, riff/atmos 26 |
 | r1 space | Layer budget, max 2 mid voices (only 1 in front), pad only in intro/breakdown/valley, background agents thinned, backbeat owned by the snare, mid-band step arbitration, per-channel EQ lanes, less master distortion/saturation, reverb kept out of the low-mids | 3.67 | 19 % | 8.1 | kick/bass 23, snare/riff 21, riff/atmos 11 |
+| m1 mix | Stacked distortion removed (gentler channel drive, bass voice, timbre drives), softer hats & noise agent, low-pass on harsh channels, crusher & noise bed almost off by default, less master saturation; **mix engineer** in the brain: role-based auto gain per agent (`<agent>.again`, background −5 dB, front +1, noise/fx/pad tucked, hats follow energy) on top of human faders | 3.87 | 14 % | 8.5 | kick/bass 20, snare/riff 19 — AIR band 6 % → 2 % |
 
 Notes per 3 minutes (seed 23): 4465 → 2693.
 

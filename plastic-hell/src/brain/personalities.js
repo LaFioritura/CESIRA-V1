@@ -16,7 +16,7 @@ export const PERSONALITIES = {
     sectionLen: { 8: 0.2, 16: 1, 32: 0.8 },
     sectionBias: { DROP: 1.2, BUILD: 1.1, BREAKDOWN: 1, TENSION: 0.8, DEVELOPMENT: 1, GROOVE: 1, VALLEY: 0.6, BURST: 0.5 },
     focus: { riff: 1, bass: 0.8, stab: 0.75, lead: 0.45, acid: 0.25, noise: 0.3, atmos: 0.4 },
-    sound: { distortion: 0.62, saturation: 0.55, crush: 0.12, filter: 0.5, resonance: 0.35, feedback: 0.3, width: 0.55, noise: 0.18, pressure: 0.7 },
+    sound: { distortion: 0.5, saturation: 0.55, crush: 0.02, filter: 0.5, resonance: 0.35, feedback: 0.3, width: 0.55, noise: 0.06, pressure: 0.7 },
   },
   industrial: {
     name: 'INDUSTRIAL DISCO', color: '#00e5ff',
@@ -33,7 +33,7 @@ export const PERSONALITIES = {
     sectionLen: { 8: 0.15, 16: 0.8, 32: 1 },
     sectionBias: { DROP: 0.8, BUILD: 0.8, BREAKDOWN: 0.6, TENSION: 1.3, DEVELOPMENT: 1.1, GROOVE: 1.3, VALLEY: 0.8, BURST: 0.8 },
     focus: { riff: 0.6, bass: 0.9, stab: 0.5, lead: 0.15, acid: 0.4, noise: 1, atmos: 0.5 },
-    sound: { distortion: 0.55, saturation: 0.6, crush: 0.3, filter: 0.45, resonance: 0.45, feedback: 0.45, width: 0.4, noise: 0.4, pressure: 0.75 },
+    sound: { distortion: 0.45, saturation: 0.6, crush: 0.1, filter: 0.45, resonance: 0.45, feedback: 0.45, width: 0.4, noise: 0.18, pressure: 0.75 },
   },
   acid: {
     name: 'ACID PSYCHOSIS', color: '#c6ff00',
@@ -50,7 +50,7 @@ export const PERSONALITIES = {
     sectionLen: { 8: 0.1, 16: 0.6, 32: 1 },
     sectionBias: { DROP: 0.7, BUILD: 0.7, BREAKDOWN: 0.6, TENSION: 1.2, DEVELOPMENT: 1.5, GROOVE: 1.1, VALLEY: 0.7, BURST: 0.4 },
     focus: { riff: 0.25, bass: 0.5, stab: 0.2, lead: 0.2, acid: 1.4, noise: 0.35, atmos: 0.6 },
-    sound: { distortion: 0.45, saturation: 0.5, crush: 0.08, filter: 0.55, resonance: 0.7, feedback: 0.55, width: 0.6, noise: 0.15, pressure: 0.6 },
+    sound: { distortion: 0.38, saturation: 0.45, crush: 0.0, filter: 0.55, resonance: 0.7, feedback: 0.55, width: 0.6, noise: 0.05, pressure: 0.6 },
   },
   pop: {
     name: 'BROKEN POP MACHINE', color: '#ffb300',
@@ -67,7 +67,7 @@ export const PERSONALITIES = {
     sectionLen: { 8: 0.5, 16: 1, 32: 0.35 },
     sectionBias: { DROP: 1, BUILD: 0.9, BREAKDOWN: 1.2, TENSION: 0.6, DEVELOPMENT: 0.9, GROOVE: 0.9, VALLEY: 0.6, BURST: 1 },
     focus: { riff: 0.6, bass: 0.6, stab: 0.8, lead: 1.2, acid: 0.15, noise: 0.25, atmos: 0.5 },
-    sound: { distortion: 0.4, saturation: 0.45, crush: 0.22, filter: 0.6, resonance: 0.3, feedback: 0.35, width: 0.7, noise: 0.12, pressure: 0.55 },
+    sound: { distortion: 0.4, saturation: 0.45, crush: 0.06, filter: 0.6, resonance: 0.3, feedback: 0.35, width: 0.7, noise: 0.04, pressure: 0.55 },
   },
   noise: {
     name: 'TOTAL NOISE', color: '#ff5a1f',
@@ -84,7 +84,7 @@ export const PERSONALITIES = {
     sectionLen: { 8: 0.7, 16: 1, 32: 0.3 },
     sectionBias: { DROP: 1, BUILD: 0.6, BREAKDOWN: 0.5, TENSION: 1.4, DEVELOPMENT: 0.8, GROOVE: 0.8, VALLEY: 0.5, BURST: 1.8 },
     focus: { riff: 0.5, bass: 0.7, stab: 0.3, lead: 0.1, acid: 0.4, noise: 1.6, atmos: 0.5 },
-    sound: { distortion: 0.85, saturation: 0.8, crush: 0.5, filter: 0.45, resonance: 0.5, feedback: 0.5, width: 0.45, noise: 0.55, pressure: 0.9 },
+    sound: { distortion: 0.85, saturation: 0.8, crush: 0.28, filter: 0.45, resonance: 0.5, feedback: 0.5, width: 0.45, noise: 0.3, pressure: 0.9 },
   },
 };
 

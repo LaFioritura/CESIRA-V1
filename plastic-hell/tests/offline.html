@@ -95,7 +95,7 @@ window.analyzeMix = async ({ seconds = 120, seed = 23, mix = { destroyer: 1 } })
   const isOn = (a, i) => stems[a][i].rms > 0.003 && db(stems[a][i].rms) > db(M[i].rms) - 24;
   for (let x = 0; x < AGS.length; x++) for (let y = x + 1; y < AGS.length; y++) {
     const A = AGS[x], B = AGS[y]; let ov = 0, base = 0, both = 0;
-    for (let i = 0; i < nW; i++) { if (!isOn(A, i) || !isOn(B, i)) continue; both++; const pa = stems[A][i].bands, pb = stems[B][i].bands; const ta = pa.reduce((s, v) => s + v, 0), tb = pb.reduce((s, v) => s + v, 0); for (let b = 0; b < BANDS.length; b++) ov += Math.min(pa[b] / ta, pb[b] / tb); base++; }
+    for (let i = 0; i < nW; i++) { if (!isOn(A, i) || !isOn(B, i)) continue; both++; const pa = stems[A][i].bands, pb = stems[B][i].bands; const ta = pa.reduce((s, v) => s + v, 0), tb = pb.reduce((s, v) => s + v, 0); if (!(ta > 0 && tb > 0)) continue; for (let b = 0; b < BANDS.length; b++) ov += Math.min(pa[b] / ta, pb[b] / tb); base++; }
     if (base) res.pairs.push([A + '/' + B, Math.round(100 * ov / base * (both / nW))]); // spectral overlap × time together
   }
   res.pairs.sort((a, b) => b[1] - a[1]); res.pairs = res.pairs.slice(0, 10);

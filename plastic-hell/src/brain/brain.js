@@ -11,22 +11,22 @@ import { GlobalIntelligence, roman } from './intelligence.js';
 import { Evaluator } from './evaluator.js';
 import { mutate, MELODIC } from './mutation.js';
 import { T, clonePattern, fingerprint, similarity, emptyLane, STEPS } from './patterns.js';
-import { MIX, SPACE } from '../tuning.js';
+import { MIX, SPACE, MIXENG } from '../tuning.js';
 
 export const BRAIN_MACROS = ['energy', 'chaos', 'density', 'aggression', 'harmony', 'evolution', 'repetition', 'contamination', 'noise'];
 export const SOUND_MACROS = ['distortion', 'saturation', 'crush', 'filter', 'resonance', 'feedback', 'width', 'chaos', 'pressure', 'noise'];
 export const TIMBRE = {
   kick: { tune: 0.45, decay: 0.38, drive: 0.55, click: 0.6 },
   snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 },
-  hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
-  bass: { cutoff: 0.45, res: 0.35, drive: 0.6, decay: 0.45 },
+  hat: { tune: 0.5, decay: 0.36, drive: 0.1, tone: 0.42 },
+  bass: { cutoff: 0.45, res: 0.35, drive: 0.5, decay: 0.45 },
   acid: { cutoff: 0.4, res: 0.75, drive: 0.5, env: 0.6 },
-  riff: { cutoff: 0.6, res: 0.3, drive: 0.65, detune: 0.45 },
-  stab: { cutoff: 0.55, res: 0.35, drive: 0.4, decay: 0.35 },
-  noise: { cutoff: 0.6, res: 0.4, drive: 0.5, crush: 0.4 },
+  riff: { cutoff: 0.58, res: 0.3, drive: 0.45, detune: 0.45 },
+  stab: { cutoff: 0.55, res: 0.3, drive: 0.28, decay: 0.35 },
+  noise: { cutoff: 0.5, res: 0.4, drive: 0.3, crush: 0.25 },
   atmos: { cutoff: 0.4, res: 0.2, drive: 0.15, motion: 0.5 },
   fx: { cutoff: 0.7, res: 0.4, drive: 0.3, size: 0.6 },
-  lead: { cutoff: 0.6, res: 0.25, drive: 0.4, fm: 0.45 },
+  lead: { cutoff: 0.55, res: 0.25, drive: 0.3, fm: 0.4 },
 };
 
 
@@ -52,7 +52,7 @@ export class Brain {
     this.prog = buildProgression(this.rng, this.key, this.P, this.macros.harmony); this.homeProg = this.prog;
     this.forcedChord = null; this.forceFill = false; this.freezeAll = false;
     this.userTouched = {}; this.undoStack = []; this.snapshots = []; this.recent = []; this.cooldown = {};
-    this.staleBars = 0; this.structFp = ''; this.gestures = []; this.pendingSnapshot = null; this.pendingParams = [];
+    this.staleBars = 0; this.structFp = ''; this.mixGain = {}; this.gestures = []; this.pendingSnapshot = null; this.pendingParams = [];
     this.lastCtx = null; this.lastBarNotes = {}; this.planLog = [];
     this.intel.startAct(this.rng, 0, true);
     this.say('brain', `Organism awake · ${this.P.name} · ${keyName(this.key)} · ${this.bpm} BPM · progression ${this.prog.id}`);
@@ -251,6 +251,8 @@ export class Brain {
       const loopSteps = g.bars * 16; const offset = ((this.bar - g.startBar) % g.bars) * 16;
       for (const p of g.points) if (p.s >= offset && p.s < offset + 16) auto.push({ s: p.s - offset, key: g.key, to: p.v, dur: 0, gesture: true });
     }
+    const gains = this.mode === 'manual' ? null : this.mixEngineer(sec, auto);
+    if (gains && bis === 0) this.say('mix', 'Mix: ' + AGENT_IDS.filter((id) => this.agents[id].level > 0 && gains[id] !== 0).map((id) => `${this.agents[id].name} ${gains[id] > 0 ? '+' : ''}${gains[id]}dB`).join(' · ') || 'Mix: all at unity');
     for (const p of this.pendingParams.splice(0)) auto.push({ s: 0, key: p.key, to: p.value, dur: 0 });
     const notes = [];
     for (const id of AGENT_IDS) for (const n of byAgent[id] || []) notes.push({ ...n, ag: AGENT_INDEX[id] });
@@ -321,6 +323,30 @@ export class Brain {
     const notes = [];
     for (const id of ids) for (const n of byAgent[id] || []) notes.push({ ...n, ag: AGENT_INDEX[id] });
     return { bar: ctx.bar, agents: ids.map((id) => AGENT_INDEX[id]), notes };
+  }
+
+  // ------------------------------------------------------------ mix engineer (role-based gain)
+  mixEngineer(sec, auto) {
+    const A = this.agents; const fg = sec.orch ? sec.orch.fg : []; const E = MIXENG; const t = sec.type;
+    const room = SPACE.atmosSections.includes(t);
+    const energy = clamp(sec.energy * 0.75 + this.macros.energy * 0.25);
+    const out = {};
+    for (const id of AGENT_IDS) {
+      const a = A[id]; let g = 0;
+      if (a.level === 1) g += a.kind === 'drum' ? E.drumBackground : E.background;
+      if (a.level === 2 && fg[0] === id && ['riff', 'stab', 'lead', 'acid'].includes(id)) g += E.frontBoost;
+      if (id === 'noise') g += ['BURST', 'TENSION'].includes(t) ? E.noiseBurst : E.noise;
+      if (id === 'fx') g += E.fx;
+      if (id === 'atmos' && !room) g += E.atmosOutsideRoom;
+      if (id === 'hat') g += (energy - 0.7) * E.hatEnergySlope;
+      if (id === 'kick' && t === 'BREAKDOWN') g += E.breakdownKick;
+      if (id === 'acid' && fg[0] === 'bass') g += E.lowEndYield;
+      if (id === 'bass' && fg[0] === 'acid') g += E.lowEndYield / 2;
+      g = Math.round(clamp(g, E.clamp[0], E.clamp[1]) * 2) / 2;
+      out[id] = g;
+      if (this.mixGain[id] !== g) { auto.push({ s: 0, key: `${id}.again`, to: g, dur: E.rampSteps }); this.mixGain[id] = g; }
+    }
+    return out;
   }
 
   // ------------------------------------------------------------ space budget (anti-clutter)
@@ -691,7 +717,7 @@ export class Brain {
     return {
       type: 'plastic-hell-brain', version: 1, seed: this.seed, rng: this.rng.state, renderRng: this.renderRng.state,
       bar: this.bar, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, key: this.key, prog: this.prog, homeProg: this.homeProg,
-      macros: this.macros, sound: this.sound, mixer: this.mixer, mode: this.mode, policy: this.policy, mix: this.mix,
+      macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mode: this.mode, policy: this.policy, mix: this.mix,
       agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
       memory: this.memory.serialize(), intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
       snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, structFp: this.structFp, cooldown: this.cooldown, forceFill: this.forceFill, freezeAll: this.freezeAll, gestures: this.gestures, forcedChord: this.forcedChord,
@@ -704,7 +730,7 @@ export class Brain {
     Object.assign(b, { bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, structFp: o.structFp || '', cooldown: o.cooldown || {}, forceFill: !!o.forceFill, freezeAll: !!o.freezeAll, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
     for (const id of AGENT_IDS) b.agents[id].restore(o.agents[id]);
     b.memory = MusicalMemory.restore(o.memory); b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
-    b.recent = b.memory.history.slice(-40);
+    b.recent = b.memory.history.slice(-40); b.mixGain = {};
     b.say('brain', `Session restored at bar ${b.bar} · identity "${b.memory.identity.name}" · ${b.memory.motifs.size} motifs remembered`);
     for (const p of b.allParams()) b.pendingParams.push(p);
     return b;
@@ -724,7 +750,7 @@ export class Brain {
       act: this.intel.act ? { n: this.intel.act.n, roman: roman(this.intel.act.n), start: this.intel.act.start, len: this.intel.act.len, shape: this.intel.act.shape, theme: this.intel.act.theme } : null,
       targetEnergy: this.intel.targetEnergy(this.bar), energy: this.evaluator.actualEnergy, tension: ctx ? ctx.tension : 0,
       dims: this.evaluator.dims, signals: this.evaluator.lastSignals, staleBars: this.staleBars, tolerance: this.repetitionTolerance(), hypnotic: this.isHypnotic(),
-      macros: this.macros, sound: this.sound, mixer: this.mixer,
+      macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain,
       agents: AGENT_IDS.map((id) => { const a = this.agents[id]; return { id, name: a.name, enabled: a.enabled, locked: a.locked, frozen: a.frozen, level: a.level, style: a.style, relation: a.relation, motifId: a.motifId, intention: a.intention, pattern: a.pattern, timbre: a.timbre, energy: a.energy, repeat: a.repeatCount, touched: a.userTouch ? { policy: a.userTouch.policy, until: a.userTouch.until } : null, notes: a.lastNotes.map((n) => [+n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2)]) }; }),
       history: this.memory.sections.slice(-48).map((s) => ({ type: s.type, start: s.start, len: s.len, energy: s.energy, success: s.success, act: s.act, prog: s.prog, key: s.key })),
       log: this.recent.slice(-50), motifs, motifCount: this.memory.motifs.size, identity: this.memory.identity,
