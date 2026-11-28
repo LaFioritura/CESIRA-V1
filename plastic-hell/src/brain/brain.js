@@ -44,7 +44,7 @@ export class Brain {
     this.evaluator = new Evaluator();
     this.macros = { energy: 0.6, chaos: this.P.chaos, density: this.P.density, aggression: this.P.aggression, harmony: 0.45, evolution: 0.55, repetition: 0.5, contamination: 0.6, noise: this.P.noiseLove * 0.6 };
     this.sound = { ...this.P.sound, chaos: 0.15 };
-    this.mixer = Object.fromEntries(AGENT_IDS.map((id) => [id, { vol: DEFAULT_MIX[id], pan: 0, mute: false, solo: false }]));
+    this.mixer = Object.fromEntries(AGENT_IDS.map((id) => [id, { vol: DEFAULT_MIX[id], pan: 0, mute: false, solo: false, dly: 0.5, rev: 0.5 }]));
     for (const id of AGENT_IDS) this.agents[id].timbre = { ...TIMBRE[id] };
     this.bar = 0; this.bpm = Math.round((this.P.bpm[0] + this.P.bpm[1]) / 2); this.targetBpm = this.bpm; this.swing = this.P.swing;
     this.key = { root: this.rng.pick([9, 4, 2, 7, 0, 5, 11]), mode: this.rng.weighted(this.P.modes) };
@@ -628,7 +628,7 @@ export class Brain {
   }
   mixParams() {
     const solo = AGENT_IDS.some((x) => this.mixer[x].solo);
-    return AGENT_IDS.flatMap((id) => { const m = this.mixer[id]; const audible = !m.mute && (!solo || m.solo); return [{ key: `${id}.vol`, value: audible ? m.vol : 0 }, { key: `${id}.pan`, value: m.pan }]; });
+    return AGENT_IDS.flatMap((id) => { const m = this.mixer[id]; const audible = !m.mute && (!solo || m.solo); return [{ key: `${id}.vol`, value: audible ? m.vol : 0 }, { key: `${id}.pan`, value: m.pan }, { key: `${id}.dsend`, value: m.dly ?? 0.5 }, { key: `${id}.rsend`, value: m.rev ?? 0.5 }]; });
   }
   allParams() {
     const out = [];

@@ -123,6 +123,8 @@ function Mixer({ m, st }) {
               <div className="vu"><b ref={(el) => { vus.current[i] = el; }} /></div>
             </div>
             <input type="range" min="-1" max="1" step="0.05" value={mx.pan} style={{ width: '100%' }} aria-label={`${a.name} pan`} onChange={(e) => m.act({ type: 'mix', agent: a.id, prop: 'pan', value: Number(e.target.value) })} onDoubleClick={() => m.act({ type: 'mix', agent: a.id, prop: 'pan', value: 0 })} />
+            <Knob small size={30} label="DLY" value={mx.dly ?? 0.5} c="#b86bff" onChange={(v) => m.act({ type: 'mix', agent: a.id, prop: 'dly', value: v })} />
+            <Knob small size={30} label="REV" value={mx.rev ?? 0.5} c="#5ad1ff" onChange={(v) => m.act({ type: 'mix', agent: a.id, prop: 'rev', value: v })} />
             <div className="btn-row" style={{ justifyContent: 'center', gap: 2 }}>
               <Btn size="xs" c="#ff2a4f" on={mx.mute} onClick={() => m.act({ type: 'mix', agent: a.id, prop: 'mute', value: !mx.mute })}>M</Btn>
               <Btn size="xs" c="#fff04a" on={mx.solo} onClick={() => m.act({ type: 'mix', agent: a.id, prop: 'solo', value: !mx.solo })}>S</Btn>

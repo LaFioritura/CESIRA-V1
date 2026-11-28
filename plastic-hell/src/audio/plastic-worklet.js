@@ -433,11 +433,11 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.stut = { on: false, len: 0, buf: new Float32Array(SR * 2 * 2), w: 0, r: 0, cap: false, fade: 0 };
     this.chaosRW = 0; this.chaosMod = 0; this.pinkB = [0, 0, 0];
     this.rec = false; this.recBuf = null; this.recW = 0; this.recChunk = 16384;
-    this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.maxLate = 0; this.played = 0; this.dropped = 0; this.dropLate = Math.round(SR * 0.05); this.voiceCount = 0;
+    this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.maxLate = 0; this.played = 0; this.dropped = 0; this.lateLog = []; this.dropLate = Math.round(SR * 0.05); this.voiceCount = 0;
     this.bpm = 120; this.alive = true; this.nanResets = 0;
     this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), chaosMod: 0 };
-    this.vol = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
-    this.tkeys = AG.map((a) => TKEYS.map((k) => [k, `${a}.${k}`])); this.ckeys = AG.map((a) => ({ acut: `${a}.acut`, vol: `${a}.vol`, pan: `${a}.pan`, drive: `${a}.drive` }));
+    this.vol = new Float32Array(NCH); this.ds = new Float32Array(NCH); this.rs = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
+    this.tkeys = AG.map((a) => TKEYS.map((k) => [k, `${a}.${k}`])); this.ckeys = AG.map((a) => ({ acut: `${a}.acut`, vol: `${a}.vol`, pan: `${a}.pan`, drive: `${a}.drive`, ds: `${a}.dsend`, rs: `${a}.rsend` }));
     this.defaults();
     this.schedPort = null;
     this.port.onmessage = (e) => this.onMsg(e.data, true);
@@ -464,7 +464,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     };
     const VOL = [0.8, 0.75, 0.62, 0.66, 0.62, 0.66, 0.52, 0.45, 0.48, 0.55, 0.52];
     for (const [k, v] of Object.entries(D)) this.params.jump(k, v);
-    AG.forEach((a, i) => { for (const [k, v] of Object.entries(T[a])) this.params.jump(`${a}.${k}`, v); this.params.jump(`${a}.vol`, VOL[i]); this.params.jump(`${a}.pan`, 0); this.params.jump(`${a}.acut`, 0); });
+    AG.forEach((a, i) => { for (const [k, v] of Object.entries(T[a])) this.params.jump(`${a}.${k}`, v); this.params.jump(`${a}.vol`, VOL[i]); this.params.jump(`${a}.pan`, 0); this.params.jump(`${a}.acut`, 0); this.params.jump(`${a}.dsend`, 0.5); this.params.jump(`${a}.rsend`, 0.5); });
   }
 
   onMsg(m, fromMain) {
@@ -532,7 +532,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     }
     // events
     let k = 0;
-    while (k < this.events.length && this.events[k].f < end) { const e = this.events[k]; const d = e.f - frame; this.played++; if (d < 0) { this.late++; if (-d > this.maxLate) this.maxLate = -d; } if (d > -this.dropLate || e.c === 9 || e.c === 8) this.noteOn(e, Math.max(0, d)); else this.dropped++; k++; }
+    while (k < this.events.length && this.events[k].f < end) { const e = this.events[k]; const d = e.f - frame; this.played++; if (d < 0) { this.late++; if (-d > this.maxLate) this.maxLate = -d; if (this.lateLog.length < 40) this.lateLog.push([e.c, e.n, Math.round(-d / SR * 1000), frame]); } if (d > -this.dropLate || e.c === 9 || e.c === 8) this.noteOn(e, Math.max(0, d)); else this.dropped++; k++; }
     if (k) this.events.splice(0, k);
     // parameter snapshot for voices
     for (let c = 0; c < NCH; c++) {
@@ -561,6 +561,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       pl[c] = Math.cos((pan + 1) * Math.PI / 4); pr[c] = Math.sin((pan + 1) * Math.PI / 4);
       drv[c] = c === 0 || c === 1 || c === 2 ? 0 : P.get(ck.drive) * (0.5 + aggro + autoDrive * 0.6);
       sca[c] = SC_AMT[c] * (0.55 + pressure * 0.6);
+      this.ds[c] = DLY_SEND[c] * 2 * P.get(ck.ds, 0.5) + (P.get(ck.ds, 0.5) > 0.75 && DLY_SEND[c] === 0 ? (P.get(ck.ds) - 0.75) : 0); this.rs[c] = REV_SEND[c] * 2 * P.get(ck.rs, 0.5) + (P.get(ck.rs, 0.5) > 0.75 && REV_SEND[c] < 0.05 ? (P.get(ck.rs) - 0.75) : 0);
     }
     const dlySend = 1 + P.get('auto.delay') * 2.5, revSend = 1 + P.get('auto.reverb') * 2.5;
     const fb = clamp(0.2 + P.get('m.feedback') * 0.68, 0, 0.9); const dTime = (60 / this.bpm) * 0.75;
@@ -587,7 +588,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
         if (drv[c] > 0.01) { const g = 1 + drv[c] * 6; const nn = 1 / tanh(g * 0.6); l = tanh(l * g) * nn * 0.6; r = tanh(r * g) * nn * 0.6; }
         const duck = 1 - sca[c] * sc; const gl = vol[c] * duck;
         l *= gl * pl[c] * 1.414; r *= gl * pr[c] * 1.414;
-        L += l; R += r; dS += l * DLY_SEND[c]; dSR += r * DLY_SEND[c]; rS += (l + r) * REV_SEND[c];
+        L += l; R += r; const dd = this.ds[c]; dS += l * dd; dSR += r * dd; rS += (l + r) * this.rs[c];
       }
       this.delay.run(dS * dlySend, dSR * dlySend, dTime, fb, tmp); L += tmp[0] * 0.7; R += tmp[1] * 0.7;
       this.rev.run(rS * 0.5 * revSend, revG, damp, tmp); L += tmp[0]; R += tmp[1];
@@ -631,7 +632,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.blocks++;
     if ((this.blocks & 7) === 0) this.post({ type: 'tick', frame: end, wall: Date.now() });
     if ((this.blocks & 15) === 0) {
-      this.port.postMessage({ type: 'meter', frame: end, rms: Math.sqrt(this.meterAcc / Math.max(1, this.meterN)), peak: this.meterPeak, gr: this.limEnv > ceil ? ceil / this.limEnv : 1, comp: this.compEnv > thr ? Math.pow(this.compEnv / thr, 1 / ratio - 1) : 1, ch: Array.from(this.chLevel), voices: vc, late: this.late, played: this.played, dropped: this.dropped, maxLateMs: +(this.maxLate / SR * 1000).toFixed(1), pending: this.events.length, nan: this.nanResets });
+      this.port.postMessage({ type: 'meter', frame: end, rms: Math.sqrt(this.meterAcc / Math.max(1, this.meterN)), peak: this.meterPeak, gr: this.limEnv > ceil ? ceil / this.limEnv : 1, comp: this.compEnv > thr ? Math.pow(this.compEnv / thr, 1 / ratio - 1) : 1, ch: Array.from(this.chLevel), voices: vc, late: this.late, played: this.played, dropped: this.dropped, maxLateMs: +(this.maxLate / SR * 1000).toFixed(1), lateLog: this.lateLog.slice(-12), pending: this.events.length, nan: this.nanResets });
       this.meterAcc = 0; this.meterN = 0; this.meterPeak = 0;
     }
     return this.alive;

@@ -69,14 +69,14 @@ export class Director {
     const graph = GRAPH[prev] || GRAPH.GROOVE;
     const target = b.intel.targetEnergy(b.bar + (this.section ? this.section.len : 0));
     const signals = new Set(b.evaluator.lastSignals.map((s) => s.kind));
-    const recent = mem.lastSections(3).map((s) => s.type);
+    const recent = [...mem.lastSections(3).map((s) => s.type), ...[this.section, ...this.queue].filter(Boolean).map((s) => s.type)].slice(-3);
     const w = {}; const reasons = {};
     for (const [t, base] of Object.entries(graph)) {
       let x = base * (P.sectionBias[t] ?? 1);
       const [lo, hi] = SECTIONS[t].energy; const mid = (lo + hi) / 2;
       x *= 0.35 + Math.exp(-((mid - target) ** 2) / 0.06);
       if (recent.includes(t) && t !== 'DROP') x *= 0.55;
-      if (t === 'BREAKDOWN') { const since = mem.barsSince('BREAKDOWN', b.bar); x *= since < 64 ? 0.08 : since < 128 ? 0.5 + T_.breakdownLove * 0.5 : 1 + T_.breakdownLove * 0.6 + P.breakdownLove * 0.4; if (signals.has('plateau')) { x *= 3; reasons[t] = 'energy plateau detected'; } }
+      if (t === 'BREAKDOWN') { const planned = [this.section, ...this.queue].filter(Boolean).filter((x) => x.type === 'BREAKDOWN').map((x) => x.start); const at = this.queue.length ? this.queue[this.queue.length - 1].start + this.queue[this.queue.length - 1].len : b.bar; const since = planned.length ? at - Math.max(...planned) : mem.barsSince('BREAKDOWN', at); x *= since < 64 ? 0.08 : since < 128 ? 0.5 + T_.breakdownLove * 0.5 : 1 + T_.breakdownLove * 0.6 + P.breakdownLove * 0.4; if (signals.has('plateau')) { x *= 3; reasons[t] = 'energy plateau detected'; } }
       if ((t === 'BUILD' || t === 'TENSION') && signals.has('lowLong')) { x *= 2.5; reasons[t] = 'energy has been low for too long'; }
       if (signals.has('stale') && ['TENSION', 'BREAKDOWN', 'BURST', 'DEVELOPMENT'].includes(t)) { x *= 1.8; reasons[t] = 'groove became predictable'; }
       if (t === 'BURST') x *= 0.3 + b.chaos() * 1.5 + T_.interruptions * 0.5;

@@ -18,6 +18,7 @@ export function planToEvents(plan, barStart, sr) {
   }
   autos.push({ f: Math.round(barStart), key: 'bpm', to: plan.bpm, dur: 0 });
   for (const a of plan.auto) autos.push({ f: Math.round(barStart + a.s * sf), key: a.key, to: a.to, dur: Math.round((a.dur || 0) * sf) });
+  events.sort((a, b) => a.f - b.f); autos.sort((a, b) => a.f - b.f); // the dispatcher relies on time order
   return { events, autos, barFrames: 16 * sf };
 }
 
