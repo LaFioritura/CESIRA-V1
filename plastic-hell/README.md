@@ -1,0 +1,66 @@
+# PLASTIC HELL — PH‑2001
+
+**Autonomous noise‑composition workstation.** Eleven electronic musicians and one conductor share a brain, a memory and a bad attitude. It plays French electro / filter house / industrial / acid on its own, for hours, and stays open to interference the whole time.
+
+Everything runs in the browser tab: Web Audio + a hand-written AudioWorklet synth engine, plus a composition brain in a Web Worker. There is no cloud, no API, no ML model and no downloaded samples.
+
+```bash
+npm install
+npm run dev          # open http://localhost:5173/plastic-hell/
+npm run build        # dist/plastic-hell/index.html (CESIRA V1 stays at dist/index.html)
+npm run test:brain   # acceptance tests A–H for the musical brain (Node)
+npm run test:e2e     # boots the instrument in Chromium, checks real audio, grids, recording, DAW, restore
+npm run test:render  # renders 15 minutes of brain + audio offline to WAV and analyses it
+```
+
+The existing CESIRA V1 app is untouched. PLASTIC HELL is a second Vite entry point (`plastic-hell/index.html`).
+
+## Architecture
+
+```
+ UI (React, main thread)  ──actions──▶  ENGINE B+C: brain.worker.js  ──frame-stamped events──▶  ENGINE A: plastic-worklet.js
+   grids · DAW · knobs   ◀──state 8Hz──   L1 GlobalIntelligence        ◀──audio-clock ticks────    synthesis · FX · limiter
+   rAF playheads only                     L2 Director                                              recording · meters
+                                          L3 Agents ↔ shared bus
+                                          L4 MusicalMemory (5 layers)
+                                          L5 Performance (planToEvents)
+```
+
+* **Clocks.** The audio clock (AudioWorklet `currentFrame`) is the only clock. The worklet reports frames, with a wall-clock stamp so the worker can tell when a tick message arrived late. The worker generates each bar about 500 ms ahead and sends notes about 200 ms ahead, with absolute frame timestamps, and the voices start at the exact sample. The UI derives its playheads from `AudioContext.currentTime`. No UI timer ever schedules sound.
+* **Immediate interventions.** When you edit a pattern, the worker re-renders the current bar: it cancels the affected notes that haven't played yet and sends the new ones, so a change is heard within a fraction of a beat. The sound knobs go to the worklet directly, with parameter smoothing to avoid zipper noise.
+* **Recovery.** If the audio clock jumps (the tab was suspended or throttled), the worker resynchronises without losing musical state. The AudioContext resumes on visibility or on a click. The session autosaves every 30 s and on unload.
+
+### The musical brain (`src/brain/`)
+
+| Level | File | What it decides |
+|---|---|---|
+| L1 Global intelligence | `intelligence.js` | Acts of about 100–200 bars, each with an energy arc (rise / wave / arch / plateau / saw / descent). Also key modulation, tempo drift, harmonic tension and act themes. |
+| L2 Composition director | `director.js` | A weighted Markov section graph (INTRO, GROOVE, DEVELOPMENT, BUILD, TENSION, DROP, BREAKDOWN, RELEASE, VALLEY, BURST) conditioned on energy target, repetition, plateau detection and personality. It always prepares a drop. It also handles orchestration with spectral arbitration, fills, gaps before releases, risers, impacts, filter / level / reverb narratives, and announcing actions before running them. |
+| L3 Agents | `agents.js` | KICK, SNARE, HATS, BASS, ACID, RIFF, STABS, NOISE, ATMOS, FX, LEAD, plus the ARRANGER. Each agent has a pattern taken from memory, a *relation* (for example bass AVOID / FOLLOW / SYNCOPATE / CONTRADICT the kick, or riff RESPOND / GAPS / COUNTER / DISPLACE the drums), and its own history. Agents render in dependency order and publish onsets, accents and intentions on a shared bus that the agents after them read. |
+| L4 Memory | `memory.js` | 1 motifs with lineage and fitness · 2 composition (sections, scores) · 3 sonic configs · 4 identity tendencies plus learned vocabulary, saved across sessions · 5 history ring. All layers have size limits and are pruned. |
+| L5 Performance | `performance.js` | Converts steps to frames, adds swing and micro-timing, and sends automation ramps. |
+
+The **evaluator** (`evaluator.js`) scores rhythm, harmony, motif continuity, variation, dynamics, spectrum, density, repetition, contrast, energy trajectory and identity. It emits signals: *stale*, *agentStale*, *crowded*, *clash*, *plateau*, *lowLong*, *dense* and *sparse*. The brain reacts to each signal, and every reaction is written in the conductor log. Repetition is measured on *patterns*, not on notes, so probabilistic hats cannot disguise a loop. A loop counts as a good repetition (hypnotic) when the foreground motif has high fitness and the REPETITION macro allows it.
+
+**Mutation** (`mutation.js`) has seven types: rhythmic, harmonic, structural, timbral, density, relational and chaos. Each can target a note, a pattern, an agent, the harmony or the arrangement. Mutations are context-aware: strong beats snap to chord tones, a light mutation keeps four-on-the-floor, and everything stays in the scale. Every mutation can be undone.
+
+**Personalities** (`personalities.js`) are FRENCH DESTROYER, INDUSTRIAL DISCO, ACID PSYCHOSIS, BROKEN POP MACHINE and TOTAL NOISE. They can be blended. Each one changes tempo, modes, progression vocabulary, rhythm styles, section biases, section lengths, foreground focus, abruptness and the default sound.
+
+### The audio engine (`src/audio/plastic-worklet.js`)
+
+All of it is written from scratch in one self-contained AudioWorklet:
+
+* Oscillators are polyBLEP saws.
+* Filters are a trapezoidal SVF and a 4-pole ladder with tanh feedback.
+* Voices: a distorted pitch-swept kick; two-tone snare, 4-burst clap and ring-mod metal percussion; 808-style 6-square hats; a mono legato bass with ladder filter and drive; a 303-style acid voice with accent and slide; a 3-saw stereo riff; plucked chord stabs; five noise types; a pad; FX (riser, downlifter, impact, reverse, zap); and a 2-op FM lead.
+* Every channel has drive and kick sidechain ducking (the French pump).
+* Effects: a tempo-synced ping-pong delay with saturated feedback (capped below runaway), and an 8-line Hadamard FDN reverb with damping.
+* Master chain: DJ LP/HP filter, distortion, asymmetric saturation, bit and sample-rate crusher, DC blocker, glue compressor, M/S width, a beat-repeat stutter buffer, a lookahead limiter with soft clip, and a NaN/runaway guard.
+
+## Using it
+
+* **SPACE** play/stop · **S** SNAPSHOT (saves the musical state without stopping) · **M** mutate · **F** fill · **T** tap a rhythm, then **ENTER** injects it into the selected agent · **1–6** switch grids · **Ctrl+Z** undo.
+* **Modes:** AUTO (the brain controls everything), COLLAB (it protects what you touch for twice as long), MANUAL (the brain stops deciding), CHAOS (it looks for unexpected combinations, still in key).
+* **Interventions** can be TEMPORARY (protected until the end of the section), PERSISTENT (become a protected motif and may be reinterpreted by another agent) or LEARNED (go into the identity vocabulary and shift its tendencies, saved across sessions).
+* **DAW:** ARM CAPTURE writes what the brain actually plays into per-agent clip tracks. You can move, duplicate, split or delete clips, and mute, solo or change gain per track. You can also record gesture automation. PLAY ARRANGEMENT performs your edit through the same engine. RENDER WAV and per-track stems are rendered offline, and MIDI export is available.
+* **Recording deck:** REC WAV records live and sample-exact from the audio thread without interrupting anything. RENDER FUTURE clones the brain and renders its next 2 or 5 minutes offline. You can save and load the project as JSON, and export the identity or the patterns.

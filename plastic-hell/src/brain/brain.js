@@ -126,7 +126,11 @@ export class Brain {
     if (this.mode === 'manual' && prev && !d.forced) { prev.len += prev.phrase; return false; }
     if (this.pendingSnapshot) { this.applySnapshot(this.pendingSnapshot); this.pendingSnapshot = null; }
     // new act?
-    if (this.intel.actOver(this.bar) && prev && prev.type !== 'BUILD') { this.say('act', this.intel.startAct(rng, this.bar)); d.replan(rng); }
+    if (this.intel.actOver(this.bar) && prev && prev.type !== 'BUILD') {
+      this.say('act', this.intel.startAct(rng, this.bar)); d.replan(rng);
+      // a new act is the moment to dig into the past: an old idea will come back, transformed, through another agent
+      if (this.bar > 150 && rng.chance(0.8)) { const at = this.bar + rng.pick([8, 16, 24]); d.schedule(at, { action: 'recall' }, 'an old idea returns'); this.say('plan', `Digging into memory: an old motif will return around bar ${at}`); }
+    }
     if (d.forced && d.queue.length) { d.queue = []; }
     d.ensureQueue(rng);
     const sec = d.queue.shift(); sec.start = this.bar;
@@ -298,7 +302,7 @@ export class Brain {
     if (!rng.chance(0.3 + evo * 0.55)) { if (this.isHypnotic() && rng.chance(0.3)) this.say('hold', `Hypnotic repetition: holding ${sec.orch.fg.map((id) => this.agents[id].motifId).join('/')} — letting the filter move instead`); return; }
     const w = {
       addLayer: t === 'BREAKDOWN' ? 0.2 : 0.8, removeLayer: t === 'VALLEY' || t === 'BREAKDOWN' ? 0.9 : 0.45, rotateFocus: 0.6,
-      newMotif: t === 'DEVELOPMENT' ? 1.4 : 0.5, recall: (t === 'DEVELOPMENT' || t === 'GROOVE' || t === 'VALLEY' ? 1 : 0.35) * (this.bar > 128 ? 1 : 0.1),
+      newMotif: t === 'DEVELOPMENT' ? 1.4 : 0.5, recall: (t === 'DEVELOPMENT' || t === 'GROOVE' || t === 'VALLEY' ? 1.5 : 0.4) * (this.bar > 128 ? 1 : 0.1),
       develop: t === 'DROP' || t === 'RELEASE' ? 1 : 0.8, relation: 0.35 + this.chaos() * 0.5, drums: 0.6, hold: this.isHypnotic() ? 0.9 : 0.1,
     };
     const action = rng.weighted(w);
@@ -642,14 +646,14 @@ export class Brain {
       macros: this.macros, sound: this.sound, mixer: this.mixer, mode: this.mode, policy: this.policy, mix: this.mix,
       agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
       memory: this.memory.serialize(), intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
-      snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, gestures: this.gestures, forcedChord: this.forcedChord,
+      snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, structFp: this.structFp, cooldown: this.cooldown, forceFill: this.forceFill, freezeAll: this.freezeAll, gestures: this.gestures, forcedChord: this.forcedChord,
       undo: this.undoStack.slice(-20),
     };
   }
   static restore(o) {
     const b = new Brain({ seed: o.seed, mix: o.mix, mode: o.mode, policy: o.policy });
     b.rng.state = o.rng; b.renderRng.state = o.renderRng;
-    Object.assign(b, { bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
+    Object.assign(b, { bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, structFp: o.structFp || '', cooldown: o.cooldown || {}, forceFill: !!o.forceFill, freezeAll: !!o.freezeAll, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
     for (const id of AGENT_IDS) b.agents[id].restore(o.agents[id]);
     b.memory = MusicalMemory.restore(o.memory); b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
     b.recent = b.memory.history.slice(-40);

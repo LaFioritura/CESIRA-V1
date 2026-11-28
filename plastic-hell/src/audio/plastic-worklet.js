@@ -433,7 +433,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.stut = { on: false, len: 0, buf: new Float32Array(SR * 2 * 2), w: 0, r: 0, cap: false, fade: 0 };
     this.chaosRW = 0; this.chaosMod = 0; this.pinkB = [0, 0, 0];
     this.rec = false; this.recBuf = null; this.recW = 0; this.recChunk = 16384;
-    this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.maxLate = 0; this.lateDbg = 0; this.voiceCount = 0;
+    this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.maxLate = 0; this.played = 0; this.dropped = 0; this.dropLate = Math.round(SR * 0.05); this.voiceCount = 0;
     this.bpm = 120; this.alive = true; this.nanResets = 0;
     this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), chaosMod: 0 };
     this.vol = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
@@ -454,7 +454,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
   defaults() {
     const D = {
       'm.distortion': 0.5, 'm.saturation': 0.5, 'm.crush': 0.1, 'm.filter': 0.5, 'm.resonance': 0.35, 'm.feedback': 0.3, 'm.width': 0.55, 'm.chaos': 0.15, 'm.pressure': 0.65, 'm.noise': 0.15,
-      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 0.62, 'auto.level': 0,
+      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 0.85, 'auto.level': 0,
     };
     const T = {
       kick: { tune: 0.45, decay: 0.5, drive: 0.55, click: 0.5 }, snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 }, hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
@@ -532,7 +532,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     }
     // events
     let k = 0;
-    while (k < this.events.length && this.events[k].f < end) { const e = this.events[k]; const d = e.f - frame; if (d < 0) { this.late++; if (-d > this.maxLate) this.maxLate = -d; if (-d > 2400 && this.lateDbg++ < 5) this.port.postMessage({ type: 'lateDbg', e, frame }); } this.noteOn(e, Math.max(0, d)); k++; }
+    while (k < this.events.length && this.events[k].f < end) { const e = this.events[k]; const d = e.f - frame; this.played++; if (d < 0) { this.late++; if (-d > this.maxLate) this.maxLate = -d; } if (d > -this.dropLate || e.c === 9 || e.c === 8) this.noteOn(e, Math.max(0, d)); else this.dropped++; k++; }
     if (k) this.events.splice(0, k);
     // parameter snapshot for voices
     for (let c = 0; c < NCH; c++) {
@@ -575,7 +575,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const thr = Math.pow(10, (-8 - pressure * 9) / 20); const ratio = 1.4 + pressure * 3; const makeup = Math.pow(10, (pressure * 4.5) / 20);
     const cAtk = 1 - Math.exp(-1 / (0.004 * SR)), cRel = 1 - Math.exp(-1 / (0.12 * SR));
     const width = P.get('m.width') * 2; const noiseLvl = P.get('m.noise') * 0.0015 + P.get('auto.noise') * 0.006;
-    const master = P.get('m.master', 0.62) * Math.pow(10, P.get('auto.level') / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
+    const master = P.get('m.master', 0.85) * Math.pow(10, P.get('auto.level') / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
     const st = this.stut; const tmp = this.tmp;
     let acc = 0, peak = 0;
     for (let c = 0; c < NCH; c++) { let m = 0; const L = this.bufL[c]; for (let i = 0; i < N; i += 8) { const v = Math.abs(L[i]); if (v > m) m = v; } this.chLevel[c] = Math.max(m * vol[c], this.chLevel[c] * 0.9); }
@@ -631,7 +631,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.blocks++;
     if ((this.blocks & 7) === 0) this.post({ type: 'tick', frame: end, wall: Date.now() });
     if ((this.blocks & 15) === 0) {
-      this.port.postMessage({ type: 'meter', frame: end, rms: Math.sqrt(this.meterAcc / Math.max(1, this.meterN)), peak: this.meterPeak, gr: this.limEnv > ceil ? ceil / this.limEnv : 1, comp: this.compEnv > thr ? Math.pow(this.compEnv / thr, 1 / ratio - 1) : 1, ch: Array.from(this.chLevel), voices: vc, late: this.late, maxLateMs: +(this.maxLate / SR * 1000).toFixed(1), pending: this.events.length, nan: this.nanResets });
+      this.port.postMessage({ type: 'meter', frame: end, rms: Math.sqrt(this.meterAcc / Math.max(1, this.meterN)), peak: this.meterPeak, gr: this.limEnv > ceil ? ceil / this.limEnv : 1, comp: this.compEnv > thr ? Math.pow(this.compEnv / thr, 1 / ratio - 1) : 1, ch: Array.from(this.chLevel), voices: vc, late: this.late, played: this.played, dropped: this.dropped, maxLateMs: +(this.maxLate / SR * 1000).toFixed(1), pending: this.events.length, nan: this.nanResets });
       this.meterAcc = 0; this.meterN = 0; this.meterPeak = 0;
     }
     return this.alive;

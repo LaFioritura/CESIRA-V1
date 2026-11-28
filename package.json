@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:brain": "node plastic-hell/tests/brain.test.mjs",
+    "test:e2e": "node plastic-hell/tests/e2e.mjs",
+    "test:render": "node plastic-hell/tests/render-offline.mjs 900 23 destroyer .",
+    "test": "npm run test:brain && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource/bungee": "^5.3.0",

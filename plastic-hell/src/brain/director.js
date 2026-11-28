@@ -86,7 +86,8 @@ export class Director {
     let why = reasons[type] || `energy target ${target.toFixed(2)}`;
     // surprise itself: occasionally take the road less travelled
     if (rng.chance(0.04 + b.chaos() * 0.12)) {
-      const alt = rng.pick(Object.keys(graph).filter((t) => t !== type));
+      const others = Object.entries(w).filter(([t]) => t !== type).map(([t, x]) => [t, Math.sqrt(x)]);
+      const alt = others.length ? rng.weighted(others) : null;
       if (alt) { why = `surprising myself (${type} expected)`; type = alt; }
     }
     return { type, why };

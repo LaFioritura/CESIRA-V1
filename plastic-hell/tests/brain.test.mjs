@@ -1,0 +1,159 @@
+// Acceptance tests for the musical brain (pure JS, runs in Node): node plastic-hell/tests/brain.test.mjs
+import { Brain } from '../src/brain/brain.js';
+import { fingerprint, similarity, onsets } from '../src/brain/patterns.js';
+import { MODES } from '../src/brain/theory.js';
+
+let failed = 0; const results = [];
+const check = (name, cond, info = '') => { results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}${info ? `  — ${info}` : ''}`); if (!cond) failed++; };
+const run = (b, n) => { const plans = []; for (let i = 0; i < n; i++) plans.push(b.nextBar()); return plans; };
+const barsFor = (min, bpm = 122) => Math.round((min * bpm) / 4);
+
+// ---------------------------------------------------------------- TEST A — MUSICAL MEMORY
+{
+  const b = new Brain({ seed: 101 });
+  run(b, barsFor(20));
+  const hist = b.memory.history.map((e) => e.msg);
+  const recalls = hist.filter((m) => /Recalling/.test(m));
+  const lineage = [...b.memory.motifs.values()].filter((m) => m.parent && b.memory.motifs.get(m.parent));
+  const themeReturns = hist.filter((m) => /theme .* returns|Release: theme/.test(m));
+  check('A memory: old motifs are recalled across minutes', recalls.length >= 1, `${recalls.length} recalls, e.g. "${recalls[0] || ''}"`);
+  check('A memory: motifs are transformed (lineage parent→child)', lineage.length >= 10, `${lineage.length} motifs with living parents`);
+  check('A memory: act themes return in drops/releases', themeReturns.length >= 2, `${themeReturns.length} theme returns`);
+}
+
+// ---------------------------------------------------------------- TEST B — AGENT INTERDEPENDENCE
+{
+  const b = new Brain({ seed: 202 });
+  let tries = 0; do { b.nextBar(); tries++; } while (!(b.agents.bass.playing && b.agents.kick.playing && b.director.section.type !== 'BREAKDOWN') && tries < 400);
+  b.agents.bass.relation = 'avoid';
+  b.agents.bass.locked = true; // keep the bass pattern itself fixed: any change must come from listening
+  b.nextBar();
+  const before = b.lastBarNotes.bass.map((n) => n.s);
+  const newKick = [0, 2, 6, 10, 14, 15];
+  b.act({ type: 'pattern', agent: 'kick', pattern: { len: 16, lanes: { kick: Array.from({ length: 16 }, (_, i) => (newKick.includes(i) ? { v: 1, p: 1, r: 1 } : null)) } } });
+  const r = b.rerender('kick');
+  const after = r.notes.filter((n) => n.ag === 3).map((n) => n.s);
+  const kickNow = r.notes.filter((n) => n.ag === 0).map((n) => n.s);
+  const collisions = after.filter((s) => kickNow.includes(s)).length;
+  check('B interdependence: bass re-aligns when the kick changes', JSON.stringify(before) !== JSON.stringify(after), `bass ${before.join(',')} → ${after.join(',')}`);
+  check('B interdependence: AVOID bass dodges the new kick transients', collisions <= 1, `${collisions} collisions with kick ${kickNow.join(',')}`);
+  b.agents.bass.relation = 'follow'; const r2 = b.rerender('kick'); const follow = r2.notes.filter((n) => n.ag === 3).map((n) => n.s);
+  check('B interdependence: FOLLOW bass locks onto the kick', kickNow.filter((s) => follow.includes(s)).length >= kickNow.length - 1, `follow ${follow.join(',')}`);
+}
+
+// ---------------------------------------------------------------- TEST C — LONG-FORM DEVELOPMENT (30 min)
+{
+  const b = new Brain({ seed: 303 });
+  const n = barsFor(30); const plans = run(b, n);
+  const secs = plans.filter((p) => p.section.barInSection === 0);
+  const types = new Set(secs.map((p) => p.section.type));
+  const structural = new Set(); let maxStale = 0;
+  for (let i = 0; i < n; i++) { if (i % 16 === 0) structural.add(plans[i].notes.map((x) => `${x.ag}:${Math.round(x.s * 4)}:${x.n}`).join(',')); }
+  for (let i = 0; i < 5; i++) b.nextBar(), (maxStale = Math.max(maxStale, b.staleBars));
+  const keys = b.memory.keys.length; const acts = b.intel.acts;
+  check('C long-form: many sections over 30 minutes', secs.length >= 18, `${secs.length} sections, ${types.size} types: ${[...types].join(' ')}`);
+  check('C long-form: never an unchanged loop (16-bar snapshots all different)', structural.size >= Math.floor(n / 16) * 0.9, `${structural.size}/${Math.floor(n / 16)} unique`);
+  check('C long-form: multiple acts and harmonic journeys', acts >= 4 && keys >= 1, `${acts} acts, ${keys} key changes`);
+  const hist = b.memory.sections; const tooStatic = hist.filter((s) => s.len > 48).length;
+  check('C long-form: sections stay in proportion (no endless sections)', tooStatic === 0, `${tooStatic} sections > 48 bars`);
+}
+
+// ---------------------------------------------------------------- TEST D — HUMAN CONTAMINATION
+for (const policy of ['temporary', 'persistent', 'learned']) {
+  const b = new Brain({ seed: 404, policy });
+  run(b, 40);
+  const id = 'bass'; b.agents.bass.level = 2;
+  const cell = { d: 4, o: 1, c: 0, l: 1, v: 1, p: 1, a: false, s: false };
+  const tBefore = { ...b.memory.identity.tendencies };
+  b.act({ type: 'step', agent: id, lane: 'n', step: 1, cell }); b.act({ type: 'step', agent: id, lane: 'n', step: 5, cell }); b.act({ type: 'step', agent: id, lane: 'n', step: 9, cell });
+  const userFp = fingerprint(b.agents.bass.pattern); const motif = b.memory.getMotif(b.agents.bass.motifId);
+  const detected = b.memory.history.some((e) => /Human contaminated BASS/.test(e.msg));
+  const until = b.agents.bass.userTouch.until; const span = until - b.bar;
+  let kept = true; for (let i = 0; i < Math.min(span - 1, 24); i++) { b.nextBar(); if (fingerprint(b.agents.bass.pattern) !== userFp) kept = false; }
+  check(`D contamination [${policy}]: brain detects the bass intervention`, detected && motif.origin !== 'brain', `motif ${motif.id} origin ${motif.origin}`);
+  check(`D contamination [${policy}]: user material is protected during its window`, kept, `window ${span} bars`);
+  if (policy === 'temporary') check('D contamination [temporary]: protection ends with the section', until === b.director.section.start + b.director.section.len || until <= b.bar + 64, `until bar ${until}`);
+  if (policy !== 'temporary') check(`D contamination [${policy}]: becomes a protected motif of the composition`, motif.protected === true);
+  if (policy === 'learned') check('D contamination [learned]: enters the identity vocabulary & shifts tendencies', b.memory.identity.vocabulary.includes(motif.id) && JSON.stringify(tBefore) !== JSON.stringify(b.memory.identity.tendencies));
+}
+{ // harmonic + drums contamination
+  const b = new Brain({ seed: 405 }); run(b, 30);
+  b.act({ type: 'chord', deg: 5, bars: 4 });
+  const p = run(b, 3); const forced = p.every((x) => x.chord.toUpperCase().startsWith('VI'));
+  check('D contamination: forced harmony is obeyed by the brain', forced, p.map((x) => x.chord).join(' '));
+}
+
+// ---------------------------------------------------------------- TEST E — PERSONALITY
+{
+  const stats = {};
+  for (const id of ['destroyer', 'acid', 'noise', 'pop']) {
+    const b = new Brain({ seed: 505, mix: { [id]: 1 } }); const plans = run(b, barsFor(20));
+    const secs = plans.filter((p) => p.section.barInSection === 0);
+    const acidBars = plans.filter((p) => p.notes.some((n) => n.ag === 4)).length / plans.length;
+    const noiseNotes = plans.reduce((s, p) => s + p.notes.filter((n) => n.ag === 7).length, 0) / plans.length;
+    const leadBars = plans.filter((p) => p.notes.some((n) => n.ag === 10)).length / plans.length;
+    const burst = secs.filter((p) => p.section.type === 'BURST').length; const avgLen = plans.length / secs.length;
+    stats[id] = { bpm: plans.reduce((s, p) => s + p.bpm, 0) / plans.length, acidBars, noiseNotes, leadBars, burst, avgLen, modes: b.key.mode };
+  }
+  const f = (x) => x.toFixed(2);
+  check('E personality: ACID PSYCHOSIS foregrounds the acid engine', stats.acid.acidBars > stats.destroyer.acidBars + 0.1, `acid ${f(stats.acid.acidBars)} vs destroyer ${f(stats.destroyer.acidBars)}`);
+  check('E personality: TOTAL NOISE is noisier, faster and more abrupt', stats.noise.noiseNotes > stats.destroyer.noiseNotes && stats.noise.bpm > stats.destroyer.bpm && stats.noise.avgLen < stats.acid.avgLen, `noise/bar ${f(stats.noise.noiseNotes)} vs ${f(stats.destroyer.noiseNotes)}, bpm ${f(stats.noise.bpm)} vs ${f(stats.destroyer.bpm)}, section len ${f(stats.noise.avgLen)} vs acid ${f(stats.acid.avgLen)}`);
+  check('E personality: BROKEN POP leans on hooks (lead)', stats.pop.leadBars > stats.noise.leadBars, `lead ${f(stats.pop.leadBars)} vs noise ${f(stats.noise.leadBars)}`);
+}
+
+// ---------------------------------------------------------------- TEST F — MUTATION
+{
+  const b = new Brain({ seed: 606 }); run(b, 60);
+  const riff = b.agents.riff; riff.level = 2; if (!riff.pattern) riff.ensurePattern(b.rng, b.contextForBar(), b);
+  riff.locked = false; riff.frozen = false; riff.userTouch = null;
+  const base = JSON.parse(JSON.stringify(riff.pattern));
+  const sims = {};
+  for (const I of [0.15, 0.95]) {
+    let s = 0; const N = 12;
+    for (let k = 0; k < N; k++) { b.agents.riff.pattern = JSON.parse(JSON.stringify(base)); b.act({ type: 'mutate', target: 'riff', mtype: 'harmonic', intensity: I }); s += similarity(base, b.agents.riff.pattern); }
+    sims[I] = s / N;
+  }
+  check('F mutation: intensity scales the transformation', sims[0.15] > sims[0.95], `similarity low ${sims[0.15].toFixed(2)} vs high ${sims[0.95].toFixed(2)}`);
+  b.agents.riff.pattern = JSON.parse(JSON.stringify(base));
+  const fpBefore = fingerprint(b.agents.riff.pattern);
+  b.act({ type: 'mutate', target: 'riff', mtype: 'rhythmic', intensity: 0.9 });
+  const changed = fingerprint(b.agents.riff.pattern) !== fpBefore;
+  b.act({ type: 'undo' });
+  check('F mutation: reversible via UNDO', changed && fingerprint(b.agents.riff.pattern) === fpBefore);
+  const kick = b.agents.kick; kick.locked = false; kick.userTouch = null; kick.style = 'four';
+  kick.pattern = { len: 16, lanes: { kick: Array.from({ length: 16 }, (_, i) => (i % 4 === 0 ? { v: 1, p: 1, r: 1 } : null)) } };
+  b.act({ type: 'mutate', target: 'kick', mtype: 'density', intensity: 0.3 });
+  check('F mutation: context-aware — a light kick mutation keeps the four-on-the-floor', [0, 4, 8, 12].every((s) => kick.pattern.lanes.kick[s]));
+  const p = run(b, 8); const scale = MODES[b.key.mode].map((x) => (x + b.key.root) % 12);
+  const mel = p.flatMap((x) => x.notes.filter((n) => [3, 5, 6, 10].includes(n.ag)));
+  const inScale = mel.filter((n) => scale.includes(((n.n % 12) + 12) % 12)).length / Math.max(1, mel.length);
+  check('F mutation: mutated material stays harmonically coherent', inScale > 0.85, `${(inScale * 100).toFixed(0)}% of bass/riff/stab/lead notes in scale`);
+}
+
+// ---------------------------------------------------------------- TEST G — RECOVERY (save / close / reopen)
+{
+  const b = new Brain({ seed: 707 }); run(b, 300);
+  b.act({ type: 'snapshot', label: 'test moment' });
+  const json = JSON.parse(JSON.stringify(b.serialize()));
+  const a1 = run(b, 24).map((p) => JSON.stringify(p.notes) + p.section.type);
+  const r = Brain.restore(json);
+  const a2 = run(r, 24).map((p) => JSON.stringify(p.notes) + p.section.type);
+  const same = a1.filter((x, i) => x === a2[i]).length;
+  check('G recovery: restored session continues identically (deterministic)', same === a1.length, `${same}/${a1.length} bars identical`);
+  const fresh = Brain.restore(json);
+  check('G recovery: identity, motifs, snapshots, arrangement survive', fresh.memory.motifs.size === json.memory.motifs.length && fresh.memory.identity.name === b.memory.identity.name && r.snapshots.length === 1 && r.memory.sections.length > 5, `${r.memory.motifs.size} motifs, ${r.memory.sections.length} sections, snapshot "${r.snapshots[0].label}"`);
+}
+
+// ---------------------------------------------------------------- TEST H — CONTINUOUS PERFORMANCE (4 hours of decisions)
+{
+  const b = new Brain({ seed: 808 }); const n = barsFor(240); const t0 = Date.now();
+  let maxMs = 0;
+  for (let i = 0; i < n; i++) { const t = performance.now(); b.nextBar(); if (i % 500 === 0) b.act({ type: 'mutate', target: 'all', mtype: 'chaos', intensity: 0.5 }); maxMs = Math.max(maxMs, performance.now() - t); }
+  const ms = Date.now() - t0; const size = JSON.stringify(b.serialize()).length;
+  check('H continuous: 4 h of bars, bounded memory', b.memory.motifs.size <= 160 && b.memory.history.length <= 1500 && size < 2_000_000, `${n} bars in ${ms} ms, motifs ${b.memory.motifs.size}, history ${b.memory.history.length}, state ${(size / 1024).toFixed(0)} KB`);
+  check('H continuous: every bar decided far faster than real time', maxMs < 40, `worst bar ${maxMs.toFixed(1)} ms (a bar lasts ~1970 ms)`);
+}
+
+console.log(results.join('\n'));
+console.log(failed ? `\n${failed} FAILED` : '\nALL BRAIN ACCEPTANCE TESTS PASSED');
+process.exit(failed ? 1 : 0);

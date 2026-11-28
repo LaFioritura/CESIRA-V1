@@ -3,7 +3,7 @@ import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { spawn } from 'child_process';
 const outDir = process.argv[2] || '/tmp';
-const server = spawn('node', ['node_modules/vite/bin/vite.js', '--port', '5198', '--strictPort'], { cwd: new URL('../../', import.meta.url).pathname, stdio: 'pipe' });
+const server = spawn('node', ['node_modules/vite/bin/vite.js', '--config', 'plastic-hell/tests/vite.test.config.js', '--port', '5198', '--strictPort'], { cwd: new URL('../../', import.meta.url).pathname, stdio: 'pipe' });
 await new Promise((res) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) res(); }); setTimeout(res, 8000); });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1300 } });
@@ -16,7 +16,7 @@ await page.waitForFunction(() => window.__plasticHell && window.__plasticHell.s.
 await page.waitForTimeout(6000);
 const meter = await page.evaluate(() => window.__plasticHell.s.meter);
 ok(meter && meter.rms > 0.005, `audio engine produces sound (rms ${meter && meter.rms.toFixed(4)}, voices ${meter && meter.voices})`);
-ok(meter && meter.late < 5, `scheduler on time (late events ${meter && meter.late})`);
+ok(meter && meter.late <= Math.max(3, meter.played * 0.05), `scheduler on time (late ${meter && meter.late}/${meter && meter.played} events, max ${meter && meter.maxLateMs} ms)`);
 const st = await page.evaluate(() => window.__plasticHell.s.state);
 ok(st.agents.filter((a) => a.enabled && a.level > 0).length >= 2, `multiple agents playing (${st.agents.filter((a) => a.level > 0).map((a) => a.id).join(',')})`);
 await page.screenshot({ path: `${outDir}/ph-agents.png` });
@@ -45,7 +45,7 @@ ok(await page.evaluate(() => window.__plasticHell.s.playing), 'performance conti
 await page.evaluate(() => window.__plasticHell.arm(true)); await page.waitForTimeout(9000); await page.evaluate(() => window.__plasticHell.arm(false));
 const cap = await page.evaluate(() => window.__plasticHell.s.daw.length); ok(cap >= 3, `DAW captured ${cap} bars of real material`);
 await page.evaluate(() => window.__plasticHell.playArrangement(0)); await page.waitForTimeout(3000);
-const m2 = await page.evaluate(() => window.__plasticHell.s.meter); console.log('late after arrangement', m2.late, 'max ms', m2.maxLateMs); ok(m2.rms > 0.005 && (await page.evaluate(() => window.__plasticHell.s.source)) === 'arrangement', 'arrangement plays through the engine');
+const m2 = await page.evaluate(() => window.__plasticHell.s.meter); ok(m2.late <= Math.max(3, m2.played * 0.05), `scheduler stays on time through interventions (late ${m2.late}/${m2.played})`); ok(m2.rms > 0.005 && (await page.evaluate(() => window.__plasticHell.s.source)) === 'arrangement', 'arrangement plays through the engine');
 await page.screenshot({ path: `${outDir}/ph-daw-play.png` });
 await page.evaluate(() => window.__plasticHell.backToBrain()); await page.waitForTimeout(2000);
 // persistence

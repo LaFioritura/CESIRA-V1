@@ -65,8 +65,9 @@ export class Agent {
     const p = this.generate(rng, ctx, style);
     if (!p) return false;
     const m = brain.memory.addMotif({ kind: this.motifKind(), agent: this.id, pattern: p, bar: brain.bar });
-    this.styleMotifs[style] = m.id; this.style = style;
-    this.setPattern(p, m.id, brain, `new ${style} pattern ${m.id}`);
+    const st = style || p.style || 'free';
+    this.styleMotifs[st] = m.id; this.style = st;
+    this.setPattern(p, m.id, brain, `new ${st} pattern ${m.id}`);
     return true;
   }
 
@@ -105,7 +106,7 @@ export class Agent {
 
   serialize() {
     const o = {};
-    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre']) o[k] = this[k];
+    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy']) o[k] = this[k];
     return o;
   }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }

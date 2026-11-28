@@ -104,6 +104,6 @@ export class Evaluator {
     const success = clamp(avg.harmony * 0.15 + avg.variation * 0.15 + avg.repetition * 0.15 + avg.spectrum * 0.15 + avg.trajectory * 0.15 + avg.motif * 0.1 + avg.rhythm * 0.1 + avg.contrast * 0.05);
     return { dims: avg, success, energy: acc.energy / acc.n };
   }
-  serialize() { return { dims: this.dims, globalRepeat: this.globalRepeat, highEnergyBars: this.highEnergyBars, lowEnergyBars: this.lowEnergyBars, actualEnergy: this.actualEnergy }; }
-  restore(o) { if (o) Object.assign(this, o, { globalFps: [], sectionAcc: null }); }
+  serialize() { return { dims: this.dims, globalRepeat: this.globalRepeat, highEnergyBars: this.highEnergyBars, lowEnergyBars: this.lowEnergyBars, actualEnergy: this.actualEnergy, globalFps: this.globalFps, sectionAcc: this.sectionAcc, lastSignals: this.lastSignals }; }
+  restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
 }
