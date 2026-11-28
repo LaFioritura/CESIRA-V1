@@ -51,7 +51,7 @@ export class Machine {
   }
 
   onAudio(m) {
-    if (m.type === 'meter') this.s.meter = m; // read by animation loop, no React re-render
+    if (m.type === 'lateDbg') { (this.lateLog = this.lateLog || []).push(m); if (this.lateLog.length > 20) this.lateLog.shift(); } if (m.type === 'meter') this.s.meter = m; // read by animation loop, no React re-render
     else if (m.type === 'rec') { this.recChunks.push(m.data); this.recFrames += m.data.length / 2; this.s.recSeconds = this.recFrames / this.sr; }
     else if (m.type === 'recStopped') { const blob = wavFromInt16Chunks(this.recChunks, this.sr, 2); this.recChunks = []; const secs = this.recFrames / this.sr; this.recFrames = 0; this.set({ recording: false }); download(blob, `plastic-hell-live-${stamp()}.wav`); this.toast(`Live recording saved (${secs.toFixed(1)} s WAV)`); }
   }

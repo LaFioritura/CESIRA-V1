@@ -206,6 +206,14 @@ export class Director {
       out.push({ s: 0, key: 'auto.reverb', to: t === 'BREAKDOWN' ? 0.6 : t === 'INTRO' ? 0.4 : t === 'BUILD' ? 0.35 : 0.12, dur: t === 'DROP' ? 0 : 16 });
       out.push({ s: 0, key: 'auto.drive', to: { DROP: 0.35, BURST: 0.6, TENSION: 0.25, RELEASE: 0.3, BUILD: 0.15 }[t] ?? 0, dur: t === 'BUILD' ? len * 16 : 0 });
       out.push({ s: 0, key: 'auto.noise', to: { BUILD: 0.35, TENSION: 0.3, BURST: 0.5, BREAKDOWN: 0.15 }[t] ?? 0.04, dur: t === 'BUILD' ? len * 16 : 8 });
+      // dynamic narrative: quiet sections are really quieter, releases hit harder
+      const lvl = { BREAKDOWN: -5.5, INTRO: -3.5, VALLEY: -2.5, GROOVE: -1.2, DEVELOPMENT: -1, TENSION: -0.8, BUILD: -3, DROP: 0.6, RELEASE: 0.2, BURST: 0.8 }[t] ?? -1;
+      out.push({ s: 0, key: 'auto.level', to: lvl, dur: t === 'BUILD' ? 0 : t === 'INTRO' || t === 'BREAKDOWN' ? 16 : 0 });
+      if (t === 'BUILD') out.push({ s: 0, key: 'auto.level', to: -0.5, dur: len * 16 });
+      // timbral narrative: drops open the riff & stabs, breakdowns close them
+      const bright = { DROP: 0.22, RELEASE: 0.15, BURST: 0.3, BREAKDOWN: -0.15, INTRO: -0.1, VALLEY: -0.05 }[t] ?? 0;
+      for (const ag of ['riff', 'stab', 'lead']) out.push({ s: 0, key: `${ag}.acut`, to: bright, dur: t === 'BUILD' ? 0 : 8 });
+      if (t === 'BUILD') for (const ag of ['riff', 'stab']) out.push({ s: 0, key: `${ag}.acut`, to: -0.2, dur: 0 }, { s: 0, key: `${ag}.acut`, to: 0.25, dur: len * 16 });
       out.push({ s: 0, key: 'auto.delay', to: { BREAKDOWN: 0.45, VALLEY: 0.3, INTRO: 0.3, TENSION: 0.25 }[t] ?? 0.12, dur: 16 });
     }
     if (t === 'BREAKDOWN' && barInSection === len - 4 && !userFilter) out.push({ s: 0, key: 'auto.filter', to: 0, dur: 64 });

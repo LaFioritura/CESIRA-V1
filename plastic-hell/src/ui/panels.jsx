@@ -1,0 +1,236 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Btn, Knob, Led, Slider, Zone, HoldPad, AGENT_COLORS, SECTION_COLORS, useFrame } from './controls.jsx';
+import { PERSONALITIES } from '../brain/personalities.js';
+
+const pct = (v) => `${Math.round((v || 0) * 100)}`;
+
+// ------------------------------------------------------------------ THE CONDUCTOR (musical brain status)
+export function Conductor({ st }) {
+  const logRef = useRef(null);
+  useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [st.log.length, st.log[st.log.length - 1] && st.log[st.log.length - 1].n]);
+  const sec = st.section || {}; const bis = st.bar - (sec.start || 0) + 1;
+  const dims = ['rhythm', 'harmony', 'motif', 'variation', 'spectrum', 'density', 'repetition', 'contrast', 'trajectory', 'identity'];
+  return (
+    <Zone title="MUSICAL BRAIN" tag="the conductor" className="conductor" right={<span className="sticker" style={{ background: st.pcolor }}>{st.personality}</span>}>
+      <div className="lcd dark">
+        <div className="row"><span className="lbl">INTENT</span><span>{(st.strategy || '').toUpperCase()}</span></div>
+        <div className="mid" style={{ color: SECTION_COLORS[sec.type] }}>{sec.type} <span style={{ fontSize: 17 }}>{bis}/{sec.len} · ACT {st.act && st.act.roman}</span></div>
+        <div className="row"><span className="lbl">PURPOSE</span><span>{sec.purpose}</span></div>
+        <div className="row"><span className="lbl">LEAD</span><span>{(sec.fg || []).map((x) => x.toUpperCase()).join(' + ') || '—'}</span></div>
+      </div>
+      <div className="lcd">
+        <div className="row"><span className="lbl">ENERGY</span><span>{pct(st.energy)} → target {pct(st.targetEnergy)}</span></div>
+        <div className="meterbar"><b style={{ width: `${st.energy * 100}%` }} /><u style={{ left: `${st.targetEnergy * 100}%` }} /></div>
+        <div className="row" style={{ marginTop: 4 }}><span className="lbl">TENSION</span><span>{pct(st.tension)}</span><span className="lbl">HARMONY</span><span>{st.root} {st.chord}</span></div>
+        <div className="row"><span className="lbl">KEY</span><span>{st.key}</span><span>{st.progText}</span></div>
+        <div className="row"><span className="lbl">REPEAT</span><span>{st.staleBars}/{Math.round(st.tolerance)} bars {st.hypnotic ? '· HYPNOTIC ✓' : st.staleBars > st.tolerance * 0.7 ? '· getting predictable' : ''}</span></div>
+        <div className="row"><span className="lbl">NEXT</span><span>{st.queue.map((q) => `${q.type}${q.len}`).join(' → ')}</span></div>
+        {st.scheduled.slice(0, 2).map((s, i) => <div className="row" key={i}><span className="lbl">BAR {s.bar}</span><span>{s.msg}</span></div>)}
+        {st.signals.length > 0 && <div className="row"><span className="lbl">DETECT</span><span>{st.signals.map((s) => s.kind).join(', ')}</span></div>}
+      </div>
+      <div className="lcd">
+        <div className="dims">{dims.map((d) => <div className="dim" key={d}><span>{d.slice(0, 7).toUpperCase()}</span><i><b style={{ width: `${(st.dims[d] || 0) * 100}%` }} /></i></div>)}</div>
+      </div>
+      <div className="lcd blue">
+        <div className="row"><span className="lbl">DECISIONS</span><span>{st.motifCount} motifs · {st.history.length} sections</span></div>
+        <div className="log" ref={logRef}>
+          {st.log.slice(-40).map((e) => <div key={e.n}><span className="k">{e.bar >= 0 ? `${e.bar}` : ''} {e.kind}</span> {e.msg}</div>)}
+        </div>
+      </div>
+    </Zone>
+  );
+}
+
+// ------------------------------------------------------------------ MASTER ENERGY (brain macros + modes)
+const MACRO_C = { energy: '#ff2bd6', chaos: '#ff2a4f', density: '#00e5ff', aggression: '#ff7a1a', harmony: '#c6ff00', evolution: '#b86bff', repetition: '#5ad1ff', contamination: '#fff04a', noise: '#ff9cf0' };
+export function MasterPanel({ m, st }) {
+  return (
+    <Zone title="MASTER ENERGY" tag="brain macros">
+      <div className="knob-grid">
+        {Object.keys(MACRO_C).map((k) => <Knob key={k} label={k.toUpperCase()} value={st.macros[k]} c={MACRO_C[k]} onChange={(v) => m.act({ type: 'macro', key: k, value: v })} />)}
+      </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>MODE</div>
+      <div className="btn-row">
+        {[['autonomous', 'AUTO', '#c6ff00'], ['collaborative', 'COLLAB', '#00e5ff'], ['manual', 'MANUAL', '#ffffff'], ['chaos', 'CHAOS', '#ff2a4f']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.mode === id} onClick={() => m.act({ type: 'mode', value: id })}>{l}</Btn>)}
+      </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>INTERVENTIONS ARE</div>
+      <div className="btn-row">
+        {[['temporary', 'TEMP', '#ffb300'], ['persistent', 'PERSIST', '#ff2bd6'], ['learned', 'LEARNED', '#b86bff']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.policy === id} onClick={() => m.act({ type: 'policy', value: id })}>{l}</Btn>)}
+      </div>
+      <div className="help">{{ autonomous: 'The brain controls everything; your edits are absorbed and may be overwritten later.', collaborative: 'The brain composes but protects what you touch for twice as long.', manual: 'The brain stops deciding: sections hold, patterns loop as you write them.', chaos: 'The brain hunts for unexpected combinations — still in key, still on the grid.' }[st.mode]}</div>
+      <div className="lcd" style={{ marginTop: 8 }}>
+        <div className="row"><span className="lbl">BPM</span><span className="mid">{st.bpm.toFixed(1)}</span></div>
+        <div className="btn-row" style={{ marginTop: 2 }}>
+          <Btn size="xs" c="#fff" onClick={() => m.act({ type: 'tempo', value: st.targetBpm - 2 })}>−2</Btn>
+          <Btn size="xs" c="#fff" onClick={() => m.act({ type: 'tempo', value: st.targetBpm + 2 })}>+2</Btn>
+          <span style={{ fontSize: 15 }}>→ {st.targetBpm}</span>
+        </div>
+      </div>
+    </Zone>
+  );
+}
+
+export function PersonalityMixer({ m, st }) {
+  const [mix, setMix] = useState(st.mix);
+  useEffect(() => setMix(st.mix), [JSON.stringify(st.mix)]); // eslint-disable-line
+  const apply = (nm) => m.act({ type: 'personality', mix: nm });
+  return (
+    <Zone title="PERSONALITY" tag="blend identities">
+      {Object.entries(PERSONALITIES).map(([id, p]) => (
+        <Slider key={id} label={p.name} c={p.color} value={mix[id] || 0} onChange={(v) => setMix({ ...mix, [id]: v })} />
+      ))}
+      <div className="btn-row" style={{ marginTop: 6 }}>
+        <Btn size="sm" c="#ff2bd6" onClick={() => apply(mix)}>INJECT BLEND</Btn>
+        {Object.entries(PERSONALITIES).map(([id, p]) => <Btn key={id} size="xs" c={p.color} onClick={() => { const nm = { [id]: 1 }; setMix(nm); apply(nm); }}>{p.name.split(' ')[0]}</Btn>)}
+      </div>
+      <div className="help">A personality changes probabilities, harmony, arrangement strategy, rhythm and mutation — not just sounds. Identity "{st.identity.name}": {Object.entries(st.identity.tendencies).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} ${pct(v)}`).join(', ')}.</div>
+    </Zone>
+  );
+}
+
+// ------------------------------------------------------------------ SOUND LAB
+const SOUND_C = { distortion: '#ff2a4f', saturation: '#ff7a1a', crush: '#fff04a', filter: '#00e5ff', resonance: '#5ad1ff', feedback: '#b86bff', width: '#c6ff00', chaos: '#ff2bd6', pressure: '#ff9cf0', noise: '#ffffff' };
+export function SoundLab({ m, st, selected, setSelected }) {
+  const a = st.agents.find((x) => x.id === selected) || st.agents[0];
+  return (
+    <Zone title="SOUND LAB" tag="engine macros · per-agent timbre · mixer">
+      <div className="knob-grid">
+        {Object.keys(SOUND_C).map((k) => <Knob key={k} small size={46} label={k.toUpperCase()} value={st.sound[k]} c={SOUND_C[k]} def={k === 'filter' ? 0.5 : 0.3} fmt={k === 'filter' ? (v) => (v < 0.48 ? `LP${Math.round((0.5 - v) * 200)}` : v > 0.52 ? `HP${Math.round((v - 0.5) * 200)}` : 'OPEN') : undefined} onChange={(v) => m.sound(k, v)} />)}
+      </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>AGENT TIMBRE
+        <select className="plastic" value={a.id} onChange={(e) => setSelected(e.target.value)}>{st.agents.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+      </div>
+      <div className="knob-grid">
+        {Object.entries(a.timbre).map(([k, v]) => <Knob key={k} small size={46} label={k.toUpperCase()} value={v} c={AGENT_COLORS[a.id]} onChange={(nv) => m.timbre(a.id, k, nv)} />)}
+      </div>
+      <Mixer m={m} st={st} />
+    </Zone>
+  );
+}
+
+function Mixer({ m, st }) {
+  const vus = useRef([]);
+  useFrame(() => { const met = m.s.meter; if (!met) return; met.ch.forEach((v, i) => { const el = vus.current[i]; if (el) el.style.height = `${Math.min(100, Math.sqrt(v) * 110)}%`; }); }, [m]);
+  return (
+    <div className="mixer" style={{ marginTop: 10 }}>
+      {st.agents.map((a, i) => {
+        const mx = st.mixer[a.id];
+        return (
+          <div className="strip" key={a.id}>
+            <span className="nm" style={{ color: AGENT_COLORS[a.id] }}>{a.name}</span>
+            <div style={{ display: 'flex', gap: 3 }}>
+              <input className="vfader" type="range" min="0" max="1" step="0.01" value={mx.vol} aria-label={`${a.name} volume`} onChange={(e) => m.act({ type: 'mix', agent: a.id, prop: 'vol', value: Number(e.target.value) })} />
+              <div className="vu"><b ref={(el) => { vus.current[i] = el; }} /></div>
+            </div>
+            <input type="range" min="-1" max="1" step="0.05" value={mx.pan} style={{ width: '100%' }} aria-label={`${a.name} pan`} onChange={(e) => m.act({ type: 'mix', agent: a.id, prop: 'pan', value: Number(e.target.value) })} onDoubleClick={() => m.act({ type: 'mix', agent: a.id, prop: 'pan', value: 0 })} />
+            <div className="btn-row" style={{ justifyContent: 'center', gap: 2 }}>
+              <Btn size="xs" c="#ff2a4f" on={mx.mute} onClick={() => m.act({ type: 'mix', agent: a.id, prop: 'mute', value: !mx.mute })}>M</Btn>
+              <Btn size="xs" c="#fff04a" on={mx.solo} onClick={() => m.act({ type: 'mix', agent: a.id, prop: 'solo', value: !mx.solo })}>S</Btn>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ LIVE CONTAMINATION
+export function Contamination({ m, st, selected, pos }) {
+  const [taps, setTaps] = useState(null);
+  const sel = st.agents.find((a) => a.id === selected) || st.agents[0];
+  const tap = () => {
+    const p = m.position(); if (!p) return;
+    const s = Math.round(p.step) % 16;
+    setTaps((t) => { const cur = t && t.bar === p.bar ? t : t && p.bar === t.bar + 1 && t.steps.length ? t : { bar: p.bar, steps: [] }; return { ...cur, steps: [...new Set([...cur.steps, s])].sort((a, b) => a - b) }; });
+  };
+  const inject = () => { if (taps && taps.steps.length) m.act({ type: 'inject', agent: sel.id, steps: taps.steps }); setTaps(null); };
+  useEffect(() => {
+    const onKey = (e) => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.key === 't' || e.key === 'T') tap(); if (e.key === 'Enter') inject(); };
+    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
+  });
+  return (
+    <Zone title="LIVE CONTAMINATION" tag={`target: ${sel.name}`}>
+      <div className="pads">
+        <HoldPad label="STUTTER ⅟16" sub="hold" c="#ff2bd6" onDown={() => m.stutter(true, 1)} onUp={() => m.stutter(false)} />
+        <HoldPad label="STUTTER ⅛" sub="hold" c="#ff4f8b" onDown={() => m.stutter(true, 2)} onUp={() => m.stutter(false)} />
+        <HoldPad label="REPEAT ¼" sub="hold" c="#b86bff" onDown={() => m.stutter(true, 4)} onUp={() => m.stutter(false)} />
+        <HoldPad label="INTERRUPT" sub="cut + impact" c="#ff2a4f" onDown={() => m.act({ type: 'interrupt', step: (m.position() || { step: 8 }).step + 0.5 })} />
+        <HoldPad label="NOISE" sub="burst" c="#ff7a1a" onDown={() => m.noiseHit(60)} />
+        <HoldPad label="METAL" sub="industrial hit" c="#ffb300" onDown={() => m.noiseHit(62)} />
+        <HoldPad label="IMPACT" sub="boom" c="#fff04a" onDown={() => m.fxHit(72)} />
+        <HoldPad label={st.freeze ? 'UNFREEZE' : 'FREEZE'} sub="hold the moment" c="#5ad1ff" onDown={() => m.act({ type: 'freeze', value: !st.freeze })} />
+        <HoldPad label="REVERSE" sub={sel.name} c="#00e5ff" onDown={() => m.act({ type: 'reverse', agent: sel.id })} />
+        <HoldPad label="DESTROY" sub={sel.name} c="#ff2a4f" onDown={() => m.act({ type: 'destroy', agent: sel.id })} />
+        <HoldPad label="DENSITY +" c="#c6ff00" onDown={() => m.act({ type: 'density', delta: 0.15 })} />
+        <HoldPad label="DENSITY −" c="#6fd6c0" onDown={() => m.act({ type: 'density', delta: -0.15 })} />
+      </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>TAP NEW RHYTHM INTO {sel.name} <span className="tag">key T · ENTER injects</span></div>
+      <div className="btn-row">
+        <HoldPad label="TAP" c="#c6ff00" onDown={tap} />
+        <div className="lcd" style={{ flex: 1, minWidth: 140 }}><div className="row">{Array.from({ length: 16 }, (_, i) => <span key={i} style={{ opacity: taps && taps.steps.includes(i) ? 1 : 0.25 }}>{i % 4 === 0 ? '█' : '▮'}</span>)}</div></div>
+        <Btn size="sm" c="#ff2bd6" disabled={!taps} onClick={inject}>INJECT</Btn>
+      </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>GESTURES → AUTOMATION</div>
+      <div className="btn-row">
+        <Btn size="sm" c="#fff04a" onClick={() => m.startGesture(2)}>REC GESTURE 2 BARS</Btn>
+        <Btn size="sm" c="#fff04a" onClick={() => m.startGesture(4)}>4 BARS</Btn>
+        <Btn size="sm" c="#ffffff" disabled={!st.gestures.length} onClick={() => m.act({ type: 'clearGestures' })}>CLEAR ({st.gestures.length})</Btn>
+        <Btn size="sm" c="#c6ff00" onClick={() => m.act({ type: 'swap', from: sel.id, to: sel.id === 'riff' ? 'acid' : 'riff' })}>HAND {sel.name} → {sel.id === 'riff' ? 'ACID' : 'RIFF'}</Btn>
+      </div>
+      <div className="help">After REC GESTURE, turn any SOUND LAB knob: the movement loops in sync and is written into DAW automation if capture is armed.</div>
+      {void pos}
+    </Zone>
+  );
+}
+
+// ------------------------------------------------------------------ RECORDING DECK
+export function RecordingDeck({ m, s, st }) {
+  const fileRef = useRef(null);
+  const [label, setLabel] = useState('');
+  const [, force] = useState(0);
+  useEffect(() => { if (!s.recording) return; const t = setInterval(() => force((x) => x + 1), 250); return () => clearInterval(t); }, [s.recording]);
+  return (
+    <Zone title="RECORDING DECK" tag="nothing stops">
+      <Btn className="snapshot-btn" size="huge" c="#fff04a" onClick={() => m.act({ type: 'snapshot', label: label || undefined })}>📸 SNAPSHOT</Btn>
+      <input placeholder="name the moment (optional)" value={label} onChange={(e) => setLabel(e.target.value)} style={{ width: '100%', marginTop: 8, padding: 6, borderRadius: 8, border: 0, fontFamily: 'var(--f-mono)' }} />
+      <div className="snaplist">
+        {st.snapshots.slice().reverse().map((x) => (
+          <div key={x.id}><Led c="#fff04a" lit /><span title={x.label}>{x.id} · {x.label} · bar {x.bar}</span>
+            <Btn size="xs" c="#c6ff00" onClick={() => m.act({ type: 'recall', id: x.id })}>NEXT</Btn>
+            <Btn size="xs" c="#ff2bd6" onClick={() => m.act({ type: 'recall', id: x.id, now: true })}>NOW</Btn>
+            <Btn size="xs" c="#555" onClick={() => m.act({ type: 'deleteSnapshot', id: x.id })}>×</Btn></div>
+        ))}
+        {!st.snapshots.length && <div className="muted">No snapshots yet. Press when something extraordinary happens.</div>}
+      </div>
+      <div className="btn-row" style={{ marginTop: 10 }}>
+        {!s.recording ? <Btn size="big" c="#ff2a4f" onClick={() => m.startRecording()}>● REC WAV</Btn> : <Btn size="big" c="#ff2a4f" on className="pulse" onClick={() => m.stopRecording()}>■ STOP {s.recSeconds.toFixed(1)}s</Btn>}
+        <Btn size="sm" c="#00e5ff" onClick={() => m.renderForecast(120)}>RENDER FUTURE 2 MIN</Btn>
+        <Btn size="sm" c="#00e5ff" onClick={() => m.renderForecast(300)}>5 MIN</Btn>
+      </div>
+      <div className="btn-row" style={{ marginTop: 8 }}>
+        <Btn size="sm" c="#c6ff00" onClick={() => m.saveProject()}>SAVE PROJECT</Btn>
+        <Btn size="sm" c="#c6ff00" onClick={() => fileRef.current.click()}>LOAD</Btn>
+        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files[0]; if (f) m.loadProject(f).catch((err) => m.toast('Load failed: ' + err.message)); e.target.value = ''; }} />
+        <Btn size="sm" c="#b86bff" onClick={() => m.exportIdentity()}>EXPORT IDENTITY</Btn>
+        <Btn size="sm" c="#b86bff" onClick={() => m.exportPatterns()}>EXPORT PATTERNS</Btn>
+      </div>
+      <div className="help">Live REC captures the master output sample-exact from the audio thread. RENDER FUTURE clones the brain and renders its next minutes offline while the live performance continues untouched. Session autosaves every 30 s.</div>
+    </Zone>
+  );
+}
+
+// ------------------------------------------------------------------ SCOPE
+export function Scope({ m }) {
+  const ref = useRef(null);
+  useFrame(() => {
+    const cv = ref.current; const an = m.analyser; if (!cv || !an) return;
+    const g = cv.getContext('2d'); const w = (cv.width = cv.clientWidth * 2), h = (cv.height = cv.clientHeight * 2);
+    const f = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(f);
+    const t = new Uint8Array(an.fftSize); an.getByteTimeDomainData(t);
+    g.fillStyle = '#08120c'; g.fillRect(0, 0, w, h);
+    const bars = 64; for (let i = 0; i < bars; i++) { const k = Math.floor(Math.pow(i / bars, 2) * f.length * 0.7); const v = f[k] / 255; g.fillStyle = `hsl(${300 - i * 3}, 100%, ${40 + v * 30}%)`; g.fillRect((i / bars) * w, h - v * h, w / bars - 2, v * h); }
+    g.strokeStyle = '#7dff9a'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i < t.length; i += 4) { const x = (i / t.length) * w, y = (t[i] / 255) * h; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+    const met = m.s.meter; if (met) { g.fillStyle = '#7dff9a'; g.font = '22px VT323'; g.fillText(`RMS ${(20 * Math.log10(met.rms + 1e-9)).toFixed(1)} dB  PK ${met.peak.toFixed(2)}  VOICES ${met.voices}  LATE ${met.late}`, 10, 24); }
+  }, [m]);
+  return <canvas ref={ref} className="scope" />;
+}

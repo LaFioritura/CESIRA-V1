@@ -27,7 +27,7 @@ export const TIMBRE = {
   fx: { cutoff: 0.7, res: 0.4, drive: 0.3, size: 0.6 },
   lead: { cutoff: 0.6, res: 0.25, drive: 0.4, fm: 0.45 },
 };
-const DEFAULT_MIX = { kick: 0.95, snare: 0.75, hat: 0.55, bass: 0.8, acid: 0.62, riff: 0.62, stab: 0.5, noise: 0.42, atmos: 0.45, fx: 0.55, lead: 0.5 };
+const DEFAULT_MIX = { kick: 0.8, snare: 0.75, hat: 0.62, bass: 0.66, acid: 0.62, riff: 0.66, stab: 0.52, noise: 0.45, atmos: 0.48, fx: 0.55, lead: 0.52 };
 
 export class Brain {
   constructor(opts = {}) {

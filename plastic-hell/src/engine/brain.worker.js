@@ -6,10 +6,12 @@ import { planToEvents, renderBrain } from '../brain/performance.js';
 let brain = null; let port = null; let sr = 48000;
 let playing = false; let source = 'brain'; // 'brain' | 'arrangement'
 let arrangement = null; let arrPos = 0; let arrLoop = true;
-let nextBarFrame = 0; let lastFrame = 0;
+let nextBarFrame = 0; let lastFrame = 0; let tickFrame = 0; let tickWall = 0;
+// estimate the audio frame *now* — tick messages can arrive late or in bursts
+const nowFrame = () => (tickWall ? tickFrame + Math.max(0, Date.now() - tickWall) * sr / 1000 : 0);
 const bars = []; // {bar, start, frames, events, autos, sentE, sentA}
-const LOOK = 0.12; // seconds of note dispatch lookahead
-const GEN = 0.35; // generate next bar this long before it starts
+const LOOK = 0.2; // seconds of note dispatch lookahead
+const GEN = 0.5; // generate next bar this long before it starts
 let stateTimer = 0;
 
 function post(msg, transfer) { self.postMessage(msg, transfer || []); }
@@ -48,6 +50,7 @@ function onTick(frame) {
     port.postMessage({ type: 'cancelAll', from: 0 });
     if (brain) brain.say('brain', 'Audio clock interruption detected — resynchronised without losing musical state');
   }
+  if (!bars.length && nextBarFrame < frame + 0.03 * sr) nextBarFrame = frame + 0.06 * sr; // never schedule into the past
   let guard = 0;
   while (frame + GEN * sr >= nextBarFrame && guard++ < 4) { const e = generateBar(nextBarFrame); if (!e) return; nextBarFrame += e.frames; }
   dispatch(frame);
@@ -58,7 +61,7 @@ function onTick(frame) {
 function applyRerender(r) {
   if (!r || !bars.length) return;
   const b = bars[bars.length - 1]; if (b.bar !== r.bar) return;
-  const cutoff = Math.max(b.start, lastFrame + 0.03 * sr);
+  lastFrame = nowFrame(); const cutoff = Math.max(b.start, lastFrame + 0.04 * sr);
   const chs = new Set(r.agents);
   port.postMessage({ type: 'cancel', from: cutoff, channels: r.agents });
   const fresh = planToEvents({ ...b.plan, notes: r.notes, auto: [] }, b.start, sr).events.filter((e) => e.f >= cutoff);
@@ -74,7 +77,7 @@ function applyRerender(r) {
 
 function startPlay() {
   if (playing) return; playing = true; bars.length = 0;
-  nextBarFrame = lastFrame + 0.15 * sr;
+  lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.15 * sr;
   if (source === 'brain' && brain) for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
   post({ type: 'transport', playing });
 }
@@ -89,7 +92,7 @@ self.onmessage = (e) => {
   switch (m.type) {
     case 'init': {
       sr = m.sampleRate; port = m.port;
-      port.onmessage = (ev) => { if (ev.data.type === 'tick') onTick(ev.data.frame); };
+      port.onmessage = (ev) => { if (ev.data.type === 'tick') { const d = ev.data; if (d.wall >= tickWall) { tickFrame = d.frame; tickWall = d.wall || Date.now(); } onTick(nowFrame()); } };
       brain = m.restore ? Brain.restore(m.restore) : new Brain({ seed: m.seed, mix: m.mix, identity: m.identity });
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'ready', state: brain.uiState() });
@@ -113,14 +116,14 @@ self.onmessage = (e) => {
     case 'serialize': post({ type: 'serialized', id: m.id, data: brain.serialize() }); break;
     case 'restore': {
       brain = Brain.restore(m.data);
-      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); nextBarFrame = lastFrame + 0.1 * sr; }
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.1 * sr; }
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'state', state: brain.uiState() });
       break;
     }
     case 'reset': {
       brain = new Brain({ seed: m.seed, mix: m.mix, identity: m.identity });
-      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); nextBarFrame = lastFrame + 0.1 * sr; }
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.1 * sr; }
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'state', state: brain.uiState() });
       break;
@@ -129,7 +132,7 @@ self.onmessage = (e) => {
     case 'importIdentity': brain.memory.importIdentity(m.data); brain.say('memory', `Identity "${brain.memory.identity.name}" imported (${brain.memory.identity.vocabulary.length} learned motifs)`); break;
     case 'source': {
       source = m.source; if (m.arrangement) arrangement = m.arrangement; arrPos = m.from || 0; arrLoop = m.loop !== false;
-      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); nextBarFrame = lastFrame + 0.08 * sr; }
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.08 * sr; }
       post({ type: 'source', source });
       break;
     }

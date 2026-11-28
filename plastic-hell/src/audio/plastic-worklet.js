@@ -131,13 +131,13 @@ class SnareVoice extends Voice {
 
 const HAT_RATIOS = [1, 1.4828, 1.8003, 2.5464, 2.6301, 3.8968];
 class HatVoice extends Voice {
-  init() { this.ph = new Float64Array(6); this.bp = new SVF(); this.hp = new SVF(); this.env = 1; this.set = false; }
+  init() { this.ph = new Float64Array(6); this.bp = new SVF(); this.hp = new SVF(); this.hp2 = new SVF(); this.env = 1; this.set = false; }
   render(L, R, n, P) {
     const tp = P.t[2];
     if (!this.set) {
       const base = (this.note === 51 ? 310 : 205) * (0.75 + tp.tune * 0.6);
       this.inc = HAT_RATIOS.map((r) => base * r / SR);
-      this.bp.set(this.note === 51 ? 7000 : 9500, 0.3); this.hp.set(this.note === 51 ? 4500 : 7000, 0.2);
+      this.bp.set(this.note === 51 ? 7000 : 9500, 0.3); this.hp.set(this.note === 51 ? 4500 : 7000, 0.2); this.hp2.set(this.note === 51 ? 3500 : 5500, 0.1);
       const d = this.note === 42 ? 0.025 + tp.decay * 0.07 : this.note === 46 ? 0.18 + tp.decay * 0.45 : 0.4 + tp.decay * 0.6;
       this.c = decayCoef(d); this.set = true; this.mixN = tp.tone; this.pan = this.note === 51 ? 0.35 : (this.note === 46 ? -0.15 : 0.12);
     }
@@ -145,9 +145,9 @@ class HatVoice extends Voice {
     for (let i = this.delay; i < n; i++) {
       let m = 0; for (let k = 0; k < 6; k++) { this.ph[k] += this.inc[k]; if (this.ph[k] > 1) this.ph[k] -= 1; m += this.ph[k] < 0.5 ? 1 : -1; }
       const src = m * 0.16 * (1 - this.mixN * 0.6) + rnd() * this.mixN * 0.6;
-      this.bp.run(src); const y = this.hp.run(this.bp.bp * 2.2) ;
+      this.bp.run(src); this.hp.run(this.bp.bp * 2.4); this.hp2.run(this.hp.hp); const y = this.hp2.hp;
       const a = this.t < 40 ? this.t / 40 : 1;
-      const out = tanh(y * this.env * a * g * this.vel * 1.8) * 0.85;
+      const out = tanh(y * this.env * a * g * this.vel * 2.2) * 1.05;
       L[i] += out * lg; R[i] += out * rg; this.env *= this.c; this.t++;
       if (this.env < 0.0008) { this.active = false; break; }
     }
@@ -433,7 +433,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.stut = { on: false, len: 0, buf: new Float32Array(SR * 2 * 2), w: 0, r: 0, cap: false, fade: 0 };
     this.chaosRW = 0; this.chaosMod = 0; this.pinkB = [0, 0, 0];
     this.rec = false; this.recBuf = null; this.recW = 0; this.recChunk = 16384;
-    this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.voiceCount = 0;
+    this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.maxLate = 0; this.lateDbg = 0; this.voiceCount = 0;
     this.bpm = 120; this.alive = true; this.nanResets = 0;
     this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), chaosMod: 0 };
     this.vol = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
@@ -454,7 +454,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
   defaults() {
     const D = {
       'm.distortion': 0.5, 'm.saturation': 0.5, 'm.crush': 0.1, 'm.filter': 0.5, 'm.resonance': 0.35, 'm.feedback': 0.3, 'm.width': 0.55, 'm.chaos': 0.15, 'm.pressure': 0.65, 'm.noise': 0.15,
-      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 0.62,
+      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 0.62, 'auto.level': 0,
     };
     const T = {
       kick: { tune: 0.45, decay: 0.5, drive: 0.55, click: 0.5 }, snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 }, hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
@@ -462,7 +462,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       stab: { cutoff: 0.55, res: 0.35, drive: 0.4, decay: 0.35 }, noise: { cutoff: 0.6, res: 0.4, drive: 0.5, crush: 0.4 }, atmos: { cutoff: 0.4, res: 0.2, drive: 0.15, motion: 0.5 },
       fx: { cutoff: 0.7, res: 0.4, drive: 0.3, size: 0.6 }, lead: { cutoff: 0.6, res: 0.25, drive: 0.4, fm: 0.45 },
     };
-    const VOL = [0.95, 0.75, 0.55, 0.8, 0.62, 0.62, 0.5, 0.42, 0.45, 0.55, 0.5];
+    const VOL = [0.8, 0.75, 0.62, 0.66, 0.62, 0.66, 0.52, 0.45, 0.48, 0.55, 0.52];
     for (const [k, v] of Object.entries(D)) this.params.jump(k, v);
     AG.forEach((a, i) => { for (const [k, v] of Object.entries(T[a])) this.params.jump(`${a}.${k}`, v); this.params.jump(`${a}.vol`, VOL[i]); this.params.jump(`${a}.pan`, 0); this.params.jump(`${a}.acut`, 0); });
   }
@@ -532,7 +532,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     }
     // events
     let k = 0;
-    while (k < this.events.length && this.events[k].f < end) { const e = this.events[k]; const d = e.f - frame; if (d < 0) this.late++; this.noteOn(e, Math.max(0, d)); k++; }
+    while (k < this.events.length && this.events[k].f < end) { const e = this.events[k]; const d = e.f - frame; if (d < 0) { this.late++; if (-d > this.maxLate) this.maxLate = -d; if (-d > 2400 && this.lateDbg++ < 5) this.port.postMessage({ type: 'lateDbg', e, frame }); } this.noteOn(e, Math.max(0, d)); k++; }
     if (k) this.events.splice(0, k);
     // parameter snapshot for voices
     for (let c = 0; c < NCH; c++) {
@@ -572,10 +572,10 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.djL.set(lpF, fres); this.djR.set(lpF, fres); this.djHL.set(hpF, fres); this.djHR.set(hpF, fres);
     const dist = clamp(P.get('m.distortion') * 0.6 + autoDrive * 0.5, 0, 1.2); const dg = 1 + dist * 6; const dnorm = 1 / Math.pow(dg, 0.75);
     const sat = P.get('m.saturation'); const crush = P.get('m.crush'); const bits = Math.pow(2, 16 - crush * 11); const srRed = 1 + Math.floor(crush * crush * 14);
-    const thr = Math.pow(10, (-6 - pressure * 10) / 20); const ratio = 1.5 + pressure * 4.5; const makeup = Math.pow(10, (pressure * 4.5) / 20);
+    const thr = Math.pow(10, (-8 - pressure * 9) / 20); const ratio = 1.4 + pressure * 3; const makeup = Math.pow(10, (pressure * 4.5) / 20);
     const cAtk = 1 - Math.exp(-1 / (0.004 * SR)), cRel = 1 - Math.exp(-1 / (0.12 * SR));
     const width = P.get('m.width') * 2; const noiseLvl = P.get('m.noise') * 0.0015 + P.get('auto.noise') * 0.006;
-    const master = P.get('m.master', 0.62); const ceil = 0.89; const lRel = decayCoef(0.09);
+    const master = P.get('m.master', 0.62) * Math.pow(10, P.get('auto.level') / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
     const st = this.stut; const tmp = this.tmp;
     let acc = 0, peak = 0;
     for (let c = 0; c < NCH; c++) { let m = 0; const L = this.bufL[c]; for (let i = 0; i < N; i += 8) { const v = Math.abs(L[i]); if (v > m) m = v; } this.chLevel[c] = Math.max(m * vol[c], this.chLevel[c] * 0.9); }
@@ -629,9 +629,9 @@ class PlasticProcessor extends AudioWorkletProcessor {
     }
     this.meterAcc += acc; this.meterN += N * 2; this.meterPeak = Math.max(this.meterPeak, peak);
     this.blocks++;
-    if ((this.blocks & 7) === 0) this.post({ type: 'tick', frame: end });
+    if ((this.blocks & 7) === 0) this.post({ type: 'tick', frame: end, wall: Date.now() });
     if ((this.blocks & 15) === 0) {
-      this.port.postMessage({ type: 'meter', frame: end, rms: Math.sqrt(this.meterAcc / Math.max(1, this.meterN)), peak: this.meterPeak, gr: this.limEnv > ceil ? ceil / this.limEnv : 1, comp: this.compEnv > thr ? Math.pow(this.compEnv / thr, 1 / ratio - 1) : 1, ch: Array.from(this.chLevel), voices: vc, late: this.late, pending: this.events.length, nan: this.nanResets });
+      this.port.postMessage({ type: 'meter', frame: end, rms: Math.sqrt(this.meterAcc / Math.max(1, this.meterN)), peak: this.meterPeak, gr: this.limEnv > ceil ? ceil / this.limEnv : 1, comp: this.compEnv > thr ? Math.pow(this.compEnv / thr, 1 / ratio - 1) : 1, ch: Array.from(this.chLevel), voices: vc, late: this.late, maxLateMs: +(this.maxLate / SR * 1000).toFixed(1), pending: this.events.length, nan: this.nanResets });
       this.meterAcc = 0; this.meterN = 0; this.meterPeak = 0;
     }
     return this.alive;
