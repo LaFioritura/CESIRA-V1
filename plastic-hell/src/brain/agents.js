@@ -23,7 +23,7 @@ export const AGENT_DEFS = [
 ];
 export const AGENT_IDS = AGENT_DEFS.map((a) => a.id);
 export const AGENT_INDEX = Object.fromEntries(AGENT_IDS.map((id, i) => [id, i]));
-export const DRUM = { kick: 36, perc: 37, snare: 38, clap: 39, closed: 42, open: 46, metal: 51 };
+export const DRUM = { kick: 36, perc: 37, snare: 38, clap: 39, closed: 42, open: 46, metal: 51, crash: 49 };
 export const NOISE_N = { burst: 60, crackle: 61, metal: 62, glitch: 63, sweep: 64 };
 export const FX_N = { riser: 70, down: 71, impact: 72, reverse: 73, zap: 74 };
 
@@ -170,8 +170,13 @@ class HatAgent extends Agent {
       ...this.cellsToNotes(L.closed, DRUM.closed, ctx, { probScale }),
       ...this.cellsToNotes(L.open, DRUM.open, ctx, { probScale: 1 }),
       ...this.cellsToNotes(L.metal, DRUM.metal, ctx, { probScale: probScale * 0.8 }),
+      ...(L.crash ? this.cellsToNotes(L.crash, DRUM.crash, ctx) : []),
     ];
     if (this.relation === 'ratchet' && !this.frozen) notes = notes.flatMap((n) => (n.n === DRUM.closed && rng.chance(0.18) ? [0, 1, 2].map((k) => ({ ...n, s: n.s + k / 3, l: 1 / 3, v: n.v * (1 - k * 0.15) })) : [n]));
+    // cymbals mark the architecture: a crash on the downbeat of every real arrival
+    const arrival = f.impact || (f.sectionStart && ['GROOVE', 'DEVELOPMENT', 'RELEASE', 'DROP', 'BURST'].includes(ctx.section.type) && ctx.energy > 0.45);
+    if (arrival || (ctx.barInPhrase === 0 && ctx.section.type === 'DROP' && ctx.barInSection > 0 && rng.chance(0.5))) notes.push({ s: 0, n: DRUM.crash, v: arrival ? 0.95 : 0.7, l: 16 });
+    if (ctx.section.type === 'DROP' && this.level === 2 && !L.metal.some(Boolean)) for (const s of [0, 4, 8, 12]) if (rng.chance(0.6)) notes.push({ s: s + 2, n: DRUM.metal, v: 0.45, l: 2 });
     if (f.fill && !this.frozen && rng.chance(0.6)) { notes = notes.filter((n) => n.s < 14); for (let k = 0; k < 4; k++) notes.push({ s: 14 + k / 2, n: DRUM.closed, v: 0.5 + k * 0.12, l: 0.5 }); }
     if (f.gap) notes = notes.filter((n) => n.s < f.gap);
     return notes;

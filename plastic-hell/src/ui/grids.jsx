@@ -4,10 +4,10 @@ import { MODES, NOTE_NAMES, degreeToMidi, midiToName, chordName, mod } from '../
 
 const DRUM_LANES = [
   ['kick', 'kick', 'KICK'], ['snare', 'snare', 'SNARE'], ['snare', 'clap', 'CLAP'], ['snare', 'perc', 'METAL PERC'],
-  ['hat', 'closed', 'HAT CLOSED'], ['hat', 'open', 'HAT OPEN'], ['hat', 'metal', 'RIDE / TIN'],
+  ['hat', 'closed', 'HAT CLOSED'], ['hat', 'open', 'HAT OPEN'], ['hat', 'metal', 'RIDE / TIN'], ['hat', 'crash', 'CRASH'],
   ['noise', 'burst', 'NOISE BURST'], ['noise', 'crackle', 'CRACKLE'], ['noise', 'glitch', 'GLITCH'],
 ];
-const LANE_NOTE = { kick: 36, snare: 38, clap: 39, perc: 37, closed: 42, open: 46, metal: 51, burst: 60, crackle: 61, glitch: 63 };
+const LANE_NOTE = { kick: 36, snare: 38, clap: 39, perc: 37, closed: 42, open: 46, metal: 51, crash: 49, burst: 60, crackle: 61, glitch: 63 };
 
 // ------------------------------------------------------------------ A. DRUM GRID
 export function DrumGrid({ m, st, pos }) {

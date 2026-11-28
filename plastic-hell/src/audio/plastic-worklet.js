@@ -111,7 +111,7 @@ class SnareVoice extends Voice {
         this.ph1 += 185 * tune * (1 + 0.5 * Math.exp(-tt / 0.01)) / SR; this.ph2 += 330 * tune / SR;
         const body = (Math.sin(this.ph1 * TAU) * 0.7 + Math.sin(this.ph2 * TAU) * 0.35) * this.env;
         const nz = this.bp.run(rnd()) * 1.6 + this.hp.run(rnd()) * 0.25;
-        s = body * 0.8 + nz * this.nenv * 0.9; this.env *= this.bodyC; this.nenv *= this.noiseC;
+        s = body * 0.85 + nz * this.nenv * 1.25 + (this.t < SR * 0.003 ? rnd() * 0.8 : 0); this.env *= this.bodyC; this.nenv *= this.noiseC;
       } else if (this.kind === 39) { // clap: 4 bursts then tail
         const ms = tt * 1000; let e;
         if (ms < 33) { const k = ms % 11; e = Math.exp(-k / 2.2) * 1.1; } else { e = this.nenv; this.nenv *= this.noiseC; }
@@ -121,7 +121,7 @@ class SnareVoice extends Voice {
         const rm = Math.sin(this.ph1 * TAU) * Math.sign(Math.sin(this.ph2 * TAU));
         s = (this.bp.run(rm + rnd() * 0.3) * 1.5 + rm * 0.3) * this.nenv; this.nenv *= this.noiseC;
       }
-      const y = tanh(s * g * this.vel) * norm * 0.75;
+      const y = tanh(s * g * this.vel) * norm * 0.95;
       L[i] += y; R[i] += y; this.t++;
       if (this.t > SR * 0.02 && this.nenv < 0.0007 && this.env < 0.001) { this.active = false; break; }
     }
@@ -130,25 +130,30 @@ class SnareVoice extends Voice {
 }
 
 const HAT_RATIOS = [1, 1.4828, 1.8003, 2.5464, 2.6301, 3.8968];
-class HatVoice extends Voice {
-  init() { this.ph = new Float64Array(6); this.bp = new SVF(); this.hp = new SVF(); this.hp2 = new SVF(); this.env = 1; this.set = false; }
+class HatVoice extends Voice { // closed 42 · open 46 · ride/tin 51 · crash 49
+  init() { this.ph = new Float64Array(6); this.bp = new SVF(); this.hp = new SVF(); this.bpR = new SVF(); this.hpR = new SVF(); this.env = 1; this.set = false; }
   render(L, R, n, P) {
-    const tp = P.t[2];
+    const tp = P.t[2]; const crash = this.note === 49, ride = this.note === 51;
     if (!this.set) {
-      const base = (this.note === 51 ? 310 : 205) * (0.75 + tp.tune * 0.6);
+      const base = (ride ? 310 : crash ? 260 : 205) * (0.75 + tp.tune * 0.6);
       this.inc = HAT_RATIOS.map((r) => base * r / SR);
-      this.bp.set(this.note === 51 ? 7000 : 9500, 0.3); this.hp.set(this.note === 51 ? 4500 : 7000, 0.2); this.hp2.set(this.note === 51 ? 3500 : 5500, 0.1);
-      const d = this.note === 42 ? 0.025 + tp.decay * 0.07 : this.note === 46 ? 0.18 + tp.decay * 0.45 : 0.4 + tp.decay * 0.6;
-      this.c = decayCoef(d); this.set = true; this.mixN = tp.tone; this.pan = this.note === 51 ? 0.35 : (this.note === 46 ? -0.15 : 0.12);
+      const bpf = crash ? 6000 : ride ? 6500 : 8500; const hpf = crash ? 2600 : ride ? 3500 : 4800;
+      this.bp.set(bpf, 0.12); this.hp.set(hpf, 0.1); this.bpR.set(bpf * 1.07, 0.12); this.hpR.set(hpf, 0.1);
+      const d = this.note === 42 ? 0.035 + tp.decay * 0.08 : this.note === 46 ? 0.22 + tp.decay * 0.45 : ride ? 0.5 + tp.decay * 0.6 : 0.9 + tp.decay * 1.2;
+      this.c = decayCoef(d); this.set = true;
+      this.mixN = crash ? 0.75 : Math.min(0.85, 0.35 + tp.tone * 0.6); this.pan = ride ? 0.35 : this.note === 46 ? -0.15 : crash ? 0 : 0.12;
+      this.gain = crash ? 0.9 : ride ? 0.55 : this.note === 46 ? 0.85 : 1;
     }
     const g = 1 + tp.drive * 3; const lg = Math.sqrt(0.5 - this.pan * 0.5), rg = Math.sqrt(0.5 + this.pan * 0.5);
     for (let i = this.delay; i < n; i++) {
       let m = 0; for (let k = 0; k < 6; k++) { this.ph[k] += this.inc[k]; if (this.ph[k] > 1) this.ph[k] -= 1; m += this.ph[k] < 0.5 ? 1 : -1; }
-      const src = m * 0.16 * (1 - this.mixN * 0.6) + rnd() * this.mixN * 0.6;
-      this.bp.run(src); this.hp.run(this.bp.bp * 2.4); this.hp2.run(this.hp.hp); const y = this.hp2.hp;
-      const a = this.t < 40 ? this.t / 40 : 1;
-      const out = tanh(y * this.env * a * g * this.vel * 2.2) * 1.05;
-      L[i] += out * lg; R[i] += out * rg; this.env *= this.c; this.t++;
+      const metal = m * 0.17 * (1 - this.mixN);
+      this.bp.run(metal + rnd() * this.mixN * 0.7); this.hp.run(this.bp.bp * 2.2 + this.bp.hp * 0.35);
+      let yl = this.hp.hp, yr = yl;
+      if (crash) { this.bpR.run(metal + rnd() * this.mixN * 0.7); this.hpR.run(this.bpR.bp * 2.2 + this.bpR.hp * 0.35); yr = this.hpR.hp; }
+      const a = this.t < 24 ? this.t / 24 : 1; const e = this.env * a * this.vel * this.gain;
+      const ol = tanh(yl * e * g * 2.6) * 1.1, or = tanh(yr * e * g * 2.6) * 1.1;
+      L[i] += ol * lg * 1.2; R[i] += or * rg * 1.2; this.env *= this.c; this.t++;
       if (this.env < 0.0008) { this.active = false; break; }
     }
     this.delay = 0;
@@ -412,7 +417,7 @@ class Reverb { // 8-line FDN, Hadamard feedback, damped
   clear() { for (const l of this.lines) { l.b.fill(0); l.lp = 0; } this.pre.fill(0); }
 }
 
-const SC_AMT = [0, 0.05, 0.25, 0.8, 0.55, 0.6, 0.65, 0.35, 0.7, 0.25, 0.45];
+const SC_AMT = [0, 0, 0.08, 0.8, 0.55, 0.6, 0.65, 0.35, 0.7, 0.25, 0.45];
 const DLY_SEND = [0, 0.06, 0.04, 0, 0.12, 0.14, 0.2, 0.2, 0.22, 0.3, 0.3];
 const REV_SEND = [0.02, 0.16, 0.06, 0, 0.07, 0.1, 0.22, 0.28, 0.45, 0.5, 0.25];
 
@@ -427,7 +432,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.sc = new Float32Array(128); this.scEnv = 0; this.scTrig = -1;
     this.delay = new Delay(); this.rev = new Reverb(); this.tmp = new Float32Array(2);
     this.djL = new SVF(); this.djR = new SVF(); this.djHL = new SVF(); this.djHR = new SVF();
-    this.compEnv = 0; this.limEnv = 0; this.dcL = [0, 0]; this.dcR = [0, 0];
+    this.compEnv = 0; this.limEnv = 0; this.detHp = 0; this.detX = 0; this.dcL = [0, 0]; this.dcR = [0, 0];
     this.la = 64; this.laL = new Float32Array(this.la); this.laR = new Float32Array(this.la); this.laW = 0;
     this.crushHold = [0, 0]; this.crushCnt = 0;
     this.stut = { on: false, len: 0, buf: new Float32Array(SR * 2 * 2), w: 0, r: 0, cap: false, fade: 0 };
@@ -455,7 +460,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
   defaults() {
     const D = {
       'm.distortion': 0.5, 'm.saturation': 0.5, 'm.crush': 0.1, 'm.filter': 0.5, 'm.resonance': 0.35, 'm.feedback': 0.3, 'm.width': 0.55, 'm.chaos': 0.15, 'm.pressure': 0.65, 'm.noise': 0.15,
-      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 0.85, 'auto.level': 0,
+      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 1.0, 'auto.level': 0,
     };
     const T = {
       kick: { tune: 0.45, decay: 0.5, drive: 0.55, click: 0.5 }, snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 }, hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
@@ -581,7 +586,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const thr = Math.pow(10, (-8 - pressure * 9) / 20); const ratio = 1.4 + pressure * 3; const makeup = Math.pow(10, (pressure * 4.5) / 20);
     const cAtk = 1 - Math.exp(-1 / (0.004 * SR)), cRel = 1 - Math.exp(-1 / (0.12 * SR));
     const width = P.get('m.width') * 2; const noiseLvl = P.get('m.noise') * 0.0015 + P.get('auto.noise') * 0.006;
-    const master = P.get('m.master', 0.85) * Math.pow(10, P.get('auto.level') / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
+    const master = P.get('m.master', 1.0) * Math.pow(10, P.get('auto.level') / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
     const st = this.stut; const tmp = this.tmp;
     let acc = 0, peak = 0;
     for (let c = 0; c < NCH; c++) { let m = 0; const L = this.bufL[c]; for (let i = 0; i < N; i += 8) { const v = Math.abs(L[i]); if (v > m) m = v; } this.chLevel[c] = Math.max(m * vol[c], this.chLevel[c] * 0.9); }
@@ -612,7 +617,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
       const yl = L - this.dcL[0] + 0.995 * this.dcL[1]; this.dcL[0] = L; this.dcL[1] = yl; L = yl;
       const yr = R - this.dcR[0] + 0.995 * this.dcR[1]; this.dcR[0] = R; this.dcR[1] = yr; R = yr;
       // glue compressor (stereo linked)
-      const det = Math.max(Math.abs(L), Math.abs(R)); this.compEnv += (det - this.compEnv) * (det > this.compEnv ? cAtk : cRel);
+      this.detHp = 0.995 * (this.detHp + (L + R) * 0.5 - this.detX); this.detX = (L + R) * 0.5;
+      const det = Math.abs(this.detHp) * 1.4; this.compEnv += (det - this.compEnv) * (det > this.compEnv ? cAtk : cRel);
       let gr = 1; if (this.compEnv > thr) gr = Math.pow(this.compEnv / thr, 1 / ratio - 1);
       L *= gr * makeup; R *= gr * makeup;
       // width (M/S)
