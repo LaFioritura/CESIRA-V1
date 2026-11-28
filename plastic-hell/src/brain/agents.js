@@ -1,0 +1,416 @@
+// LEVEL 3 — AUTONOMOUS AGENTS.
+// Every agent owns a pattern (from motif memory), a relation to the others,
+// a small private history, and publishes what it is doing on the shared bus
+// so that the agents rendered after it can react within the same bar.
+import { degreeToMidi, nearestChordTone, pitchRelation, mod } from './theory.js';
+import { clamp } from './rng.js';
+import {
+  genKick, genSnare, genHat, genMelodic, genAcid, genLead, genStab, genPad, clonePattern, onsets, T, emptyLane, STEPS, fingerprint,
+} from './patterns.js';
+
+export const AGENT_DEFS = [
+  { id: 'kick', name: 'KICK', band: 'sub', kind: 'drum', color: '#ff2bd6', relations: ['solid', 'broken', 'sparse'] },
+  { id: 'snare', name: 'SNARE', band: 'mid', kind: 'drum', color: '#ffb300', relations: ['backbeat', 'fills', 'ghost'] },
+  { id: 'hat', name: 'HATS', band: 'high', kind: 'drum', color: '#c6ff00', relations: ['steady', 'swing', 'ratchet'] },
+  { id: 'bass', name: 'BASS', band: 'low', kind: 'mel', oct: 1, color: '#00e5ff', relations: ['avoid', 'follow', 'syncopate', 'contradict'] },
+  { id: 'acid', name: 'ACID', band: 'lowmid', kind: 'mel', oct: 2, color: '#a6ff4d', relations: ['root', 'dissonant', 'sequence'] },
+  { id: 'riff', name: 'RIFF', band: 'mid', kind: 'mel', oct: 3, color: '#ff4f8b', relations: ['respond', 'gaps', 'counter', 'displace'] },
+  { id: 'stab', name: 'STABS', band: 'mid', kind: 'chord', oct: 4, color: '#b86bff', relations: ['complement', 'unison', 'push'] },
+  { id: 'noise', name: 'NOISE', band: 'high', kind: 'fx', color: '#ff7a1a', relations: ['transition', 'burst', 'silence'] },
+  { id: 'atmos', name: 'ATMOS', band: 'wide', kind: 'chord', oct: 3, color: '#5ad1ff', relations: ['drone', 'swell', 'shimmer'] },
+  { id: 'fx', name: 'FX', band: 'wide', kind: 'fx', color: '#fff04a', relations: ['narrative', 'destroy', 'minimal'] },
+  { id: 'lead', name: 'LEAD', band: 'highmid', kind: 'mel', oct: 4, color: '#ff9cf0', relations: ['answer', 'unison', 'free'] },
+];
+export const AGENT_IDS = AGENT_DEFS.map((a) => a.id);
+export const AGENT_INDEX = Object.fromEntries(AGENT_IDS.map((id, i) => [id, i]));
+export const DRUM = { kick: 36, perc: 37, snare: 38, clap: 39, closed: 42, open: 46, metal: 51 };
+export const NOISE_N = { burst: 60, crackle: 61, metal: 62, glitch: 63, sweep: 64 };
+export const FX_N = { riser: 70, down: 71, impact: 72, reverse: 73, zap: 74 };
+
+export class Agent {
+  constructor(def) {
+    Object.assign(this, { id: def.id, name: def.name, band: def.band, kind: def.kind, oct: def.oct ?? 3 });
+    this.enabled = true; this.locked = false; this.frozen = false;
+    this.level = 0; this.style = null; this.relation = def.relations[0];
+    this.pattern = null; this.motifId = null; this.styleMotifs = {};
+    this.response = null; this.displaceK = 0;
+    this.intention = 'waiting'; this.history = []; this.repeatCount = 0;
+    this.userTouch = null; // {bar, policy, until}
+    this.lastNotes = []; this.timbre = {};
+    this.energy = 0;
+  }
+
+  get playing() { return this.enabled && this.level > 0; }
+
+  // ---- pattern lifecycle ----
+  generate(rng, ctx, style) { return null; } // overridden
+  motifKind() { return this.id; }
+
+  setPattern(pattern, motifId, brain, why) {
+    this.pattern = clonePattern(pattern); this.motifId = motifId; this.response = null;
+    if (brain && motifId) brain.memory.touch(motifId, brain.bar);
+    if (why) this.intention = why;
+  }
+
+  ensurePattern(rng, ctx, brain, style) {
+    style = style || this.style || this.defaultStyle(ctx.P);
+    if (this.pattern && this.style === style) return false;
+    if (this.locked || this.frozen) { this.style = this.style || style; return false; }
+    // return to a remembered pattern for this style if we have one (identity!)
+    const remembered = this.styleMotifs[style] && brain.memory.getMotif(this.styleMotifs[style]);
+    if (remembered && rng.chance(0.65)) {
+      this.style = style; this.setPattern(remembered.pattern, remembered.id, brain, `back to ${style} (${remembered.id})`);
+      return true;
+    }
+    const p = this.generate(rng, ctx, style);
+    if (!p) return false;
+    const m = brain.memory.addMotif({ kind: this.motifKind(), agent: this.id, pattern: p, bar: brain.bar });
+    this.styleMotifs[style] = m.id; this.style = style;
+    this.setPattern(p, m.id, brain, `new ${style} pattern ${m.id}`);
+    return true;
+  }
+
+  defaultStyle() { return null; }
+
+  // ---- rendering ----
+  render(ctx) { return []; }
+  publish(ctx, notes) {
+    const on = [...new Set(notes.map((n) => Math.floor(n.s)))].sort((a, b) => a - b);
+    const info = { onsets: on, count: notes.length, accents: notes.filter((n) => n.v > 0.85).map((n) => Math.floor(n.s)), level: this.level, intention: this.intention, band: this.band };
+    ctx.bus[this.id] = info;
+    return info;
+  }
+
+  recordHistory(notes) {
+    const fp = notes.map((n) => `${Math.round(n.s * 4)}:${n.n}`).join(',');
+    if (this.history.length && this.history[this.history.length - 1] === fp) this.repeatCount++; else this.repeatCount = 0;
+    this.history.push(fp); if (this.history.length > 16) this.history.shift();
+    this.energy = clamp(notes.length / 16 * (this.level === 2 ? 1 : 0.6), 0, 1);
+  }
+
+  cellsToNotes(lane, laneN, ctx, opts = {}) {
+    const out = []; const { rng } = ctx;
+    lane.forEach((c, s) => {
+      if (!c) return;
+      const p = c.p ?? 1;
+      if (p < 1 && !rng.chance(p * (opts.probScale ?? 1))) return;
+      const r = c.r || 1;
+      for (let k = 0; k < r; k++) {
+        const v = clamp((c.v ?? 0.8) * (opts.velScale ?? 1) * (1 - k * 0.12) + (rng.next() - 0.5) * 0.06, 0.05, 1);
+        out.push({ s: s + k / r, n: laneN, v, l: (c.l || 1) / r });
+      }
+    });
+    return out;
+  }
+
+  serialize() {
+    const o = {};
+    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre']) o[k] = this[k];
+    return o;
+  }
+  restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
+}
+
+// ------------------------------------------------------------------ DRUMS
+class KickAgent extends Agent {
+  defaultStyle(P) { return 'four'; }
+  generate(rng, ctx, style) { return genKick(rng, style, ctx.energy); }
+  render(ctx) {
+    if (!this.playing || !this.pattern) return [];
+    let notes = this.cellsToNotes(this.pattern.lanes.kick, DRUM.kick, ctx, { velScale: this.level === 1 ? 0.8 : 0.92 + ctx.energy * 0.08 });
+    const f = ctx.flags;
+    if (f.kickRoll) { notes = []; const div = f.kickRoll; for (let s = 0; s < 16; s += div) notes.push({ s, n: DRUM.kick, v: 0.7 + 0.3 * (s / 16), l: 1 }); }
+    if (f.fill && !this.frozen && this.relation !== 'solid' && ctx.rng.chance(0.5)) notes = notes.filter((n) => n.s < 12).concat([{ s: 14, n: DRUM.kick, v: 0.8, l: 1 }]);
+    if (this.relation === 'sparse' && ctx.barInPhrase % 2 === 1) notes = notes.filter((n) => n.s % 8 === 0);
+    if (f.gap) notes = notes.filter((n) => n.s < f.gap);
+    return notes;
+  }
+}
+
+class SnareAgent extends Agent {
+  defaultStyle() { return 'back'; }
+  generate(rng, ctx, style) { return genSnare(rng, style, ctx.energy, ctx.macros.aggression); }
+  render(ctx) {
+    if (!this.playing || !this.pattern) return [];
+    const { rng, flags: f } = ctx; const L = this.pattern.lanes;
+    const vs = this.level === 1 ? 0.75 : 1;
+    let notes = [
+      ...this.cellsToNotes(L.snare, DRUM.snare, ctx, { velScale: vs }),
+      ...this.cellsToNotes(L.clap, DRUM.clap, ctx, { velScale: vs }),
+      ...this.cellsToNotes(L.perc, DRUM.perc, ctx, { velScale: vs * (0.7 + ctx.macros.aggression * 0.3), probScale: 0.6 + ctx.energy * 0.5 }),
+    ];
+    if (this.relation === 'ghost' && !this.frozen) for (const s of [3, 7, 11, 15]) if (rng.chance(0.4)) notes.push({ s, n: DRUM.snare, v: 0.22, l: 1 });
+    if (f.snareRoll) {
+      // build roll: density grows with section progress
+      const p = f.snareRoll; const div = p < 0.25 ? 4 : p < 0.5 ? 2 : 1; const rat = p > 0.8 ? 2 : 1;
+      notes = notes.filter((n) => n.n !== DRUM.snare);
+      for (let s = 0; s < 16; s += div) for (let k = 0; k < rat; k++) notes.push({ s: s + k / rat, n: DRUM.snare, v: clamp(0.35 + p * 0.5 + (s / 16) * 0.15, 0, 1), l: 1 / rat });
+    } else if (f.fill && !this.frozen) {
+      const big = f.bigFill || this.relation === 'fills';
+      const start = big ? 8 : 12;
+      for (let s = start; s < 16; s++) if (rng.chance(big ? 0.75 : 0.55)) {
+        const r = rng.chance(0.25) ? 2 : 1;
+        for (let k = 0; k < r; k++) notes.push({ s: s + k / r, n: rng.chance(0.7) ? DRUM.snare : DRUM.perc, v: 0.4 + ((s - start) / (16 - start)) * 0.55, l: 1 / r });
+      }
+    }
+    if (f.gap) notes = notes.filter((n) => n.s < f.gap);
+    return notes;
+  }
+}
+
+class HatAgent extends Agent {
+  defaultStyle(P) { return 'offbeat'; }
+  generate(rng, ctx, style) { return genHat(rng, style, ctx.energy, ctx.macros.density); }
+  render(ctx) {
+    if (!this.playing || !this.pattern) return [];
+    const { rng, flags: f } = ctx; const L = this.pattern.lanes;
+    const probScale = clamp(0.55 + ctx.energy * 0.35 + ctx.macros.density * 0.25, 0.3, 1.3) * (this.level === 1 ? 0.75 : 1);
+    let notes = [
+      ...this.cellsToNotes(L.closed, DRUM.closed, ctx, { probScale }),
+      ...this.cellsToNotes(L.open, DRUM.open, ctx, { probScale: 1 }),
+      ...this.cellsToNotes(L.metal, DRUM.metal, ctx, { probScale: probScale * 0.8 }),
+    ];
+    if (this.relation === 'ratchet' && !this.frozen) notes = notes.flatMap((n) => (n.n === DRUM.closed && rng.chance(0.18) ? [0, 1, 2].map((k) => ({ ...n, s: n.s + k / 3, l: 1 / 3, v: n.v * (1 - k * 0.15) })) : [n]));
+    if (f.fill && !this.frozen && rng.chance(0.6)) { notes = notes.filter((n) => n.s < 14); for (let k = 0; k < 4; k++) notes.push({ s: 14 + k / 2, n: DRUM.closed, v: 0.5 + k * 0.12, l: 0.5 }); }
+    if (f.gap) notes = notes.filter((n) => n.s < f.gap);
+    return notes;
+  }
+}
+
+// ------------------------------------------------------------------ MELODIC
+function pitchFor(ctx, cell, oct, follow) {
+  const base = follow === 'key' ? 0 : ctx.chord.deg;
+  return degreeToMidi(ctx.key, base + cell.d, oct + (cell.o || 0)) + (cell.c || 0);
+}
+function fold(m, lo, hi) { while (m < lo) m += 12; while (m > hi) m -= 12; return m; }
+
+class BassAgent extends Agent {
+  defaultStyle(P) { return null; }
+  motifKind() { return 'bass'; }
+  generate(rng, ctx, style) {
+    const avoid = ctx.bus.kick ? Object.fromEntries(ctx.bus.kick.onsets.map((s) => [s, true])) : null;
+    return genMelodic(rng, 'bass', style || rng.weighted(ctx.P.bassStyles), ctx.P, { avoid: this.relation === 'avoid' ? avoid : null });
+  }
+  render(ctx) {
+    if (!this.playing || !this.pattern) return [];
+    const { rng, flags: f } = ctx; const kick = ctx.bus.kick ? ctx.bus.kick.onsets : [];
+    const kickSet = new Set(kick);
+    const lane = this.pattern.lanes.n;
+    let cells = [];
+    lane.forEach((c, s) => { if (c && (c.p ?? 1) >= rng.next()) cells.push({ s, c }); });
+    // relation to the kick — this is where TEST B lives
+    if (!this.frozen) {
+      if (this.relation === 'avoid') cells = cells.map((x) => (kickSet.has(x.s) ? (kickSet.has(x.s + 1) || lane[x.s + 1] ? null : { ...x, s: x.s + 1 }) : x)).filter(Boolean);
+      else if (this.relation === 'follow') { for (const k of kick) if (!cells.some((x) => x.s === k)) cells.push({ s: k, c: { d: 0, o: 0, l: 1, v: 0.9 } }); cells = cells.filter((x) => kickSet.has(x.s) || x.s % 2 === 1); }
+      else if (this.relation === 'syncopate') cells = cells.map((x) => (kickSet.has(x.s) && x.s % 2 === 0 ? { ...x, s: x.s + (rng.chance(0.5) ? 1 : 2) } : x)).filter((x) => x.s < 16);
+      else if (this.relation === 'contradict') { cells = cells.filter((x) => !kickSet.has(x.s)); for (const k of kick) if (k > 0 && rng.chance(0.5)) cells.push({ s: k - 1, c: { d: 0, o: 1, l: 1, v: 0.85 } }); }
+    }
+    cells.sort((a, b) => a.s - b.s);
+    const seen = new Set(); cells = cells.filter((x) => (seen.has(x.s) ? false : seen.add(x.s)));
+    if (this.level === 1) cells = cells.filter((x) => x.s % 2 === 0 || rng.chance(0.3));
+    const notes = cells.map((x, i) => {
+      let n = fold(pitchFor(ctx, x.c, this.oct, this.pattern.follow), 28, 52);
+      const next = cells[i + 1];
+      const l = Math.min(x.c.l || 1, (next ? next.s : 16) - x.s);
+      return { s: x.s, n, v: clamp((x.c.v ?? 0.85) * (0.85 + ctx.energy * 0.15), 0, 1), l: Math.max(0.5, l), sl: !!x.c.s };
+    });
+    // approach tone into the next chord
+    if (!this.frozen && ctx.nextChord && ctx.nextChord.deg !== ctx.chord.deg && notes.length && ctx.macros.harmony > 0.3) {
+      const last = notes[notes.length - 1];
+      if (last.s >= 12) { const target = fold(degreeToMidi(ctx.key, ctx.nextChord.deg, this.oct), 28, 52); last.n = target + (rng.chance(0.5) ? -1 : 2) * (rng.chance(0.6) ? 1 : 0) || target - 1; }
+    }
+    if (f.gap) return notes.filter((n) => n.s < f.gap);
+    return notes;
+  }
+  publish(ctx, notes) { const i = super.publish(ctx, notes); i.roots = notes.map((n) => n.n); return i; }
+}
+
+class AcidAgent extends Agent {
+  motifKind() { return 'acid'; }
+  defaultStyle() { return 'acid'; }
+  generate(rng, ctx) { return genAcid(rng, ctx.P); }
+  render(ctx) {
+    if (!this.playing || !this.pattern) return [];
+    const { rng } = ctx;
+    // acid tweaking: the sequence evolves by itself, one step at a time
+    if (!this.locked && !this.frozen && rng.chance(0.08 + ctx.macros.evolution * 0.3)) {
+      const lane = this.pattern.lanes.n; const s = rng.int(0, 15);
+      if (lane[s]) { if (rng.chance(0.5)) lane[s].a = !lane[s].a; else if (rng.chance(0.5)) lane[s].s = !lane[s].s; else lane[s].d += rng.pick([-1, 1, 2, -2, 7]); }
+      else if (rng.chance(0.4)) lane[s] = { d: rng.pick([0, 0, 2, 4, 6]), o: rng.chance(0.3) ? 1 : 0, c: 0, l: 1, v: 0.8, p: 1, a: rng.chance(0.3), s: false };
+    }
+    const follow = this.relation === 'sequence' ? 'key' : 'chord';
+    const notes = [];
+    this.pattern.lanes.n.forEach((c, s) => {
+      if (!c) return;
+      let n = pitchFor(ctx, c, this.oct, follow);
+      if (this.relation === 'dissonant' && ctx.tension > 0.4 && rng.chance(0.15 + ctx.macros.harmony * 0.2)) n += rng.pick([1, 6, -1]);
+      n = fold(n, 36, 64);
+      notes.push({ s, n, v: c.a ? 1 : 0.7, l: c.l || 1, a: c.a ? 1 : 0, sl: c.s ? 1 : 0 });
+    });
+    const bass = ctx.bus.bass;
+    if (this.level === 1) return notes.filter((n) => n.a || n.s % 4 !== 0);
+    if (bass && bass.level === 2 && this.level === 2) return notes.filter((n) => !bass.onsets.includes(n.s) || n.a); // share the low-mid
+    return ctx.flags.gap ? notes.filter((n) => n.s < ctx.flags.gap) : notes;
+  }
+  automation(ctx) {
+    // filter journeys across the phrase: the acid agent tweaks its own knobs
+    if (ctx.barInPhrase !== 0 || this.frozen) return [];
+    const base = 0.25 + ctx.energy * 0.4 + ctx.tension * 0.2;
+    const to = clamp(base + (ctx.rng.next() - 0.4) * 0.35, 0.1, 0.95);
+    return [{ s: 0, key: 'acid.acut', to: to - 0.4, dur: ctx.phraseLen * 16 }];
+  }
+}
+
+class RiffAgent extends Agent {
+  motifKind() { return 'riff'; }
+  defaultStyle(P) { return null; }
+  generate(rng, ctx, style) {
+    const st = style || rng.weighted(ctx.P.riffStyles);
+    const p = genMelodic(rng, 'riff', st, ctx.P, { follow: st === 'pedal' || rng.chance(0.35) ? 'key' : 'chord', anchor: rng.pick([0, 0, 4, 2]) });
+    if (st === 'call') { const resp = T.varyPitch(T.thin(p, rng, 0.3), rng, 2); p.len = 32; p.lanes.n = p.lanes.n.concat(resp.lanes.n); }
+    return p;
+  }
+  render(ctx) {
+    if (!this.playing || !this.pattern) return [];
+    const { rng, flags: f, bus } = ctx;
+    let pat = this.pattern;
+    if (pat.len > 16) { const half = ctx.barInPhrase % (pat.len / 16); pat = { ...pat, lanes: { n: pat.lanes.n.slice(half * 16, half * 16 + 16) } }; }
+    else if (!this.frozen && ctx.barInPhrase % 4 === 3 && ctx.P.popness + ctx.macros.evolution > 0.7) {
+      // response bar: same rhythm, different ending
+      if (!this.response) this.response = T.varyPitch(this.pattern, rng, 2);
+      pat = this.response;
+    }
+    if (this.relation === 'displace' && !this.frozen) pat = T.displace(pat, this.displaceK);
+    if (f.tensionFragment && !this.frozen) pat = T.ratchet(T.fragment(pat), rng, 0.5);
+    const snare = bus.snare ? new Set(bus.snare.onsets) : new Set();
+    const bassOn = bus.bass ? new Set(bus.bass.onsets) : new Set();
+    const notes = [];
+    pat.lanes.n.forEach((c, s) => {
+      if (!c) return;
+      if (!this.frozen) {
+        if (this.relation === 'gaps' && snare.has(s)) return;
+        if (this.relation === 'counter' && bassOn.has(s) && s % 4 !== 0) return;
+      }
+      if (this.level === 1 && s % 2 === 1 && !rng.chance(0.5)) return;
+      const r = c.r || 1;
+      let n = pitchFor(ctx, c, this.oct, pat.follow);
+      // harmonic guard: key-locked riffs that clash with the chord on strong beats get bent to a chord tone,
+      // unless the brain currently wants tension (good dissonance).
+      if (pat.follow === 'key' && s % 4 === 0 && pitchRelation(ctx.key, ctx.chord, n) !== 'chord' && ctx.tension < 0.55 + ctx.macros.harmony * 0.3) n = nearestChordTone(ctx.key, ctx.chord, n);
+      n = fold(n, 50, 79);
+      let v = c.v ?? 0.85;
+      if (this.relation === 'respond' && snare.has(s)) v = Math.min(1, v + 0.15);
+      for (let k = 0; k < r; k++) notes.push({ s: s + k / r, n, v: v * (1 - k * 0.1), l: (c.l || 1) / r, a: c.a ? 1 : 0 });
+    });
+    return f.gap ? notes.filter((n) => n.s < f.gap) : notes;
+  }
+}
+
+class StabAgent extends Agent {
+  motifKind() { return 'stab'; }
+  defaultStyle() { return null; }
+  generate(rng, ctx, style) { return genStab(rng, style || rng.pick(['offbeat', 'syncop', 'push', 'house', 'charleston', 'sparse'])); }
+  render(ctx) {
+    if (!this.playing || !this.pattern) return [];
+    const { rng, bus } = ctx;
+    const riff = bus.riff && bus.riff.level === 2 ? new Set(bus.riff.onsets) : null;
+    const notes = [];
+    const seventh = ctx.chord.seventh || ctx.macros.harmony > 0.6;
+    const voicing = seventh ? [0, 2, 4, 6] : [0, 2, 4, 7];
+    this.pattern.lanes.n.forEach((c, s) => {
+      if (!c) return;
+      if (riff && this.relation === 'complement' && riff.has(s)) return;
+      if (this.level === 1 && rng.chance(0.4)) return;
+      for (const t of voicing) notes.push({ s, n: degreeToMidi(ctx.key, ctx.chord.deg + c.d + t, this.oct + (c.o || 0)), v: (c.v ?? 0.85) * 0.8, l: c.l || 1 });
+    });
+    if (this.relation === 'push' && rng.chance(0.4)) for (const t of voicing) notes.push({ s: 15, n: degreeToMidi(ctx.key, (ctx.nextChord || ctx.chord).deg + t, this.oct), v: 0.7, l: 1 });
+    return ctx.flags.gap ? notes.filter((n) => n.s < ctx.flags.gap) : notes;
+  }
+}
+
+class LeadAgent extends Agent {
+  motifKind() { return 'lead'; }
+  defaultStyle() { return 'hook'; }
+  generate(rng, ctx) { return genLead(rng, ctx.P); }
+  render(ctx) {
+    if (!this.playing || !this.pattern) return [];
+    const { bus } = ctx;
+    const half = Math.floor(ctx.barInPhrase % (this.pattern.len / 16));
+    const lane = this.pattern.lanes.n.slice(half * 16, half * 16 + 16);
+    // call & response with the riff: when the riff leads, the lead answers in alternate bar pairs
+    if (this.relation === 'answer' && bus.riff && bus.riff.level === 2 && Math.floor(ctx.barInPhrase / 2) % 2 === 0 && !this.frozen) return [];
+    const notes = [];
+    lane.forEach((c, s) => { if (c) notes.push({ s, n: fold(pitchFor(ctx, c, this.oct + (this.relation === 'unison' ? 0 : 1), 'chord'), 60, 88), v: c.v ?? 0.8, l: c.l || 1, sl: c.s ? 1 : 0 }); });
+    if (this.level === 1) return notes.filter((n) => n.s % 4 === 0);
+    return ctx.flags.gap ? notes.filter((n) => n.s < ctx.flags.gap) : notes;
+  }
+}
+
+class AtmosAgent extends Agent {
+  defaultStyle() { return 'drone'; }
+  generate() { return genPad(); }
+  render(ctx) {
+    if (!this.playing) return [];
+    // only articulate when the chord changes (or at phrase start) — pads breathe
+    const changed = !ctx.prevChord || ctx.prevChord.deg !== ctx.chord.deg || ctx.barInPhrase === 0;
+    if (!changed) return [];
+    let len = 16; for (let b = 1; b < 8; b++) { const c = ctx.chordAt(b); if (c.deg !== ctx.chord.deg) break; len += 16; }
+    const tones = this.relation === 'shimmer' ? [0, 4, 7, 9] : ctx.chord.seventh ? [0, 2, 4, 6] : [0, 2, 4, 7];
+    const notes = tones.map((t) => ({ s: 0, n: degreeToMidi(ctx.key, ctx.chord.deg + t, this.oct + (t >= 7 ? 0 : 0)), v: this.level === 2 ? 0.75 : 0.5, l: Math.min(len, 64) }));
+    if (this.relation === 'swell') notes.forEach((n) => { n.a = 1; });
+    return notes;
+  }
+}
+
+class NoiseAgent extends Agent {
+  defaultStyle() { return 'tex'; }
+  generate(rng, ctx) {
+    const lanes = { burst: emptyLane(STEPS), crackle: emptyLane(STEPS), glitch: emptyLane(STEPS) };
+    for (const s of rng.shuffle([2, 6, 10, 14, 3, 7, 11, 15]).slice(0, rng.int(1, 4))) lanes.burst[s] = { v: 0.6 + rng.next() * 0.3, p: 0.8, r: 1 };
+    for (let s = 0; s < 16; s++) if (rng.chance(0.18)) lanes.crackle[s] = { v: 0.5, p: 0.6, r: rng.chance(0.3) ? 3 : 1 };
+    for (const s of rng.shuffle([5, 9, 13, 15]).slice(0, rng.int(0, 2))) lanes.glitch[s] = { v: 0.7, p: 0.7, r: rng.int(1, 4) };
+    return { len: STEPS, lanes };
+  }
+  render(ctx) {
+    if (!this.playing) return [];
+    const { rng, flags: f, macros } = ctx; const L = this.pattern ? this.pattern.lanes : null;
+    const notes = [];
+    const amount = clamp(macros.noise * 0.7 + ctx.P.noiseLove * 0.3, 0, 1);
+    if (L && this.relation !== 'silence') {
+      const ps = (0.3 + amount * 0.9) * (this.level === 2 ? 1.2 : 0.6) * (this.relation === 'burst' ? 1.4 : 0.8);
+      notes.push(...this.cellsToNotes(L.burst, NOISE_N.burst, ctx, { probScale: ps }));
+      notes.push(...this.cellsToNotes(L.crackle, NOISE_N.crackle, ctx, { probScale: ps * 0.8, velScale: 0.7 }));
+      notes.push(...this.cellsToNotes(L.glitch, NOISE_N.glitch, ctx, { probScale: ps * (0.5 + ctx.macros.chaos) }));
+    }
+    if (f.fill || f.sectionEnd) notes.push({ s: 8, n: NOISE_N.sweep, v: 0.5 + amount * 0.4, l: 8 });
+    if (f.sectionStart && ctx.section.type !== 'BREAKDOWN') notes.push({ s: 0, n: NOISE_N.metal, v: 0.8, l: 4 });
+    if (ctx.prevChord && ctx.prevChord.deg !== ctx.chord.deg && rng.chance(0.3 + amount * 0.3)) notes.push({ s: 0, n: NOISE_N.glitch, v: 0.6, l: 1 });
+    return f.gap ? notes.filter((n) => n.s < f.gap) : notes;
+  }
+}
+
+class FxAgent extends Agent {
+  defaultStyle() { return 'fx'; }
+  render(ctx) {
+    if (!this.enabled) return [];
+    const { flags: f, rng } = ctx; const notes = [];
+    const v = this.relation === 'minimal' ? 0.55 : 0.85;
+    if (f.riser) notes.push({ s: 0, n: FX_N.riser, v, l: f.riser * 16 });
+    if (f.impact) notes.push({ s: 0, n: FX_N.impact, v: 1, l: 32 });
+    if (f.downlifter) notes.push({ s: 0, n: FX_N.down, v, l: 32 });
+    if (f.reverse) notes.push({ s: 8, n: FX_N.reverse, v: v * 0.9, l: 8 });
+    if ((this.relation === 'destroy' || ctx.macros.chaos > 0.6) && rng.chance(0.08 + ctx.macros.chaos * 0.15)) notes.push({ s: rng.pick([3, 7, 11, 15]), n: FX_N.zap, v: 0.7, l: 1 });
+    return notes;
+  }
+}
+
+export function createAgents() {
+  const classes = { kick: KickAgent, snare: SnareAgent, hat: HatAgent, bass: BassAgent, acid: AcidAgent, riff: RiffAgent, stab: StabAgent, noise: NoiseAgent, atmos: AtmosAgent, fx: FxAgent, lead: LeadAgent };
+  const out = {};
+  for (const def of AGENT_DEFS) out[def.id] = new classes[def.id](def);
+  return out;
+}
+
+// Render order = dependency order of the conversation between agents.
+export const RENDER_ORDER = ['kick', 'snare', 'hat', 'bass', 'acid', 'riff', 'stab', 'lead', 'atmos', 'noise', 'fx'];
+export { fingerprint };

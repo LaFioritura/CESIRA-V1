@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>PLASTIC HELL offline render harness</title></head>
+<body><pre id="out">ready</pre>
+<script type="module">
+import { Brain } from '../src/brain/brain.js';
+import { renderBrain } from '../src/brain/performance.js';
+import { wavFromAudioBuffer } from '../src/audio/wav.js';
+import workletUrl from '../src/audio/plastic-worklet.js?url';
+
+function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) { const ang = -2 * Math.PI / len; const wr = Math.cos(ang), wi = Math.sin(ang); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j]; const vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci; const vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr; } } } }
+
+window.renderOffline = async (opts) => {
+  const { seconds = 60, seed = 7, mix = { destroyer: 1 }, sr = 48000, download = false, solo = null, macros = null } = opts;
+  const brain = new Brain({ seed, mix });
+  if (macros) Object.assign(brain.macros, macros);
+  const initParams = brain.allParams();
+  if (solo !== null) for (const p of initParams) if (p.key.endsWith('.vol') && p.key !== solo + '.vol') p.value = 0;
+  if (solo !== null) { const keep = new Set([solo]); brain.mixParams = () => brain.agents ? Object.keys(brain.mixer).flatMap((id) => [{ key: id + '.vol', value: keep.has(id) ? brain.mixer[id].vol : 0 }, { key: id + '.pan', value: 0 }]) : []; }
+  const t0 = performance.now();
+  const r = renderBrain(brain, seconds, sr);
+  const tBrain = performance.now() - t0;
+  const frames = Math.ceil(seconds * sr);
+  const ctx = new OfflineAudioContext(2, frames, sr);
+  await ctx.audioWorklet.addModule(workletUrl);
+  const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events: r.events, autos: r.autos, params: initParams, bpm: r.plans[0].bpm } });
+  let nans = 0; node.port.onmessage = (e) => { if (e.data.type === 'nan') nans++; };
+  node.connect(ctx.destination);
+  const t1 = performance.now();
+  const buf = await ctx.startRendering();
+  const tAudio = performance.now() - t1;
+  const L = buf.getChannelData(0), R = buf.getChannelData(1);
+  const win = sr; const secs = [];
+  let clip = 0, maxPeak = 0;
+  for (let w = 0; w + win <= L.length; w += win) {
+    let acc = 0, pk = 0; for (let i = w; i < w + win; i++) { const a = L[i], b = R[i]; acc += a * a + b * b; const m = Math.max(Math.abs(a), Math.abs(b)); if (m > pk) pk = m; if (m > 0.995) clip++; }
+    maxPeak = Math.max(maxPeak, pk);
+    // spectrum on 4096 window in the middle of the second
+    const N = 4096; const re = new Float64Array(N), im = new Float64Array(N); const off = w + (win - N) / 2;
+    for (let i = 0; i < N; i++) re[i] = (L[off + i] + R[off + i]) * 0.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+    fft(re, im); const bands = [0, 0, 0, 0]; let cen = 0, tot = 0;
+    for (let k = 1; k < N / 2; k++) { const f = k * sr / N; const p = re[k] * re[k] + im[k] * im[k]; tot += p; cen += p * f; bands[f < 150 ? 0 : f < 600 ? 1 : f < 3000 ? 2 : 3] += p; }
+    secs.push({ rms: 10 * Math.log10(acc / (2 * win) + 1e-12), pk: +pk.toFixed(3), cen: Math.round(cen / (tot + 1e-12)), bands: bands.map((b) => +(b / (tot + 1e-12)).toFixed(3)) });
+  }
+  let wavUrl = null;
+  if (download) { const blob = wavFromAudioBuffer(buf); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `plastic-hell-${seed}.wav`; document.body.appendChild(a); a.click(); }
+  return { nans, tBrain, tAudio, secs, clip, maxPeak, plans: r.plans.map((p) => ({ bar: p.bar, t: +(p.f / sr).toFixed(1), section: p.section.type, bis: p.section.barInSection, chord: p.chord, notes: p.notes, log: p.log, bpm: p.bpm })), events: r.events.length, motifs: brain.memory.motifs.size };
+};
+window.testVoices = async () => {
+  const sr = 48000; const out = {};
+  for (let c = 0; c < 11; c++) {
+    const notes = { 0: 36, 1: 38, 2: 42, 3: 33, 4: 45, 5: 57, 6: 60, 7: 60, 8: 57, 9: 72, 10: 69 };
+    const ctx = new OfflineAudioContext(2, sr, sr); await ctx.audioWorklet.addModule(workletUrl);
+    const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events: [{ f: 1000, c, n: notes[c], v: 0.9, d: 12000, a: 0, sl: 0 }], autos: [], params: [{ key: 'm.noise', value: 0 }] } });
+    node.connect(ctx.destination); const b = await ctx.startRendering(); const L = b.getChannelData(0);
+    let pk = 0, acc = 0; for (let i = 0; i < L.length; i++) { pk = Math.max(pk, Math.abs(L[i])); acc += L[i] * L[i]; }
+    out[c] = { pk: +pk.toFixed(3), rms: +(10 * Math.log10(acc / L.length + 1e-12)).toFixed(1) };
+  }
+  return out;
+};
+document.getElementById('out').textContent = 'harness loaded';
+</script></body></html>

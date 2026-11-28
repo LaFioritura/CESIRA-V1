@@ -1,0 +1,701 @@
+// THE MUSICAL BRAIN — glues the hierarchy together:
+//   L1 GlobalIntelligence → L2 Director → L3 Agents ↔ bus → L4 Memory → (L5 Performance, see performance.js)
+// It produces musical decisions (bar plans), never audio samples.
+import { Rng, clamp } from './rng.js';
+import { MODES, buildProgression, chordAtBar, chordName, keyName, NOTE_NAMES, chordRootName } from './theory.js';
+import { blendPersonality, PERSONALITIES } from './personalities.js';
+import { MusicalMemory } from './memory.js';
+import { createAgents, AGENT_IDS, AGENT_INDEX, AGENT_DEFS, RENDER_ORDER } from './agents.js';
+import { Director, SECTIONS } from './director.js';
+import { GlobalIntelligence, roman } from './intelligence.js';
+import { Evaluator } from './evaluator.js';
+import { mutate, MELODIC } from './mutation.js';
+import { T, clonePattern, fingerprint, similarity, emptyLane, STEPS } from './patterns.js';
+
+export const BRAIN_MACROS = ['energy', 'chaos', 'density', 'aggression', 'harmony', 'evolution', 'repetition', 'contamination', 'noise'];
+export const SOUND_MACROS = ['distortion', 'saturation', 'crush', 'filter', 'resonance', 'feedback', 'width', 'chaos', 'pressure', 'noise'];
+export const TIMBRE = {
+  kick: { tune: 0.45, decay: 0.5, drive: 0.55, click: 0.5 },
+  snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 },
+  hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
+  bass: { cutoff: 0.45, res: 0.35, drive: 0.6, decay: 0.45 },
+  acid: { cutoff: 0.4, res: 0.75, drive: 0.5, env: 0.6 },
+  riff: { cutoff: 0.6, res: 0.3, drive: 0.65, detune: 0.45 },
+  stab: { cutoff: 0.55, res: 0.35, drive: 0.4, decay: 0.35 },
+  noise: { cutoff: 0.6, res: 0.4, drive: 0.5, crush: 0.4 },
+  atmos: { cutoff: 0.4, res: 0.2, drive: 0.15, motion: 0.5 },
+  fx: { cutoff: 0.7, res: 0.4, drive: 0.3, size: 0.6 },
+  lead: { cutoff: 0.6, res: 0.25, drive: 0.4, fm: 0.45 },
+};
+const DEFAULT_MIX = { kick: 0.95, snare: 0.75, hat: 0.55, bass: 0.8, acid: 0.62, riff: 0.62, stab: 0.5, noise: 0.42, atmos: 0.45, fx: 0.55, lead: 0.5 };
+
+export class Brain {
+  constructor(opts = {}) {
+    this.seed = opts.seed ?? Math.floor(Math.random() * 1e9);
+    this.rng = new Rng(this.seed); this.renderRng = new Rng(this.seed ^ 0x5bd1e995);
+    this.mix = opts.mix || { destroyer: 1 };
+    this.P = blendPersonality(this.mix);
+    this.mode = opts.mode || 'autonomous';
+    this.policy = opts.policy || 'persistent';
+    this.memory = new MusicalMemory();
+    this.agents = createAgents();
+    this.intel = new GlobalIntelligence(this);
+    this.director = new Director(this);
+    this.evaluator = new Evaluator();
+    this.macros = { energy: 0.6, chaos: this.P.chaos, density: this.P.density, aggression: this.P.aggression, harmony: 0.45, evolution: 0.55, repetition: 0.5, contamination: 0.6, noise: this.P.noiseLove * 0.6 };
+    this.sound = { ...this.P.sound, chaos: 0.15 };
+    this.mixer = Object.fromEntries(AGENT_IDS.map((id) => [id, { vol: DEFAULT_MIX[id], pan: 0, mute: false, solo: false }]));
+    for (const id of AGENT_IDS) this.agents[id].timbre = { ...TIMBRE[id] };
+    this.bar = 0; this.bpm = Math.round((this.P.bpm[0] + this.P.bpm[1]) / 2); this.targetBpm = this.bpm; this.swing = this.P.swing;
+    this.key = { root: this.rng.pick([9, 4, 2, 7, 0, 5, 11]), mode: this.rng.weighted(this.P.modes) };
+    this.prog = buildProgression(this.rng, this.key, this.P, this.macros.harmony); this.homeProg = this.prog;
+    this.forcedChord = null; this.forceFill = false; this.freezeAll = false;
+    this.userTouched = {}; this.undoStack = []; this.snapshots = []; this.recent = []; this.cooldown = {};
+    this.staleBars = 0; this.structFp = ''; this.gestures = []; this.pendingSnapshot = null; this.pendingParams = [];
+    this.lastCtx = null; this.lastBarNotes = {}; this.planLog = [];
+    this.intel.startAct(this.rng, 0, true);
+    this.say('brain', `Organism awake · ${this.P.name} · ${keyName(this.key)} · ${this.bpm} BPM · progression ${this.prog.id}`);
+    if (opts.identity) this.memory.importIdentity(opts.identity);
+  }
+
+  // ------------------------------------------------------------ helpers
+  say(kind, msg) {
+    const e = this.memory.log(this.bar, kind, msg);
+    this.recent.push(e); if (this.recent.length > 80) this.recent.shift();
+    this.planLog.push(e);
+    return e;
+  }
+  chaos() { return this.mode === 'chaos' ? Math.max(0.75, this.macros.chaos) : this.macros.chaos; }
+  repetitionTolerance() { const T_ = this.memory.identity.tendencies; return 6 + Math.round(26 * (0.5 * this.macros.repetition + 0.3 * this.P.hypnotic + 0.2 * T_.obsession)) * (this.mode === 'chaos' ? 0.5 : 1); }
+  isHypnotic() {
+    const sec = this.director.section; if (!sec || !sec.orch) return false;
+    if (this.macros.repetition < 0.45) return false;
+    if (this.staleBars > this.repetitionTolerance() * 2) return false;
+    return sec.orch.fg.some((id) => { const m = this.memory.getMotif(this.agents[id].motifId); return m && m.fitness > 0.55; });
+  }
+  timbreKeys(id) { return Object.keys(TIMBRE[id] || {}); }
+  setTimbre(id, k, v) { this.agents[id].timbre[k] = clamp(v); this.pendingParams.push({ key: `${id}.${k}`, value: this.agents[id].timbre[k] }); }
+
+  protectedFor(id) {
+    const t = this.agents[id].userTouch; if (!t) return false;
+    if (this.mode === 'manual') return true;
+    return this.bar < t.until;
+  }
+  canModify(id) {
+    const a = this.agents[id];
+    return this.mode !== 'manual' && !this.freezeAll && !a.locked && !a.frozen && a.enabled && !this.protectedFor(id);
+  }
+  pushUndo(label, ids) {
+    const agents = {}; for (const id of ids || AGENT_IDS) agents[id] = this.agents[id].serialize();
+    this.undoStack.push({ label, bar: this.bar, agents, key: { ...this.key }, prog: JSON.parse(JSON.stringify(this.prog)), macros: { ...this.macros } });
+    if (this.undoStack.length > 60) this.undoStack.shift();
+  }
+
+  chordAt(offset = 0) {
+    const b = this.bar + offset;
+    if (this.forcedChord && b < this.forcedChord.until && b >= this.forcedChord.from) return { deg: this.forcedChord.deg, seventh: this.forcedChord.seventh };
+    const sec = this.director.section; const bis = b - (sec ? sec.start : 0);
+    return chordAtBar(this.prog, Math.max(0, bis));
+  }
+
+  contextForBar(rerender = false) {
+    const sec = this.director.section; const bis = this.bar - sec.start; const bip = bis % sec.phrase;
+    const m = { ...this.macros, chaos: this.chaos() };
+    return {
+      bar: this.bar, barInSection: bis, barInPhrase: bip, phraseLen: sec.phrase, section: sec,
+      energy: clamp(sec.energy * 0.75 + m.energy * 0.25 + (m.aggression - 0.5) * 0.1), targetEnergy: this.intel.targetEnergy(this.bar),
+      tension: this.intel.tension(sec, bis), key: this.key, chord: this.chordAt(0), prevChord: bis > 0 ? this.chordAt(-1) : null, nextChord: this.chordAt(1),
+      chordAt: (o) => this.chordAt(o), prog: this.prog, P: this.P, macros: m, rng: this.renderRng, bus: {}, flags: {}, mode: this.mode, rerender,
+    };
+  }
+
+  // ------------------------------------------------------------ section lifecycle
+  advanceSection() {
+    const d = this.director; const rng = this.rng; const prev = d.section;
+    if (prev) {
+      const ev = this.evaluator.endSection();
+      const used = AGENT_IDS.map((id) => this.agents[id].motifId).filter(Boolean);
+      if (ev) { for (const id of used) this.memory.reward(id, (ev.success - 0.55) * 0.25); }
+      this.memory.addSection({ id: prev.id, type: prev.type, start: prev.start, len: this.bar - prev.start, energy: ev ? ev.energy : prev.energy, key: { ...this.key }, prog: this.prog.id, motifs: used, success: ev ? ev.success : null, dims: ev ? ev.dims : null, act: this.intel.act.n });
+      if (ev && ev.success > 0.62) {
+        // identity drift toward what worked
+        const T_ = this.memory.identity.tendencies;
+        this.memory.nudgeIdentity({ breakdownLove: prev.type === 'BREAKDOWN' ? 1 : T_.breakdownLove, acidity: this.agents.acid.playing ? 1 : T_.acidity * 0.98, noiseLove: this.agents.noise.playing ? Math.max(T_.noiseLove, this.macros.noise) : T_.noiseLove }, 0.03);
+      }
+    }
+    if (this.mode === 'manual' && prev && !d.forced) { prev.len += prev.phrase; return false; }
+    if (this.pendingSnapshot) { this.applySnapshot(this.pendingSnapshot); this.pendingSnapshot = null; }
+    // new act?
+    if (this.intel.actOver(this.bar) && prev && prev.type !== 'BUILD') { this.say('act', this.intel.startAct(rng, this.bar)); d.replan(rng); }
+    if (d.forced && d.queue.length) { d.queue = []; }
+    d.ensureQueue(rng);
+    const sec = d.queue.shift(); sec.start = this.bar;
+    d.section = sec; d.ensureQueue(rng);
+    // fix queue start bars after a forced/cut section
+    let s = sec.start + sec.len; for (const q of d.queue) { q.start = s; s += q.len; }
+    this.setupSection(sec, prev, rng);
+    return true;
+  }
+
+  setupSection(sec, prev, rng) {
+    const d = this.director; const t = sec.type;
+    // harmony narrative
+    if (t === 'BREAKDOWN' && rng.chance(0.5)) { this.prog = buildProgression(rng, this.key, this.P, Math.min(1, this.macros.harmony + 0.25), this.prog.id); this.say('harmony', `Breakdown exposes a new progression ${this.prog.id} (${this.progText()})`); }
+    else if ((t === 'DROP' || t === 'RELEASE') && this.homeProg && this.prog.id !== this.homeProg.id) { this.prog = this.homeProg; this.say('harmony', `Returning home: ${this.prog.id}`); }
+    else if (t === 'DEVELOPMENT' && rng.chance(0.25 + this.macros.evolution * 0.3)) { this.prog = buildProgression(rng, this.key, this.P, this.macros.harmony, this.prog.id); this.say('harmony', `Harmonic development → ${this.prog.id}`); }
+    if (prev === null || prev === undefined) this.homeProg = this.prog;
+    sec.prog = this.prog.id;
+    // orchestration
+    const orch = d.orchestrate(sec, rng); sec.orch = orch;
+    const styles = d.styleChoices(sec, rng);
+    const ctx = this.contextForBar();
+    ctx.bus.kick = { onsets: [0, 4, 8, 12] };
+    const respected = [];
+    const intro = t === 'INTRO';
+    sec.pending = [];
+    for (const id of RENDER_ORDER) {
+      const a = this.agents[id]; const lvl = orch.levels[id];
+      if (!this.canModify(id)) { if (a.userTouch || a.locked) respected.push(a.name); continue; }
+      if (intro && lvl > 0 && !['kick', 'atmos', 'noise', 'fx', 'hat'].includes(id) && prev === null) { sec.pending.push([id, lvl]); a.level = 0; }
+      else if (intro && lvl > 0 && !['kick', 'atmos', 'fx'].includes(id) && rng.chance(0.6)) { sec.pending.push([id, lvl]); a.level = 0; }
+      else a.level = lvl;
+      a.ensurePattern(rng, ctx, this, styles[id]);
+      if (id === 'riff' && !a.pattern) a.ensurePattern(rng, ctx, this);
+    }
+    if (sec.pending.length) sec.pending = rng.shuffle(sec.pending);
+    // themes: drops crystallise and return the act's theme
+    const act = this.intel.act;
+    if (t === 'DROP' || t === 'RELEASE') {
+      for (const k of ['riff', 'bass']) {
+        const a = this.agents[k]; if (!this.canModify(k)) continue;
+        const themeId = act.theme[k];
+        const theme = themeId && this.memory.getMotif(themeId);
+        if (!theme) { if (a.motifId) { act.theme[k] = a.motifId; this.memory.reward(a.motifId, 0.1); this.say('motif', `Theme crystallised: ${a.name} ${a.motifId}`); } }
+        else if (t === 'DROP') { a.setPattern(theme.pattern, theme.id, this, `theme ${theme.id}`); this.say('motif', `${a.name} theme ${theme.id} returns for the drop`); }
+        else {
+          const op = rng.pick(['displace', 'octave', 'varyPitch', 'invert']);
+          const p = op === 'displace' ? T.displace(theme.pattern, rng.pick([2, 3, -1])) : op === 'octave' ? T.octave(theme.pattern, 1) : op === 'invert' ? T.invert(theme.pattern) : T.varyPitch(theme.pattern, rng, 2);
+          const m = this.memory.addMotif({ kind: a.motifKind(), agent: k, pattern: p, bar: this.bar, parent: theme.id, transform: op, fitness: theme.fitness });
+          a.setPattern(p, m.id, this, `theme ${theme.id} ${op} → ${m.id}`); this.say('motif', `Release: theme ${theme.id} transformed (${op}) → ${m.id}`);
+        }
+      }
+    }
+    // relations can shift at development points
+    if ((t === 'DEVELOPMENT' || t === 'TENSION') && rng.chance(0.35 + this.chaos() * 0.4)) {
+      const id = rng.pick(['bass', 'riff', 'acid', 'hat', 'snare']);
+      if (this.canModify(id)) { const def = AGENT_DEFS.find((x) => x.id === id); const r = this.relationPick(id, def.relations, rng); if (r !== this.agents[id].relation) { this.agents[id].relation = r; this.say('relation', `${this.agents[id].name} now ${r.toUpperCase()}s ${id === 'bass' ? 'the kick' : id === 'riff' ? 'the drums' : 'the groove'}`); } }
+    }
+    const contrast = prev && prev.orch ? AGENT_IDS.filter((id) => (prev.orch.levels[id] > 0) !== (orch.levels[id] > 0)).length / 6 : 0.5;
+    this.evaluator.beginSection(clamp(contrast));
+    d.strategy = { INTRO: 'establishing rhythmic identity', GROOVE: 'locking the groove', DEVELOPMENT: 'developing material', BUILD: 'building pressure', TENSION: 'reducing predictability', DROP: 'releasing tension', BREAKDOWN: 'exposing harmony', RELEASE: 'restoring force with variations', VALLEY: 'breathing', BURST: 'controlled destruction' }[t];
+    d.focus = orch.fg[0] || d.focus;
+    const fgNames = orch.fg.map((id) => this.agents[id].name).join(' + ') || '—';
+    this.say('section', `${t} · ${sec.len} bars · ${SECTIONS[t].purpose} · lead: ${fgNames}${sec.why ? ` · why: ${sec.why}` : ''}`);
+    if (respected.length) this.say('human', `Respecting your ${[...new Set(respected)].join(', ')}`);
+    if (sec.pending.length) this.say('arrange', `Layering in ${sec.pending.map(([id]) => this.agents[id].name).join(' → ')} over the next ${sec.pending.length * 4} bars`);
+  }
+
+  relationPick(id, rels, rng) {
+    const P = this.P; const T_ = this.memory.identity.tendencies;
+    if (id === 'bass') return rng.weighted({ avoid: 0.6 + P.syncopation * 0.4, follow: 0.3 + (P.focus.noise || 0) * 0.3, syncopate: T_.syncopation, contradict: 0.1 + this.chaos() * 0.4 });
+    if (id === 'acid') return rng.weighted({ root: 0.6, dissonant: T_.dissonance + this.macros.harmony * 0.3, sequence: 0.35 });
+    return rng.pick(rels);
+  }
+
+  cutSection(nextType) {
+    const d = this.director; const sec = d.section;
+    const bis = this.bar - sec.start; sec.len = Math.max(bis + 1, bis + (sec.phrase - (bis % sec.phrase)) % sec.phrase || bis + 1);
+    d.forced = nextType; d.queue = []; d.ensureQueue(this.rng);
+  }
+
+  // ------------------------------------------------------------ the bar
+  nextBar() {
+    this.planLog = [];
+    const d = this.director;
+    if (!d.section || this.bar >= d.section.start + d.section.len) this.advanceSection();
+    const sec = d.section; const bis = this.bar - sec.start; const bip = bis % sec.phrase;
+    // tempo glides toward its target
+    if (Math.abs(this.targetBpm - this.bpm) > 0.01) this.bpm = +(this.bpm + clamp(this.targetBpm - this.bpm, -0.25, 0.25)).toFixed(2);
+    // intro layering
+    if (sec.pending && sec.pending.length && bis > 0 && bis % 4 === 0) { const [id, lvl] = sec.pending.shift(); if (this.canModify(id)) { this.agents[id].level = lvl; this.say('arrange', `${this.agents[id].name} enters`); } }
+    // scheduled actions
+    const due = d.scheduled.filter((x) => x.bar <= this.bar); d.scheduled = d.scheduled.filter((x) => x.bar > this.bar);
+    for (const act of due) this.execute(act);
+    // phrase-level development
+    if (bis > 0 && bip === 0 && this.mode !== 'manual' && !this.freezeAll) this.phraseDecision(sec);
+
+    const ctx = this.contextForBar();
+    const next = d.queue[0];
+    ctx.flags = d.flagsFor(sec, bis, bis === sec.len - 1 ? next : null, this.rng);
+    if (this.forceFill) { ctx.flags.fill = true; ctx.flags.bigFill = true; this.forceFill = false; }
+    if (this.mode === 'manual' || this.freezeAll) { ctx.flags = { gap: ctx.flags.gap && this.forceGap ? ctx.flags.gap : undefined }; }
+    if (this.forceGap) { ctx.flags.gap = this.forceGap; this.forceGap = null; }
+    if (this.forceImpact) { ctx.flags.impact = true; this.forceImpact = false; }
+    this.lastCtx = ctx;
+    const byAgent = this.renderAll(ctx);
+    // structural fingerprint → staleness (patterns, not notes: random hats don't count as change)
+    const sfp = AGENT_IDS.map((id) => { const a = this.agents[id]; return a.enabled + a.level + a.relation + (a.pattern ? fingerprint(a.pattern) : ''); }).join('#') + this.prog.id + this.key.root + this.key.mode;
+    if (sfp === this.structFp) this.staleBars++; else this.staleBars = 0; this.structFp = sfp;
+    for (const id of AGENT_IDS) { const a = this.agents[id]; const fp = a.level + a.relation + (a.pattern ? fingerprint(a.pattern) : ''); if (fp === a._sfp) a.repeatCount++; else a.repeatCount = 0; a._sfp = fp; }
+    this.evaluator.globalRepeat = this.staleBars;
+    const signals = this.evaluator.observeBar(this, ctx, byAgent);
+    if (this.mode !== 'manual' && !this.freezeAll) this.react(signals, ctx);
+    // automation
+    const auto = [...d.automationFor(sec, bis, this.rng)];
+    if (this.agents.acid.playing && this.mode !== 'manual') auto.push(...this.agents.acid.automation(ctx));
+    for (const g of this.gestures) {
+      const loopSteps = g.bars * 16; const offset = ((this.bar - g.startBar) % g.bars) * 16;
+      for (const p of g.points) if (p.s >= offset && p.s < offset + 16) auto.push({ s: p.s - offset, key: g.key, to: p.v, dur: 0, gesture: true });
+    }
+    for (const p of this.pendingParams.splice(0)) auto.push({ s: 0, key: p.key, to: p.value, dur: 0 });
+    const notes = [];
+    for (const id of AGENT_IDS) for (const n of byAgent[id] || []) notes.push({ ...n, ag: AGENT_INDEX[id] });
+    const plan = {
+      bar: this.bar, bpm: this.bpm, swing: this.swing, notes, auto,
+      section: { type: sec.type, id: sec.id, barInSection: bis, len: sec.len }, chord: chordName(this.key, ctx.chord), log: this.planLog,
+    };
+    this.bar++;
+    return plan;
+  }
+
+  renderAll(ctx, from = null) {
+    const byAgent = from ? { ...this.lastBarNotes } : {};
+    let started = !from;
+    for (const id of RENDER_ORDER) {
+      if (id === from) started = true;
+      if (!started) { if (this.lastCtx && this.lastCtx.bus[id]) ctx.bus[id] = this.lastCtx.bus[id]; continue; }
+      const a = this.agents[id];
+      const solo = AGENT_IDS.some((x) => this.mixer[x].solo);
+      let notes = a.enabled ? a.render(ctx) : [];
+      notes = notes.filter((n) => n.s >= 0 && n.s < 16 && Number.isFinite(n.n));
+      a.publish(ctx, notes); a.lastNotes = notes; a.recordHistory(notes);
+      byAgent[id] = notes;
+      void solo;
+    }
+    this.lastBarNotes = byAgent;
+    return byAgent;
+  }
+
+  // Re-render the current bar after a live intervention (the worker swaps unsent notes).
+  rerender(fromId) {
+    if (!this.lastCtx) return null;
+    const ctx = { ...this.lastCtx, bus: { ...this.lastCtx.bus }, rerender: true };
+    const savedBar = this.bar; this.bar = this.lastCtx.bar;
+    const start = RENDER_ORDER.indexOf(fromId) >= 0 ? fromId : 'kick';
+    const byAgent = this.renderAll(ctx, start);
+    this.bar = savedBar; this.lastCtx = ctx;
+    const ids = RENDER_ORDER.slice(RENDER_ORDER.indexOf(start));
+    const notes = [];
+    for (const id of ids) for (const n of byAgent[id] || []) notes.push({ ...n, ag: AGENT_INDEX[id] });
+    return { bar: ctx.bar, agents: ids.map((id) => AGENT_INDEX[id]), notes };
+  }
+
+  // ------------------------------------------------------------ phrase-level decisions
+  phraseDecision(sec) {
+    const rng = this.rng; const t = sec.type;
+    if (['BUILD', 'BURST'].includes(t)) return;
+    const evo = this.macros.evolution;
+    if (!rng.chance(0.3 + evo * 0.55)) { if (this.isHypnotic() && rng.chance(0.3)) this.say('hold', `Hypnotic repetition: holding ${sec.orch.fg.map((id) => this.agents[id].motifId).join('/')} — letting the filter move instead`); return; }
+    const w = {
+      addLayer: t === 'BREAKDOWN' ? 0.2 : 0.8, removeLayer: t === 'VALLEY' || t === 'BREAKDOWN' ? 0.9 : 0.45, rotateFocus: 0.6,
+      newMotif: t === 'DEVELOPMENT' ? 1.4 : 0.5, recall: (t === 'DEVELOPMENT' || t === 'GROOVE' || t === 'VALLEY' ? 1 : 0.35) * (this.bar > 128 ? 1 : 0.1),
+      develop: t === 'DROP' || t === 'RELEASE' ? 1 : 0.8, relation: 0.35 + this.chaos() * 0.5, drums: 0.6, hold: this.isHypnotic() ? 0.9 : 0.1,
+    };
+    const action = rng.weighted(w);
+    this.execute({ action, why: 'phrase' });
+  }
+
+  execute(act) {
+    const rng = this.rng; const sec = this.director.section; const A = this.agents;
+    const melodic = ['riff', 'acid', 'lead', 'stab', 'bass'];
+    const pickMod = (ids) => rng.shuffle(ids.filter((id) => this.canModify(id)))[0];
+    switch (act.action) {
+      case 'addLayer': {
+        const id = pickMod(AGENT_IDS.filter((x) => A[x].level === 0 && x !== 'fx'));
+        if (!id) return;
+        A[id].level = 1; A[id].ensurePattern(rng, this.contextForBar(), this);
+        this.say('arrange', act.msg || `Adding ${A[id].name} in the background (${A[id].motifId || 'texture'})`); break;
+      }
+      case 'removeLayer': {
+        const id = pickMod(AGENT_IDS.filter((x) => A[x].level > 0 && !['kick', 'fx'].includes(x) && !(sec.orch && sec.orch.fg.includes(x))));
+        if (!id) return;
+        const back = this.bar + rng.pick([8, 16]); A[id].level = 0;
+        this.director.schedule(back, { action: 'restore', agent: id, level: 1 }, `${A[id].name} returns`);
+        this.say('arrange', `Arrangement needs space. Removing ${A[id].name} for ${back - this.bar} bars`); break;
+      }
+      case 'restore': { if (this.canModify(act.agent) && sec.type !== 'BREAKDOWN') { A[act.agent].level = act.level; this.say('arrange', act.msg || `${A[act.agent].name} returns`); } break; }
+      case 'rotateFocus': {
+        const cur = sec.orch.fg[0]; const cands = melodic.filter((x) => x !== cur && this.canModify(x));
+        const id = cands.length ? rng.weighted(cands.map((x) => [x, (this.P.focus[x] ?? 0.4) + 0.1])) : null;
+        if (!id) return;
+        A[id].level = 2; A[id].ensurePattern(rng, this.contextForBar(), this);
+        if (cur && this.canModify(cur) && cur !== 'bass') A[cur].level = 1;
+        sec.orch.fg = [id, ...sec.orch.fg.filter((x) => x !== id && x !== cur)].slice(0, 2); this.director.focus = id;
+        this.say('arrange', `${A[id].name} engine is taking the foreground.${cur ? ` ${A[cur].name} temporarily reduced.` : ''}`); break;
+      }
+      case 'newMotif': {
+        const id = act.agent || pickMod(['riff', 'acid', 'lead', 'stab', 'bass']);
+        if (!id) return;
+        if (!act.scheduled) { this.director.schedule(this.bar + 4, { action: 'newMotif', agent: id, scheduled: true }, `new ${A[id].name} motif`); this.say('plan', `Introducing a ${id === 'riff' ? 'distorted counter-riff' : `new ${A[id].name} motif`} in four bars`); return; }
+        if (!this.canModify(id)) return;
+        const ctx = this.contextForBar(); const style = id === 'riff' ? rng.weighted(this.P.riffStyles) : id === 'bass' ? rng.weighted(this.P.bassStyles) : null;
+        const p = A[id].generate(rng, ctx, style); if (!p) return;
+        const sim = this.memory.findSimilar(p, A[id].motifKind());
+        const m = this.memory.addMotif({ kind: A[id].motifKind(), agent: id, pattern: p, bar: this.bar });
+        A[id].setPattern(p, m.id, this, `new motif ${m.id}`); A[id].level = Math.max(A[id].level, 2);
+        if (id === 'riff') this.setTimbre('riff', 'drive', clamp(A.riff.timbre.drive + 0.15));
+        this.say('motif', `${A[id].name} plays new motif ${m.id}${sim.sim > 0.7 ? ` (echoes ${sim.motif.id} ${Math.round(sim.sim * 100)}%)` : ''}`); break;
+      }
+      case 'recall': return this.recallMotif(act);
+      case 'develop': {
+        const id = act.agent || pickMod(sec.orch.fg.length ? sec.orch.fg : melodic);
+        if (!id || !A[id].pattern) return;
+        const T_ = this.memory.identity.tendencies;
+        const op = rng.weighted({ displace: 0.8 + T_.syncopation, invert: 0.5, octave: 0.4 + T_.octaveJumps, fragment: 0.5, varyPitch: 0.9, transpose: 0.5, retrograde: 0.2 });
+        const p = op === 'displace' ? T.displace(A[id].pattern, rng.pick([1, 2, 3, -2])) : op === 'octave' ? T.octave(A[id].pattern, rng.chance(0.6) ? 1 : -1) : op === 'transpose' ? T.transpose(A[id].pattern, rng.pick([2, 3, -2, 4])) : op === 'varyPitch' ? T.varyPitch(A[id].pattern, rng, 2) : T[op](A[id].pattern);
+        const m = this.memory.addMotif({ kind: A[id].motifKind(), agent: id, pattern: p, bar: this.bar, parent: A[id].motifId, transform: op, fitness: (this.memory.getMotif(A[id].motifId) || {}).fitness ?? 0.5 });
+        const from = A[id].motifId; A[id].setPattern(p, m.id, this, `developing ${from} (${op})`);
+        this.say('motif', `Developing ${A[id].name} motif ${from} → ${m.id} (${op})`); break;
+      }
+      case 'relation': {
+        const id = pickMod(['bass', 'riff', 'acid', 'stab', 'lead', 'hat', 'kick', 'noise']); if (!id) return;
+        const def = AGENT_DEFS.find((x) => x.id === id); const r = this.relationPick(id, def.relations.filter((x) => x !== A[id].relation), rng);
+        if (!r || r === A[id].relation) return; A[id].relation = r;
+        this.say('relation', `${A[id].name} switches behaviour → ${r.toUpperCase()}`); break;
+      }
+      case 'drums': {
+        const id = pickMod(['hat', 'snare', 'kick']); if (!id) return;
+        const out = mutate(this, { target: id, type: rng.pick(['rhythmic', 'density']), intensity: 0.3 + this.chaos() * 0.4 }, rng);
+        if (out.length) this.say('mutate', `Groove refresh: ${out.join('; ')}`); break;
+      }
+      case 'hold': this.say('hold', 'Hypnotic hold: repetition is working, keeping the loop intact'); break;
+      case 'regrow': {
+        const id = act.agent; if (!this.canModify(id)) return;
+        A[id].pattern = null; A[id].style = null; A[id].ensurePattern(rng, this.contextForBar(), this); A[id].level = Math.max(1, A[id].level);
+        this.say('agent', `${A[id].name} regrows from silence → ${A[id].motifId}`); break;
+      }
+      case 'reinterpret': {
+        const src = this.memory.getMotif(act.motif); const id = act.agent; if (!src || !this.canModify(id)) return;
+        const p = adaptPattern(src.pattern, id, rng);
+        const m = this.memory.addMotif({ kind: A[id].motifKind(), agent: id, pattern: p, bar: this.bar, parent: src.id, origin: 'recall', transform: `from ${src.agent}`, fitness: src.fitness });
+        A[id].setPattern(p, m.id, this, `reinterpreting ${src.id}`); A[id].level = Math.max(1, A[id].level);
+        this.say('human', `Reinterpreting your ${src.agent.toUpperCase()} idea ${src.id} through ${A[id].name} → ${m.id}`); break;
+      }
+      default: break;
+    }
+    return null;
+  }
+
+  recallMotif() {
+    const rng = this.rng; const A = this.agents;
+    const minAge = Math.max(96, Math.round(this.bar * 0.3));
+    const m = this.memory.recallCandidate(this.bar, minAge, ['riff', 'bass', 'acid', 'lead'], rng);
+    if (!m) return;
+    const targets = ['riff', 'acid', 'lead', 'bass'].filter((x) => this.canModify(x));
+    if (!targets.length) return;
+    const target = rng.chance(0.7) ? rng.pick(targets.filter((x) => x !== m.agent).length ? targets.filter((x) => x !== m.agent) : targets) : rng.pick(targets);
+    const op = rng.pick(['displace', 'octave', 'invert', 'varyPitch', 'fragment', 'transpose']);
+    let p = adaptPattern(m.pattern, target, rng);
+    p = op === 'displace' ? T.displace(p, rng.pick([1, 2, 3])) : op === 'octave' ? T.octave(p, target === 'bass' ? 0 : 1) : op === 'transpose' ? T.transpose(p, rng.pick([2, -2, 4])) : op === 'varyPitch' ? T.varyPitch(p, rng, 1) : T[op](p);
+    const nm = this.memory.addMotif({ kind: A[target].motifKind(), agent: target, pattern: p, bar: this.bar, parent: m.id, origin: 'recall', transform: `${op} via ${target}`, fitness: m.fitness });
+    A[target].setPattern(p, nm.id, this, `recalled ${m.id}`); A[target].level = 2;
+    this.director.section.orch.fg = [target, ...this.director.section.orch.fg.filter((x) => x !== target)].slice(0, 2);
+    const mins = ((this.bar - m.lastUsed) * 4 * 60 / this.bpm / 60).toFixed(1);
+    this.say('memory', `Recalling ${m.kind} ${m.id} from ${mins} min ago → ${op}, handed to ${A[target].name} as ${nm.id}`);
+    // change the groove underneath and go again
+    if (this.canModify('hat')) { const out = mutate(this, { target: 'hat', type: 'rhythmic', intensity: 0.7 }, rng); if (out.length) this.say('mutate', `Groove shift: ${out[0]}`); }
+    this.memory.touch(m.id, this.bar);
+  }
+
+  react(signals, ctx) {
+    const rng = this.rng; const cd = (k, n) => { if ((this.cooldown[k] || -99) > this.bar - n) return false; this.cooldown[k] = this.bar; return true; };
+    for (const s of signals) {
+      if (s.kind === 'stale' && cd('stale', 6)) {
+        const cands = AGENT_IDS.filter((id) => this.agents[id].playing && this.canModify(id) && id !== 'fx' && id !== 'atmos');
+        const id = cands.length ? cands.sort((a, b) => this.agents[b].repeatCount - this.agents[a].repeatCount)[0] : null;
+        if (!id) continue;
+        const type = ['hat', 'snare', 'kick'].includes(id) ? 'rhythmic' : rng.pick(['harmonic', 'rhythmic', 'structural']);
+        this.pushUndo(`auto-mutate ${id}`, [id]);
+        const out = mutate(this, { target: id, type, intensity: 0.35 + this.chaos() * 0.3 }, rng);
+        if (out.length) this.say('evaluate', `Groove has been unchanged for ${s.bars} bars — predictable. ${out[0]}${MELODIC.includes(id) ? '' : ', harmony untouched'}`);
+      } else if (s.kind === 'agentStale' && cd('agentStale', 8)) {
+        this.execute({ action: 'develop', agent: s.agent });
+      } else if (s.kind === 'crowded' && cd('crowded', 8)) {
+        const sec = this.director.section; const keep = sec.orch.fg[0];
+        const victim = s.agents.filter((x) => x !== keep && this.canModify(x)).sort((x, y) => (x === 'bass') - (y === 'bass'))[0];
+        if (victim) { this.agents[victim].level = 1; this.say('evaluate', `${s.band === 'mid' ? 'Mid band' : 'Low end'} crowded (${s.agents.map((x) => this.agents[x].name).join('/')}). ${this.agents[victim].name} pushed to background`); }
+      } else if (s.kind === 'clash' && cd('clash', 16)) {
+        if (this.canModify('riff') && this.agents.riff.pattern && this.agents.riff.pattern.follow === 'key') { this.agents.riff.pattern.follow = 'chord'; this.say('evaluate', 'Accidental dissonance: riff now follows chord roots'); }
+      } else if (s.kind === 'plateau' && cd('plateau', 48)) {
+        const q = this.director.queue;
+        if (q[0] && q[0].type !== 'BREAKDOWN' && this.director.section.type !== 'BREAKDOWN' && this.memory.barsSince('BREAKDOWN', this.bar) > 96) { const len = rng.pick([8, 16]); q.splice(0, q.length, this.director.makeSection('BREAKDOWN', q[0].start, len, 'energy plateau')); this.director.ensureQueue(rng); this.say('evaluate', `Energy plateau detected. Preparing a ${len}-bar breakdown`); }
+      } else if (s.kind === 'lowLong' && cd('lowLong', 48)) {
+        const q = this.director.queue;
+        if (q[0] && !['BUILD', 'TENSION'].includes(q[0].type)) { q.splice(0, q.length, this.director.makeSection('BUILD', q[0].start, 8, 'low energy for too long')); this.director.ensureQueue(rng); this.say('evaluate', 'Low energy for too long. Next: an 8-bar build'); }
+      } else if (s.kind === 'dense' && cd('dense', 16)) {
+        if (this.canModify('hat') && this.agents.hat.pattern) { this.agents.hat.pattern = T.thin(this.agents.hat.pattern, rng, 0.4); this.say('evaluate', 'Too much information. Thinning the hats'); }
+      } else if (s.kind === 'sparse' && cd('sparse', 16)) {
+        this.execute({ action: 'addLayer', msg: null });
+      }
+    }
+  }
+
+  // ------------------------------------------------------------ human contamination
+  touch(id, kind, before) {
+    const a = this.agents[id]; const policy = this.policy;
+    const span = Math.round((16 + this.macros.contamination * 48) * (this.mode === 'collaborative' ? 2 : this.mode === 'autonomous' ? 0.75 : 1));
+    const sec = this.director.section;
+    a.userTouch = { bar: this.bar, policy, until: policy === 'temporary' ? sec.start + sec.len : this.bar + span };
+    this.userTouched[id] = this.bar;
+    if (!a.pattern) return;
+    const sim = this.memory.findSimilar(a.pattern, a.motifKind(), a.motifId);
+    const m = this.memory.addMotif({ kind: a.motifKind(), agent: id, pattern: a.pattern, bar: this.bar, origin: policy === 'learned' ? 'learned' : 'user', parent: a.motifId, transform: `human:${kind}`, fitness: 0.7, protect: policy !== 'temporary' });
+    if (policy === 'temporary') m.protected = false;
+    a.motifId = m.id;
+    let msg = `Human contaminated ${a.name} (${kind}) → ${m.id} [${policy.toUpperCase()}]`;
+    if (sim.motif && sim.sim > 0.6) msg += ` · resembles ${sim.motif.id} (${Math.round(sim.sim * 100)}%)`;
+    if (policy === 'learned') { this.memory.identity.vocabulary.push(m.id); this.memory.learnPattern(a.pattern, 0.12 + this.macros.contamination * 0.15); msg += ' · learned into identity'; }
+    if (policy !== 'temporary' && sec.orch && !sec.orch.fg.includes(id) && MELODIC.includes(id)) sec.orch.fg = [id, ...sec.orch.fg].slice(0, 2);
+    this.say('human', msg);
+    // the organism reacts: dependent agents re-align, and contamination may spread
+    if (id === 'kick' && this.agents.bass.playing) this.say('relation', `Bass listens to the new kick (${this.agents.bass.relation.toUpperCase()})`);
+    if (policy !== 'temporary' && MELODIC.includes(id) && this.rng.chance(this.macros.contamination * 0.8)) {
+      const target = this.rng.pick(['riff', 'acid', 'lead', 'bass'].filter((x) => x !== id));
+      this.director.schedule(this.bar + 8, { action: 'reinterpret', agent: target, motif: m.id }, `reinterpret ${m.id} via ${target}`);
+      this.say('plan', `Will reinterpret your ${a.name} idea through ${this.agents[target].name} in 8 bars`);
+    }
+    if (this.memory.identity.tendencies && kind === 'inject') this.memory.learnPattern(a.pattern, 0.04);
+  }
+
+  act(action) {
+    const out = { rerender: null, params: [], immediate: [], log: [] };
+    this.planLog = [];
+    const A = this.agents; const rng = this.rng;
+    const touchStart = (id) => { this.pushUndo(`${action.type} ${id}`, [id]); return A[id].pattern ? clonePattern(A[id].pattern) : null; };
+    switch (action.type) {
+      case 'step': {
+        const a = A[action.agent]; if (!a) break;
+        const before = touchStart(action.agent);
+        if (!a.pattern) { a.ensurePattern(rng, this.contextForBar(), this); }
+        const lane = a.pattern.lanes[action.lane] || (a.pattern.lanes[action.lane] = emptyLane(a.pattern.len));
+        lane[action.step % a.pattern.len] = action.cell ? { ...action.cell } : null;
+        if (a.level === 0) a.level = 1;
+        this.touch(action.agent, 'step edit', before); out.rerender = action.agent; break;
+      }
+      case 'pattern': { const a = A[action.agent]; touchStart(action.agent); a.pattern = clonePattern(action.pattern); this.touch(action.agent, 'pattern', null); out.rerender = action.agent; break; }
+      case 'agent': {
+        const a = A[action.agent]; if (!a) break;
+        if (action.prop === 'level') { a.level = action.value; this.userTouched[action.agent] = this.bar; if (action.value > 0 && !a.pattern) a.ensurePattern(rng, this.contextForBar(), this); a.userTouch = { bar: this.bar, policy: this.policy, until: this.bar + 16 }; }
+        else if (action.prop === 'relation') { a.relation = action.value; this.say('human', `${a.name} behaviour → ${action.value.toUpperCase()} (human)`); }
+        else { a[action.prop] = action.value; if (action.prop === 'enabled' && action.value && !a.pattern) a.ensurePattern(rng, this.contextForBar(), this); }
+        if (action.prop !== 'relation') this.say('human', `${a.name} ${action.prop} → ${String(action.value).toUpperCase()}`);
+        out.rerender = action.agent; break;
+      }
+      case 'mutate': {
+        this.pushUndo(`mutate ${action.target} ${action.mtype}`);
+        const lines = mutate(this, { target: action.target, type: action.mtype, intensity: action.intensity }, rng);
+        for (const l of lines) this.say('mutate', `MUTATE ${action.mtype.toUpperCase()} @${Math.round(action.intensity * 100)}% · ${l}`);
+        if (!lines.length) this.say('mutate', 'Nothing mutable there (locked / frozen / silent)');
+        out.rerender = 'kick'; break;
+      }
+      case 'destroy': {
+        const id = action.agent; const a = A[id]; if (!a || !a.pattern) break; touchStart(id);
+        for (const k of Object.keys(a.pattern.lanes)) a.pattern.lanes[k] = a.pattern.lanes[k].map((c, i) => (c && rng.chance(0.25) && i % 4 === 0 ? c : null));
+        this.say('human', `${a.name} pattern destroyed by human`);
+        if (this.mode !== 'manual') { this.director.schedule(this.bar + 8, { action: 'regrow', agent: id }, `${a.name} regrows`); this.say('plan', `${a.name} will regrow from the debris in 8 bars`); }
+        a.userTouch = { bar: this.bar, policy: 'temporary', until: this.bar + 7 };
+        out.rerender = id; break;
+      }
+      case 'reverse': { const id = action.agent; const a = A[id]; if (!a || !a.pattern) break; touchStart(id); a.pattern = T.retrograde(a.pattern); this.touch(id, 'reverse', null); out.rerender = id; break; }
+      case 'inject': {
+        const id = action.agent; const a = A[id]; if (!a) break; touchStart(id);
+        if (!a.pattern) a.ensurePattern(rng, this.contextForBar(), this);
+        const laneKey = action.lane || Object.keys(a.pattern.lanes)[0];
+        const lane = emptyLane(a.pattern.len); const old = a.pattern.lanes[laneKey].filter(Boolean);
+        action.steps.forEach((s, i) => { const src = old[i % Math.max(1, old.length)] || { v: 0.85, p: 1, r: 1, d: 0, o: 0, l: 1 }; lane[s % a.pattern.len] = { ...src, l: 1, p: 1 }; });
+        a.pattern.lanes[laneKey] = lane; if (!a.level) a.level = 2;
+        this.touch(id, 'inject', null); out.rerender = id; break;
+      }
+      case 'keep': {
+        const a = A[action.agent]; if (!a || !a.pattern) break;
+        const m = this.memory.addMotif({ kind: a.motifKind(), agent: a.id, pattern: a.pattern, bar: this.bar, origin: 'learned', parent: a.motifId, transform: 'kept', fitness: 0.85, protect: true });
+        this.memory.identity.vocabulary.push(m.id); this.memory.learnPattern(a.pattern, 0.08); a.motifId = m.id;
+        this.say('memory', `Saved ${a.name} idea as ${m.id} into the identity vocabulary`); break;
+      }
+      case 'swap': {
+        const from = A[action.from]; if (!from || !from.pattern) break; touchStart(action.to);
+        const p = adaptPattern(from.pattern, action.to, rng); const to = A[action.to];
+        const m = this.memory.addMotif({ kind: to.motifKind(), agent: to.id, pattern: p, bar: this.bar, parent: from.motifId, origin: 'user', transform: `handed from ${from.id}` });
+        to.setPattern(p, m.id, this, 'handed over'); to.level = 2; this.touch(action.to, `motif from ${from.name}`, null); out.rerender = 'kick'; break;
+      }
+      case 'fill': this.forceFill = true; this.say('human', 'Fill requested'); break;
+      case 'interrupt': {
+        const step = Math.max(0, Math.min(15, Math.ceil(action.step ?? 8)));
+        const ctx = this.lastCtx; if (ctx) { ctx.flags = { ...ctx.flags, gap: step }; }
+        this.forceImpact = true; this.say('human', `INTERRUPT at step ${step} — silence, then impact`); out.rerender = 'kick'; break;
+      }
+      case 'density': { this.macros.density = clamp(this.macros.density + action.delta); this.say('human', `Density ${action.delta > 0 ? '+' : '−'} → ${Math.round(this.macros.density * 100)}%`); const h = A.hat; if (h.pattern && this.mode !== 'manual') h.pattern = action.delta > 0 ? T.densify(h.pattern, rng, 0.5) : T.thin(h.pattern, rng, 0.5); out.rerender = 'hat'; break; }
+      case 'chord': {
+        this.pushUndo('force chord');
+        this.forcedChord = { deg: action.deg, seventh: !!action.seventh, from: this.lastCtx ? this.lastCtx.bar : this.bar, until: this.bar + (action.bars || 4) };
+        this.say('human', `Harmonic override: ${chordName(this.key, { deg: action.deg, seventh: action.seventh })} (${chordRootName(this.key, { deg: action.deg })}) for ${action.bars || 4} bars`);
+        out.rerender = 'bass'; break;
+      }
+      case 'key': {
+        this.pushUndo('key change');
+        this.key = { root: action.root ?? this.key.root, mode: action.mode ?? this.key.mode };
+        if (!action.keepProg) this.prog = buildProgression(rng, this.key, this.P, this.macros.harmony);
+        this.homeProg = this.prog; this.memory.keys.push({ bar: this.bar, key: { ...this.key }, human: true });
+        this.say('human', `Key forced → ${keyName(this.key)} · ${this.prog.id}`); out.rerender = 'bass'; break;
+      }
+      case 'progression': { this.pushUndo('progression'); this.prog = { id: 'human', chords: action.degs.map((d) => ({ deg: d, seventh: false })), barsPer: action.barsPer || 1 }; this.homeProg = this.prog; this.say('human', `Progression written by human: ${this.progText()}`); out.rerender = 'bass'; break; }
+      case 'freeze': { this.freezeAll = !!action.value; this.say('human', this.freezeAll ? 'FREEZE — the moment is held, the brain stops deciding' : 'Unfrozen — the brain resumes'); break; }
+      case 'section': {
+        const t = action.sectionType;
+        if (action.when === 'now') { this.director.forced = t; this.director.section.len = this.bar - this.director.section.start; this.say('human', `Section forced NOW → ${t}`); }
+        else { this.director.forced = t; this.director.queue = []; this.director.queue.push(...this.director.planSection(this.director.section.type, this.director.section.start + this.director.section.len, rng)); this.director.ensureQueue(rng); this.say('human', `Next section forced → ${t}`); }
+        break;
+      }
+      case 'extend': { this.director.section.len += action.bars || 8; this.say('human', `Section extended by ${action.bars || 8} bars`); let s = this.director.section.start + this.director.section.len; for (const q of this.director.queue) { q.start = s; s += q.len; } break; }
+      case 'macro': { this.macros[action.key] = clamp(action.value); if (action.key === 'density' || action.key === 'energy' || action.key === 'noise') out.rerender = 'hat'; break; }
+      case 'sound': { this.sound[action.key] = clamp(action.value); out.params.push({ key: `m.${action.key}`, value: this.sound[action.key] }); if (action.key === 'filter') this.userTouched['m.filter'] = this.bar; break; }
+      case 'timbre': { this.agents[action.agent].timbre[action.key] = clamp(action.value); out.params.push({ key: `${action.agent}.${action.key}`, value: clamp(action.value) }); break; }
+      case 'mix': { this.mixer[action.agent][action.prop] = action.value; out.params.push(...this.mixParams()); break; }
+      case 'mode': { this.mode = action.value; this.say('brain', `Mode → ${action.value.toUpperCase()}`); break; }
+      case 'policy': { this.policy = action.value; this.say('brain', `Interventions now ${action.value.toUpperCase()}`); break; }
+      case 'personality': {
+        this.mix = action.mix; this.P = blendPersonality(this.mix);
+        const [lo, hi] = this.P.bpm; this.targetBpm = Math.round((lo + hi) / 2); this.swing = this.P.swing;
+        if (action.applySound !== false) { this.sound = { ...this.sound, ...this.P.sound }; for (const k of Object.keys(this.P.sound)) out.params.push({ key: `m.${k}`, value: this.sound[k] }); }
+        this.macros.chaos = this.P.chaos; this.macros.aggression = this.P.aggression; this.macros.density = this.P.density;
+        this.director.replan(rng);
+        this.say('brain', `Personality → ${this.P.name} · tempo drifting to ${this.targetBpm} · upcoming: ${this.director.queue.map((s) => s.type).join(' → ')}`); break;
+      }
+      case 'tempo': { this.targetBpm = clamp(action.value, 70, 180); if (action.jump) this.bpm = this.targetBpm; break; }
+      case 'swing': { this.swing = clamp(action.value, 0, 0.4); break; }
+      case 'undo': {
+        const u = this.undoStack.pop(); if (!u) { this.say('brain', 'Nothing to undo'); break; }
+        for (const [id, s] of Object.entries(u.agents)) this.agents[id].restore(s);
+        this.key = u.key; this.prog = u.prog; this.macros = { ...this.macros, ...u.macros };
+        this.say('brain', `UNDO: ${u.label}`); out.rerender = 'kick'; break;
+      }
+      case 'snapshot': { const s = this.snapshot(action.label); out.snapshot = s; break; }
+      case 'recall': {
+        const s = this.snapshots.find((x) => x.id === action.id) || action.snapshot; if (!s) break;
+        if (action.now) { this.applySnapshot(s); out.rerender = 'kick'; out.params.push(...this.allParams()); } else { this.pendingSnapshot = s; this.say('memory', `Snapshot ${s.label} will be recalled at the next section`); }
+        break;
+      }
+      case 'deleteSnapshot': { this.snapshots = this.snapshots.filter((x) => x.id !== action.id); break; }
+      case 'gesture': { this.gestures.push({ key: action.key, points: action.points, bars: action.bars, startBar: this.bar }); if (this.gestures.length > 8) this.gestures.shift(); this.say('human', `Gesture on ${action.key} looping every ${action.bars} bars`); break; }
+      case 'clearGestures': { this.gestures = []; this.say('human', 'Gestures cleared'); break; }
+      case 'release': { const a = A[action.agent]; if (a) { a.userTouch = null; a.locked = false; this.say('human', `${a.name} released back to the brain (kept as ${a.motifId})`); } break; }
+      case 'nameIdentity': { this.memory.identity.name = String(action.name).slice(0, 40); break; }
+      default: break;
+    }
+    out.log = this.planLog;
+    return out;
+  }
+
+  // ------------------------------------------------------------ snapshots & persistence
+  musicalState() {
+    return {
+      agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])), key: { ...this.key }, prog: JSON.parse(JSON.stringify(this.prog)),
+      macros: { ...this.macros }, sound: { ...this.sound }, mixer: JSON.parse(JSON.stringify(this.mixer)), mix: { ...this.mix }, bpm: this.targetBpm, swing: this.swing,
+      section: this.director.section ? { type: this.director.section.type, orch: this.director.section.orch } : null,
+    };
+  }
+  snapshot(label) {
+    const sec = this.director.section;
+    const s = { id: 'SNAP' + (this.snapshots.length ? Number(this.snapshots[this.snapshots.length - 1].id.slice(4)) + 1 : 1), label: label || `${sec.type} ${keyName(this.key)}`, bar: this.bar, time: Date.now(), state: this.musicalState() };
+    this.snapshots.push(s); if (this.snapshots.length > 64) this.snapshots.shift();
+    this.memory.addSonic({ bar: this.bar, sound: { ...this.sound }, timbre: Object.fromEntries(AGENT_IDS.map((id) => [id, { ...this.agents[id].timbre }])), tags: [sec.type, this.P.dominant], score: 1 });
+    for (const id of AGENT_IDS) if (this.agents[id].motifId) { this.memory.reward(this.agents[id].motifId, 0.15); const m = this.memory.getMotif(this.agents[id].motifId); if (m) m.protected = true; }
+    this.say('memory', `SNAPSHOT ${s.id} "${s.label}" saved at bar ${this.bar} — performance continues`);
+    return s;
+  }
+  applySnapshot(s) {
+    const st = s.state;
+    for (const id of AGENT_IDS) if (st.agents[id]) this.agents[id].restore(st.agents[id]);
+    this.key = { ...st.key }; this.prog = JSON.parse(JSON.stringify(st.prog)); this.homeProg = this.prog;
+    this.macros = { ...this.macros, ...st.macros }; this.sound = { ...st.sound }; this.mixer = JSON.parse(JSON.stringify(st.mixer));
+    this.mix = { ...st.mix }; this.P = blendPersonality(this.mix); this.targetBpm = st.bpm; this.swing = st.swing;
+    for (const p of this.allParams()) this.pendingParams.push(p);
+    this.say('memory', `Snapshot ${s.id} "${s.label}" recalled`);
+  }
+  mixParams() {
+    const solo = AGENT_IDS.some((x) => this.mixer[x].solo);
+    return AGENT_IDS.flatMap((id) => { const m = this.mixer[id]; const audible = !m.mute && (!solo || m.solo); return [{ key: `${id}.vol`, value: audible ? m.vol : 0 }, { key: `${id}.pan`, value: m.pan }]; });
+  }
+  allParams() {
+    const out = [];
+    for (const k of SOUND_MACROS) out.push({ key: `m.${k}`, value: this.sound[k] ?? 0 });
+    for (const id of AGENT_IDS) for (const [k, v] of Object.entries(this.agents[id].timbre)) out.push({ key: `${id}.${k}`, value: v });
+    out.push(...this.mixParams());
+    return out;
+  }
+  progText() { return this.prog.chords.map((c) => chordName(this.key, c)).join('–'); }
+
+  serialize() {
+    return {
+      type: 'plastic-hell-brain', version: 1, seed: this.seed, rng: this.rng.state, renderRng: this.renderRng.state,
+      bar: this.bar, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, key: this.key, prog: this.prog, homeProg: this.homeProg,
+      macros: this.macros, sound: this.sound, mixer: this.mixer, mode: this.mode, policy: this.policy, mix: this.mix,
+      agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
+      memory: this.memory.serialize(), intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
+      snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, gestures: this.gestures, forcedChord: this.forcedChord,
+      undo: this.undoStack.slice(-20),
+    };
+  }
+  static restore(o) {
+    const b = new Brain({ seed: o.seed, mix: o.mix, mode: o.mode, policy: o.policy });
+    b.rng.state = o.rng; b.renderRng.state = o.renderRng;
+    Object.assign(b, { bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
+    for (const id of AGENT_IDS) b.agents[id].restore(o.agents[id]);
+    b.memory = MusicalMemory.restore(o.memory); b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
+    b.recent = b.memory.history.slice(-40);
+    b.say('brain', `Session restored at bar ${b.bar} · identity "${b.memory.identity.name}" · ${b.memory.motifs.size} motifs remembered`);
+    for (const p of b.allParams()) b.pendingParams.push(p);
+    return b;
+  }
+
+  // ------------------------------------------------------------ compact state for the UI
+  uiState() {
+    const d = this.director; const sec = d.section; const ctx = this.lastCtx;
+    const motifs = [...this.memory.motifs.values()].slice(-40).map((m) => ({ id: m.id, kind: m.kind, agent: m.agent, born: m.born, uses: m.uses, fitness: +m.fitness.toFixed(2), origin: m.origin, parent: m.parent, transform: m.transform, protected: m.protected }));
+    return {
+      bar: this.bar - 1, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, mode: this.mode, policy: this.policy, mix: this.mix, personality: this.P.name, pcolor: this.P.color,
+      key: keyName(this.key), keyRoot: this.key.root, keyMode: this.key.mode, root: NOTE_NAMES[this.key.root], chord: ctx ? chordName(this.key, ctx.chord) : '', chordDeg: ctx ? ctx.chord.deg : 0,
+      prog: this.prog.id, progText: this.progText(), progDegs: this.prog.chords.map((c) => c.deg), progBarsPer: this.prog.barsPer, forcedChord: this.forcedChord,
+      section: sec ? { id: sec.id, type: sec.type, start: sec.start, len: sec.len, energy: sec.energy, fg: sec.orch ? sec.orch.fg : [], why: sec.why, purpose: SECTIONS[sec.type].purpose, phrase: sec.phrase } : null,
+      queue: d.queue.map((q) => ({ type: q.type, start: q.start, len: q.len, energy: q.energy, why: q.why })),
+      scheduled: d.scheduled.map((s) => ({ bar: s.bar, msg: s.msg })), strategy: d.strategy, freeze: this.freezeAll,
+      act: this.intel.act ? { n: this.intel.act.n, roman: roman(this.intel.act.n), start: this.intel.act.start, len: this.intel.act.len, shape: this.intel.act.shape, theme: this.intel.act.theme } : null,
+      targetEnergy: this.intel.targetEnergy(this.bar), energy: this.evaluator.actualEnergy, tension: ctx ? ctx.tension : 0,
+      dims: this.evaluator.dims, signals: this.evaluator.lastSignals, staleBars: this.staleBars, tolerance: this.repetitionTolerance(), hypnotic: this.isHypnotic(),
+      macros: this.macros, sound: this.sound, mixer: this.mixer,
+      agents: AGENT_IDS.map((id) => { const a = this.agents[id]; return { id, name: a.name, enabled: a.enabled, locked: a.locked, frozen: a.frozen, level: a.level, style: a.style, relation: a.relation, motifId: a.motifId, intention: a.intention, pattern: a.pattern, timbre: a.timbre, energy: a.energy, repeat: a.repeatCount, touched: a.userTouch ? { policy: a.userTouch.policy, until: a.userTouch.until } : null, notes: a.lastNotes.map((n) => [+n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2)]) }; }),
+      history: this.memory.sections.slice(-48).map((s) => ({ type: s.type, start: s.start, len: s.len, energy: s.energy, success: s.success, act: s.act, prog: s.prog, key: s.key })),
+      log: this.recent.slice(-50), motifs, motifCount: this.memory.motifs.size, identity: this.memory.identity,
+      snapshots: this.snapshots.map((s) => ({ id: s.id, label: s.label, bar: s.bar, time: s.time })), undoDepth: this.undoStack.length, gestures: this.gestures.map((g) => ({ key: g.key, bars: g.bars })),
+    };
+  }
+}
+
+// convert a motif to another agent's idiom
+export function adaptPattern(p, target, rng) {
+  let q = clonePattern(p);
+  if (!q.lanes.n) { // drum → melodic rhythm
+    const lane = emptyLane(STEPS); const src = Object.values(q.lanes).find((l) => l.some(Boolean)) || emptyLane(STEPS);
+    src.slice(0, STEPS).forEach((c, i) => { if (c) lane[i] = { d: rng.pick([0, 0, 2, 4, 7]), o: 0, c: 0, l: 1, v: c.v ?? 0.8, p: 1, a: false, s: false }; });
+    q = { len: STEPS, lanes: { n: lane }, follow: 'chord' };
+  }
+  if (target === 'lead' && q.len === 16) q = T.augment(q);
+  if (target !== 'lead' && q.len > 16) q = { ...q, len: 16, lanes: { n: q.lanes.n.slice(0, 16) } };
+  if (target === 'stab') q.lanes.n = q.lanes.n.map((c) => (c ? { ...c, d: 0, o: 0, l: Math.min(2, c.l || 1) } : null));
+  if (target === 'bass') q.lanes.n = q.lanes.n.map((c) => (c ? { ...c, o: Math.min(1, Math.max(0, c.o || 0)) } : null));
+  if (target === 'acid') q.lanes.n = q.lanes.n.map((c) => (c ? { ...c, a: rng.chance(0.3), s: rng.chance(0.2), l: Math.min(2, c.l || 1) } : null));
+  q.follow = q.follow || 'chord';
+  return q;
+}
+
+export { AGENT_IDS, AGENT_DEFS, AGENT_INDEX, PERSONALITIES, SECTIONS, MODES };

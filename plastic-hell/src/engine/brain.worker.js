@@ -1,0 +1,144 @@
+// ENGINE B + C host: the musical brain and the performance director live in a Worker,
+// clocked ONLY by audio frames reported by the AudioWorklet. No UI timer ever schedules a note.
+import { Brain } from '../brain/brain.js';
+import { planToEvents, renderBrain } from '../brain/performance.js';
+
+let brain = null; let port = null; let sr = 48000;
+let playing = false; let source = 'brain'; // 'brain' | 'arrangement'
+let arrangement = null; let arrPos = 0; let arrLoop = true;
+let nextBarFrame = 0; let lastFrame = 0;
+const bars = []; // {bar, start, frames, events, autos, sentE, sentA}
+const LOOK = 0.12; // seconds of note dispatch lookahead
+const GEN = 0.35; // generate next bar this long before it starts
+let stateTimer = 0;
+
+function post(msg, transfer) { self.postMessage(msg, transfer || []); }
+
+function generateBar(start) {
+  let plan;
+  if (source === 'arrangement' && arrangement) {
+    if (arrPos >= arrangement.bars.length) { if (arrLoop) arrPos = 0; else { stopPlay(); post({ type: 'arrangementEnd' }); return null; } }
+    const b = arrangement.bars[arrPos];
+    plan = { bar: arrPos, bpm: b.bpm, swing: b.swing, notes: b.notes, auto: b.auto || [], section: b.section || { type: 'ARR', barInSection: arrPos, len: arrangement.bars.length }, chord: b.chord || '', log: [] };
+    arrPos++;
+  } else plan = brain.nextBar();
+  const r = planToEvents(plan, start, sr);
+  const entry = { bar: plan.bar, start, frames: r.barFrames, events: r.events, autos: r.autos, sentE: 0, sentA: 0, plan };
+  bars.push(entry); while (bars.length > 4) bars.shift();
+  post({ type: 'bar', source, bar: plan.bar, start, frames: r.barFrames, bpm: plan.bpm, swing: plan.swing, section: plan.section, chord: plan.chord, notes: plan.notes, auto: plan.auto, log: plan.log });
+  return entry;
+}
+
+function dispatch(frame) {
+  const horizon = frame + LOOK * sr;
+  for (const b of bars) {
+    const evs = []; while (b.sentE < b.events.length && b.events[b.sentE].f < horizon) evs.push(b.events[b.sentE++]);
+    const aus = []; while (b.sentA < b.autos.length && b.autos[b.sentA].f < horizon) aus.push(b.autos[b.sentA++]);
+    if (evs.length) port.postMessage({ type: 'events', list: evs });
+    if (aus.length) port.postMessage({ type: 'autos', list: aus });
+  }
+}
+
+function onTick(frame) {
+  lastFrame = frame;
+  if (!playing) return;
+  // recovery: the audio clock jumped (suspension, throttling) — resynchronise instead of bursting
+  if (frame > nextBarFrame + sr * 1.5 && bars.length) {
+    nextBarFrame = frame + 0.05 * sr; bars.length = 0;
+    port.postMessage({ type: 'cancelAll', from: 0 });
+    if (brain) brain.say('brain', 'Audio clock interruption detected — resynchronised without losing musical state');
+  }
+  let guard = 0;
+  while (frame + GEN * sr >= nextBarFrame && guard++ < 4) { const e = generateBar(nextBarFrame); if (!e) return; nextBarFrame += e.frames; }
+  dispatch(frame);
+  if (++stateTimer % 6 === 0) post({ type: 'state', state: brain.uiState(), frame });
+}
+
+// re-render the latest generated bar after an intervention: cancel unsent/unplayed notes and swap
+function applyRerender(r) {
+  if (!r || !bars.length) return;
+  const b = bars[bars.length - 1]; if (b.bar !== r.bar) return;
+  const cutoff = Math.max(b.start, lastFrame + 0.03 * sr);
+  const chs = new Set(r.agents);
+  port.postMessage({ type: 'cancel', from: cutoff, channels: r.agents });
+  const fresh = planToEvents({ ...b.plan, notes: r.notes, auto: [] }, b.start, sr).events.filter((e) => e.f >= cutoff);
+  const kept = b.events.filter((e) => !chs.has(e.c) || e.f < cutoff);
+  b.events = kept.concat(fresh).sort((x, y) => x.f - y.f);
+  b.sentE = b.events.findIndex((e) => e.f >= Math.max(cutoff, lastFrame + LOOK * sr)); if (b.sentE < 0) b.sentE = b.events.length;
+  // anything between cutoff and the sent horizon must be sent now (it was cancelled)
+  const now = b.events.filter((e) => e.f >= cutoff && e.f < lastFrame + LOOK * sr);
+  if (now.length) port.postMessage({ type: 'events', list: now });
+  b.plan = { ...b.plan, notes: b.plan.notes.filter((n) => !chs.has(n.ag)).concat(r.notes) };
+  post({ type: 'barUpdate', bar: b.bar, notes: b.plan.notes });
+}
+
+function startPlay() {
+  if (playing) return; playing = true; bars.length = 0;
+  nextBarFrame = lastFrame + 0.15 * sr;
+  if (source === 'brain' && brain) for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
+  post({ type: 'transport', playing });
+}
+function stopPlay() {
+  playing = false; bars.length = 0;
+  port.postMessage({ type: 'cancelAll', from: 0 });
+  post({ type: 'transport', playing });
+}
+
+self.onmessage = (e) => {
+  const m = e.data;
+  switch (m.type) {
+    case 'init': {
+      sr = m.sampleRate; port = m.port;
+      port.onmessage = (ev) => { if (ev.data.type === 'tick') onTick(ev.data.frame); };
+      brain = m.restore ? Brain.restore(m.restore) : new Brain({ seed: m.seed, mix: m.mix, identity: m.identity });
+      for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
+      post({ type: 'ready', state: brain.uiState() });
+      break;
+    }
+    case 'play': startPlay(); break;
+    case 'stop': stopPlay(); break;
+    case 'act': {
+      if (!brain) break;
+      const out = brain.act(m.action);
+      for (const p of out.params) port.postMessage({ type: 'param', ...p });
+      if (out.rerender && playing && source === 'brain') applyRerender(brain.rerender(out.rerender));
+      post({ type: 'acted', id: m.id, log: out.log, snapshot: out.snapshot || null, state: brain.uiState() });
+      break;
+    }
+    case 'param': { // direct sound param, also stored in brain for persistence
+      if (brain) brain.act({ type: m.kind || 'sound', key: m.key, value: m.value, agent: m.agent });
+      port.postMessage({ type: 'param', key: m.fullKey || m.key, value: m.value });
+      break;
+    }
+    case 'serialize': post({ type: 'serialized', id: m.id, data: brain.serialize() }); break;
+    case 'restore': {
+      brain = Brain.restore(m.data);
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); nextBarFrame = lastFrame + 0.1 * sr; }
+      for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
+      post({ type: 'state', state: brain.uiState() });
+      break;
+    }
+    case 'reset': {
+      brain = new Brain({ seed: m.seed, mix: m.mix, identity: m.identity });
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); nextBarFrame = lastFrame + 0.1 * sr; }
+      for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
+      post({ type: 'state', state: brain.uiState() });
+      break;
+    }
+    case 'exportIdentity': post({ type: 'identity', id: m.id, data: brain.memory.exportIdentity() }); break;
+    case 'importIdentity': brain.memory.importIdentity(m.data); brain.say('memory', `Identity "${brain.memory.identity.name}" imported (${brain.memory.identity.vocabulary.length} learned motifs)`); break;
+    case 'source': {
+      source = m.source; if (m.arrangement) arrangement = m.arrangement; arrPos = m.from || 0; arrLoop = m.loop !== false;
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); nextBarFrame = lastFrame + 0.08 * sr; }
+      post({ type: 'source', source });
+      break;
+    }
+    case 'forecast': { // render the brain's future offline from a clone — the live brain is untouched
+      const clone = Brain.restore(brain.serialize());
+      const r = renderBrain(clone, m.seconds, m.sampleRate || sr);
+      post({ type: 'forecast', id: m.id, events: r.events, autos: r.autos, frames: r.frames, params: brain.allParams(), plans: r.plans.length });
+      break;
+    }
+    default: break;
+  }
+};
