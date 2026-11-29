@@ -3,7 +3,7 @@
 <body><pre id="out">ready</pre>
 <script type="module">
 import { Brain } from '../src/brain/brain.js';
-import { renderBrain } from '../src/brain/performance.js';
+import { renderBrain, planToEvents } from '../src/brain/performance.js';
 import { wavFromAudioBuffer } from '../src/audio/wav.js';
 import workletUrl from '../src/audio/plastic-worklet.js?url';
 
@@ -103,6 +103,17 @@ window.analyzeMix = async ({ seconds = 120, seed = 23, mix = { destroyer: 1 } })
   res.master = { rmsDb: +(db(mrms.reduce((a, b) => a + b, 0) / nW)).toFixed(1), crestDb: +(mpk.reduce((s, p, i) => s + db(p) - db(mrms[i]), 0) / nW).toFixed(1), bands: Object.fromEntries(BANDS.map(([, , n], b) => [n, Math.round(100 * totB[b] / tb)])), avgLayers: +(res.layers.reduce((a, b) => a + b, 0) / nW).toFixed(2), maxLayers: Math.max(...res.layers), pctOver5: Math.round(100 * res.layers.filter((l) => l > 5).length / nW) };
   res.sections = master.plans.filter((p) => p.section.barInSection === 0).map((p) => [+(p.f / 48000).toFixed(1), p.section.type]);
   return res;
+};
+// Render hand-written bar plans through the same engine (reference / diagnostics).
+window.renderPlans = async ({ plans, sr = 48000, name = 'reference' }) => {
+  const brain = new Brain({ seed: 1 }); const params = brain.allParams();
+  let f = sr * 0.05; const events = []; const autos = [];
+  for (const p of plans) { const r = planToEvents(p, f, sr); events.push(...r.events); autos.push(...r.autos); f += r.barFrames; }
+  const ctx = new OfflineAudioContext(2, Math.ceil(f + sr * 2), sr); await ctx.audioWorklet.addModule(workletUrl);
+  const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events, autos, params, bpm: plans[0].bpm } });
+  node.connect(ctx.destination); const buf = await ctx.startRendering();
+  const blob = wavFromAudioBuffer(buf); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.wav'; document.body.appendChild(a); a.click();
+  return { seconds: buf.length / sr };
 };
 document.getElementById('out').textContent = 'harness loaded';
 </script></body></html>
