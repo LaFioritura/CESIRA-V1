@@ -1,18 +1,23 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Machine } from '../engine/machine.js';
-import { Btn, Zone, useMachine, usePlayhead, Led } from './controls.jsx';
+import { Btn, Zone, useMachine, usePlayhead, useIsMobile, Led } from './controls.jsx';
 import { DrumGrid, AgentGrid, ArrangementGrid, MutationGrid, HarmonicGrid } from './grids.jsx';
-import { Conductor, MasterPanel, PersonalityMixer, SoundLab, Contamination, RecordingDeck, Scope } from './panels.jsx';
+import { Conductor, MasterPanel, PersonalityMixer, SoundLab, Mixer, LivePads, LiveTools, RecordingDeck, Scope } from './panels.jsx';
 import { Daw } from './daw.jsx';
 
 const machine = new Machine();
 if (typeof window !== 'undefined') window.__plasticHell = machine; // for tests & curious humans
 
-const TABS = [['drum', 'DRUM GRID', '#ff2bd6'], ['agents', 'AGENT GRID', '#c6ff00'], ['arrange', 'ARRANGEMENT', '#ffb300'], ['mutate', 'MUTATION', '#ff2a4f'], ['harmony', 'HARMONIC', '#00e5ff'], ['daw', 'DAW', '#b86bff']];
+const TABS = [['drum', 'DRUM', '#ff2bd6'], ['agents', 'AGENTS', '#c6ff00'], ['arrange', 'ARRANGE', '#ffb300'], ['mutate', 'MUTATE', '#ff2a4f'], ['harmony', 'HARMONY', '#00e5ff'], ['daw', 'DAW', '#b86bff']];
+const RACK = [['sound', 'SOUND LAB', '#00e5ff'], ['mixer', 'MIXER', '#c6ff00'], ['live', 'TAP · GESTURE', '#ff2bd6'], ['persona', 'PERSONALITY', '#ffb300'], ['rec', 'REC · SAVE', '#ff2a4f']];
+const MOBILE = [['grid', 'GRID', '▦'], ['brain', 'BRAIN', '◉'], ['macro', 'MACRO', '◎'], ['live', 'LIVE', '✦'], ['sound', 'SOUND', '≋'], ['rec', 'REC', '●']];
 
 export default function App() {
   const s = useMachine(machine);
+  const mobile = useIsMobile(900);
   const [tab, setTab] = useState('agents');
+  const [rack, setRack] = useState('sound');
+  const [view, setView] = useState('grid');
   const [selected, setSelected] = useState('riff');
   const [booting, setBooting] = useState(false);
   const pos = usePlayhead(machine, 30);
@@ -26,12 +31,13 @@ export default function App() {
       if (e.key === 'm' || e.key === 'M') machine.act({ type: 'mutate', target: 'all', mtype: 'chaos', intensity: 0.5 });
       if (e.key === 'f' || e.key === 'F') machine.act({ type: 'fill' });
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); machine.act({ type: 'undo' }); }
-      const n = Number(e.key); if (n >= 1 && n <= 6) setTab(TABS[n - 1][0]);
+      const n = Number(e.key); if (n >= 1 && n <= 6) { setTab(TABS[n - 1][0]); setView('grid'); }
     };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, [s.playing]);
 
   useEffect(() => { if (!s.toast) return; const t = setTimeout(() => machine.set({ toast: null }), 3200); return () => clearTimeout(t); }, [s.toast]);
+  useEffect(() => { document.body.classList.toggle('is-mobile', mobile); document.body.classList.toggle('is-desktop', !mobile); }, [mobile]);
 
   const power = async () => { setBooting(true); try { await machine.boot(); await machine.play(); } catch (e) { console.error(e); machine.toast('Audio failed to start: ' + e.message); } setBooting(false); };
 
@@ -49,58 +55,98 @@ export default function App() {
     );
   }
 
+  const grid = (
+    <>
+      {tab === 'drum' && <DrumGrid m={machine} st={st} pos={pos} />}
+      {tab === 'agents' && <AgentGrid m={machine} st={st} pos={pos} selected={selected} setSelected={setSelected} />}
+      {tab === 'arrange' && <ArrangementGrid m={machine} st={st} />}
+      {tab === 'mutate' && <MutationGrid m={machine} st={st} />}
+      {tab === 'harmony' && <HarmonicGrid m={machine} st={st} pos={pos} selected={selected} setSelected={setSelected} />}
+      {tab === 'daw' && <Daw m={machine} s={s} st={st} />}
+    </>
+  );
+  const gridTabs = <div className="tabs">{TABS.map(([id, l, c], i) => <Btn key={id} className="tab" size="sm" c={c} on={tab === id} onClick={() => setTab(id)}>{mobile ? l : `${i + 1}·${l}`}</Btn>)}</div>;
+  const overlays = <>{s.toast && <div className="toast">{s.toast.msg}</div>}{s.busy && <div className="busy"><span className="pulse">{s.busy}</span></div>}</>;
+  const transport = <Btn size={mobile ? 'sm' : 'big'} c={s.playing ? '#ff2a4f' : '#c6ff00'} on={s.playing} onClick={() => (s.playing ? machine.stop() : machine.play())}>{s.playing ? '■ STOP' : '▶ PLAY'}</Btn>;
+  const lcd = (
+    <div className="lcd head-lcd">
+      <div className="row"><span className="lbl">BAR</span><span>{pos ? pos.bar : st.bar}</span><span className="lbl">STEP</span><span>{pos ? pos.step + 1 : '-'}</span></div>
+      <div className="row"><span className="lbl">BPM</span><span>{st.bpm.toFixed(1)}</span><span>{st.root} {st.chord}</span></div>
+    </div>
+  );
+  const resume = s.audio !== 'running' && s.playing && <Btn size="sm" c="#fff04a" className="pulse" onClick={() => machine.ctx.resume()}>RESUME AUDIO</Btn>;
+
+  // ------------------------------------------------------------------ MOBILE: one view at a time + bottom nav
+  if (mobile) {
+    return (
+      <div className="m-app">
+        <header className="m-head">
+          <div className="m-logo">PLASTIC<b>HELL</b></div>
+          {transport}
+          {lcd}
+          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })} aria-label="snapshot">📸</Btn>
+        </header>
+        <div className="m-sec"><span className="sticker" style={{ background: st.pcolor }}>{st.personality}</span><span>{st.section && st.section.type} {st.section ? `${st.bar - st.section.start + 1}/${st.section.len}` : ''}</span><span className="muted">{(st.strategy || '').toUpperCase()}</span>{resume}</div>
+        <main className="m-main">
+          {view === 'grid' && <Zone title="CONTROL GRID" className="grid-zone">{gridTabs}<div className="grid-body">{grid}</div></Zone>}
+          {view === 'brain' && <Conductor st={st} />}
+          {view === 'macro' && <><MasterPanel m={machine} st={st} /><PersonalityMixer m={machine} st={st} /></>}
+          {view === 'live' && <Zone title="LIVE CONTAMINATION" tag={`target: ${selected.toUpperCase()}`}><LivePads m={machine} st={st} selected={selected} /><div style={{ marginTop: 12 }}><LiveTools m={machine} st={st} selected={selected} /></div></Zone>}
+          {view === 'sound' && <><SoundLab m={machine} st={st} selected={selected} setSelected={setSelected} withMixer={false} /><Zone title="MIXER" tag="swipe →"><div className="mixer-scroll"><Mixer m={machine} st={st} /></div></Zone></>}
+          {view === 'rec' && <RecordingDeck m={machine} s={s} st={st} />}
+        </main>
+        <nav className="m-nav">{MOBILE.map(([id, l, ic]) => <button key={id} type="button" className={view === id ? 'on' : ''} onClick={() => setView(id)}><i>{ic}</i>{l}</button>)}</nav>
+        {overlays}
+      </div>
+    );
+  }
+
+  // ------------------------------------------------------------------ DESKTOP: everything on one screen, no page scroll
   return (
-    <div className="device">
-      <span className="screw" style={{ left: 14, top: 14 }} /><span className="screw" style={{ right: 14, top: 14 }} /><span className="screw" style={{ left: 14, bottom: 14 }} /><span className="screw" style={{ right: 14, bottom: 14 }} />
-      <header className="topbar">
+    <div className="d-app">
+      <header className="d-head">
         <div className="logo"><div><h1>PLASTIC HELL</h1><small>AUTONOMOUS NOISE COMPOSITION WORKSTATION</small></div><span className="model">PH‑2001</span></div>
-        <div className="zone" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: 8 }}>
-          <Btn size="big" c={s.playing ? '#ff2a4f' : '#c6ff00'} on={s.playing} onClick={() => (s.playing ? machine.stop() : machine.play())}>{s.playing ? '■ STOP' : '▶ PLAY'}</Btn>
-          <div className="lcd" style={{ minWidth: 150 }}>
-            <div className="row"><span className="lbl">BAR</span><span>{pos ? pos.bar : st.bar}</span><span className="lbl">STEP</span><span>{pos ? pos.step + 1 : '-'}</span></div>
-            <div className="row"><span className="lbl">BPM</span><span>{st.bpm.toFixed(1)}</span><span>{st.root} {st.chord}</span></div>
-          </div>
-          <div style={{ flex: 1, minWidth: 160 }}><Scope m={machine} /></div>
-          <div className="kv-row" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
-            <span><Led c="#c6ff00" lit={s.audio === 'running'} /> AUDIO {s.audio}</span>
-            <span><Led c="#ff2a4f" lit={s.recording} /> REC</span>
-            <span><Led c="#b86bff" lit={s.daw.armed} /> CAPTURE</span>
-          </div>
-          {s.audio !== 'running' && s.playing && <Btn size="sm" c="#fff04a" className="pulse" onClick={() => machine.ctx.resume()}>RESUME AUDIO</Btn>}
+        {transport}
+        {lcd}
+        <div className="d-scope"><Scope m={machine} /></div>
+        <div className="d-leds">
+          <span><Led c="#c6ff00" lit={s.audio === 'running'} /> AUDIO</span>
+          <span><Led c="#ff2a4f" lit={s.recording} /> REC</span>
+          <span><Led c="#b86bff" lit={s.daw.armed} /> CAPTURE</span>
         </div>
-        <div className="zone" style={{ padding: 8, display: 'flex', gap: 8, alignItems: 'center' }}>
+        {resume}
+        <div className="btn-row d-quick">
           <Btn size="sm" c="#ff2bd6" onClick={() => machine.act({ type: 'mutate', target: 'all', mtype: 'chaos', intensity: 0.55 })}>MUTATE</Btn>
-          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })}>SNAPSHOT</Btn>
+          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })}>📸 SNAPSHOT</Btn>
+          {!s.recording ? <Btn size="sm" c="#ff2a4f" onClick={() => machine.startRecording()}>● REC</Btn> : <Btn size="sm" c="#ff2a4f" on className="pulse" onClick={() => machine.stopRecording()}>■ {s.recSeconds.toFixed(0)}s</Btn>}
           <Btn size="sm" c="#ffffff" onClick={() => { if (confirm('Wake a brand-new organism? (identity tendencies are kept, the performance memory is not)')) machine.newOrganism(st.mix); }}>NEW</Btn>
         </div>
       </header>
 
-      <div className="main">
-        <div className="col-left">
+      <div className="d-body">
+        <aside className="d-left">
           <MasterPanel m={machine} st={st} />
-          <PersonalityMixer m={machine} st={st} />
-        </div>
-        <Zone title="CONTROL GRID" tag="all views drive the same engine" className="grid-zone" right={<span className="muted">keys 1–6 · SPACE play · S snapshot · M mutate · F fill · T tap</span>}>
-          <div className="tabs">{TABS.map(([id, l, c], i) => <Btn key={id} className="tab" size="sm" c={c} on={tab === id} onClick={() => setTab(id)}>{i + 1}·{l}</Btn>)}</div>
-          {tab === 'drum' && <DrumGrid m={machine} st={st} pos={pos} />}
-          {tab === 'agents' && <AgentGrid m={machine} st={st} pos={pos} selected={selected} setSelected={setSelected} />}
-          {tab === 'arrange' && <ArrangementGrid m={machine} st={st} />}
-          {tab === 'mutate' && <MutationGrid m={machine} st={st} />}
-          {tab === 'harmony' && <HarmonicGrid m={machine} st={st} pos={pos} selected={selected} setSelected={setSelected} />}
-          {tab === 'daw' && <Daw m={machine} s={s} st={st} />}
-        </Zone>
-        <div className="col-right">
-          <Conductor st={st} />
-        </div>
-      </div>
+          <Zone title="LIVE PADS" tag={`target: ${selected.toUpperCase()}`} className="d-pads"><LivePads m={machine} st={st} selected={selected} /></Zone>
+        </aside>
 
-      <div className="bottom">
-        <SoundLab m={machine} st={st} selected={selected} setSelected={setSelected} />
-        <Contamination m={machine} st={st} selected={selected} pos={pos} />
-        <RecordingDeck m={machine} s={s} st={st} />
+        <Zone title="CONTROL GRID" tag="all views drive the same engine" className="grid-zone d-center" right={gridTabs}>
+          <div className="grid-body">{grid}</div>
+        </Zone>
+
+        <section className="zone d-rack">
+          <div className="tabs rack-tabs">{RACK.map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={rack === id} onClick={() => setRack(id)}>{l}</Btn>)}<span className="muted keys">SPACE play · S snap · M mutate · F fill · T tap · 1–6 grids</span></div>
+          <div className="rack-body">
+            {rack === 'sound' && <SoundLab m={machine} st={st} selected={selected} setSelected={setSelected} withMixer={false} bare />}
+            {rack === 'mixer' && <Mixer m={machine} st={st} />}
+            {rack === 'live' && <LiveTools m={machine} st={st} selected={selected} />}
+            {rack === 'persona' && <PersonalityMixer m={machine} st={st} bare />}
+            {rack === 'rec' && <RecordingDeck m={machine} s={s} st={st} bare />}
+          </div>
+        </section>
+
+        <Conductor st={st} className="d-right" />
       </div>
-      {s.toast && <div className="toast">{s.toast.msg}</div>}
-      {s.busy && <div className="busy"><span className="pulse">{s.busy}</span></div>}
+      {overlays}
     </div>
   );
 }

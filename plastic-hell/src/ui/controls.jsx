@@ -65,13 +65,21 @@ export function Slider({ label, value, onChange, min = 0, max = 1, step = 0.01, 
   );
 }
 
-export function Zone({ title, tag, right, children, className = '', style }) {
+export function Zone({ title, tag, right, children, className = '', style, bare = false }) {
+  if (bare) return <div className={`zone-bare ${className}`} style={style}>{children}</div>;
   return (
     <section className={`zone ${className}`} style={style}>
       <div className="zone-title"><span>{title}</span>{tag && <span className="tag">{tag}</span>}<span className="spacer" />{right}</div>
       {children}
     </section>
   );
+}
+
+export function useIsMobile(bp = 900) {
+  const q = typeof window !== 'undefined' ? window.matchMedia(`(max-width: ${bp}px)`) : null;
+  const [m, setM] = useState(q ? q.matches : false);
+  useEffect(() => { if (!q) return; const f = () => setM(q.matches); q.addEventListener('change', f); return () => q.removeEventListener('change', f); }, []); // eslint-disable-line
+  return m;
 }
 
 export function HoldPad({ label, sub, c, onDown, onUp }) {
