@@ -82,7 +82,7 @@ export function AgentGrid({ m, st, pos, selected, setSelected }) {
             <div key={a.id} className={`agent ${a.enabled && a.level ? '' : 'silent'} ${fg.has(a.id) ? 'fg' : ''}`} style={{ '--c': c, outline: selected === a.id ? '2px dashed #fff' : undefined }} onClick={() => setSelected(a.id)}>
               {a.touched && <span className="badge">{a.touched.policy.toUpperCase()}</span>}
               <h3><Led c={c} lit={active && a.enabled && a.level > 0} />{a.name}{fg.has(a.id) && <span className="sticker" style={{ fontSize: 7 }}>LEAD</span>}</h3>
-              <div className="meta">{a.style ? <b>{a.style}</b> : '—'} · {a.relation.toUpperCase()} · {a.motifId || 'no motif'} {a.repeat > 8 ? `· loop ${a.repeat}` : ''}<br />{a.intention}</div>
+              <div className="meta" title={`part: ${a.lib || a.style || '-'} · sound: ${a.preset || '-'}`}>{a.lib ? <b>“{a.lib}”</b> : a.style ? <b>{a.style}</b> : '—'} · <span style={{ color: AGENT_COLORS[a.id] }}>{a.preset || ''}</span> · {a.relation.toUpperCase()} · {a.motifId || 'no motif'} {a.repeat > 8 ? `· loop ${a.repeat}` : ''}<br />{a.intention}</div>
               <div className="energy-bar"><i style={{ width: `${Math.round(a.energy * 100)}%` }} /></div>
               <div className="roll">
                 {ns.map((n, i) => <i key={i} style={{ left: `${(n.s / 16) * 100}%`, width: `${Math.max(2, ((n.l || 1) / 16) * 100)}%`, top: hi > lo ? `${(1 - (n.n - lo) / (hi - lo)) * 80 + 6}%` : '45%' }} />)}

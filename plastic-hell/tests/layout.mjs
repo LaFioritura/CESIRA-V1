@@ -4,6 +4,8 @@ const { chromium, devices } = createRequire(import.meta.url)('playwright');
 import { spawn } from 'child_process';
 const out = process.argv[2] || '/tmp';
 const server = spawn('node', ['node_modules/vite/bin/vite.js', '--config', 'plastic-hell/tests/vite.test.config.js', '--port', '5194', '--strictPort'], { cwd: new URL('../../', import.meta.url).pathname, stdio: 'pipe' });
+process.on('exit', () => { try { server.kill(); } catch {} });
+process.on('uncaughtException', (e) => { console.error(e); process.exit(1); });
 await new Promise((res) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) res(); }); setTimeout(res, 8000); });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 let fails = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
@@ -34,7 +36,8 @@ await page.waitForFunction(() => window.__plasticHell && window.__plasticHell.s.
 for (const v of ['GRID', 'BRAIN', 'MACRO', 'LIVE', 'SOUND', 'REC']) {
   await page.locator('.m-nav button', { hasText: v }).click(); await page.waitForTimeout(300);
   const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
-  ok(m.sw <= m.iw + 1, `mobile ${v}: no horizontal page overflow (${m.sw}/${m.iw})`);
+  ok(m.sw <= 391 && m.iw <= 391, `mobile ${v}: no horizontal page overflow (${m.sw}/${m.iw})`);
+  if (m.sw > 391) console.log(await page.evaluate(() => [...document.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > 391 && !(e.parentElement && e.parentElement.getBoundingClientRect().right > 391)).slice(0, 6).map((e) => e.tagName + '.' + e.className + ' ' + Math.round(e.getBoundingClientRect().left) + '-' + Math.round(e.getBoundingClientRect().right) + ' [' + e.textContent.slice(0, 40) + ']').join(' | ')));
   await page.screenshot({ path: `${out}/lay-mobile-${v}.png` });
 }
 await page.locator('.m-nav button', { hasText: 'GRID' }).click(); await page.getByRole('button', { name: 'DRUM', exact: true }).click(); await page.waitForTimeout(300);

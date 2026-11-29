@@ -80,7 +80,7 @@ class KickVoice extends Voice {
     const g = 1 + drive * 7; const norm = 1 / tanh(g * 0.8);
     for (let i = this.delay; i < n; i++) {
       const tt = this.t / SR;
-      const f = f0 + f0 * 6 * Math.exp(-tt / tp) + f0 * 1.2 * Math.exp(-tt / 0.06);
+      const f = f0 + f0 * (2 + (P.t[0].pitch ?? 0.4) * 10) * Math.exp(-tt / tp) + f0 * 1.2 * Math.exp(-tt / 0.06);
       this.ph += f / SR; if (this.ph > 1) this.ph -= 1;
       let s = Math.sin(this.ph * TAU) * this.amp;
       if (this.t < SR * 0.004) s += rnd() * this.click * clk * 0.6 * (1 - this.t / (SR * 0.004));
@@ -111,7 +111,7 @@ class SnareVoice extends Voice {
         this.ph1 += 185 * tune * (1 + 0.5 * Math.exp(-tt / 0.01)) / SR; this.ph2 += 330 * tune / SR;
         const body = (Math.sin(this.ph1 * TAU) * 0.7 + Math.sin(this.ph2 * TAU) * 0.35) * this.env;
         const nz = this.bp.run(rnd()) * 1.6 + this.hp.run(rnd()) * 0.25;
-        s = body * 0.85 + nz * this.nenv * 1.25 + (this.t < SR * 0.003 ? rnd() * 0.8 : 0); this.env *= this.bodyC; this.nenv *= this.noiseC;
+        const snap = tp.snap ?? 0.5; s = body * (1.2 - snap * 0.7) + nz * this.nenv * (0.6 + snap * 1.3) + (this.t < SR * 0.003 ? rnd() * 0.8 * snap : 0); this.env *= this.bodyC; this.nenv *= this.noiseC;
       } else if (this.kind === 39) { // clap: 4 bursts then tail
         const ms = tt * 1000; let e;
         if (ms < 33) { const k = ms % 11; e = Math.exp(-k / 2.2) * 1.1; } else { e = this.nenv; this.nenv *= this.noiseC; }
@@ -168,7 +168,8 @@ class BassVoice extends Voice { // mono, legato
   }
   render(L, R, n, P) {
     const tp = P.t[3]; const acut = P.ac[3]; const chaos = P.chaosMod;
-    const glide = this.slide ? 1 - Math.exp(-1 / (0.045 * SR)) : 1 - Math.exp(-1 / (0.003 * SR));
+    const wv = tp.wave ?? 0, subL = tp.sub ?? 0.55;
+    const glide = this.slide ? 1 - Math.exp(-1 / ((0.02 + (tp.glide ?? 0.3) * 0.12) * SR)) : 1 - Math.exp(-1 / (0.003 * SR));
     const fc0 = 55 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 7.2); const envAmt = 1 + (0.4 + tp.decay) * 5;
     const envC = decayCoef(0.05 + tp.decay * 0.35); const g = 1 + tp.drive * 6; const norm = 1 / tanh(g * 0.5);
     const aAtk = 1 - Math.exp(-1 / (0.002 * SR)), aRel = 1 - Math.exp(-1 / (0.025 * SR));
@@ -181,7 +182,7 @@ class BassVoice extends Voice { // mono, legato
       const sub = this.p3 < 0.5 ? 0.7 : -0.7;
       const gateOn = this.t < this.gate;
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? aAtk : aRel);
-      const x = this.f.run((s1 + s2) * 0.45 + sub * 0.55) * this.amp * this.vel;
+      const sq1 = this.p1 < 0.5 ? 1 : -1; const x = this.f.run(((s1 + s2) * (1 - wv) + (sq1 * 1.4) * wv) * 0.45 + sub * subL) * this.amp * this.vel;
       let y = tanh(x * g) * norm * 0.55;
       this.post += (y - this.post) * 0.35; y = this.post;
       L[i] += y; R[i] += y; this.fenv *= envC; this.t++;
@@ -209,7 +210,7 @@ class AcidVoice extends Voice { // 303-ish
       this.freq += (this.target - this.freq) * glide;
       if ((this.cr++ & 15) === 0) this.f.set(base * (1 + envAmt * this.fenv) * Math.pow(2, chaos), clamp(tp.res + accent * 0.1, 0, 0.97));
       const dt = this.freq / SR; this.p += dt; if (this.p >= 1) this.p -= 1;
-      const saw = 2 * this.p - 1 - blep(this.p, dt);
+      const saw = (2 * this.p - 1 - blep(this.p, dt)) * (1 - (tp.wave ?? 0)) + (this.p < 0.5 ? 0.9 : -0.9) * (tp.wave ?? 0);
       const gateOn = this.t < this.gate || (this.slide && this.t < this.gate + SR * 0.01);
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? atk : rel);
       const x = this.f.run(saw * 0.8) * this.amp * this.vel * (1 + accent * 0.35);
@@ -230,19 +231,21 @@ class RiffVoice extends Voice { // distorted 3-saw stereo synth
     const tp = P.t[5]; const acut = P.ac[5]; const chaos = P.chaosMod;
     const det = 0.002 + tp.detune * 0.012; const r = [1 - det, 1 + det, 1, 2.0];
     const fc = 180 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 6.4); const envC = decayCoef(0.12 + tp.res * 0.1);
-    const atk = 1 - Math.exp(-1 / (0.002 * SR)), rel = 1 - Math.exp(-1 / (0.06 * SR));
-    const a = this.acc ? 1.25 : 1;
+    const atk = 1 - Math.exp(-1 / ((0.001 + (tp.attack ?? 0) * 0.25) * SR)), rel = 1 - Math.exp(-1 / ((0.02 + (tp.release ?? 0.2) * 0.6) * SR));
+    const a = this.acc ? 1.25 : 1; const wv = tp.wave ?? 0, octL = tp.oct ?? 0.5, bpMode = (tp.ftype ?? 0) > 0.5;
     for (let i = this.delay; i < n; i++) {
       if ((this.cr++ & 15) === 0) { const f = fc * (1 + 3.5 * this.fenv * a) * Math.pow(2, chaos * 0.8); this.fl.set(f, tp.res * 0.7); this.fr.set(f * 1.03, tp.res * 0.7); }
       let s0 = 0, s1 = 0, s2 = 0;
       for (let k = 0; k < 4; k++) {
         const dt = this.freq * r[k] / SR; this.p[k] += dt; if (this.p[k] >= 1) this.p[k] -= 1;
-        const v = k === 3 ? (this.p[k] < 0.5 ? 0.5 : -0.5) : 2 * this.p[k] - 1 - blep(this.p[k], dt);
-        if (k === 0) s0 = v; else if (k === 1) s1 = v; else if (k === 2) s2 = v; else s2 += v * 0.5;
+        const saw = 2 * this.p[k] - 1 - blep(this.p[k], dt); const sq = this.p[k] < 0.5 ? 1 : -1;
+        const v = k === 3 ? saw * octL : saw * (1 - wv) + sq * wv * 0.85;
+        if (k === 0) s0 = v; else if (k === 1) s1 = v; else if (k === 2) s2 = v; else s2 += v * 0.6;
       }
       const gateOn = this.t < this.gate;
       this.amp += ((gateOn ? (this.t < SR * 0.08 ? 1 : 0.82) : 0) - this.amp) * (gateOn ? atk : rel);
-      const l = this.fl.run(s0 * 0.5 + s2 * 0.4) * this.amp * this.vel; const rr = this.fr.run(s1 * 0.5 + s2 * 0.4) * this.amp * this.vel;
+      this.fl.run(s0 * 0.5 + s2 * 0.4); this.fr.run(s1 * 0.5 + s2 * 0.4);
+      const l = (bpMode ? this.fl.bp * 1.6 : this.fl.lp) * this.amp * this.vel; const rr = (bpMode ? this.fr.bp * 1.6 : this.fr.lp) * this.amp * this.vel;
       L[i] += l * 0.78; R[i] += rr * 0.78; this.fenv *= envC; this.t++;
       if (!gateOn && this.amp < 0.0005) { this.active = false; break; }
     }
@@ -260,9 +263,9 @@ class StabVoice extends Voice { // pluck chord voice
       if ((this.cr++ & 15) === 0) this.f.set(fc * (1 + 5 * this.fenv), tp.res * 0.8);
       const dt = this.freq / SR, dt2 = dt * 1.006;
       this.p1 += dt; if (this.p1 >= 1) this.p1 -= 1; this.p2 += dt2; if (this.p2 >= 1) this.p2 -= 1;
-      const s = (2 * this.p1 - 1 - blep(this.p1, dt)) + (2 * this.p2 - 1 - blep(this.p2, dt2));
-      const gateOn = this.t < this.gate + SR * 0.03;
-      const y = this.f.run(s * 0.45) * this.amp * this.vel * (this.t < 48 ? this.t / 48 : 1);
+      const wv = tp.wave ?? 0; const s = ((2 * this.p1 - 1 - blep(this.p1, dt)) + (2 * this.p2 - 1 - blep(this.p2, dt2))) * (1 - wv) + ((this.p1 < 0.5 ? 1 : -1) + (this.p2 < 0.5 ? 1 : -1)) * wv * 0.8;
+      const gateOn = this.t < this.gate + SR * 0.03; const atkS = 48 + (tp.attack ?? 0) * SR * 0.08;
+      this.f.run(s * 0.45); const y = ((tp.ftype ?? 0) > 0.5 ? this.f.bp * 1.5 : this.f.lp) * this.amp * this.vel * (this.t < atkS ? this.t / atkS : 1);
       L[i] += y * lg; R[i] += y * rg; this.amp *= gateOn ? ac : ac * 0.995; this.fenv *= fcC; this.t++;
       if (this.amp < 0.0006) { this.active = false; break; }
     }
@@ -302,12 +305,12 @@ class PadVoice extends Voice {
   init(ev) { this.f = this.f || new SVF(); this.p = [Math.random(), Math.random(), Math.random()]; this.amp = 0; this.freq = mtof(ev.n); this.cr = 0; this.lfo = Math.random(); this.pan = ((ev.n * 5) % 7 - 3) / 5; }
   render(L, R, n, P) {
     const tp = P.t[8]; const acut = P.ac[8];
-    const atk = 1 - Math.exp(-1 / ((this.acc ? 2.2 : 0.7) * SR)), rel = 1 - Math.exp(-1 / (1.4 * SR));
+    const atk = 1 - Math.exp(-1 / ((this.acc ? 2.2 : 0.15 + (tp.attack ?? 0.4) * 1.6) * SR)), rel = 1 - Math.exp(-1 / ((0.3 + (tp.release ?? 0.6) * 2) * SR)); const wv = tp.wave ?? 0;
     const lg = Math.sqrt(0.5 - this.pan * 0.5), rg = Math.sqrt(0.5 + this.pan * 0.5);
     for (let i = this.delay; i < n; i++) {
       if ((this.cr++ & 31) === 0) { this.lfo += 32 * (0.05 + tp.motion * 0.3) / SR; this.f.set(200 * Math.pow(2, clamp(tp.cutoff + acut + Math.sin(this.lfo * TAU) * tp.motion * 0.15, 0, 1) * 6), tp.res * 0.6); }
       let s = 0;
-      for (let k = 0; k < 3; k++) { const dt = this.freq * (k === 0 ? 0.993 : k === 1 ? 1.007 : 0.5) / SR; this.p[k] += dt; if (this.p[k] >= 1) this.p[k] -= 1; s += k === 2 ? Math.sin(this.p[k] * TAU) * 0.6 : 2 * this.p[k] - 1 - blep(this.p[k], dt); }
+      for (let k = 0; k < 3; k++) { const dt = this.freq * (k === 0 ? 0.993 : k === 1 ? 1.007 : 0.5) / SR; this.p[k] += dt; if (this.p[k] >= 1) this.p[k] -= 1; s += k === 2 ? Math.sin(this.p[k] * TAU) * 0.6 : (2 * this.p[k] - 1 - blep(this.p[k], dt)) * (1 - wv) + (this.p[k] < 0.5 ? 0.8 : -0.8) * wv; }
       const gateOn = this.t < this.gate;
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? atk : rel);
       const y = this.f.run(s * 0.4) * this.amp * this.vel;
@@ -358,7 +361,7 @@ class LeadVoice extends Voice { // 2-op FM + saw, glide
     const tp = P.t[10]; const acut = P.ac[10];
     const ratio = tp.fm < 0.33 ? 1 : tp.fm < 0.66 ? 2 : 3; const idx = 0.5 + tp.fm * 5;
     const glide = 1 - Math.exp(-1 / (0.05 * SR)); const ic = decayCoef(0.25);
-    const atk = 1 - Math.exp(-1 / (0.006 * SR)), rel = 1 - Math.exp(-1 / (0.12 * SR));
+    const atk = 1 - Math.exp(-1 / ((0.004 + (tp.attack ?? 0) * 0.3) * SR)), rel = 1 - Math.exp(-1 / (0.12 * SR)); const sawL = 0.1 + (tp.wave ?? 0.3) * 0.7;
     for (let i = this.delay; i < n; i++) {
       this.freq += (this.target - this.freq) * glide;
       if ((this.cr++ & 15) === 0) this.f.set(400 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 5.5), tp.res * 0.6);
@@ -368,7 +371,7 @@ class LeadVoice extends Voice { // 2-op FM + saw, glide
       this.pc += f / SR; if (this.pc > 1) this.pc -= 1;
       this.ps += f * 1.004 / SR; if (this.ps > 1) this.ps -= 1;
       const mod = Math.sin(this.pm * TAU) * idx * (0.3 + this.ienv);
-      const s = Math.sin(this.pc * TAU + mod) * 0.6 + (2 * this.ps - 1) * 0.25;
+      const s = Math.sin(this.pc * TAU + mod) * (0.75 - sawL * 0.4) + (2 * this.ps - 1) * sawL * 0.6;
       const gateOn = this.t < this.gate;
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? atk : rel);
       const y = this.f.run(s) * this.amp * this.vel * 0.5;
@@ -379,7 +382,7 @@ class LeadVoice extends Voice { // 2-op FM + saw, glide
   }
 }
 
-const TKEYS = ['tune', 'decay', 'drive', 'click', 'tone', 'cutoff', 'res', 'env', 'detune', 'crush', 'motion', 'size', 'fm'];
+const TKEYS = ['tune', 'decay', 'drive', 'click', 'tone', 'cutoff', 'res', 'env', 'detune', 'crush', 'motion', 'size', 'fm', 'pitch', 'snap', 'wave', 'sub', 'glide', 'oct', 'attack', 'release', 'ftype'];
 const VOICE_CLASS = [KickVoice, SnareVoice, HatVoice, BassVoice, AcidVoice, RiffVoice, StabVoice, NoiseVoice, PadVoice, FxVoice, LeadVoice];
 const POLY = [2, 6, 8, 1, 1, 6, 12, 6, 8, 4, 3];
 

@@ -2,6 +2,8 @@ import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { spawn } from 'child_process';
 const server = spawn('node', ['node_modules/vite/bin/vite.js', '--config', 'plastic-hell/tests/vite.test.config.js', '--port', '5199', '--strictPort'], { cwd: new URL('../../', import.meta.url).pathname, stdio: 'pipe' });
+process.on('exit', () => { try { server.kill(); } catch {} });
+process.on('uncaughtException', (e) => { console.error(e); process.exit(1); });
 await new Promise((res) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) res(); }); setTimeout(res, 8000); });
 const browser = await chromium.launch(); const page = await browser.newPage();
 page.on('console', (m) => console.log('PAGE', m.text())); page.on('pageerror', (e) => console.error('PAGEERR', e.message));

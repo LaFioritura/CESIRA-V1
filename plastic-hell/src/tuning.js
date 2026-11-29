@@ -21,6 +21,8 @@ export const MIX = {
 };
 
 // ---------------------------------------------------------------- BRAIN: SPACE BUDGET
+export const LIBRARY_BIAS = 0.9; // share of new parts taken from the hand-written library (the rest is generated)
+
 export const SPACE = {
   // maximum simultaneous non-drum layers (bass, acid, riff, stab, lead, atmos, noise) by section energy
   budget: [[0.4, 2], [0.65, 3], [0.85, 3], [1.01, 4]],

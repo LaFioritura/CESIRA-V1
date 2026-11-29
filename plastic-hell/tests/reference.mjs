@@ -43,6 +43,8 @@ function bar(i, part) {
 const parts = ['intro', 'groove', 'drop', 'break', 'drop2'];
 const plans = []; for (let i = 0; i < 40; i++) plans.push(bar(i, parts[Math.floor(i / 8)]));
 const server = spawn('node', ['node_modules/vite/bin/vite.js', '--config', 'plastic-hell/tests/vite.test.config.js', '--port', '5193', '--strictPort'], { cwd: new URL('../../', import.meta.url).pathname, stdio: 'pipe' });
+process.on('exit', () => { try { server.kill(); } catch {} });
+process.on('uncaughtException', (e) => { console.error(e); process.exit(1); });
 await new Promise((res) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) res(); }); setTimeout(res, 8000); });
 const browser = await chromium.launch(); const page = await browser.newPage({ acceptDownloads: true });
 page.on('pageerror', (e) => console.error('PAGEERR', e.message));

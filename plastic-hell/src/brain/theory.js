@@ -83,7 +83,15 @@ export const PROGRESSIONS = [
   { id: 'i-bII-i-VII', degs: [0, 1, 0, 6], tags: ['noise', 'industrial'], modes: ['phrygian', 'phrygdom'] },
 ];
 
+import { pickPart } from '../library/index.js';
+
 export function buildProgression(rng, key, personality, harmony, avoidId) {
+  if (rng.chance(0.88)) {
+    const phryg = key.mode === 'phrygian' || key.mode === 'phrygdom';
+    const short = rng.chance((1 - harmony) * 0.5);
+    const e = pickPart('prog', rng, { mix: personality.mix || { [personality.dominant || 'destroyer']: 1 }, energy: 0.6, filter: (x) => x.id !== `prog:${avoidId}` && x.name !== avoidId && (phryg || !x.degs.includes(1)) && (!short || x.degs.length <= 2) });
+    if (e) return { id: e.name, chords: e.degs.map((d) => ({ deg: d, seventh: harmony > 0.55 && rng.chance(harmony - 0.3) })), barsPer: e.barsPer };
+  }
   const w = {};
   for (const p of PROGRESSIONS) {
     if (p.modes && !p.modes.includes(key.mode)) continue;

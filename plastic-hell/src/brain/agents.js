@@ -4,6 +4,18 @@
 // so that the agents rendered after it can react within the same bar.
 import { degreeToMidi, nearestChordTone, pitchRelation, mod } from './theory.js';
 import { clamp } from './rng.js';
+import { pickPart } from '../library/index.js';
+import { LIBRARY_BIAS } from '../tuning.js';
+
+// take a hand-written part from the library (most of the time) — returns a fresh copy tagged with its name
+function fromLibrary(kind, rng, ctx, style, filter) {
+  if (!rng.chance(LIBRARY_BIAS)) return null;
+  const e = pickPart(kind, rng, { mix: ctx.mix || {}, energy: ctx.energy, style, recent: ctx.recentLib || [], filter });
+  if (!e) return null;
+  if (ctx.recentLib) { ctx.recentLib.push(e.id); if (ctx.recentLib.length > 60) ctx.recentLib.shift(); }
+  const p = JSON.parse(JSON.stringify(e.pattern)); p.style = style || e.name; p.lib = e.name;
+  return p;
+}
 import {
   genKick, genSnare, genHat, genMelodic, genAcid, genLead, genStab, genPad, genHook, genBassLine, clonePattern, onsets, T, emptyLane, STEPS, fingerprint,
 } from './patterns.js';
@@ -67,7 +79,8 @@ export class Agent {
     const m = brain.memory.addMotif({ kind: this.motifKind(), agent: this.id, pattern: p, bar: brain.bar });
     const st = style || p.style || 'free';
     this.styleMotifs[st] = m.id; this.style = st;
-    this.setPattern(p, m.id, brain, `new ${st} pattern ${m.id}`);
+    this.setPattern(p, m.id, brain, p.lib ? `“${p.lib}” (${m.id})` : `new ${st} pattern ${m.id}`);
+    if (p.lib && brain.say) brain.say('part', `${this.name} picks “${p.lib}” from the library → ${m.id}`);
     return true;
   }
 
@@ -106,7 +119,7 @@ export class Agent {
 
   serialize() {
     const o = {};
-    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy']) o[k] = this[k];
+    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset']) o[k] = this[k];
     return o;
   }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
@@ -115,7 +128,7 @@ export class Agent {
 // ------------------------------------------------------------------ DRUMS
 class KickAgent extends Agent {
   defaultStyle(P) { return 'four'; }
-  generate(rng, ctx, style) { return genKick(rng, style, ctx.energy); }
+  generate(rng, ctx, style) { return (style !== 'roll' && fromLibrary('kick', rng, ctx, style)) || genKick(rng, style, ctx.energy); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     let notes = this.cellsToNotes(this.pattern.lanes.kick, DRUM.kick, ctx, { velScale: this.level === 1 ? 0.8 : 0.92 + ctx.energy * 0.08 });
@@ -130,7 +143,7 @@ class KickAgent extends Agent {
 
 class SnareAgent extends Agent {
   defaultStyle() { return 'back'; }
-  generate(rng, ctx, style) { return genSnare(rng, style, ctx.energy, ctx.macros.aggression); }
+  generate(rng, ctx, style) { return fromLibrary('snare', rng, ctx, style) || genSnare(rng, style, ctx.energy, ctx.macros.aggression); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     const { rng, flags: f } = ctx; const L = this.pattern.lanes;
@@ -161,7 +174,7 @@ class SnareAgent extends Agent {
 
 class HatAgent extends Agent {
   defaultStyle(P) { return 'offbeat'; }
-  generate(rng, ctx, style) { return genHat(rng, style, ctx.energy, ctx.macros.density); }
+  generate(rng, ctx, style) { return fromLibrary('hat', rng, ctx, style) || genHat(rng, style, ctx.energy, ctx.macros.density); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     const { rng, flags: f } = ctx; const L = this.pattern.lanes;
@@ -195,7 +208,7 @@ class BassAgent extends Agent {
   motifKind() { return 'bass'; }
   generate(rng, ctx, style) {
     const avoid = ctx.bus.kick ? Object.fromEntries(ctx.bus.kick.onsets.map((s) => [s, true])) : null;
-    return genBassLine(rng, ctx.P, style, this.relation === 'avoid' ? avoid : null);
+    return fromLibrary('bass', rng, ctx) || genBassLine(rng, ctx.P, style, this.relation === 'avoid' ? avoid : null);
   }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
@@ -234,7 +247,7 @@ class BassAgent extends Agent {
 class AcidAgent extends Agent {
   motifKind() { return 'acid'; }
   defaultStyle() { return 'acid'; }
-  generate(rng, ctx) { return genAcid(rng, ctx.P); }
+  generate(rng, ctx) { return fromLibrary('acid', rng, ctx) || genAcid(rng, ctx.P); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     const { rng } = ctx;
@@ -271,7 +284,7 @@ class RiffAgent extends Agent {
   motifKind() { return 'riff'; }
   defaultStyle(P) { return null; }
   generate(rng, ctx, style) {
-    return genHook(rng, ctx.P, style);
+    return fromLibrary('riff', rng, ctx) || genHook(rng, ctx.P, style);
   }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
@@ -312,7 +325,7 @@ class RiffAgent extends Agent {
 class StabAgent extends Agent {
   motifKind() { return 'stab'; }
   defaultStyle() { return null; }
-  generate(rng, ctx, style) { return genStab(rng, style || rng.pick(['offbeat', 'syncop', 'push', 'house', 'charleston', 'sparse'])); }
+  generate(rng, ctx, style) { return fromLibrary('stab', rng, ctx) || genStab(rng, style || rng.pick(['offbeat', 'syncop', 'push', 'house', 'charleston', 'sparse'])); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     const { rng, bus } = ctx;
@@ -334,7 +347,7 @@ class StabAgent extends Agent {
 class LeadAgent extends Agent {
   motifKind() { return 'lead'; }
   defaultStyle() { return 'hook'; }
-  generate(rng, ctx) { return genLead(rng, ctx.P); }
+  generate(rng, ctx) { return fromLibrary('lead', rng, ctx) || genLead(rng, ctx.P); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     const { bus } = ctx;

@@ -44,6 +44,14 @@ Notes per 3 minutes (seed 23): 4465 → 2693.
 | c0 | – | 46 | 27 / 72 | 3.3 (random contour) |
 | C1 grammar | Hooks built from repeated cells (A A A A′) with a 2–3-note palette; idiomatic basslines; slower harmony (2–4 bars per chord); one riff + bass theme per act that returns in almost every section; longer sections; far fewer new motifs / mutations; hypnotic holds | 27 | 33 / 80 | 1.9 |
 
+### Library rounds
+
+| Round | Change |
+|---|---|
+| L1 library | `src/library/parts.js`: **231 hand-written parts** (20 kick, 20 snare/clap, 22 hat, 45 bass, 54 riff, 16 stab, 16 lead, 16 acid, 22 progressions) in compact notation (`notation.js`). Agents take 90 % of new parts from it (`LIBRARY_BIAS` in tuning.js), picked by personality, energy and novelty, then varied by the brain. `src/library/sounds.js`: **352 named sounds** (88 archetypes × 4 variants) on new voice parameters (wave, sub, glide, octave layer, attack/release, LP/BP filter, kick pitch, snare snap). The brain picks a palette per act and evolves it; the human browses ◀ ▶ 🎲 in SOUND LAB. Reference track: `tests/reference.mjs`. |
+
+To grow the library, add lines to `parts.js` / `sounds.js`: every entry is parsed at start-up and validated by `npm run test:brain`.
+
 ## Backlog (proposed order, to confirm by ear)
 
 1. **Kick ↔ bass.** Still the top masking pair. Options:

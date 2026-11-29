@@ -4,6 +4,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 import { spawn } from 'child_process';
 const minutes = Number(process.argv[2] || 4);
 const server = spawn('node', ['node_modules/vite/bin/vite.js', '--config', 'plastic-hell/tests/vite.test.config.js', '--port', '5196', '--strictPort'], { cwd: new URL('../../', import.meta.url).pathname, stdio: 'pipe' });
+process.on('exit', () => { try { server.kill(); } catch {} });
+process.on('uncaughtException', (e) => { console.error(e); process.exit(1); });
 await new Promise((res) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) res(); }); setTimeout(res, 8000); });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true });

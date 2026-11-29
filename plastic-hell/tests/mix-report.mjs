@@ -18,6 +18,8 @@ if (process.argv[2] === '--compare') {
 }
 const label = process.argv[2] || 'current', seconds = Number(process.argv[3] || 120), seed = Number(process.argv[4] || 23), pers = process.argv[5] || 'destroyer';
 const server = spawn('node', ['node_modules/vite/bin/vite.js', '--config', 'plastic-hell/tests/vite.test.config.js', '--port', '5195', '--strictPort'], { cwd: root, stdio: 'pipe' });
+process.on('exit', () => { try { server.kill(); } catch {} });
+process.on('uncaughtException', (e) => { console.error(e); process.exit(1); });
 await new Promise((res) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) res(); }); setTimeout(res, 8000); });
 const browser = await chromium.launch(); const page = await browser.newPage();
 page.on('pageerror', (e) => console.error('PAGEERR', e.message));

@@ -97,9 +97,14 @@ export function SoundLab({ m, st, selected, setSelected, withMixer = true, bare 
       <div className="knob-grid">
         {Object.keys(SOUND_C).map((k) => <Knob key={k} small size={46} label={k.toUpperCase()} value={st.sound[k]} c={SOUND_C[k]} def={k === 'filter' ? 0.5 : 0.3} fmt={k === 'filter' ? (v) => (v < 0.48 ? `LP${Math.round((0.5 - v) * 200)}` : v > 0.52 ? `HP${Math.round((v - 0.5) * 200)}` : 'OPEN') : undefined} onChange={(v) => m.sound(k, v)} />)}
       </div>
-      <div className="zone-title" style={{ marginTop: 10 }}>AGENT TIMBRE
+      <div className="zone-title" style={{ marginTop: 10 }}>AGENT SOUND
         <select className="plastic" value={a.id} onChange={(e) => setSelected(e.target.value)}>{st.agents.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+        <Btn size="xs" c="#fff" onClick={() => m.act({ type: 'presetStep', agent: a.id, dir: -1 })} aria-label="previous sound">◀</Btn>
+        <span className="lcd preset-lcd">{a.preset || '—'}</span>
+        <Btn size="xs" c="#fff" onClick={() => m.act({ type: 'presetStep', agent: a.id, dir: 1 })} aria-label="next sound">▶</Btn>
+        <Btn size="xs" c="#ff2bd6" onClick={() => m.act({ type: 'presetRandom', agent: a.id })} aria-label="random sound">🎲</Btn>
       </div>
+      <div className="muted bank-info">{a.presetCount} sounds for {a.name} · bank {st.library ? st.library.sounds : ''} sounds · library {st.library ? st.library.parts : ''} parts</div>
       <div className="knob-grid">
         {Object.entries(a.timbre).map(([k, v]) => <Knob key={k} small size={46} label={k.toUpperCase()} value={v} c={AGENT_COLORS[a.id]} onChange={(nv) => m.timbre(a.id, k, nv)} />)}
       </div>

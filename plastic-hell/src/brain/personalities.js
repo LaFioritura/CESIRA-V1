@@ -119,6 +119,7 @@ export function blendPersonality(mix) {
   const dominant = ids[w.indexOf(Math.max(...w))];
   out.name = ids.length === 1 ? PERSONALITIES[dominant].name : ids.map((id) => PERSONALITIES[id].name.split(' ').pop()).join(' × ');
   out.dominant = dominant;
+  out.mix = Object.fromEntries(ids.map((id, i) => [id, w[i]]));
   out.color = PERSONALITIES[dominant].color;
   return out;
 }
