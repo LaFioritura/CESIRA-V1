@@ -168,6 +168,10 @@ export function LivePads({ m, st, selected }) {
       <HoldPad label="DESTROY" sub={sel.name} c="#ff2a4f" onDown={() => m.act({ type: 'destroy', agent: sel.id })} />
       <HoldPad label="DENSITY +" c="#c6ff00" onDown={() => m.act({ type: 'density', delta: 0.15 })} />
       <HoldPad label="DENSITY −" c="#6fd6c0" onDown={() => m.act({ type: 'density', delta: -0.15 })} />
+      <HoldPad label="GATE" sub="hold" c="#ff9cf0" onDown={() => m.fx('fx.gate', 0.9)} onUp={() => m.fx('fx.gate', 0)} />
+      <HoldPad label="TAPE STOP" sub="one beat" c="#c6ff00" onDown={() => m.fx('fx.tapestop', 1, Math.round((m.sr || 48000) * 60 / (st.bpm || 120)))} />
+      <HoldPad label="PITCH ↓" sub="hold" c="#5ad1ff" onDown={() => { m.ramp('riff.bend', -7, 0.15); m.ramp('bass.bend', -7, 0.15); }} onUp={() => { m.ramp('riff.bend', 0, 0.05); m.ramp('bass.bend', 0, 0.05); }} />
+      <HoldPad label="DRIVE" sub="hold" c="#ff2a4f" onDown={() => m.ramp('auto.drive', 0.9, 0.05)} onUp={() => m.ramp('auto.drive', 0.1, 0.2)} />
     </div>
   );
 }

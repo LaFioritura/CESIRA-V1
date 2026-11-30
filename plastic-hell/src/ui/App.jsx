@@ -4,6 +4,7 @@ import { Btn, Zone, useMachine, usePlayhead, useIsMobile, Led } from './controls
 import { DrumGrid, AgentGrid, ArrangementGrid, MutationGrid, HarmonicGrid } from './grids.jsx';
 import { Conductor, MasterPanel, PersonalityMixer, SoundLab, Mixer, LivePads, LiveTools, RecordingDeck, Scope, DjDeck } from './panels.jsx';
 import { Daw } from './daw.jsx';
+import { degreeToMidi } from '../brain/theory.js';
 
 const machine = new Machine();
 if (typeof window !== 'undefined') window.__plasticHell = machine; // for tests & curious humans
@@ -26,12 +27,18 @@ export default function App() {
   useEffect(() => {
     const onKey = (e) => {
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      const NK = 'ASDFGHJK'.indexOf(e.key); const st0 = machine.s.state;
+      if (e.shiftKey && NK >= 0) { if (st0 && !e.repeat) machine.hit(5, degreeToMidi({ root: st0.keyRoot, mode: st0.keyMode }, NK, 4), 0.95, 2); return; }
       if (e.code === 'Space') { e.preventDefault(); s.playing ? machine.stop() : machine.play(); }
       if (e.key === 's' || e.key === 'S') machine.act({ type: 'snapshot' });
       if (e.key === 'm' || e.key === 'M') machine.act({ type: 'mutate', target: 'all', mtype: 'chaos', intensity: 0.5 });
       if (e.key === 'f' || e.key === 'F') machine.act({ type: 'fill' });
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); machine.act({ type: 'undo' }); }
       const n = Number(e.key); if (n >= 1 && n <= 6) { setTab(TABS[n - 1][0]); setView('grid'); }
+      // live playing: Z X C V = kick / snare / hat / open hat · A–K = riff notes on the current scale
+      const DR = { z: [0, 36], x: [1, 38], c: [2, 42], v: [2, 46] }; const k = e.key.toLowerCase();
+      if (DR[k] && !e.repeat) machine.hit(DR[k][0], DR[k][1]);
+
     };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, [s.playing]);

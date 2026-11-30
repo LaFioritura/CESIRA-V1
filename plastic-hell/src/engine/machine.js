@@ -94,6 +94,9 @@ export class Machine {
   sound(key, value) { this.worker && this.worker.postMessage({ type: 'param', kind: 'sound', key, value, fullKey: `m.${key}` }); this.recordGesture(`m.${key}`, value); }
   timbre(agent, key, value) { this.worker && this.worker.postMessage({ type: 'param', kind: 'timbre', agent, key, value, fullKey: `${agent}.${key}` }); this.recordGesture(`${agent}.${key}`, value); }
   stutter(on, steps = 1) { this.node && this.node.port.postMessage({ type: 'stutter', on, steps }); }
+  ramp(key, to, seconds) { if (this.node) this.node.port.postMessage({ type: 'ramp', key, to, dur: Math.round((this.sr || 48000) * seconds) }); }
+  fx(key, value, dur = 0) { if (this.node) this.node.port.postMessage({ type: 'param', key, value, dur }); }
+  hit(c, n, v = 0.95, steps = 1) { if (!this.node) return; const st = this.s.state; const bpm = st ? st.bpm : 120; this.node.port.postMessage({ type: 'now', list: [{ c, n, v, d: Math.round(this.sr * 60 / bpm / 4 * steps), a: 0, sl: 0 }] }); }
   noiseHit(kind = 60) { this.node && this.node.port.postMessage({ type: 'now', list: [{ c: 7, n: kind, v: 0.95, d: Math.round(this.sr * 0.4), a: 0, sl: 0 }] }); }
   fxHit(kind = 72) { this.node && this.node.port.postMessage({ type: 'now', list: [{ c: 9, n: kind, v: 1, d: Math.round(this.sr * 1.5), a: 0, sl: 0 }] }); }
 

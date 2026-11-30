@@ -401,3 +401,6 @@ html:has(body.is-mobile) { overflow-x: hidden; }
 .dj-knobs { justify-content: flex-start !important; gap: 4px 10px !important; }
 .dj-knobs .knob svg { transition: transform 0.2s; }
 .d-rack .dj-knobs .knob { width: 74px; }
+.is-desktop .d-pads .pads { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.is-desktop .d-pads .pad { height: 30px; font-size: 7.5px; }
+@media (max-height: 820px) and (min-width: 901px) { .is-desktop .d-pads .pad { height: 24px; } }

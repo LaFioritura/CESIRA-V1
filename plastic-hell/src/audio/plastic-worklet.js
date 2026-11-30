@@ -214,7 +214,7 @@ class BassVoice extends Voice { // MOOG: mono, legato, glide
         const key = Math.pow(this.freq / 110, 0.45);
         const e = this.fenv * acc; this.f.set(base * key * Math.pow(2, envAmt * 5.5 * e + chaos * 0.6), tp.res ?? 0.35);
       }
-      const f1 = this.freq * (1 + this.d1), f2 = this.freq * 1.0035 * (1 + this.d2);
+      const bnd = P.bend[3]; const f1 = this.freq * (1 + this.d1) * bnd, f2 = this.freq * 1.0035 * (1 + this.d2) * bnd;
       const dt1 = f1 / SR, dt2 = f2 / SR;
       this.p1 += dt1; if (this.p1 >= 1) this.p1 -= 1; this.p2 += dt2; if (this.p2 >= 1) this.p2 -= 1; this.p3 += dt1 * 0.5; if (this.p3 >= 1) this.p3 -= 1;
       const o1 = 2 * this.p1 - 1 - blep(this.p1, dt1);
@@ -286,7 +286,7 @@ class RiffVoice extends Voice { // distorted 3-saw stereo synth
       if ((this.cr++ & 15) === 0) { const f = fc * (1 + 3.5 * this.fenv * a) * Math.pow(2, chaos * 0.8); this.fl.set(f, tp.res * 0.7); this.fr.set(f * 1.03, tp.res * 0.7); }
       let s0 = 0, s1 = 0, s2 = 0;
       for (let k = 0; k < 4; k++) {
-        const dt = this.freq * r[k] / SR; this.p[k] += dt; if (this.p[k] >= 1) this.p[k] -= 1;
+        const dt = this.freq * P.bend[5] * r[k] / SR; this.p[k] += dt; if (this.p[k] >= 1) this.p[k] -= 1;
         const saw = 2 * this.p[k] - 1 - blep(this.p[k], dt); const sq = this.p[k] < 0.5 ? 1 : -1;
         const v = k === 3 ? saw * octL : saw * (1 - wv) + sq * wv * 0.85;
         if (k === 0) s0 = v; else if (k === 1) s1 = v; else if (k === 2) s2 = v; else s2 += v * 0.6;
@@ -434,7 +434,7 @@ class LeadVoice extends Voice { // 2-op FM + saw, glide
       this.freq += (this.target - this.freq) * glide;
       if ((this.cr++ & 15) === 0) this.f.set(400 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 5.5), tp.res * 0.6);
       this.vib += 5.5 / SR; const vib = this.t > SR * 0.25 ? Math.sin(this.vib * TAU) * 0.004 : 0;
-      const f = this.freq * (1 + vib);
+      const f = this.freq * (1 + vib) * P.bend[10];
       this.pm += f * ratio / SR; if (this.pm > 1) this.pm -= 1;
       this.pc += f / SR; if (this.pc > 1) this.pc -= 1;
       this.ps += f * 1.004 / SR; if (this.ps > 1) this.ps -= 1;
@@ -511,7 +511,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.rec = false; this.recBuf = null; this.recW = 0; this.recChunk = 16384;
     this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.maxLate = 0; this.played = 0; this.dropped = 0; this.lateLog = []; this.dropLate = Math.round(SR * 0.05); this.voiceCount = 0;
     this.bpm = 120; this.alive = true; this.nanResets = 0;
-    this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), chaosMod: 0, bpm: 120 };
+    this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), bend: new Float32Array(NCH).fill(1), chaosMod: 0, bpm: 120 };
+    this.fx = { gate: 0, tape: null, gph: 0 };
     capInit();
     this.vol = new Float32Array(NCH); this.ds = new Float32Array(NCH); this.rs = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
     this.eqH = AG.map(() => [new SVF(), new SVF()]); this.eqL = AG.map(() => [new SVF(), new SVF()]); this.hpOn = new Uint8Array(NCH); this.lpOn = new Uint8Array(NCH); this.rvHp = 0; this.rvX = 0;
@@ -552,7 +553,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       case 'connect': this.schedPort = m.port; this.schedPort.onmessage = (e) => this.onMsg(e.data, false); break;
       case 'events': this.addEvents(m.list); break;
       case 'autos': for (const a of m.list) this.autos.push(a); this.autos.sort((a, b) => a.f - b.f); break;
-      case 'param': this.params.set(m.key, m.value); if (m.key === 'bpm') this.bpm = m.value; break;
+      case 'param': if (m.key.startsWith('fx.')) { this.fxSet(m.key, m.value, m.dur || 0); break; } this.params.set(m.key, m.value); if (m.key === 'bpm') this.bpm = m.value; break;
       case 'params': for (const p of m.list) { this.params.set(p.key, p.value); if (p.key === 'bpm') this.bpm = p.value; } break;
       case 'bpm': this.bpm = m.value; break;
       case 'cancel': { const chs = new Set(m.channels); this.events = this.events.filter((e) => !(e.f >= m.from && chs.has(e.c))); break; }
@@ -563,6 +564,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       case 'panic': this.panic(); break;
       case 'ping': this.post({ type: 'pong', frame: currentFrame }); break;
       case 'seed': setSeed(m.value); break;
+      case 'ramp': this.params.ramp(m.key, m.to, currentFrame, m.dur); break;
       default: break;
     }
   }
@@ -580,6 +582,13 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const st = this.stut;
     if (on) { st.len = Math.max(64, Math.min(st.buf.length / 2 - 1, (steps * 60 / this.bpm / 4) * SR | 0)); st.cap = true; st.w = 0; st.r = 0; st.on = true; }
     else st.on = false;
+  }
+
+  // PERFORMANCE FX — beat repeat, rhythmic gate, tape stop (scheduled by the performer or played by the human)
+  fxSet(key, value, dur) {
+    if (key === 'fx.stutter') this.stutter(value > 0, value || 1);
+    else if (key === 'fx.gate') this.fx.gate = clamp(value, 0, 1);
+    else if (key === 'fx.tapestop') this.fx.tape = value > 0 ? { t: 0, dur: Math.max(SR * 0.2, dur || (SR * 60 / this.bpm)), pos: CAP.w - 2048, speed: 1 } : null;
   }
 
   setRecord(on) {
@@ -608,6 +617,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     // automation (scheduled parameter moves)
     while (this.autos.length && this.autos[0].f < end) {
       const a = this.autos.shift();
+      if (a.key.charCodeAt(0) === 102 && a.key.startsWith('fx.')) { this.fxSet(a.key, a.to, a.dur); continue; }
       if (a.dur > 0) P.ramp(a.key, a.to, a.f, a.dur); else P.jump(a.key, a.to);
       if (a.key === 'bpm') this.bpm = a.to;
     }
@@ -619,7 +629,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     for (let c = 0; c < NCH; c++) {
       const t = this.P.t[c];
       for (const [key, full] of this.tkeys[c]) { const x = P.p.get(full); if (x) t[key] = x.v; }
-      this.P.ac[c] = P.get(this.ckeys[c].acut, 0);
+      this.P.ac[c] = P.get(this.ckeys[c].acut, 0); this.P.bend[c] = Math.pow(2, P.get(AG[c] + '.bend', 0) / 12);
     }
     const chaos = P.get('m.chaos'); this.P.bpm = this.bpm;
     this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos;
@@ -648,7 +658,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       this.ds[c] = DLY_SEND[c] * 2 * P.get(ck.ds, 0.5) + (P.get(ck.ds, 0.5) > 0.75 && DLY_SEND[c] === 0 ? (P.get(ck.ds) - 0.75) : 0); this.rs[c] = REV_SEND[c] * 2 * P.get(ck.rs, 0.5) + (P.get(ck.rs, 0.5) > 0.75 && REV_SEND[c] < 0.05 ? (P.get(ck.rs) - 0.75) : 0);
     }
     const dlySend = 1 + P.get('auto.delay') * 2.5, revSend = 1 + P.get('auto.reverb') * 2.5;
-    const fb = clamp(0.2 + P.get('m.feedback') * 0.68, 0, 0.9); const dTime = (60 / this.bpm) * 0.75;
+    const fb = clamp(0.2 + P.get('m.feedback') * 0.68 + P.get('auto.fb', 0), 0, 0.92); const dTime = (60 / this.bpm) * 0.75;
     const revG = clamp(0.84 + P.get('fx.size') * 0.12, 0, 0.965); const damp = 0.25 + (1 - P.get('m.feedback')) * 0.35;
     // master params
     const fval = clamp((P.get('m.filter') - 0.5) * 2 + P.get('auto.filter'), -1, 1); const res = P.get('m.resonance');
@@ -705,6 +715,11 @@ class PlasticProcessor extends AudioWorkletProcessor {
         else { const sl = st.buf[st.r * 2], sr = st.buf[st.r * 2 + 1]; if (++st.r >= st.len) st.r = 0; const x = st.on ? 1 : st.fade; L = L * (1 - x) + sl * x; R = R * (1 - x) + sr * x; }
         st.fade = st.on ? 1 : Math.max(0, st.fade - 1 / 256);
       }
+      // rhythmic gate (16ths, tempo-synced)
+      if (this.fx.gate > 0.001) { const per = SR * 60 / this.bpm / 4; this.fx.gph += 1 / per; if (this.fx.gph >= 1) this.fx.gph -= 1; const g = this.fx.gph < 0.5 ? 1 : 1 - this.fx.gate; L *= g; R *= g; }
+      // tape stop: the machine's own sound slows down to a halt
+      const tp = this.fx.tape;
+      if (tp) { const sp = Math.max(0, 1 - tp.t / tp.dur); tp.pos += sp; L = capRead(CAP.L, tp.pos) * Math.min(1, sp * 3); R = capRead(CAP.R, tp.pos) * Math.min(1, sp * 3); if (++tp.t >= tp.dur) this.fx.tape = null; }
       L *= master; R *= master;
       // lookahead peak limiter
       const a = Math.max(Math.abs(L), Math.abs(R)); this.limEnv = a > this.limEnv ? a : this.limEnv * lRel + a * (1 - lRel);

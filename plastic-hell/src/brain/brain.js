@@ -545,6 +545,7 @@ export class Brain {
       }
       case 'hold': this.say('hold', 'Hypnotic hold: repetition is working, keeping the loop intact'); break;
       case 'djReturn': this.performer.ramp(this.pendingAuto, act.id, act.to, act.bars, null); break;
+      case 'djAuto': this.pendingAuto.push({ s: 0, key: act.key, to: act.to, dur: act.dur || 0 }); break;
       case 'regrow': {
         const id = act.agent; if (!this.canModify(id)) return;
         A[id].pattern = null; A[id].style = null; A[id].ensurePattern(rng, this.contextForBar(), this); A[id].level = Math.max(1, A[id].level);
