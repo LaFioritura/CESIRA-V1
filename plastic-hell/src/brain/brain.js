@@ -19,6 +19,7 @@ import { TensionEngine } from './tension.js';
 import { applyRelation, applyInterrupt, REL_MODES } from './relations.js';
 import { counterRiff } from './patterns.js';
 import { AntiFormula, STRATEGIES } from './antiformula.js';
+import { ConflictEngine } from './conflicts.js';
 import { SOUNDS, SOUND_COUNT, pickSound, stepSound } from '../library/sounds.js';
 import { LIBRARY_COUNT } from '../library/index.js';
 
@@ -42,7 +43,7 @@ export class Brain {
     this.director = new Director(this);
     this.evaluator = new Evaluator();
     this.performer = new Performer(this); this.pendingAuto = [];
-    this.sources = new Sources(this); this.obsession = new Obsession(this); this.tension = new TensionEngine(this); this.anti = new AntiFormula(this); this.rel = {}; this.relStats = {};
+    this.sources = new Sources(this); this.obsession = new Obsession(this); this.tension = new TensionEngine(this); this.anti = new AntiFormula(this); this.conflicts = new ConflictEngine(this); this.rel = {}; this.relStats = {};
     this.macros = { energy: 0.6, chaos: this.P.chaos, density: this.P.density, aggression: this.P.aggression, harmony: 0.45, evolution: 0.55, repetition: 0.5, contamination: 0.6, noise: this.P.noiseLove * 0.6 };
     this.sound = { ...this.P.sound, chaos: 0.15 };
     this.mixer = Object.fromEntries(AGENT_IDS.map((id) => [id, { vol: MIX.vol[id], pan: 0, mute: false, solo: false, dly: MIX.dly[id], rev: MIX.rev[id] }]));
@@ -233,6 +234,7 @@ export class Brain {
     }
     this.applyStrategy(sec, rng);
     this.assignRelations(sec, rng);
+    this.conflicts.section(sec, rng);
     this.chooseNoiseRole(sec, rng);
     const ret = this.obsession.scheduleReturn(sec, rng); if (ret) this.themeReturn(ret);
     const contrast = prev && prev.orch ? AGENT_IDS.filter((id) => (prev.orch.levels[id] > 0) !== (orch.levels[id] > 0)).length / 6 : 0.5;
@@ -334,6 +336,7 @@ export class Brain {
     this.evaluator.globalRepeat = this.staleBars;
     this.obsession.observe(byAgent);
     this.anti.observeBar(byAgent, ctx);
+    this.conflicts.bar(byAgent, ctx);
     // VOID GUARD — the music must not disappear by accident: two bars without any melodic/harmonic voice → bring the pad and the stabs
     const melodic = ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos'].reduce((s, id) => s + (byAgent[id] || []).length, 0);
     this.voidBars = melodic === 0 && !ctx.flags.gap && sec.type !== 'INTRO' ? (this.voidBars || 0) + 1 : 0;
@@ -401,7 +404,7 @@ export class Brain {
     if (release) for (const [id, r] of Object.entries(R)) if (r.mode === 'CONTRADICT') { r.mode = id === 'stab' ? 'REINFORCE' : 'FOLLOW'; this.say('relation', `Conflict resolved for the ${t.toLowerCase()}: ${this.agents[id].name} now ${r.mode}s ${this.agents[r.target].name}`); }
     const open = Object.entries(R).filter(([, r]) => r.mode === 'CONTRADICT').map(([id, r]) => `${this.agents[id].name}↯${this.agents[r.target].name}`);
     if (open.length) this.say('relation', `Conflict left open (tension): ${open.join(', ')}`);
-    for (const [id, r] of Object.entries(R)) { const u = this.rel[id]; if (u && u.human && u.until > this.bar) R[id] = u; }
+    for (const [id, r] of Object.entries(R)) { const u = this.rel[id]; if (u && ((u.human && u.until > this.bar) || (u.conflict && this.conflicts && this.conflicts.active))) R[id] = u; }
     this.rel = R;
   }
   applyRelations(byAgent, ctx) {
@@ -410,7 +413,7 @@ export class Brain {
       if (r.internal || !this.agents[id] || !this.agents[id].playing || this.agents[id].frozen || !byAgent[id] || !byAgent[id].length) continue;
       if (r.mode === 'INTERRUPT') { if (ctx.barInPhrase === ctx.phraseLen - 1 && ctx.rng.chance(0.5)) { const c = applyInterrupt(byAgent, id, ctx); this.relStats[id] = (this.relStats[id] || 0) + c; } continue; }
       if (!byAgent[r.target] || !byAgent[r.target].length) continue; // a relation needs a partner: never silence an agent because its target rests
-      const res = applyRelation(r.mode, byAgent[id], byAgent[r.target], ctx, ctx.rng);
+      const res = applyRelation(r.mode, byAgent[id], byAgent[r.target], ctx, ctx.rng, r);
       byAgent[id] = res.notes.filter((n) => n.s >= 0 && n.s < 16); this.relStats[id] = (this.relStats[id] || 0) + res.changed;
     }
   }
@@ -926,7 +929,7 @@ export class Brain {
       bar: this.bar, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, key: this.key, prog: this.prog, homeProg: this.homeProg,
       macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, mode: this.mode, policy: this.policy, mix: this.mix,
       agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
-      memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), anti: this.anti.serialize(), noiseRoles: this.noiseRoles, rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
+      memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), anti: this.anti.serialize(), conflicts: this.conflicts.serialize(), noiseRoles: this.noiseRoles, rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
       snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, recentLib: this.recentLib, structFp: this.structFp, cooldown: this.cooldown, forceFill: this.forceFill, freezeAll: this.freezeAll, gestures: this.gestures, forcedChord: this.forcedChord,
       undo: this.undoStack.slice(-20),
     };
@@ -936,7 +939,7 @@ export class Brain {
     b.rng.state = o.rng; b.renderRng.state = o.renderRng;
     Object.assign(b, { mixMode: o.mixMode || b.mixMode, bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, recentLib: o.recentLib || [], structFp: o.structFp || '', cooldown: o.cooldown || {}, forceFill: !!o.forceFill, freezeAll: !!o.freezeAll, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
     for (const id of AGENT_IDS) b.agents[id].restore(o.agents[id]);
-    b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
+    b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.conflicts.restore(o.conflicts); b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
     b.recent = b.memory.history.slice(-40); b.mixGain = {};
     b.say('brain', `Session restored at bar ${b.bar} · identity "${b.memory.identity.name}" · ${b.memory.motifs.size} motifs remembered`);
     for (const p of b.allParams()) b.pendingParams.push(p);
@@ -958,7 +961,7 @@ export class Brain {
       targetEnergy: this.intel.targetEnergy(this.bar), energy: this.evaluator.actualEnergy, tension: ctx ? ctx.tension : 0,
       dims: this.evaluator.dims, signals: this.evaluator.lastSignals, staleBars: this.staleBars, tolerance: this.repetitionTolerance(), hypnotic: this.isHypnotic(),
       macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain,
-      library: { parts: LIBRARY_COUNT, sounds: SOUND_COUNT }, dj: this.performer.state(), djLast: this.performer.last, themes: this.obsession.state(), anti: this.anti.state(), noiseRole: this.agents.noise.role || null, sources: this.sources.stats, relations: Object.entries(this.rel || {}).map(([id, r]) => ({ id, mode: r.mode, target: r.target, changed: this.relStats[id] || 0, human: !!r.human })), tensionPlan: this.tension.plan ? { target: this.tension.plan.target, steps: this.tension.plan.steps } : null, tensionBoost: +this.tension.boost.toFixed(2),
+      library: { parts: LIBRARY_COUNT, sounds: SOUND_COUNT }, dj: this.performer.state(), djLast: this.performer.last, themes: this.obsession.state(), anti: this.anti.state(), conflicts: this.conflicts.state(), noiseRole: this.agents.noise.role || null, sources: this.sources.stats, relations: Object.entries(this.rel || {}).map(([id, r]) => ({ id, mode: r.mode, target: r.target, changed: this.relStats[id] || 0, human: !!r.human })), tensionPlan: this.tension.plan ? { target: this.tension.plan.target, steps: this.tension.plan.steps } : null, tensionBoost: +this.tension.boost.toFixed(2),
       agents: AGENT_IDS.map((id) => { const a = this.agents[id]; const snd = a.preset && (SOUNDS[id] || []).find((x) => x.id === a.preset); return { id, name: a.name, preset: snd ? snd.name : null, presetCount: (SOUNDS[id] || []).length, lib: a.pattern && a.pattern.lib, enabled: a.enabled, locked: a.locked, frozen: a.frozen, level: a.level, style: a.style, relation: a.relation, motifId: a.motifId, intention: a.intention, pattern: a.pattern, timbre: a.timbre, energy: a.energy, repeat: a.repeatCount, touched: a.userTouch ? { policy: a.userTouch.policy, until: a.userTouch.until } : null, notes: a.lastNotes.map((n) => [+n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2)]) }; }),
       history: this.memory.sections.slice(-48).map((s) => ({ type: s.type, start: s.start, len: s.len, energy: s.energy, success: s.success, act: s.act, prog: s.prog, key: s.key })),
       log: this.recent.slice(-50), motifs, motifCount: this.memory.motifs.size, identity: this.memory.identity,

@@ -135,6 +135,6 @@ export class AntiFormula {
     const top = {}; for (const k of this.trans.slice(-16)) top[k] = (top[k] || 0) + 1;
     return { monotony: this.monotony, metrics: this.metrics, habits: Object.entries(top).sort((a, c) => c[1] - a[1]).slice(0, 4), strategies: this.strategies.slice(-6), recipes: this.recipes.slice(-6), responses: this.responses.slice(-4) };
   }
-  serialize() { return { trans: this.trans, recipes: this.recipes, strategies: this.strategies, lengths: this.lengths, responses: this.responses, monotony: this.monotony, lastEval: this.lastEval }; }
+  serialize() { return { trans: this.trans, recipes: this.recipes, strategies: this.strategies, lengths: this.lengths, responses: this.responses, monotony: this.monotony, lastEval: this.lastEval, win: this.win, metrics: this.metrics, forceNext: this.forceNext, forceNoise: !!this.forceNoise }; }
   restore(o) { if (o) Object.assign(this, o); }
 }

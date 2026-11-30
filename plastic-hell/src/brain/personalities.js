@@ -15,7 +15,7 @@ export const PERSONALITIES = {
     abruptness: 0.35, mutationIntensity: 0.4,
     sectionLen: { 8: 0.2, 16: 1, 32: 0.8 },
     sectionBias: { DROP: 1.2, BUILD: 1.1, BREAKDOWN: 1, TENSION: 0.8, DEVELOPMENT: 1, GROOVE: 1, VALLEY: 0.6, BURST: 0.5 },
-    focus: { riff: 1, bass: 0.8, stab: 0.75, lead: 0.45, acid: 0.25, noise: 0.3, atmos: 0.4 },
+    focus: { riff: 1, bass: 0.8, stab: 0.75, lead: 0.45, acid: 0.45, noise: 0.6, atmos: 0.4 },
     sound: { distortion: 0.12, saturation: 0.22, crush: 0.01, filter: 0.5, resonance: 0.35, feedback: 0.3, width: 0.55, noise: 0.01, pressure: 0.49 },
   },
   industrial: {

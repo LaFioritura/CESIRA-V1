@@ -138,7 +138,7 @@ export class Director {
       if (!CORE.has(id)) p *= 0.55 + dens * 0.8;
       if (P.focus[id] !== undefined) p *= 0.45 + P.focus[id] * 0.6;
       if (id === 'acid') p *= 0.6 + T_.acidity * 0.8;
-      if (id === 'noise') p = ['perc', 'counter', 'replace', 'texture'].includes(section.noiseRolePick) ? clamp(0.3 + 0.38 * (b.space().noise ?? 1) * (0.6 + b.macros.noise), 0, 0.92) : p * (0.4 + b.macros.noise * 1.2 + T_.noiseLove * 0.3);
+      if (id === 'noise') p = ['perc', 'counter', 'replace', 'texture'].includes(section.noiseRolePick) ? clamp((0.3 + 0.38 * (b.space().noise ?? 1) * (0.6 + b.macros.noise)) * (P.focus.noise !== undefined ? 0.45 + P.focus.noise * 0.6 : 1), 0, 0.92) : p * (0.4 + b.macros.noise * 1.2 + T_.noiseLove * 0.3);
       orch[id] = rng.chance(clamp(p, 0, 0.98)) ? 1 : 0;
     });
     orch.fx = 1;

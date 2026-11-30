@@ -2,10 +2,10 @@
 // Each relation rewrites the agent's notes against a target's notes (real musical consequences, counted).
 import { pitchRelation } from './theory.js';
 
-export const REL_MODES = ['FOLLOW', 'ANSWER', 'CONTRADICT', 'AVOID', 'REINFORCE', 'INTERRUPT', 'MIRROR', 'TRANSFORM'];
+export const REL_MODES = ['FOLLOW', 'ANSWER', 'CONTRADICT', 'AVOID', 'REINFORCE', 'INTERRUPT', 'MIRROR', 'TRANSFORM', 'COMPETE', 'DISPLACE'];
 const st = (n) => Math.floor(n.s + 1e-6);
 
-export function applyRelation(mode, notes, target, ctx, rng) {
+export function applyRelation(mode, notes, target, ctx, rng, opts = {}) {
   if (!notes || !target) return { notes, changed: 0 };
   const tOn = [...new Set(target.map(st))].sort((a, b) => a - b);
   const tAcc = [...new Set(target.filter((n) => n.v > 0.7).map(st))];
@@ -26,7 +26,7 @@ export function applyRelation(mode, notes, target, ctx, rng) {
       out = notes.map((n) => {
         if (!tAcc.includes(st(n))) return n; changed++;
         const m = { ...n, s: Math.min(15, n.s + 1) };
-        if (ctx.tension > 0.5 && n.n && pitchRelation(ctx.key, ctx.chord, n.n) === 'chord') m.n = n.n + (rng.chance(0.5) ? 1 : 6);
+        if ((ctx.tension > 0.5 || opts.chromatic) && n.n && pitchRelation(ctx.key, ctx.chord, n.n) === 'chord') m.n = n.n + (rng.chance(0.5) ? 1 : 6);
         return m;
       });
       break;
@@ -44,6 +44,15 @@ export function applyRelation(mode, notes, target, ctx, rng) {
     case 'TRANSFORM': { // play the target's phrase transformed: inverted around its first note, displaced by two steps
       if (!target.length || !notes.length) break; const ref = target[0].n; const reg = notes[0].n;
       out = target.slice(0, 8).map((n) => { let p = reg + (ref - n.n); while (p > reg + 12) p -= 12; while (p < reg - 12) p += 12; return { ...notes[0], s: (st(n) + 2) % 16, n: p, l: n.l }; }); changed = out.length;
+      break;
+    }
+    case 'COMPETE': { // fight for the same space: own notes moved onto the target's strongest steps, played harder
+      const strong = tAcc.length ? tAcc : tOn.slice(0, 4); if (!strong.length) break; const used = new Set();
+      out = notes.map((n, i) => { if (i % 2 === 1) return n; const s = strong[(i >> 1) % strong.length]; const key = s + ':' + n.n; if (used.has(key)) return n; used.add(key); changed++; return { ...n, s, v: Math.min(1, n.v + 0.12) }; });
+      break;
+    }
+    case 'DISPLACE': { // rolling displacement: the agent's phrase slides against the target by an offset that grows bar after bar
+      const k = opts.k || 1; out = notes.map((n) => ({ ...n, s: (n.s + k) % 16 })); changed = notes.length;
       break;
     }
     default: break;
