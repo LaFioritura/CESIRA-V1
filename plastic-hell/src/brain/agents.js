@@ -341,8 +341,7 @@ class StabAgent extends Agent {
     const voicing = seventh ? [0, 2, 4, 6] : [0, 2, 4, 7];
     this.pattern.lanes.n.forEach((c, s) => {
       if (!c) return;
-      if (riff && this.relation === 'complement' && riff.has(s)) return;
-      if (this.level === 1 && rng.chance(0.4)) return;
+      if (riff && this.relation === 'complement' && riff.has(s) && (s % 4 === 0 || riff.size < 8)) return;
       for (const t of voicing) notes.push({ s, n: degreeToMidi(ctx.key, ctx.chord.deg + c.d + t, this.oct + (c.o || 0)), v: (c.v ?? 0.85) * 0.8, l: c.l || 1 });
     });
     if (this.relation === 'push' && rng.chance(0.4)) for (const t of voicing) notes.push({ s: 15, n: degreeToMidi(ctx.key, (ctx.nextChord || ctx.chord).deg + t, this.oct), v: 0.7, l: 1 });

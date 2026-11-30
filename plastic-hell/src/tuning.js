@@ -21,12 +21,25 @@ export const MIX = {
 };
 
 // ---------------------------------------------------------------- BRAIN: SPACE BUDGET
-// ---------------------------------------------------------------- THE RIG: a drum machine + a Moog (+ rare chords)
-// Agents outside the rig start switched off (the human can switch them on from the AGENT GRID).
+// ---------------------------------------------------------------- MUSICAL IDENTITY per personality
+// core agents establish the identity immediately; support agents enter by musical context.
+export const IDENTITY = {
+  destroyer: { core: ['kick', 'snare', 'hat', 'bass', 'riff', 'stab'], support: ['acid', 'noise', 'lead', 'fx', 'atmos'], mixMode: 'pushed' },
+  industrial: { core: ['kick', 'snare', 'hat', 'bass', 'noise', 'riff'], support: ['stab', 'acid', 'fx', 'atmos', 'lead'], mixMode: 'pushed' },
+  acid: { core: ['kick', 'snare', 'hat', 'bass', 'acid'], support: ['riff', 'noise', 'stab', 'fx', 'atmos', 'lead'], mixMode: 'pushed' },
+  pop: { core: ['kick', 'snare', 'hat', 'bass', 'lead', 'stab'], support: ['riff', 'acid', 'fx', 'atmos', 'noise'], mixMode: 'clean' },
+  noise: { core: ['kick', 'snare', 'hat', 'bass', 'noise', 'riff'], support: ['acid', 'stab', 'fx', 'atmos', 'lead'], mixMode: 'destroyed' },
+};
 export const RIG = {
-  agents: ['kick', 'snare', 'hat', 'bass', 'stab', 'fx', 'atmos'],
-  signature: { destroyer: [], industrial: ['noise'], acid: ['acid'], pop: ['lead'], noise: ['noise'] }, // one signature voice per personality
-  moogPlaysHooks: 0.5, // in drops/releases the Moog may play a riff from the library instead of a bassline
+  moogPlaysHooks: 0.3, // in drops/releases the bass may play a riff from the library instead of a bassline
+};
+
+// ---------------------------------------------------------------- MIX BEHAVIOURS (context-sensitive, not fixed limits)
+// budget = max simultaneous non-drum layers by section energy, scaled by the DENSITY macro (×0.55 … ×1.45)
+export const MIX_MODES = {
+  clean: { label: 'CLEAN', budget: [[0.45, 2], [0.75, 3], [1.01, 3]], maxMid: 2, bgKeep: 0.5, avoidSnare: ['stab', 'riff'], midArbitration: 'strict', atmosSections: ['INTRO', 'BREAKDOWN', 'VALLEY'], masterDrive: 0.1, masterSat: 0.25, driveMul: 0.8, pressure: 0.45, crush: 0 },
+  pushed: { label: 'PUSHED', budget: [[0.45, 3], [0.75, 4], [1.01, 5]], maxMid: 3, bgKeep: 0.72, avoidSnare: ['stab'], midArbitration: 'soft', atmosSections: ['INTRO', 'BREAKDOWN', 'VALLEY', 'DEVELOPMENT'], masterDrive: 0.32, masterSat: 0.5, driveMul: 1.25, pressure: 0.62, crush: 0 },
+  destroyed: { label: 'DESTROYED', budget: [[0.45, 4], [0.75, 6], [1.01, 7]], maxMid: 4, bgKeep: 0.9, avoidSnare: [], midArbitration: 'off', atmosSections: ['INTRO', 'BREAKDOWN', 'VALLEY', 'DEVELOPMENT', 'TENSION', 'GROOVE'], masterDrive: 0.7, masterSat: 0.85, driveMul: 1.8, pressure: 0.8, crush: 0.1 },
 };
 
 // ---------------------------------------------------------------- SNARE BEHAVIOUR (the snare must behave like a snare)

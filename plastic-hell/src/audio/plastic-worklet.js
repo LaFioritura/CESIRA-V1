@@ -597,7 +597,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     for (let c = 0; c < NCH; c++) {
       const ck = this.ckeys[c]; vol[c] = P.get(ck.vol); const pan = clamp(P.get(ck.pan), -1, 1);
       pl[c] = Math.cos((pan + 1) * Math.PI / 4); pr[c] = Math.sin((pan + 1) * Math.PI / 4);
-      drv[c] = c === 0 || c === 1 || c === 2 ? 0 : P.get(ck.drive) * (0.25 + aggro * 0.6 + autoDrive * 0.4);
+      drv[c] = c === 0 || c === 1 || c === 2 ? 0 : P.get(ck.drive) * (0.25 + aggro * 0.6 + autoDrive * 0.4) * P.get('m.drivemul', 1);
       vol[c] *= Math.pow(10, P.get(ck.ag, 0) / 20);
       sca[c] = SC_AMT[c] * (0.55 + pressure * 0.6);
       const hpf = P.get(ck.hp, 0), lpf = P.get(ck.lp, 0); this.hpOn[c] = hpf > 15 ? 1 : 0; this.lpOn[c] = lpf > 100 ? 1 : 0;

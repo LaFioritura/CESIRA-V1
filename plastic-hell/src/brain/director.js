@@ -155,17 +155,20 @@ export class Director {
     for (const id of AGENT_IDS) orch[id] = orch[id] ? (fg.includes(id) || CORE.has(id) && section.energy > 0.5 ? 2 : 1) : 0;
     if (orch.kick && section.type === 'INTRO') orch.kick = 1;
     // SPACE BUDGET — the antidote to clutter. Count only non-drum layers.
-    if (!SPACE.atmosSections.includes(section.type) && !fg.includes('atmos')) orch.atmos = 0;
-    const budget = (SPACE.budget.find(([e]) => section.energy < e) || [1, 4])[1];
+    const SP = b.space();
+    // core identity: the signature voices are present whenever the groove plays
+    if (b.core && !['BREAKDOWN'].includes(section.type)) for (const id of b.core) if (b.agents[id].enabled && !orch[id] && !(section.type === 'INTRO' && ['riff', 'stab'].includes(id))) orch[id] = 1;
+    if (!SP.atmosSections.includes(section.type) && !fg.includes('atmos')) orch.atmos = 0;
+    const budget = SP.budgetFor(section.energy);
     const LAYER = ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos', 'noise'];
-    const prio = (id) => (fg.includes(id) ? 10 : 0) + (id === 'bass' ? 5 : 0) + (P.focus[id] ?? 0.3) * 3 + rng.next() * 0.5;
+    const prio = (id) => (fg.includes(id) ? 10 : 0) + (id === 'bass' ? 5 : 0) + (b.core && b.core.has(id) ? 4 : 0) + (P.focus[id] ?? 0.3) * 3 + rng.next() * 0.5;
     let layers = LAYER.filter((id) => orch[id]).sort((a, b) => prio(b) - prio(a));
     for (const id of layers.slice(budget)) orch[id] = 0;
     layers = layers.slice(0, budget);
     // at most SPACE.maxMid mid-band voices, only one in the foreground
     const mids = layers.filter((id) => ['riff', 'stab', 'lead'].includes(id));
-    for (const id of mids.slice(SPACE.maxMid)) orch[id] = 0;
-    for (const id of mids.slice(0, SPACE.maxMid)) if (orch[id] === 2 && fg.indexOf(id) !== fg.findIndex((x) => ['riff', 'stab', 'lead'].includes(x))) orch[id] = 1;
+    for (const id of mids.slice(SP.maxMid)) orch[id] = 0;
+    if (SP.midArbitration === 'strict') for (const id of mids.slice(0, SP.maxMid)) if (orch[id] === 2 && fg.indexOf(id) !== fg.findIndex((x) => ['riff', 'stab', 'lead'].includes(x))) orch[id] = 1;
     // acid and bass never both lead the low end
     if (orch.acid === 2 && orch.bass === 2) orch[fg[0] === 'acid' ? 'bass' : 'acid'] = 1;
     return { levels: orch, fg };

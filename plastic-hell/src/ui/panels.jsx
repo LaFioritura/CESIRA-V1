@@ -53,6 +53,10 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row">
         {[['autonomous', 'AUTO', '#c6ff00'], ['collaborative', 'COLLAB', '#00e5ff'], ['manual', 'MANUAL', '#ffffff'], ['chaos', 'CHAOS', '#ff2a4f']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.mode === id} onClick={() => m.act({ type: 'mode', value: id })}>{l}</Btn>)}
       </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>MIX BEHAVIOUR</div>
+      <div className="btn-row">
+        {[['clean', 'CLEAN', '#5ad1ff'], ['pushed', 'PUSHED', '#ffb300'], ['destroyed', 'DESTROYED', '#ff2a4f']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.mixMode === id} onClick={() => m.act({ type: 'mixMode', value: id })}>{l}</Btn>)}
+      </div>
       <div className="zone-title" style={{ marginTop: 10 }}>INTERVENTIONS ARE</div>
       <div className="btn-row">
         {[['temporary', 'TEMP', '#ffb300'], ['persistent', 'PERSIST', '#ff2bd6'], ['learned', 'LEARNED', '#b86bff']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.policy === id} onClick={() => m.act({ type: 'policy', value: id })}>{l}</Btn>)}

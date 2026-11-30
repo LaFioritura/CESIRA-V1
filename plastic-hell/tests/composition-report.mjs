@@ -6,10 +6,11 @@ const minutes = Number(process.argv[2] || 10), seed = Number(process.argv[3] || 
 const b = new Brain({ seed, mix: { [pers]: 1 } });
 const bars = Math.round(minutes * b.bpm / 4);
 const runs = { riff: [], bass: [], acid: [], lead: [] }; const cur = {}; let structural = 0; let prevFp = ''; const secs = [];
-const pitchSets = []; const selfRep = [];
+const pitchSets = []; const selfRep = []; const active = {}; const firstEntry = {};
 for (let i = 0; i < bars; i++) {
   const p = b.nextBar();
   if (p.section.barInSection === 0) secs.push(p.section);
+  const ags = new Set(p.notes.map((n) => n.ag)); for (const a of ags) { const id = Object.keys(b.agents)[a]; active[id] = (active[id] || 0) + 1; if (firstEntry[id] === undefined) firstEntry[id] = i; }
   for (const id of Object.keys(runs)) {
     const a = b.agents[id]; const playing = a.playing && a.lastNotes.length > 0;
     const key = playing ? a.motifId : null;
@@ -28,5 +29,7 @@ console.log(`COMPOSITION ${pers} seed ${seed}, ${minutes} min (${bars} bars)`);
 for (const id of Object.keys(runs)) console.log(`${id.padEnd(5)} motif runs: ${runs[id].length} different stretches, avg ${avg(runs[id])} bars each, longest ${Math.max(0, ...runs[id])}`);
 console.log(`melodic bar-to-bar change rate: ${(100 * structural / bars).toFixed(0)}% of bars differ from the previous one`);
 console.log(`riff pitch classes per bar: ${avg(pitchSets)} · riff internal repetition (half-bar rhythm match): ${(100 * selfRep.reduce((a, c) => a + c, 0) / Math.max(1, selfRep.length)).toFixed(0)}%`);
+console.log('agent activity (% of bars):', Object.keys(b.agents).map((id) => `${id} ${Math.round(100 * (active[id] || 0) / bars)}%`).join(' · '));
+console.log('first entry (bar):', Object.keys(b.agents).map((id) => `${id} ${firstEntry[id] ?? '-'}`).join(' · '));
 console.log(`sections: ${secs.length}, avg length ${(bars / secs.length).toFixed(1)} bars · motifs created: ${b.memory.nextMotif - 1}`);
 const kinds = {}; for (const e of b.memory.history) kinds[e.kind] = (kinds[e.kind] || 0) + 1; console.log('decisions logged:', JSON.stringify(kinds));
