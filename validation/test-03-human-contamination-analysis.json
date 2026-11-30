@@ -1,0 +1,510 @@
+{
+ "tag": "test-03-human-contamination",
+ "audio": {
+  "file": "test-03-human-contamination.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 419.99,
+  "peakDbfs": -0.92,
+  "rmsDb": -11.93,
+  "crestDb": 11.01,
+  "dcOffset": {
+   "L": 0.000129,
+   "R": 0.000128
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 0,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -16.6,
+   "medianDb": -11.9,
+   "loudest10pctDb": -9.9,
+   "rangeDb": 6.7
+  },
+  "spectrumShare": {
+   "sub": 31.8,
+   "low": 14.9,
+   "lowmid": 14.1,
+   "mid": 15.9,
+   "high": 14.6,
+   "air": 8.8
+  },
+  "rmsPerMinute": [
+   -14.6,
+   -11.8,
+   -13,
+   -14.5,
+   -11.7,
+   -11.9,
+   -10.1
+  ]
+ },
+ "performance": {
+  "bars": 211,
+  "sections": 13,
+  "sectionTypes": [
+   "INTRO",
+   "BUILD",
+   "DROP",
+   "BREAKDOWN",
+   "RELEASE",
+   "DEVELOPMENT",
+   "TENSION"
+  ],
+  "keyChanges": [
+   {
+    "t": 5,
+    "key": "D MINOR"
+   }
+  ],
+  "agentActivityPct": {
+   "kick": 85,
+   "snare": 90,
+   "hat": 87,
+   "bass": 98,
+   "acid": 23,
+   "riff": 69,
+   "stab": 68,
+   "noise": 18,
+   "atmos": 4,
+   "fx": 8,
+   "lead": 17
+  },
+  "avgMelodicLayers": 2.95,
+  "maxMelodicLayers": 5,
+  "scheduler": {
+   "eventsPlayed": 9187,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 12,
+   "heapEndMB": 19.5,
+   "heapMaxMB": 35.8,
+   "heapPerMinute": [
+    12,
+    27.1,
+    17.5,
+    23,
+    25.8,
+    31,
+    22.3
+   ]
+  },
+  "decisions": 188,
+  "decisionKinds": {
+   "sound": 3,
+   "brain": 2,
+   "part": 18,
+   "section": 14,
+   "arrange": 3,
+   "mix": 14,
+   "dj": 61,
+   "mutate": 3,
+   "motif": 6,
+   "human": 22,
+   "plan": 3,
+   "relation": 6,
+   "tension": 12,
+   "obsession": 9,
+   "harmony": 3,
+   "hold": 4,
+   "space": 2,
+   "act": 1,
+   "evaluate": 2
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 419.9909297052154,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ },
+ "sections": [
+  {
+   "t": 5,
+   "bar": 0,
+   "type": "INTRO",
+   "len": 32,
+   "lead": [
+    "atmos"
+   ]
+  },
+  {
+   "t": 65.5,
+   "bar": 32,
+   "type": "BUILD",
+   "len": 8,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 80.6,
+   "bar": 40,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "bass",
+    "riff"
+   ]
+  },
+  {
+   "t": 110.9,
+   "bar": 56,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 141.1,
+   "bar": 72,
+   "type": "RELEASE",
+   "len": 16,
+   "lead": [
+    "stab",
+    "riff"
+   ]
+  },
+  {
+   "t": 176.4,
+   "bar": 88,
+   "type": "DEVELOPMENT",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 206.6,
+   "bar": 105,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "lead"
+   ]
+  },
+  {
+   "t": 241.8,
+   "bar": 121,
+   "type": "TENSION",
+   "len": 16,
+   "lead": [
+    "noise",
+    "stab"
+   ]
+  },
+  {
+   "t": 272.1,
+   "bar": 137,
+   "type": "BUILD",
+   "len": 8,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 287.2,
+   "bar": 145,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "bass",
+    "riff"
+   ]
+  },
+  {
+   "t": 317.4,
+   "bar": 161,
+   "type": "TENSION",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 352.6,
+   "bar": 177,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 382.8,
+   "bar": 193,
+   "type": "DROP",
+   "len": 32,
+   "lead": [
+    "stab",
+    "riff"
+   ]
+  }
+ ],
+ "motifs": {
+  "themes": [
+   {
+    "id": "M16",
+    "name": "M16",
+    "agent": "bass",
+    "importance": 0.74,
+    "plays": 173,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 40,
+    "lastHeard": 213
+   },
+   {
+    "id": "M6",
+    "name": "“fifth-pump”",
+    "agent": "riff",
+    "importance": 0.55,
+    "plays": 43,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 41,
+    "lastHeard": 213
+   },
+   {
+    "id": "M20",
+    "name": "M20",
+    "agent": "riff",
+    "importance": 0.6,
+    "plays": 60,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 43,
+    "lastHeard": 176
+   },
+   {
+    "id": "M7",
+    "name": "“rave”",
+    "agent": "stab",
+    "importance": 0.66,
+    "plays": 115,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 54,
+    "lastHeard": 200
+   },
+   {
+    "id": "M18",
+    "name": "M18",
+    "agent": "lead",
+    "importance": 0.54,
+    "plays": 21,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 107,
+    "lastHeard": 192
+   },
+   {
+    "id": "M21",
+    "name": "M21",
+    "agent": "acid",
+    "importance": 0.54,
+    "plays": 14,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 146,
+    "lastHeard": 160
+   }
+  ],
+  "themeEvents": [
+   {
+    "t": 80.6,
+    "bar": 40,
+    "msg": "Obsession: BASS M16 becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 80.6,
+    "bar": 41,
+    "msg": "Obsession: RIFF M6 “fifth-pump” becomes a theme (importance 0.60)"
+   },
+   {
+    "t": 85.6,
+    "bar": 43,
+    "msg": "Obsession: RIFF M20 becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 105.8,
+    "bar": 54,
+    "msg": "Obsession: STABS M7 “rave” becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 211.7,
+    "bar": 107,
+    "msg": "Obsession: LEAD M18 becomes a theme (importance 0.60)"
+   },
+   {
+    "t": 287.2,
+    "bar": 146,
+    "msg": "Obsession: ACID M21 becomes a theme (importance 0.60)"
+   },
+   {
+    "t": 317.4,
+    "bar": 161,
+    "msg": "Theme M20 returns — handover through ACID → M32"
+   },
+   {
+    "t": 352.6,
+    "bar": 177,
+    "msg": "Theme M18 returns — timbre → M33"
+   },
+   {
+    "t": 382.8,
+    "bar": 193,
+    "msg": "Theme “fifth-pump” returns — aggressive → M34"
+   }
+  ],
+  "recalls": [
+   {
+    "t": 65.5,
+    "bar": 32,
+    "msg": "Theme of act I: RIFF M6"
+   },
+   {
+    "t": 80.6,
+    "bar": 40,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+   },
+   {
+    "t": 141.1,
+    "bar": 72,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+   },
+   {
+    "t": 176.4,
+    "bar": 88,
+    "msg": "Theme of act I: BASS M16"
+   },
+   {
+    "t": 221.7,
+    "bar": 112,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → silence from step 14 → full groove returns"
+   },
+   {
+    "t": 272.1,
+    "bar": 137,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 14 → full groove returns"
+   },
+   {
+    "t": 287.2,
+    "bar": 145,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+   },
+   {
+    "t": 317.4,
+    "bar": 161,
+    "msg": "Theme of act II: RIFF M30"
+   },
+   {
+    "t": 317.4,
+    "bar": 161,
+    "msg": "Theme of act II: BASS M16"
+   },
+   {
+    "t": 317.4,
+    "bar": 161,
+    "msg": "Theme M20 returns — handover through ACID → M32"
+   },
+   {
+    "t": 352.6,
+    "bar": 177,
+    "msg": "Theme M18 returns — timbre → M33"
+   },
+   {
+    "t": 382.8,
+    "bar": 193,
+    "msg": "Theme “fifth-pump” returns — aggressive → M34"
+   },
+   {
+    "t": 382.8,
+    "bar": 193,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 8 → full groove returns"
+   }
+  ],
+  "motifsCreated": 35,
+  "sources": {
+   "library": 9,
+   "procedural": 7,
+   "developed": 2,
+   "human": 0
+  }
+ },
+ "interventions": [
+  {
+   "t": 52.3,
+   "bar": 26,
+   "action": "0 save the current riff in the pattern bank (for step 9)"
+  },
+  {
+   "t": 60.4,
+   "bar": 30,
+   "action": "1 change the bass pattern while it plays"
+  },
+  {
+   "t": 80.1,
+   "bar": 41,
+   "action": "2 introduce a new riff (hand-written phrase)"
+  },
+  {
+   "t": 105.3,
+   "bar": 53,
+   "action": "3 change the harmonic direction (progression VI–VII–i–i)"
+  },
+  {
+   "t": 125.4,
+   "bar": 64,
+   "action": "4 increase distortion during a phrase"
+  },
+  {
+   "t": 141.1,
+   "bar": 72,
+   "action": "4b distortion back"
+  },
+  {
+   "t": 150.1,
+   "bar": 76,
+   "action": "5 freeze an autonomous agent (STABS)"
+  },
+  {
+   "t": 170.3,
+   "bar": 86,
+   "action": "6 mutate the drum pattern"
+  },
+  {
+   "t": 190.5,
+   "bar": 97,
+   "action": "7 interrupt the arrangement"
+  },
+  {
+   "t": 205.1,
+   "bar": 104,
+   "action": "8 trigger a breakdown now"
+  },
+  {
+   "t": 245.4,
+   "bar": 125,
+   "action": "9 reintroduce the established riff from the pattern bank"
+  },
+  {
+   "t": 265.1,
+   "bar": 134,
+   "action": "10 release control: unfreeze, back to AUTONOMOUS"
+  }
+ ]
+}

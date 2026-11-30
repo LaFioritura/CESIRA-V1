@@ -1,0 +1,310 @@
+{
+ "tag": "test-01-french-destroyer",
+ "audio": {
+  "file": "test-01-french-destroyer.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 330.1,
+  "peakDbfs": -2.04,
+  "rmsDb": -12,
+  "crestDb": 9.97,
+  "dcOffset": {
+   "L": 0.0000826,
+   "R": 0.0000842
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 0,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -14.4,
+   "medianDb": -11.7,
+   "loudest10pctDb": -10.1,
+   "rangeDb": 4.3
+  },
+  "spectrumShare": {
+   "sub": 49.6,
+   "low": 15.1,
+   "lowmid": 15.4,
+   "mid": 8.3,
+   "high": 6.4,
+   "air": 5.3
+  },
+  "rmsPerMinute": [
+   -14,
+   -11.8,
+   -11.5,
+   -14.5,
+   -10.4,
+   -12.3
+  ]
+ },
+ "performance": {
+  "bars": 166,
+  "sections": 8,
+  "sectionTypes": [
+   "INTRO",
+   "GROOVE",
+   "DEVELOPMENT",
+   "BREAKDOWN",
+   "BUILD",
+   "DROP"
+  ],
+  "keyChanges": [
+   {
+    "t": 5,
+    "key": "F DORIAN"
+   }
+  ],
+  "agentActivityPct": {
+   "kick": 91,
+   "snare": 89,
+   "hat": 98,
+   "bass": 85,
+   "acid": 52,
+   "riff": 82,
+   "stab": 80,
+   "noise": 5,
+   "atmos": 5,
+   "fx": 3,
+   "lead": 0
+  },
+  "avgMelodicLayers": 3.08,
+  "maxMelodicLayers": 4,
+  "scheduler": {
+   "eventsPlayed": 6790,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 11,
+   "heapEndMB": 37.2,
+   "heapMaxMB": 37.2,
+   "heapPerMinute": [
+    11,
+    28.2,
+    27.3,
+    32.1,
+    31.1,
+    25.7
+   ]
+  },
+  "decisions": 100,
+  "decisionKinds": {
+   "sound": 1,
+   "brain": 1,
+   "part": 14,
+   "section": 8,
+   "arrange": 8,
+   "mix": 8,
+   "dj": 37,
+   "mutate": 1,
+   "space": 1,
+   "obsession": 5,
+   "motif": 5,
+   "hold": 5,
+   "harmony": 2,
+   "relation": 2,
+   "tension": 2
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 330.10068027210883,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ },
+ "sections": [
+  {
+   "t": 5,
+   "bar": 0,
+   "type": "INTRO",
+   "len": 32,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 65.3,
+   "bar": 32,
+   "type": "GROOVE",
+   "len": 32,
+   "lead": [
+    "acid"
+   ]
+  },
+  {
+   "t": 125.6,
+   "bar": 64,
+   "type": "DEVELOPMENT",
+   "len": 32,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 191,
+   "bar": 96,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "atmos"
+   ]
+  },
+  {
+   "t": 221.1,
+   "bar": 112,
+   "type": "BUILD",
+   "len": 4,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 231.2,
+   "bar": 116,
+   "type": "DROP",
+   "len": 32,
+   "lead": [
+    "bass",
+    "stab"
+   ]
+  },
+  {
+   "t": 291.5,
+   "bar": 148,
+   "type": "GROOVE",
+   "len": 16,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 326.6,
+   "bar": 164,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "riff",
+    "bass"
+   ]
+  }
+ ],
+ "motifs": {
+  "themes": [
+   {
+    "id": "M6",
+    "name": "“echo-hook”",
+    "agent": "riff",
+    "importance": 0.71,
+    "plays": 122,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 31,
+    "lastHeard": 168
+   },
+   {
+    "id": "M5",
+    "name": "“octave-jumper”",
+    "agent": "acid",
+    "importance": 0.6,
+    "plays": 68,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 47,
+    "lastHeard": 163
+   },
+   {
+    "id": "M4",
+    "name": "“offbeat”",
+    "agent": "bass",
+    "importance": 0.7,
+    "plays": 48,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 120,
+    "lastHeard": 168
+   },
+   {
+    "id": "M7",
+    "name": "“house-push”",
+    "agent": "stab",
+    "importance": 0.73,
+    "plays": 47,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 121,
+    "lastHeard": 168
+   }
+  ],
+  "themeEvents": [
+   {
+    "t": 65.3,
+    "bar": 31,
+    "msg": "Obsession: RIFF M6 “echo-hook” becomes a theme (importance 0.60)"
+   },
+   {
+    "t": 80.4,
+    "bar": 40,
+    "msg": "Theme “echo-hook” returns — octave → M12"
+   },
+   {
+    "t": 95.5,
+    "bar": 47,
+    "msg": "Obsession: ACID M5 “octave-jumper” becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 236.2,
+    "bar": 120,
+    "msg": "Obsession: BASS M4 “offbeat” becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 241.2,
+    "bar": 121,
+    "msg": "Obsession: STABS M7 “house-push” becomes a theme (importance 0.62)"
+   }
+  ],
+  "recalls": [
+   {
+    "t": 65.3,
+    "bar": 32,
+    "msg": "Theme of act I: RIFF M6"
+   },
+   {
+    "t": 65.3,
+    "bar": 32,
+    "msg": "Theme of act I: BASS M4"
+   },
+   {
+    "t": 80.4,
+    "bar": 40,
+    "msg": "Theme “echo-hook” returns — octave → M12"
+   },
+   {
+    "t": 175.9,
+    "bar": 88,
+    "msg": "STABS returns"
+   },
+   {
+    "t": 231.2,
+    "bar": 116,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+   }
+  ],
+  "motifsCreated": 19,
+  "sources": {
+   "library": 8,
+   "procedural": 3,
+   "developed": 1,
+   "human": 0
+  }
+ },
+ "interventions": []
+}

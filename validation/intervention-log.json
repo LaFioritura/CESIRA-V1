@@ -1,0 +1,713 @@
+{
+ "seed": 695998878,
+ "interventions": [
+  {
+   "t": 52.3,
+   "bar": 26,
+   "action": "0 save the current riff in the pattern bank (for step 9)",
+   "responses": [
+    {
+     "t": 60.4,
+     "bar": 31,
+     "kind": "motif",
+     "msg": "Developing KICK motif M11 → M12 (varyPitch)"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "human",
+     "msg": "Human contaminated BASS (step edit) → M13 [PERSISTENT]"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "human",
+     "msg": "Human contaminated BASS (step edit) → M14 [PERSISTENT] · resembles M4 (89%)"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "plan",
+     "msg": "Will reinterpret your BASS idea through LEAD in 8 bars"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "human",
+     "msg": "Human contaminated BASS (step edit) → M15 [PERSISTENT] · resembles M13 (90%)"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "human",
+     "msg": "Human contaminated BASS (step edit) → M16 [PERSISTENT] · resembles M14 (95%)"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "plan",
+     "msg": "Will reinterpret your BASS idea through ACID in 8 bars"
+    },
+    {
+     "t": 65.5,
+     "bar": 32,
+     "kind": "motif",
+     "msg": "Theme of act I: RIFF M6"
+    },
+    {
+     "t": 65.5,
+     "bar": 32,
+     "kind": "relation",
+     "msg": "Conflict left open (tension): ACID↯BASS, BASS↯KICK"
+    },
+    {
+     "t": 65.5,
+     "bar": 32,
+     "kind": "section",
+     "msg": "BUILD · 8 bars · prepare the release · lead: RIFF · why: surprising myself (GROOVE expected)"
+    }
+   ]
+  },
+  {
+   "t": 60.4,
+   "bar": 30,
+   "action": "1 change the bass pattern while it plays",
+   "responses": [
+    {
+     "t": 60.4,
+     "bar": 31,
+     "kind": "motif",
+     "msg": "Developing KICK motif M11 → M12 (varyPitch)"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "human",
+     "msg": "Human contaminated BASS (step edit) → M13 [PERSISTENT]"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "human",
+     "msg": "Human contaminated BASS (step edit) → M14 [PERSISTENT] · resembles M4 (89%)"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "plan",
+     "msg": "Will reinterpret your BASS idea through LEAD in 8 bars"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "human",
+     "msg": "Human contaminated BASS (step edit) → M15 [PERSISTENT] · resembles M13 (90%)"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "human",
+     "msg": "Human contaminated BASS (step edit) → M16 [PERSISTENT] · resembles M14 (95%)"
+    },
+    {
+     "t": 60.4,
+     "bar": 32,
+     "kind": "plan",
+     "msg": "Will reinterpret your BASS idea through ACID in 8 bars"
+    },
+    {
+     "t": 65.5,
+     "bar": 32,
+     "kind": "motif",
+     "msg": "Theme of act I: RIFF M6"
+    },
+    {
+     "t": 65.5,
+     "bar": 32,
+     "kind": "relation",
+     "msg": "Conflict left open (tension): ACID↯BASS, BASS↯KICK"
+    },
+    {
+     "t": 65.5,
+     "bar": 32,
+     "kind": "section",
+     "msg": "BUILD · 8 bars · prepare the release · lead: RIFF · why: surprising myself (GROOVE expected)"
+    }
+   ]
+  },
+  {
+   "t": 80.1,
+   "bar": 41,
+   "action": "2 introduce a new riff (hand-written phrase)",
+   "responses": [
+    {
+     "t": 80.6,
+     "bar": 39,
+     "kind": "dj",
+     "msg": "DJ: delay throw on the last beat"
+    },
+    {
+     "t": 80.6,
+     "bar": 39,
+     "kind": "dj",
+     "msg": "DJ: stutter roll into the drop"
+    },
+    {
+     "t": 80.6,
+     "bar": 40,
+     "kind": "part",
+     "msg": "HATS invents a new part → M17"
+    },
+    {
+     "t": 80.6,
+     "bar": 40,
+     "kind": "section",
+     "msg": "DROP · 16 bars · release the tension · lead: BASS + RIFF · why: energy target 0.46"
+    },
+    {
+     "t": 80.6,
+     "bar": 40,
+     "kind": "human",
+     "msg": "Respecting your BASS"
+    },
+    {
+     "t": 80.6,
+     "bar": 40,
+     "kind": "human",
+     "msg": "Reinterpreting your BASS idea M14 through LEAD → M18"
+    },
+    {
+     "t": 80.6,
+     "bar": 40,
+     "kind": "human",
+     "msg": "Reinterpreting your BASS idea M16 through ACID → M19"
+    },
+    {
+     "t": 80.6,
+     "bar": 40,
+     "kind": "tension",
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 80.6,
+     "bar": 40,
+     "kind": "obsession",
+     "msg": "Obsession: BASS M16 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 80.6,
+     "bar": 40,
+     "kind": "dj",
+     "msg": "DJ: drop — Moog wide open, then slowly closing over 16 bars"
+    }
+   ]
+  },
+  {
+   "t": 105.3,
+   "bar": 53,
+   "action": "3 change the harmonic direction (progression VI–VII–i–i)",
+   "responses": [
+    {
+     "t": 105.8,
+     "bar": 54,
+     "kind": "human",
+     "msg": "Progression written by human: VI–VII–i–i"
+    },
+    {
+     "t": 105.8,
+     "bar": 54,
+     "kind": "obsession",
+     "msg": "Obsession: STABS M7 “rave” becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 110.9,
+     "bar": 55,
+     "kind": "dj",
+     "msg": "DJ: delay throw on the last beat"
+    },
+    {
+     "t": 110.9,
+     "bar": 56,
+     "kind": "harmony",
+     "msg": "Breakdown exposes a new progression i-VI-III-VII (i–VI7–III–VII)"
+    },
+    {
+     "t": 110.9,
+     "bar": 56,
+     "kind": "part",
+     "msg": "KICK invents a new part → M22"
+    },
+    {
+     "t": 110.9,
+     "bar": 56,
+     "kind": "part",
+     "msg": "SNARE picks “half-time” from the library → M23"
+    },
+    {
+     "t": 110.9,
+     "bar": 56,
+     "kind": "section",
+     "msg": "BREAKDOWN · 16 bars · expose harmony and texture · lead: RIFF · why: surprising myself (GROOVE expected)"
+    },
+    {
+     "t": 110.9,
+     "bar": 56,
+     "kind": "human",
+     "msg": "Respecting your BASS, RIFF"
+    },
+    {
+     "t": 110.9,
+     "bar": 56,
+     "kind": "dj",
+     "msg": "DJ: breakdown — everything filtered down"
+    },
+    {
+     "t": 110.9,
+     "bar": 56,
+     "kind": "dj",
+     "msg": "DJ: delay feedback swelling into the space"
+    }
+   ]
+  },
+  {
+   "t": 125.4,
+   "bar": 64,
+   "action": "4 increase distortion during a phrase",
+   "responses": [
+    {
+     "t": 126,
+     "bar": 64,
+     "kind": "hold",
+     "msg": "Hypnotic repetition: holding M20 — letting the filter move instead"
+    },
+    {
+     "t": 126,
+     "bar": 64,
+     "kind": "tension",
+     "msg": "Preparing the release over 8 bars: strip the hats, hold the bass, raise the harmony, filter the riff, cut, release"
+    },
+    {
+     "t": 141.1,
+     "bar": 71,
+     "kind": "dj",
+     "msg": "DJ: delay throw on the last beat"
+    },
+    {
+     "t": 141.1,
+     "bar": 71,
+     "kind": "dj",
+     "msg": "DJ: pitch dive on the bass"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "kind": "harmony",
+     "msg": "Returning home: human"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "kind": "section",
+     "msg": "RELEASE · 16 bars · restore force with variations · lead: STABS + RIFF · why: surprising myself (BUILD expected)"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "kind": "human",
+     "msg": "Respecting your BASS, RIFF"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "kind": "tension",
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "kind": "dj",
+     "msg": "DJ: drop — Moog wide open, then slowly closing over 16 bars"
+    }
+   ]
+  },
+  {
+   "t": 141.1,
+   "bar": 72,
+   "action": "4b distortion back",
+   "responses": [
+    {
+     "t": 141.1,
+     "bar": 71,
+     "kind": "dj",
+     "msg": "DJ: delay throw on the last beat"
+    },
+    {
+     "t": 141.1,
+     "bar": 71,
+     "kind": "dj",
+     "msg": "DJ: pitch dive on the bass"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "kind": "harmony",
+     "msg": "Returning home: human"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "kind": "section",
+     "msg": "RELEASE · 16 bars · restore force with variations · lead: STABS + RIFF · why: surprising myself (BUILD expected)"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "kind": "human",
+     "msg": "Respecting your BASS, RIFF"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "kind": "tension",
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "kind": "dj",
+     "msg": "DJ: drop — Moog wide open, then slowly closing over 16 bars"
+    },
+    {
+     "t": 151.2,
+     "bar": 77,
+     "kind": "human",
+     "msg": "STABS frozen → TRUE"
+    }
+   ]
+  },
+  {
+   "t": 150.1,
+   "bar": 76,
+   "action": "5 freeze an autonomous agent (STABS)",
+   "responses": [
+    {
+     "t": 151.2,
+     "bar": 77,
+     "kind": "human",
+     "msg": "STABS frozen → TRUE"
+    }
+   ]
+  },
+  {
+   "t": 170.3,
+   "bar": 86,
+   "action": "6 mutate the drum pattern",
+   "responses": [
+    {
+     "t": 171.3,
+     "bar": 87,
+     "kind": "mutate",
+     "msg": "MUTATE RHYTHMIC @80% · KICK: subdivision → broken → M24"
+    },
+    {
+     "t": 171.3,
+     "bar": 87,
+     "kind": "mutate",
+     "msg": "MUTATE RHYTHMIC @80% · HATS: subdivision → sixteen → M25"
+    },
+    {
+     "t": 171.3,
+     "bar": 87,
+     "kind": "dj",
+     "msg": "DJ: delay throw on the last beat"
+    },
+    {
+     "t": 176.4,
+     "bar": 88,
+     "kind": "harmony",
+     "msg": "Harmonic development → i-VII"
+    },
+    {
+     "t": 176.4,
+     "bar": 88,
+     "kind": "motif",
+     "msg": "Theme of act I: BASS M16"
+    },
+    {
+     "t": 176.4,
+     "bar": 88,
+     "kind": "section",
+     "msg": "DEVELOPMENT · 16 bars · introduce new motifs and layers · lead: RIFF · why: energy target 0.65"
+    },
+    {
+     "t": 176.4,
+     "bar": 88,
+     "kind": "dj",
+     "msg": "DJ: opening the Moog over the whole section"
+    },
+    {
+     "t": 186.4,
+     "bar": 95,
+     "kind": "dj",
+     "msg": "DJ: delay throw on the last beat"
+    },
+    {
+     "t": 186.4,
+     "bar": 95,
+     "kind": "dj",
+     "msg": "DJ: beat repeat (1/8) on the last beat"
+    }
+   ]
+  },
+  {
+   "t": 190.5,
+   "bar": 97,
+   "action": "7 interrupt the arrangement",
+   "responses": [
+    {
+     "t": 191.5,
+     "bar": 96,
+     "kind": "dj",
+     "msg": "DJ: resonance swell on the Moog"
+    },
+    {
+     "t": 191.5,
+     "bar": 98,
+     "kind": "human",
+     "msg": "INTERRUPT at step 8 — silence, then impact"
+    },
+    {
+     "t": 206.6,
+     "bar": 103,
+     "kind": "dj",
+     "msg": "DJ: delay throw on the last beat"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "part",
+     "msg": "SNARE picks “half-time” from the library → M26"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "relation",
+     "msg": "RIFF now GAPSs the drums"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "relation",
+     "msg": "Conflict left open (tension): RIFF↯SNARE, ACID↯BASS"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "section",
+     "msg": "TENSION · 8 bars · reduce predictability · lead: BASS · why: energy target 0.72"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "tension",
+     "msg": "Preparing the burst over 8 bars: strip the hats, hold the bass, raise the harmony, filter the riff, cut, release"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "dj",
+     "msg": "DJ: resonance screaming"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "dj",
+     "msg": "DJ: distortion swelling with the tension"
+    }
+   ]
+  },
+  {
+   "t": 205.1,
+   "bar": 104,
+   "action": "8 trigger a breakdown now",
+   "responses": [
+    {
+     "t": 206.6,
+     "bar": 103,
+     "kind": "dj",
+     "msg": "DJ: delay throw on the last beat"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "part",
+     "msg": "SNARE picks “half-time” from the library → M26"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "relation",
+     "msg": "RIFF now GAPSs the drums"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "relation",
+     "msg": "Conflict left open (tension): RIFF↯SNARE, ACID↯BASS"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "section",
+     "msg": "TENSION · 8 bars · reduce predictability · lead: BASS · why: energy target 0.72"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "tension",
+     "msg": "Preparing the burst over 8 bars: strip the hats, hold the bass, raise the harmony, filter the riff, cut, release"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "dj",
+     "msg": "DJ: resonance screaming"
+    },
+    {
+     "t": 206.6,
+     "bar": 104,
+     "kind": "dj",
+     "msg": "DJ: distortion swelling with the tension"
+    },
+    {
+     "t": 206.6,
+     "bar": 105,
+     "kind": "human",
+     "msg": "Section forced NOW → BREAKDOWN"
+    },
+    {
+     "t": 206.6,
+     "bar": 105,
+     "kind": "part",
+     "msg": "KICK invents a new part → M27"
+    }
+   ]
+  },
+  {
+   "t": 245.4,
+   "bar": 125,
+   "action": "9 reintroduce the established riff from the pattern bank",
+   "responses": [
+    {
+     "t": 246.9,
+     "bar": 126,
+     "kind": "human",
+     "msg": "Human contaminated RIFF (pattern) → M30 [PERSISTENT]"
+    },
+    {
+     "t": 252,
+     "bar": 128,
+     "kind": "dj",
+     "msg": "DJ: delay throw on the last beat"
+    },
+    {
+     "t": 252,
+     "bar": 128,
+     "kind": "dj",
+     "msg": "DJ: rhythmic gate on the whole mix"
+    },
+    {
+     "t": 257,
+     "bar": 129,
+     "kind": "hold",
+     "msg": "Hypnotic repetition: holding M30/M10 — letting the filter move instead"
+    },
+    {
+     "t": 257,
+     "bar": 129,
+     "kind": "tension",
+     "msg": "Preparing the drop over 8 bars: strip the hats, hold the bass, raise the harmony, filter the riff, cut, release"
+    },
+    {
+     "t": 257,
+     "bar": 129,
+     "kind": "dj",
+     "msg": "DJ: pluck ↔ sustain on the Moog decay"
+    },
+    {
+     "t": 262,
+     "bar": 132,
+     "kind": "dj",
+     "msg": "DJ: rhythmic gate on the whole mix"
+    }
+   ]
+  },
+  {
+   "t": 265.1,
+   "bar": 134,
+   "action": "10 release control: unfreeze, back to AUTONOMOUS",
+   "responses": [
+    {
+     "t": 267.1,
+     "bar": 136,
+     "kind": "human",
+     "msg": "STABS frozen → FALSE"
+    },
+    {
+     "t": 267.1,
+     "bar": 136,
+     "kind": "brain",
+     "msg": "Mode → AUTONOMOUS"
+    },
+    {
+     "t": 267.1,
+     "bar": 136,
+     "kind": "dj",
+     "msg": "DJ: pitch dive on the bass"
+    },
+    {
+     "t": 272.1,
+     "bar": 137,
+     "kind": "act",
+     "msg": "ACT II · arc \"plateau\" over ~200 bars · new progression VI-VII-i-i"
+    },
+    {
+     "t": 272.1,
+     "bar": 137,
+     "kind": "sound",
+     "msg": "Sound palette (act II): RIFF “FILTER DISCO” · ACID “RUBBER ACID IV” · LEAD “CHIPTUNE III” · STABS “RAVE HOOVER IV”"
+    },
+    {
+     "t": 272.1,
+     "bar": 137,
+     "kind": "section",
+     "msg": "BUILD · 8 bars · prepare the release · lead: RIFF · why: energy target 0.54"
+    },
+    {
+     "t": 272.1,
+     "bar": 137,
+     "kind": "human",
+     "msg": "Respecting your BASS, RIFF"
+    },
+    {
+     "t": 272.1,
+     "bar": 137,
+     "kind": "tension",
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 272.1,
+     "bar": 137,
+     "kind": "dj",
+     "msg": "DJ: filter rising with the build"
+    },
+    {
+     "t": 272.1,
+     "bar": 137,
+     "kind": "dj",
+     "msg": "DJ: distortion swelling with the tension"
+    }
+   ]
+  }
+ ]
+}
