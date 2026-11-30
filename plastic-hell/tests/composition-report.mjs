@@ -33,3 +33,7 @@ console.log('agent activity (% of bars):', Object.keys(b.agents).map((id) => `${
 console.log('first entry (bar):', Object.keys(b.agents).map((id) => `${id} ${firstEntry[id] ?? '-'}`).join(' · '));
 console.log(`sections: ${secs.length}, avg length ${(bars / secs.length).toFixed(1)} bars · motifs created: ${b.memory.nextMotif - 1}`);
 const kinds = {}; for (const e of b.memory.history) kinds[e.kind] = (kinds[e.kind] || 0) + 1; console.log('decisions logged:', JSON.stringify(kinds));
+console.log('creative sources:', JSON.stringify(b.sources.stats));
+console.log('themes:', b.obsession.state().map((t) => `${t.name}[${t.agent}] imp ${t.importance} plays ${t.plays} returns ${t.returns}${t.retired ? ' retired' : ''}`).join(' | '));
+console.log('tension plans:', b.tension.history.length, b.tension.history.slice(-2).map((h) => `bar ${h.bar} → ${h.target}: ${h.steps.join(' > ')}`).join(' || '));
+console.log('relations (notes changed):', JSON.stringify(b.relStats), 'current:', Object.entries(b.rel).map(([k, r]) => `${k} ${r.mode} ${r.target}`).join(', '));

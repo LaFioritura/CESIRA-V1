@@ -52,7 +52,22 @@ export const SNARE = {
   phraseFillChance: 0.2, // occasional small fill at the end of an 8-bar phrase
 };
 
-export const LIBRARY_BIAS = 0.9; // share of new parts taken from the hand-written library (the rest is generated)
+// ---------------------------------------------------------------- MOTIF OBSESSION
+export const OBSESSION = {
+  promoteBars: 16, // foreground bars needed before an idea becomes a theme
+  decay: 0.0012, // importance lost per bar
+  retirePlays: 260, // a theme retires after this many bars heard
+  absence: [24, 96], // bars of absence before a theme is due to return (important themes return sooner)
+  maxThemes: 16,
+};
+
+export const LIBRARY_BIAS = 0.9; // legacy (kept for fromLibrary); the brain now uses SOURCES below
+
+// ---------------------------------------------------------------- CREATIVE SOURCES (relative weights, modulated by context)
+export const SOURCES = {
+  base: { library: 1, procedural: 0.9, developed: 1, human: 1.2 },
+  establishBars: 48, // the vocabulary dominates while the identity is being established
+}; // share of new parts taken from the hand-written library (the rest is generated)
 
 export const SPACE = {
   // maximum simultaneous non-drum layers (bass, acid, riff, stab, lead, atmos, noise) by section energy

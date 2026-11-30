@@ -329,3 +329,37 @@ export function genBassLine(rng, P, style, avoid) {
   if (!lane.some(Boolean)) lane[2] = { d: 0, o: 0, c: 0, l: 2, v: 0.85, p: 1, a: false, s: false };
   return { len: STEPS, lanes: { n: lane }, style: st, follow: 'chord' };
 }
+
+// ---------- RIFF ENGINE 2.0 — memorable two-bar phrases: rhythmic identity + A / A′ answer + phrase ending ----------
+const RIFF_RHYTHMS = [ // [step, length] cells over 8 steps (half a bar) — syncopated identities
+  [[0, 2], [3, 2], [6, 2]], [[0, 1], [2, 1], [3, 2], [6, 1], [7, 1]], [[0, 2], [3, 1], [4, 1], [6, 2]], [[0, 1], [1, 1], [3, 2], [6, 2]],
+  [[0, 3], [3, 1], [4, 2], [7, 1]], [[0, 1], [3, 1], [4, 1], [6, 1], [7, 1]], [[1, 1], [2, 1], [4, 2], [6, 2]], [[0, 2], [2, 1], [3, 1], [5, 3]],
+];
+const RIFF_PALETTES = { root5: [0, 4, 7], minor: [0, 2, 4], seventh: [0, 6, 4], power8: [0, 7, 4, -1], phryg: [0, 1, 4], climb: [0, 2, 3, 4], pedal: [0, 0, 7] };
+export function genRiff2(rng, P, opts = {}) {
+  const cell = rng.pick(RIFF_RHYTHMS);
+  const palName = opts.palette || rng.weighted({ root5: 1, minor: 0.8, seventh: 0.9, power8: 0.7 + P.octaveJumps * 0.4, phryg: (P.chromatic || 0) * 1.5, climb: P.popness * 0.8, pedal: P.hypnotic * 0.6 });
+  const pal = RIFF_PALETTES[palName];
+  // the motif: a pitch contour over the cell, anchored on the root, never more than 3 distinct pitches
+  const contour = cell.map((_, i) => (i === 0 ? pal[0] : pal[rng.int(0, pal.length - 1)]));
+  const toCell = (d) => ({ d: d >= 7 ? d - 7 : d, o: d >= 7 ? 1 : 0, c: 0 });
+  const ending = rng.pick([[4], [6], [7], [2, 4], [-1, 0]]); // phrase endings: fifth, seventh, octave, rising, falling back
+  const lane = emptyLane(32);
+  const place = (offset, pitches) => cell.forEach(([s, l], i) => { const q = toCell(pitches[i]); lane[offset + s] = { ...q, l, v: s === 0 ? 0.95 : 0.84, p: 1, a: i === 0, s: false }; });
+  place(0, contour); place(8, contour); place(16, contour); // A A A
+  const answer = contour.map((x, i) => (i >= contour.length - ending.length ? ending[i - (contour.length - ending.length)] : x));
+  place(24, answer); // A′ — the phrase ending makes it a sentence
+  return { len: 32, lanes: { n: lane }, style: 'riff2', follow: palName === 'pedal' ? 'key' : 'chord', palette: palName, cell: cell.map(([s]) => s).join('') };
+}
+
+// a counter-riff lives in the gaps of a riff, a third/fifth above, with its own rhythm
+export function counterRiff(src, rng) {
+  const lane = src.lanes.n; const len = lane.length; const out = emptyLane(len);
+  const busy = new Set(onsets(lane));
+  for (let s = 0; s < len; s++) {
+    if (busy.has(s) || busy.has(s - 1)) continue;
+    if (s % 2 === 1 && rng.chance(0.45)) out[s] = { d: rng.pick([2, 4, 4, 6]), o: 1, c: 0, l: 1, v: 0.78, p: 1, a: false, s: false };
+  }
+  if (!out.some(Boolean)) out[6] = { d: 4, o: 1, c: 0, l: 2, v: 0.8, p: 1, a: false, s: false };
+  return { len, lanes: { n: out }, style: 'counter', follow: 'chord' };
+}

@@ -27,6 +27,9 @@ export function Conductor({ st, className = '' }) {
         <div className="row"><span className="lbl">NEXT</span><span>{st.queue.map((q) => `${q.type}${q.len}`).join(' → ')}</span></div>
         {st.scheduled.slice(0, 2).map((s, i) => <div className="row" key={i}><span className="lbl">BAR {s.bar}</span><span>{s.msg}</span></div>)}
         {st.signals.length > 0 && <div className="row"><span className="lbl">DETECT</span><span>{st.signals.map((s) => s.kind).join(', ')}</span></div>}
+        {st.tensionPlan && <div className="row"><span className="lbl">PREPARING</span><span>{st.tensionPlan.target}: {st.tensionPlan.steps.join(' › ')}</span></div>}
+        <div className="row"><span className="lbl">THEMES</span><span>{(st.themes || []).filter((t) => !t.retired).slice(-3).map((t) => `${t.name}·${t.agent} ${Math.round(t.importance * 100)}`).join('  ') || 'none yet'}</span></div>
+        <div className="row"><span className="lbl">SOURCES</span><span>{st.sources ? `lib ${st.sources.library} · inv ${st.sources.procedural} · dev ${st.sources.developed} · human ${st.sources.human}` : ''}</span></div>
       </div>
       <div className="lcd">
         <div className="dims">{dims.map((d) => <div className="dim" key={d}><span>{d.slice(0, 7).toUpperCase()}</span><i><b style={{ width: `${(st.dims[d] || 0) * 100}%` }} /></i></div>)}</div>

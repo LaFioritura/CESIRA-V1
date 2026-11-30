@@ -7,6 +7,9 @@ import { clamp } from './rng.js';
 import { pickPart } from '../library/index.js';
 import { LIBRARY_BIAS, SNARE, RIG } from '../tuning.js';
 
+// new material comes from the brain's creative sources (library / procedural / developed / human)
+function compose(kind, rng, ctx, style) { return ctx.sources ? ctx.sources.compose(kind, rng, ctx, style) : fromLibrary(kind, rng, ctx, style); }
+
 // take a hand-written part from the library (most of the time) — returns a fresh copy tagged with its name
 function fromLibrary(kind, rng, ctx, style, filter) {
   if (!rng.chance(LIBRARY_BIAS)) return null;
@@ -80,7 +83,7 @@ export class Agent {
     const st = style || p.style || 'free';
     this.styleMotifs[st] = m.id; this.style = st;
     this.setPattern(p, m.id, brain, p.lib ? `“${p.lib}” (${m.id})` : `new ${st} pattern ${m.id}`);
-    if (p.lib && brain.say) brain.say('part', `${this.name} picks “${p.lib}” from the library → ${m.id}`);
+    if (brain.say) brain.say('part', p.lib ? `${this.name} picks “${p.lib}” from the library → ${m.id}` : p.src === 'developed' ? `${this.name} develops an earlier idea (${p.dev}) → ${m.id}` : p.src === 'human' ? `${this.name} adopts the human idea ${p.from} → ${m.id}` : `${this.name} invents a new ${p.style === 'riff2' ? 'riff phrase' : 'part'} → ${m.id}`);
     return true;
   }
 
@@ -103,7 +106,7 @@ export class Agent {
   }
 
   cellsToNotes(lane, laneN, ctx, opts = {}) {
-    const out = []; const { rng } = ctx;
+    const out = []; const { rng } = ctx; if (!lane) return out;
     lane.forEach((c, s) => {
       if (!c) return;
       const p = c.p ?? 1;
@@ -128,7 +131,7 @@ export class Agent {
 // ------------------------------------------------------------------ DRUMS
 class KickAgent extends Agent {
   defaultStyle(P) { return 'four'; }
-  generate(rng, ctx, style) { return (style !== 'roll' && fromLibrary('kick', rng, ctx, style)) || genKick(rng, style, ctx.energy); }
+  generate(rng, ctx, style) { return (style !== 'roll' && compose('kick', rng, ctx, style)) || genKick(rng, style, ctx.energy); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     let notes = this.cellsToNotes(this.pattern.lanes.kick, DRUM.kick, ctx, { velScale: this.level === 1 ? 0.8 : 0.92 + ctx.energy * 0.08 });
@@ -136,6 +139,7 @@ class KickAgent extends Agent {
     if (f.kickRoll) { notes = []; const div = f.kickRoll; for (let s = 0; s < 16; s += div) notes.push({ s, n: DRUM.kick, v: 0.7 + 0.3 * (s / 16), l: 1 }); }
     if (f.fill && !this.frozen && this.relation !== 'solid' && ctx.rng.chance(0.5)) notes = notes.filter((n) => n.s < 12).concat([{ s: 14, n: DRUM.kick, v: 0.8, l: 1 }]);
     if (this.relation === 'sparse' && ctx.barInPhrase % 2 === 1) notes = notes.filter((n) => n.s % 8 === 0);
+    if (f.dropBeat) notes = notes.filter((n) => n.s < 12);
     if (f.gap) notes = notes.filter((n) => n.s < f.gap);
     return notes;
   }
@@ -143,7 +147,7 @@ class KickAgent extends Agent {
 
 class SnareAgent extends Agent {
   defaultStyle() { return 'back'; }
-  generate(rng, ctx, style) { return fromLibrary('snare', rng, ctx, style) || genSnare(rng, style, ctx.energy, ctx.macros.aggression); }
+  generate(rng, ctx, style) { return compose('snare', rng, ctx, style) || genSnare(rng, style, ctx.energy, ctx.macros.aggression); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     const { rng, flags: f } = ctx; const L = this.pattern.lanes;
@@ -179,7 +183,7 @@ class SnareAgent extends Agent {
 
 class HatAgent extends Agent {
   defaultStyle(P) { return 'offbeat'; }
-  generate(rng, ctx, style) { return fromLibrary('hat', rng, ctx, style) || genHat(rng, style, ctx.energy, ctx.macros.density); }
+  generate(rng, ctx, style) { return compose('hat', rng, ctx, style) || genHat(rng, style, ctx.energy, ctx.macros.density); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     const { rng, flags: f } = ctx; const L = this.pattern.lanes;
@@ -214,7 +218,7 @@ class BassAgent extends Agent {
   generate(rng, ctx, style) {
     const avoid = ctx.bus.kick ? Object.fromEntries(ctx.bus.kick.onsets.map((s) => [s, true])) : null;
     if (ctx.section && ['DROP', 'RELEASE'].includes(ctx.section.type) && rng.chance(RIG.moogPlaysHooks)) { const h = fromLibrary('riff', rng, ctx); if (h) { h.len = 16; h.lanes.n = h.lanes.n.slice(0, 16); return h; } }
-    return fromLibrary('bass', rng, ctx) || genBassLine(rng, ctx.P, style, this.relation === 'avoid' ? avoid : null);
+    return compose('bass', rng, ctx, style) || genBassLine(rng, ctx.P, style, this.relation === 'avoid' ? avoid : null);
   }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
@@ -253,7 +257,7 @@ class BassAgent extends Agent {
 class AcidAgent extends Agent {
   motifKind() { return 'acid'; }
   defaultStyle() { return 'acid'; }
-  generate(rng, ctx) { return fromLibrary('acid', rng, ctx) || genAcid(rng, ctx.P); }
+  generate(rng, ctx) { return compose('acid', rng, ctx) || genAcid(rng, ctx.P); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     const { rng } = ctx;
@@ -290,7 +294,7 @@ class RiffAgent extends Agent {
   motifKind() { return 'riff'; }
   defaultStyle(P) { return null; }
   generate(rng, ctx, style) {
-    return fromLibrary('riff', rng, ctx) || genHook(rng, ctx.P, style);
+    return compose('riff', rng, ctx, style) || genHook(rng, ctx.P, style);
   }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
@@ -331,7 +335,7 @@ class RiffAgent extends Agent {
 class StabAgent extends Agent {
   motifKind() { return 'stab'; }
   defaultStyle() { return null; }
-  generate(rng, ctx, style) { return fromLibrary('stab', rng, ctx) || genStab(rng, style || rng.pick(['offbeat', 'syncop', 'push', 'house', 'charleston', 'sparse'])); }
+  generate(rng, ctx, style) { return compose('stab', rng, ctx, style) || genStab(rng, style || rng.pick(['offbeat', 'syncop', 'push', 'house', 'charleston', 'sparse'])); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     const { rng, bus } = ctx;
@@ -355,7 +359,7 @@ class StabAgent extends Agent {
 class LeadAgent extends Agent {
   motifKind() { return 'lead'; }
   defaultStyle() { return 'hook'; }
-  generate(rng, ctx) { return fromLibrary('lead', rng, ctx) || genLead(rng, ctx.P); }
+  generate(rng, ctx) { return compose('lead', rng, ctx) || genLead(rng, ctx.P); }
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
     const { bus } = ctx;

@@ -100,6 +100,7 @@ export function AgentGrid({ m, st, pos, selected, setSelected }) {
                 <Btn size="xs" c="#b86bff" onClick={() => m.act({ type: 'reverse', agent: a.id })}>REV</Btn>
                 <Btn size="xs" c="#fff04a" onClick={() => m.act({ type: 'keep', agent: a.id })}>KEEP</Btn>
                 <RelationCycler m={m} a={a} />
+                <RelCycler m={m} st={st} a={a} />
                 {a.touched && <Btn size="xs" c="#c6ff00" onClick={() => m.act({ type: 'release', agent: a.id })}>RELEASE</Btn>}
               </div>
             </div>
@@ -117,6 +118,12 @@ export function AgentGrid({ m, st, pos, selected, setSelected }) {
   );
 }
 const REL = { kick: ['solid', 'broken', 'sparse'], snare: ['backbeat', 'fills', 'ghost'], hat: ['steady', 'swing', 'ratchet'], bass: ['avoid', 'follow', 'syncopate', 'contradict'], acid: ['root', 'dissonant', 'sequence'], riff: ['respond', 'gaps', 'counter', 'displace'], stab: ['complement', 'unison', 'push'], noise: ['transition', 'burst', 'silence'], atmos: ['drone', 'swell', 'shimmer'], fx: ['narrative', 'destroy', 'minimal'], lead: ['answer', 'unison', 'free'] };
+const RELS = ['FOLLOW', 'ANSWER', 'CONTRADICT', 'AVOID', 'REINFORCE', 'INTERRUPT', 'MIRROR', 'TRANSFORM'];
+function RelCycler({ m, st, a }) {
+  const r = (st.relations || []).find((x) => x.id === a.id); if (!r || r.id === 'bass') return null;
+  const next = RELS[(RELS.indexOf(r.mode) + 1) % RELS.length];
+  return <Btn size="xs" c={r.mode === 'CONTRADICT' ? '#ff2a4f' : '#c6ff00'} title={`${r.mode} ${r.target} (${r.changed} notes changed) → ${next}`} onClick={() => m.act({ type: 'rel', agent: a.id, mode: next })}>{r.mode.slice(0, 6)}→{r.target.toUpperCase().slice(0, 4)}</Btn>;
+}
 function RelationCycler({ m, a }) {
   const list = REL[a.id]; const next = list[(list.indexOf(a.relation) + 1) % list.length];
   return <Btn size="xs" c="#00e5ff" title={`behaviour: ${a.relation} → ${next}`} onClick={() => m.act({ type: 'agent', agent: a.id, prop: 'relation', value: next })}>↻ {a.relation.slice(0, 5).toUpperCase()}</Btn>;
