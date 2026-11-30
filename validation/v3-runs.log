@@ -1,0 +1,40 @@
+[120.6s] bar 61 TENSION heap 12.7MB late 0/2268
+[241.2s] bar 122 BUILD heap 27.2MB late 0/5096
+done: v3-test-A-french-destroyer.wav 300.0 s (opfs), 60 polls, 115 decisions, 0 interventions, page errors 0
+[120.6s] bar 61 DEVELOPMENT heap 10.5MB late 0/2715
+done: v3-mode-clean.wav 180.4 s (opfs), 36 polls, 84 decisions, 0 interventions, page errors 0
+[120.6s] bar 61 DEVELOPMENT heap 31.5MB late 0/3382
+done: v3-mode-pushed.wav 180.3 s (opfs), 36 polls, 87 decisions, 0 interventions, page errors 0
+[120.6s] bar 61 DEVELOPMENT heap 33.9MB late 0/3542
+done: v3-mode-destroyed.wav 180.3 s (opfs), 36 polls, 87 decisions, 0 interventions, page errors 0
+[52.2s] intervention: 0 save the current riff in the pattern bank (for step 9)
+[60.4s] intervention: 1 change the bass pattern while it plays
+[80.1s] intervention: 2 introduce a new riff (hand-written phrase)
+[105.3s] intervention: 3 change the harmonic direction (progression VI–VII–i–i)
+[120.8s] bar 61 BREAKDOWN heap 12.1MB late 0/1861
+[125.4s] intervention: 4 increase distortion during a phrase
+[141s] intervention: 4b distortion back
+[150.1s] intervention: 5 freeze an autonomous agent (STABS)
+[170.3s] intervention: 6 mutate the drum pattern
+[190.4s] intervention: 7 interrupt the arrangement
+[205s] intervention: 8 trigger a breakdown now
+[241.7s] bar 123 BUILD heap 27.4MB late 0/3847
+[245.3s] intervention: 9 reintroduce the established riff from the pattern bank
+[265.5s] intervention: 10 release control: unfreeze, back to AUTONOMOUS
+[362.5s] bar 184 GROOVE heap 35.9MB late 0/7035
+done: v3-test-C-human-co-composition.wav 420.2 s (opfs), 84 polls, 196 decisions, 12 interventions, page errors 0
+[120.6s] bar 61 BUILD heap 33.1MB late 0/2076
+[241.3s] bar 122 TENSION heap 20.3MB late 0/4066
+[362.4s] bar 184 BREAKDOWN heap 34.5MB late 0/6357
+[483.1s] bar 246 GROOVE heap 36.7MB late 0/8382
+[603.8s] bar 308 BREAKDOWN heap 17.6MB late 0/10747
+[724.4s] bar 370 GROOVE heap 31.6MB late 0/13552
+[845s] bar 431 BREAKDOWN heap 14.5MB late 0/15669
+[965.7s] bar 493 GROOVE heap 20.3MB late 0/17637
+[1086.4s] bar 555 BREAKDOWN heap 26.8MB late 0/19638
+[1207.1s] bar 617 DROP heap 26.4MB late 0/22221
+[1327.8s] bar 679 DEVELOPMENT heap 21MB late 0/24677
+[1448.5s] bar 741 DEVELOPMENT heap 14.6MB late 0/26453
+[1569.2s] bar 804 RELEASE heap 15.8MB late 0/28057
+[1690s] bar 868 VALLEY heap 10.1MB late 0/29764
+done: v3-test-B-autonomous-evolution.wav 1799.5 s (opfs), 358 polls, 668 decisions, 0 interventions, page errors 0

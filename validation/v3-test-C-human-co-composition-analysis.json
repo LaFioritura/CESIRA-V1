@@ -1,0 +1,1541 @@
+{
+ "tag": "v3-test-C-human-co-composition",
+ "audio": {
+  "file": "v3-test-C-human-co-composition.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 420.18,
+  "peakDbfs": -0.97,
+  "rmsDb": -11.7,
+  "crestDb": 10.74,
+  "dcOffset": {
+   "L": 0.0000509,
+   "R": 0.0000503
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 0,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -16.9,
+   "medianDb": -11.7,
+   "loudest10pctDb": -9.9,
+   "rangeDb": 7
+  },
+  "spectrumShare": {
+   "sub": 38.8,
+   "low": 18.7,
+   "lowmid": 12.6,
+   "mid": 13.7,
+   "high": 10.2,
+   "air": 6
+  },
+  "rmsPerMinute": [
+   -12.8,
+   -13.9,
+   -11.2,
+   -14.6,
+   -10.8,
+   -11.7,
+   -11.2,
+   -10.1
+  ]
+ },
+ "performance": {
+  "bars": 212,
+  "sections": 11,
+  "sectionTypes": [
+   "INTRO",
+   "GROOVE",
+   "BREAKDOWN",
+   "BUILD",
+   "DROP",
+   "TENSION"
+  ],
+  "keyChanges": [
+   {
+    "t": 5,
+    "key": "G MINOR"
+   },
+   {
+    "t": 367.6,
+    "key": "A MINOR"
+   }
+  ],
+  "agentActivityPct": {
+   "kick": 85,
+   "snare": 74,
+   "hat": 88,
+   "bass": 87,
+   "acid": 23,
+   "riff": 64,
+   "stab": 86,
+   "noise": 38,
+   "atmos": 4,
+   "fx": 6,
+   "lead": 15
+  },
+  "avgMelodicLayers": 3.17,
+  "maxMelodicLayers": 5,
+  "scheduler": {
+   "eventsPlayed": 8478,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 12.1,
+   "heapEndMB": 37.8,
+   "heapMaxMB": 37.8,
+   "heapPerMinute": [
+    12.1,
+    27.3,
+    22.3,
+    36.1,
+    19.3,
+    15.7,
+    30.4
+   ]
+  },
+  "decisions": 196,
+  "decisionKinds": {
+   "sound": 2,
+   "brain": 2,
+   "part": 15,
+   "section": 12,
+   "arrange": 6,
+   "mix": 12,
+   "dj": 50,
+   "motif": 17,
+   "relation": 6,
+   "noise": 4,
+   "hold": 7,
+   "human": 23,
+   "plan": 6,
+   "obsession": 11,
+   "space": 2,
+   "tension": 7,
+   "mutate": 3,
+   "conflict": 6,
+   "evaluate": 2,
+   "act": 1,
+   "longform": 1,
+   "memory": 1
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 420.1795918367347,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ },
+ "sections": [
+  {
+   "t": 5,
+   "bar": 0,
+   "type": "INTRO",
+   "len": 16,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 35.2,
+   "bar": 16,
+   "type": "GROOVE",
+   "len": 32,
+   "lead": [
+    "noise"
+   ]
+  },
+  {
+   "t": 95.7,
+   "bar": 48,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "lead"
+   ]
+  },
+  {
+   "t": 125.9,
+   "bar": 64,
+   "type": "BUILD",
+   "len": 8,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 146,
+   "bar": 72,
+   "type": "DROP",
+   "len": 32,
+   "lead": [
+    "bass",
+    "riff"
+   ]
+  },
+  {
+   "t": 206.5,
+   "bar": 105,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "atmos"
+   ]
+  },
+  {
+   "t": 241.7,
+   "bar": 121,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "noise"
+   ]
+  },
+  {
+   "t": 272,
+   "bar": 137,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "riff",
+    "bass"
+   ]
+  },
+  {
+   "t": 302.2,
+   "bar": 153,
+   "type": "GROOVE",
+   "len": 32,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 367.6,
+   "bar": 185,
+   "type": "TENSION",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 397.7,
+   "bar": 201,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "lead",
+    "stab"
+   ]
+  }
+ ],
+ "motifs": {
+  "themes": [
+   {
+    "id": "M14",
+    "name": "“acid-pulse”",
+    "agent": "bass",
+    "importance": 0.82,
+    "plays": 81,
+    "returns": 2,
+    "variations": 2,
+    "retired": false,
+    "born": 34,
+    "lastHeard": 214,
+    "state": "developing",
+    "human": true,
+    "identity": {
+     "rhythm": ".x.x.x.x.x.x.xxx",
+     "intervals": [
+      7,
+      -7,
+      4,
+      -4,
+      6,
+      -6,
+      7,
+      -7
+     ],
+     "articulation": 1,
+     "accents": 4
+    },
+    "history": [
+     {
+      "bar": 34,
+      "how": "born",
+      "agent": "bass",
+      "sim": 1
+     },
+     {
+      "how": "octave",
+      "agent": "bass",
+      "sim": 1,
+      "bar": 121
+     },
+     {
+      "how": "handover",
+      "agent": "acid",
+      "sim": 1,
+      "bar": 185
+     }
+    ],
+    "agents": [
+     "bass",
+     "acid"
+    ]
+   },
+   {
+    "id": "M19",
+    "name": "HUMAN M19",
+    "agent": "riff",
+    "importance": 0.97,
+    "plays": 103,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 45,
+    "lastHeard": 214,
+    "state": "theme",
+    "human": true,
+    "identity": {
+     "rhythm": "x..xx...x..xx...x..xx...x..xx...",
+     "intervals": [
+      7,
+      -1,
+      -6,
+      4,
+      3,
+      -7,
+      7,
+      -1,
+      3,
+      -2,
+      -1
+     ],
+     "articulation": 1.67,
+     "accents": 12
+    },
+    "history": [
+     {
+      "bar": 45,
+      "how": "born",
+      "agent": "riff",
+      "sim": 1
+     },
+     {
+      "how": "handover",
+      "agent": "stab",
+      "sim": 0.8125,
+      "bar": 153
+     }
+    ],
+    "agents": [
+     "riff",
+     "stab"
+    ]
+   },
+   {
+    "id": "M17",
+    "name": "“acid-pulse”",
+    "agent": "lead",
+    "importance": 0.45,
+    "plays": 20,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 59,
+    "lastHeard": 184,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": "..x...x...x...x...x...x...x...x.",
+     "intervals": [
+      7,
+      -7,
+      4,
+      -4,
+      6,
+      -6,
+      0
+     ],
+     "articulation": 2,
+     "accents": 3
+    },
+    "history": [
+     {
+      "bar": 59,
+      "how": "born",
+      "agent": "lead",
+      "sim": 1
+     },
+     {
+      "how": "handover",
+      "agent": "acid",
+      "sim": 0.8875000000000001,
+      "bar": 169
+     }
+    ],
+    "agents": [
+     "lead",
+     "acid"
+    ]
+   },
+   {
+    "id": "M7",
+    "name": "“call-response”",
+    "agent": "stab",
+    "importance": 0.56,
+    "plays": 78,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 72,
+    "lastHeard": 152,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": "x.........x.x...",
+     "intervals": [
+      0,
+      0
+     ],
+     "articulation": 1,
+     "accents": 2
+    },
+    "history": [
+     {
+      "bar": 72,
+      "how": "born",
+      "agent": "stab",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "stab"
+    ]
+   },
+   {
+    "id": "M4",
+    "name": "“acid-pulse”",
+    "agent": "bass",
+    "importance": 0.7,
+    "plays": 104,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 78,
+    "lastHeard": 214,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": ".x.x.x.x.x.x.x.x",
+     "intervals": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "articulation": 1,
+     "accents": 0
+    },
+    "history": [
+     {
+      "bar": 78,
+      "how": "born",
+      "agent": "bass",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "bass"
+    ]
+   },
+   {
+    "id": "M31",
+    "name": "HUMAN M31",
+    "agent": "riff",
+    "importance": 0.97,
+    "plays": 64,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 128,
+    "lastHeard": 201,
+    "state": "theme",
+    "human": true,
+    "identity": {
+     "rhythm": "x.xx.x..x.xx.x..x.xx.x..x.xx.x..",
+     "intervals": [
+      -1,
+      1,
+      4,
+      -4,
+      -1,
+      1,
+      4,
+      -4,
+      -1,
+      1,
+      4,
+      -4
+     ],
+     "articulation": 1.75,
+     "accents": 4
+    },
+    "history": [
+     {
+      "bar": 128,
+      "how": "born",
+      "agent": "riff",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "riff"
+    ]
+   }
+  ],
+  "themeEvents": [
+   {
+    "t": 70.5,
+    "bar": 34,
+    "msg": "Obsession: BASS M14 “acid-pulse” becomes a theme (importance 0.76)"
+   },
+   {
+    "t": 90.7,
+    "bar": 45,
+    "msg": "Obsession: RIFF M19 HUMAN M19 becomes a theme (importance 0.76)"
+   },
+   {
+    "t": 115.8,
+    "bar": 59,
+    "msg": "Obsession: LEAD M17 “acid-pulse” becomes a theme (importance 0.60)"
+   },
+   {
+    "t": 146,
+    "bar": 72,
+    "msg": "Obsession: STABS M7 “call-response” becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 156.2,
+    "bar": 78,
+    "msg": "Obsession: BASS M4 “acid-pulse” becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 241.7,
+    "bar": 121,
+    "msg": "Theme “acid-pulse” returns — octave → M30 · 100% of the original · theme"
+   },
+   {
+    "t": 251.8,
+    "bar": 128,
+    "msg": "Obsession: RIFF M31 HUMAN M31 becomes a theme (importance 0.76)"
+   },
+   {
+    "t": 302.2,
+    "bar": 153,
+    "msg": "Theme HUMAN M19 returns — handover through STABS → M34 · 81% of the original · theme"
+   },
+   {
+    "t": 332.4,
+    "bar": 169,
+    "msg": "Theme “acid-pulse” returns — handover through ACID → M37 · 89% of the original · theme"
+   },
+   {
+    "t": 367.6,
+    "bar": 185,
+    "msg": "Theme “acid-pulse” returns — handover through ACID → M40 · 100% of the original · theme"
+   },
+   {
+    "t": 367.6,
+    "bar": 185,
+    "msg": "Theme “acid-pulse” is now DEVELOPING"
+   }
+  ],
+  "recalls": [
+   {
+    "t": 35.2,
+    "bar": 16,
+    "msg": "Theme of act I: RIFF M6"
+   },
+   {
+    "t": 35.2,
+    "bar": 16,
+    "msg": "Theme of act I: BASS M4"
+   },
+   {
+    "t": 146,
+    "bar": 72,
+    "msg": "BASS theme M4 returns for the drop"
+   },
+   {
+    "t": 146,
+    "bar": 72,
+    "msg": "Release (strip): hats gone → melody gone → bass gone → a bar of silence → full groove returns"
+   },
+   {
+    "t": 206.5,
+    "bar": 104,
+    "msg": "DEVELOPMENT: theme M6 varied (varyPitch) → M29"
+   },
+   {
+    "t": 241.7,
+    "bar": 121,
+    "msg": "Theme “acid-pulse” returns — octave → M30 · 100% of the original · theme"
+   },
+   {
+    "t": 272,
+    "bar": 137,
+    "msg": "BASS theme M4 returns for the drop"
+   },
+   {
+    "t": 272,
+    "bar": 137,
+    "msg": "Release (cold): no warning → full groove returns"
+   },
+   {
+    "t": 302.2,
+    "bar": 153,
+    "msg": "Theme HUMAN M19 returns — handover through STABS → M34 · 81% of the original · theme"
+   },
+   {
+    "t": 332.4,
+    "bar": 169,
+    "msg": "Theme “acid-pulse” returns — handover through ACID → M37 · 89% of the original · theme"
+   },
+   {
+    "t": 367.6,
+    "bar": 185,
+    "msg": "Theme of act II: RIFF M31"
+   },
+   {
+    "t": 367.6,
+    "bar": 185,
+    "msg": "Theme of act II: BASS M4"
+   },
+   {
+    "t": 367.6,
+    "bar": 185,
+    "msg": "Theme “acid-pulse” returns — handover through ACID → M40 · 100% of the original · theme"
+   },
+   {
+    "t": 397.7,
+    "bar": 201,
+    "msg": "Recalling lead M17 from 5.3 min ago → fragment, handed to LEAD as M43"
+   },
+   {
+    "t": 397.7,
+    "bar": 201,
+    "msg": "Release (sweep): high-pass sweep over the whole mix → cut → full groove returns"
+   }
+  ],
+  "motifsCreated": 45,
+  "sources": {
+   "library": 7,
+   "procedural": 8,
+   "developed": 1,
+   "human": 6
+  }
+ },
+ "interventions": [
+  {
+   "t": 52.2,
+   "bar": 26,
+   "action": "0 save the current riff in the pattern bank (for step 9)"
+  },
+  {
+   "t": 60.4,
+   "bar": 30,
+   "action": "1 change the bass pattern while it plays"
+  },
+  {
+   "t": 80.1,
+   "bar": 41,
+   "action": "2 introduce a new riff (hand-written phrase)"
+  },
+  {
+   "t": 105.3,
+   "bar": 53,
+   "action": "3 change the harmonic direction (progression VI–VII–i–i)"
+  },
+  {
+   "t": 125.4,
+   "bar": 63,
+   "action": "4 increase distortion during a phrase"
+  },
+  {
+   "t": 141,
+   "bar": 71,
+   "action": "4b distortion back"
+  },
+  {
+   "t": 150.1,
+   "bar": 76,
+   "action": "5 freeze an autonomous agent (STABS)"
+  },
+  {
+   "t": 170.3,
+   "bar": 86,
+   "action": "6 mutate the drum pattern"
+  },
+  {
+   "t": 190.4,
+   "bar": 96,
+   "action": "7 interrupt the arrangement"
+  },
+  {
+   "t": 205,
+   "bar": 104,
+   "action": "8 trigger a breakdown now"
+  },
+  {
+   "t": 245.3,
+   "bar": 124,
+   "action": "9 reintroduce the established riff from the pattern bank"
+  },
+  {
+   "t": 265.5,
+   "bar": 135,
+   "action": "10 release control: unfreeze, back to AUTONOMOUS"
+  }
+ ],
+ "v3": {
+  "structure": {
+   "drops": 3,
+   "buildToDrop": "2/2",
+   "distinctTransitions": 8,
+   "trigramRepetition": 0.11,
+   "oddLengths": 0,
+   "sectionLengths": [
+    16,
+    32,
+    16,
+    8,
+    32,
+    16,
+    16,
+    16,
+    32,
+    16,
+    16
+   ]
+  },
+  "antiFormula": {
+   "strategies": [],
+   "recipes": {
+    "STRIP": 1,
+    "COLD": 2,
+    "SWEEP": 1
+   },
+   "longform": [
+    {
+     "t": 377.6,
+     "bar": 191,
+     "msg": "Long-form (monotony 0.39): RIFF has led 100% of the last 64 bars — it rests for a phrase"
+    }
+   ],
+   "finalMonotony": 0.39,
+   "finalMetrics": {
+    "layerVar": 0.72,
+    "energyRange": 0.23,
+    "dominance": 1,
+    "dominant": "riff",
+    "harmonies": 2,
+    "sectionTypes": 4,
+    "noise": 0.64,
+    "silenceBars": 0,
+    "transitionDiversity": 1,
+    "dense": false
+   }
+  },
+  "conflicts": {
+   "events": [
+    {
+     "t": 206.5,
+     "bar": 104,
+     "msg": "RIFF VS BASS begins — the bass supports the riff, then grows a competing rhythm of its own"
+    },
+    {
+     "t": 206.5,
+     "bar": 105,
+     "msg": "RIFF VS BASS ends (1 bars): PRESERVED — left open"
+    },
+    {
+     "t": 367.6,
+     "bar": 185,
+     "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+    },
+    {
+     "t": 382.6,
+     "bar": 193,
+     "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
+    },
+    {
+     "t": 387.7,
+     "bar": 197,
+     "msg": "Conflict AMPLIFIED: ACID pushed harder"
+    },
+    {
+     "t": 387.7,
+     "bar": 197,
+     "msg": "ACID VS HARMONY ends (12 bars): amplified, then released"
+    }
+   ],
+   "recent": [
+    {
+     "kind": "riffVsBass",
+     "bars": 1,
+     "outcome": "PRESERVED — left open",
+     "events": []
+    },
+    {
+     "kind": "acidVsHarmony",
+     "bars": 12,
+     "outcome": "amplified, then released",
+     "events": [
+      "harmony yields",
+      "amplified"
+     ]
+    }
+   ]
+  },
+  "noise": {
+   "rolesAnnounced": {
+    "PERC": 2,
+    "TEXTURE": 2
+   },
+   "activePollsByRole": {
+    "atmos": 1,
+    "perc": 18,
+    "texture": 13
+   },
+   "activePct": 38
+  },
+  "evolution": {
+   "themes": [
+    {
+     "name": "“acid-pulse”",
+     "agent": "bass",
+     "state": "developing",
+     "returns": 2,
+     "plays": 81,
+     "human": true,
+     "agents": [
+      "bass",
+      "acid"
+     ],
+     "identity": {
+      "rhythm": ".x.x.x.x.x.x.xxx",
+      "intervals": [
+       7,
+       -7,
+       4,
+       -4,
+       6,
+       -6,
+       7,
+       -7
+      ],
+      "articulation": 1,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 34,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      },
+      {
+       "how": "octave",
+       "agent": "bass",
+       "sim": 1,
+       "bar": 121
+      },
+      {
+       "how": "handover",
+       "agent": "acid",
+       "sim": 1,
+       "bar": 185
+      }
+     ]
+    },
+    {
+     "name": "HUMAN M19",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 1,
+     "plays": 103,
+     "human": true,
+     "agents": [
+      "riff",
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "x..xx...x..xx...x..xx...x..xx...",
+      "intervals": [
+       7,
+       -1,
+       -6,
+       4,
+       3,
+       -7,
+       7,
+       -1,
+       3,
+       -2,
+       -1
+      ],
+      "articulation": 1.67,
+      "accents": 12
+     },
+     "history": [
+      {
+       "bar": 45,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      },
+      {
+       "how": "handover",
+       "agent": "stab",
+       "sim": 0.8125,
+       "bar": 153
+      }
+     ]
+    },
+    {
+     "name": "“acid-pulse”",
+     "agent": "lead",
+     "state": "theme",
+     "returns": 1,
+     "plays": 20,
+     "human": false,
+     "agents": [
+      "lead",
+      "acid"
+     ],
+     "identity": {
+      "rhythm": "..x...x...x...x...x...x...x...x.",
+      "intervals": [
+       7,
+       -7,
+       4,
+       -4,
+       6,
+       -6,
+       0
+      ],
+      "articulation": 2,
+      "accents": 3
+     },
+     "history": [
+      {
+       "bar": 59,
+       "how": "born",
+       "agent": "lead",
+       "sim": 1
+      },
+      {
+       "how": "handover",
+       "agent": "acid",
+       "sim": 0.8875000000000001,
+       "bar": 169
+      }
+     ]
+    },
+    {
+     "name": "“call-response”",
+     "agent": "stab",
+     "state": "theme",
+     "returns": 0,
+     "plays": 78,
+     "human": false,
+     "agents": [
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "x.........x.x...",
+      "intervals": [
+       0,
+       0
+      ],
+      "articulation": 1,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 72,
+       "how": "born",
+       "agent": "stab",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "“acid-pulse”",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 104,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": ".x.x.x.x.x.x.x.x",
+      "intervals": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "articulation": 1,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 78,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "HUMAN M31",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 0,
+     "plays": 64,
+     "human": true,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": "x.xx.x..x.xx.x..x.xx.x..x.xx.x..",
+      "intervals": [
+       -1,
+       1,
+       4,
+       -4,
+       -1,
+       1,
+       4,
+       -4,
+       -1,
+       1,
+       4,
+       -4
+      ],
+      "articulation": 1.75,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 128,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": [
+    {
+     "t": 367.6,
+     "bar": 185,
+     "msg": "Theme “acid-pulse” is now DEVELOPING"
+    }
+   ]
+  },
+  "human": {
+   "log": [
+    {
+     "n": 6,
+     "bar": 54,
+     "type": "progression",
+     "target": null,
+     "cls": "PERSISTENT",
+     "snap": "AUTO6",
+     "responses": 6
+    },
+    {
+     "n": 7,
+     "bar": 65,
+     "type": "sound",
+     "target": "distortion",
+     "cls": "TEMPORARY",
+     "snap": null,
+     "responses": 6
+    },
+    {
+     "n": 8,
+     "bar": 72,
+     "type": "sound",
+     "target": "distortion",
+     "cls": "TEMPORARY",
+     "snap": null,
+     "responses": 9
+    },
+    {
+     "n": 9,
+     "bar": 87,
+     "type": "mutate",
+     "target": null,
+     "cls": "TEMPORARY",
+     "snap": "AUTO7",
+     "responses": 5
+    },
+    {
+     "n": 10,
+     "bar": 87,
+     "type": "mutate",
+     "target": null,
+     "cls": "TEMPORARY",
+     "snap": "AUTO8",
+     "responses": 4
+    },
+    {
+     "n": 11,
+     "bar": 98,
+     "type": "interrupt",
+     "target": null,
+     "cls": "TEMPORARY",
+     "snap": "AUTO9",
+     "responses": 7
+    },
+    {
+     "n": 12,
+     "bar": 105,
+     "type": "section",
+     "target": "BREAKDOWN",
+     "cls": "TEMPORARY",
+     "snap": "AUTO10",
+     "responses": 5
+    },
+    {
+     "n": 13,
+     "bar": 125,
+     "type": "pattern",
+     "target": "riff",
+     "cls": "PERSISTENT",
+     "snap": "AUTO11",
+     "responses": 8
+    }
+   ],
+   "motifs": [
+    {
+     "id": "M11",
+     "agent": "bass",
+     "born": 31,
+     "origin": "user",
+     "how": "human:step edit",
+     "alive": true,
+     "protected": true,
+     "derived": [
+      {
+       "id": "M12",
+       "agent": "bass",
+       "how": "human:step edit"
+      },
+      {
+       "id": "M13",
+       "agent": "bass",
+       "how": "human:step edit"
+      },
+      {
+       "id": "M14",
+       "agent": "bass",
+       "how": "human:step edit"
+      },
+      {
+       "id": "M15",
+       "agent": "riff",
+       "how": "from bass"
+      },
+      {
+       "id": "M16",
+       "agent": "riff",
+       "how": "from bass"
+      },
+      {
+       "id": "M17",
+       "agent": "lead",
+       "how": "from bass"
+      },
+      {
+       "id": "M18",
+       "agent": "riff",
+       "how": "from bass"
+      },
+      {
+       "id": "M19",
+       "agent": "riff",
+       "how": "human:pattern"
+      },
+      {
+       "id": "M27",
+       "agent": "lead",
+       "how": "displace"
+      },
+      {
+       "id": "M30",
+       "agent": "bass",
+       "how": "theme octave"
+      },
+      {
+       "id": "M34",
+       "agent": "stab",
+       "how": "theme handover"
+      },
+      {
+       "id": "M37",
+       "agent": "acid",
+       "how": "theme handover"
+      },
+      {
+       "id": "M40",
+       "agent": "acid",
+       "how": "theme handover"
+      },
+      {
+       "id": "M43",
+       "agent": "lead",
+       "how": "fragment via lead"
+      }
+     ],
+     "heardBars": 0,
+     "theme": null,
+     "playingNow": true
+    },
+    {
+     "id": "M12",
+     "agent": "bass",
+     "born": 31,
+     "origin": "user",
+     "how": "human:step edit",
+     "alive": true,
+     "protected": true,
+     "derived": [
+      {
+       "id": "M13",
+       "agent": "bass",
+       "how": "human:step edit"
+      },
+      {
+       "id": "M14",
+       "agent": "bass",
+       "how": "human:step edit"
+      },
+      {
+       "id": "M16",
+       "agent": "riff",
+       "how": "from bass"
+      },
+      {
+       "id": "M17",
+       "agent": "lead",
+       "how": "from bass"
+      },
+      {
+       "id": "M18",
+       "agent": "riff",
+       "how": "from bass"
+      },
+      {
+       "id": "M19",
+       "agent": "riff",
+       "how": "human:pattern"
+      },
+      {
+       "id": "M27",
+       "agent": "lead",
+       "how": "displace"
+      },
+      {
+       "id": "M30",
+       "agent": "bass",
+       "how": "theme octave"
+      },
+      {
+       "id": "M34",
+       "agent": "stab",
+       "how": "theme handover"
+      },
+      {
+       "id": "M37",
+       "agent": "acid",
+       "how": "theme handover"
+      },
+      {
+       "id": "M40",
+       "agent": "acid",
+       "how": "theme handover"
+      },
+      {
+       "id": "M43",
+       "agent": "lead",
+       "how": "fragment via lead"
+      }
+     ],
+     "heardBars": 0,
+     "theme": null,
+     "playingNow": true
+    },
+    {
+     "id": "M13",
+     "agent": "bass",
+     "born": 31,
+     "origin": "user",
+     "how": "human:step edit",
+     "alive": true,
+     "protected": true,
+     "derived": [
+      {
+       "id": "M14",
+       "agent": "bass",
+       "how": "human:step edit"
+      },
+      {
+       "id": "M17",
+       "agent": "lead",
+       "how": "from bass"
+      },
+      {
+       "id": "M18",
+       "agent": "riff",
+       "how": "from bass"
+      },
+      {
+       "id": "M19",
+       "agent": "riff",
+       "how": "human:pattern"
+      },
+      {
+       "id": "M27",
+       "agent": "lead",
+       "how": "displace"
+      },
+      {
+       "id": "M30",
+       "agent": "bass",
+       "how": "theme octave"
+      },
+      {
+       "id": "M34",
+       "agent": "stab",
+       "how": "theme handover"
+      },
+      {
+       "id": "M37",
+       "agent": "acid",
+       "how": "theme handover"
+      },
+      {
+       "id": "M40",
+       "agent": "acid",
+       "how": "theme handover"
+      },
+      {
+       "id": "M43",
+       "agent": "lead",
+       "how": "fragment via lead"
+      }
+     ],
+     "heardBars": 0,
+     "theme": null,
+     "playingNow": true
+    },
+    {
+     "id": "M14",
+     "agent": "bass",
+     "born": 31,
+     "origin": "user",
+     "how": "human:step edit",
+     "alive": true,
+     "protected": true,
+     "derived": [
+      {
+       "id": "M18",
+       "agent": "riff",
+       "how": "from bass"
+      },
+      {
+       "id": "M19",
+       "agent": "riff",
+       "how": "human:pattern"
+      },
+      {
+       "id": "M30",
+       "agent": "bass",
+       "how": "theme octave"
+      },
+      {
+       "id": "M34",
+       "agent": "stab",
+       "how": "theme handover"
+      },
+      {
+       "id": "M40",
+       "agent": "acid",
+       "how": "theme handover"
+      }
+     ],
+     "heardBars": 39,
+     "theme": {
+      "state": "developing",
+      "returns": 2,
+      "agents": [
+       "bass",
+       "acid"
+      ]
+     },
+     "playingNow": true
+    },
+    {
+     "id": "M19",
+     "agent": "riff",
+     "born": 42,
+     "origin": "user",
+     "how": "human:pattern",
+     "alive": true,
+     "protected": true,
+     "derived": [
+      {
+       "id": "M34",
+       "agent": "stab",
+       "how": "theme handover"
+      }
+     ],
+     "heardBars": 45,
+     "theme": {
+      "state": "theme",
+      "returns": 1,
+      "agents": [
+       "riff",
+       "stab"
+      ]
+     },
+     "playingNow": true
+    },
+    {
+     "id": "M31",
+     "agent": "riff",
+     "born": 125,
+     "origin": "user",
+     "how": "human:pattern",
+     "alive": true,
+     "protected": true,
+     "derived": [
+      {
+       "id": "M32",
+       "agent": "lead",
+       "how": "from riff"
+      }
+     ],
+     "heardBars": 68,
+     "theme": {
+      "state": "theme",
+      "returns": 0,
+      "agents": [
+       "riff"
+      ]
+     },
+     "playingNow": true
+    }
+   ]
+  },
+  "snapshots": [
+   {
+    "id": "AUTO1",
+    "label": "before your step bass",
+    "bar": 31,
+    "time": 1796043177760,
+    "auto": true
+   },
+   {
+    "id": "AUTO2",
+    "label": "before your step bass",
+    "bar": 31,
+    "time": 1796043177762,
+    "auto": true
+   },
+   {
+    "id": "AUTO3",
+    "label": "before your step bass",
+    "bar": 31,
+    "time": 1796043177763,
+    "auto": true
+   },
+   {
+    "id": "AUTO4",
+    "label": "before your step bass",
+    "bar": 31,
+    "time": 1796043177764,
+    "auto": true
+   },
+   {
+    "id": "AUTO5",
+    "label": "before your pattern riff",
+    "bar": 42,
+    "time": 1796043197542,
+    "auto": true
+   },
+   {
+    "id": "AUTO6",
+    "label": "before your progression",
+    "bar": 54,
+    "time": 1796043222723,
+    "auto": true
+   },
+   {
+    "id": "AUTO7",
+    "label": "before your mutate",
+    "bar": 87,
+    "time": 1796043287706,
+    "auto": true
+   },
+   {
+    "id": "AUTO8",
+    "label": "before your mutate",
+    "bar": 87,
+    "time": 1796043287717,
+    "auto": true
+   },
+   {
+    "id": "AUTO9",
+    "label": "before your interrupt",
+    "bar": 98,
+    "time": 1796043307861,
+    "auto": true
+   },
+   {
+    "id": "AUTO10",
+    "label": "before your section",
+    "bar": 105,
+    "time": 1796043322473,
+    "auto": true
+   },
+   {
+    "id": "AUTO11",
+    "label": "before your pattern riff",
+    "bar": 125,
+    "time": 1796043362731,
+    "auto": true
+   }
+  ]
+ }
+}

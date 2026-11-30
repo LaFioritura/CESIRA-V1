@@ -692,7 +692,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const width = P.get('m.width') * 2; const noiseLvl = P.get('m.noise') * 0.0015 + P.get('auto.noise') * 0.006;
     // low end: bass split (sub / top / generated harmonics), master low-band dynamics, sub kept mono
     const aSub = Math.exp(-TAU * 115 / SR), aHarm = Math.exp(-TAU * 170 / SR), aLow = Math.exp(-TAU * 105 / SR);
-    const subG = Math.pow(10, P.get('m.subGain', -1.5) / 20), harm = P.get('m.bassHarm', 0.4);
+    const subG = Math.pow(10, P.get('m.subGain', -1.5) / 20), harm = P.get('m.bassHarm', 0.4), kTail = P.get('m.kickTail', 0);
     const lowThr = P.get('m.lowThr', 0.15), lowRatio = P.get('m.lowRatio', 3), lAtk = 1 - Math.exp(-1 / (0.008 * SR)), lRelC = 1 - Math.exp(-1 / (0.16 * SR));
     // mid identity: parallel band-limited saturation through a moving formant pair
     const midMix = P.get('m.midMix', 0.3), mdg = 1 + P.get('m.midDrive', 0.5) * 9, mdn = 1 / Math.pow(mdg, 0.55), fAmt = P.get('m.formant', 0.4);
@@ -717,6 +717,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
         if (this.hpOn[c]) { const e = this.eqH[c]; e[0].run(l); l = e[0].hp; e[1].run(r); r = e[1].hp; }
         if (this.lpOn[c]) { const e = this.eqL[c]; l = e[0].run(l); r = e[1].run(r); }
         let duck = 1 - sca[c] * sc;
+        if (c === 0 && kTail > 0) duck = 1 - kTail * (1 - sc); // KICK: transient intact, sustained sub tail trimmed
         if (c === 3) { // BASS: frequency-dependent sidechain — the sub yields fully to the kick, the harmonics keep talking
           lo.bL1 += (1 - aSub) * (l - lo.bL1); lo.bL2 += (1 - aSub) * (lo.bL1 - lo.bL2); lo.bR1 += (1 - aSub) * (r - lo.bR1); lo.bR2 += (1 - aSub) * (lo.bR1 - lo.bR2);
           const sL = lo.bL2, sR = lo.bR2; const hL = tanh(sL * 4.5) * 0.45, hR = tanh(sR * 4.5) * 0.45;

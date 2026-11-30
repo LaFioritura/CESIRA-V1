@@ -1,0 +1,669 @@
+{
+ "tag": "v3-test-A-french-destroyer",
+ "audio": {
+  "file": "v3-test-A-french-destroyer.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 299.98,
+  "peakDbfs": -0.97,
+  "rmsDb": -11.94,
+  "crestDb": 10.98,
+  "dcOffset": {
+   "L": 0.0000341,
+   "R": 0.0000308
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 0,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -15.6,
+   "medianDb": -11.9,
+   "loudest10pctDb": -9.9,
+   "rangeDb": 5.7
+  },
+  "spectrumShare": {
+   "sub": 46.4,
+   "low": 16.3,
+   "lowmid": 9.9,
+   "mid": 14.2,
+   "high": 7.9,
+   "air": 5.3
+  },
+  "rmsPerMinute": [
+   -14,
+   -11.9,
+   -11,
+   -14,
+   -10.9
+  ]
+ },
+ "performance": {
+  "bars": 150,
+  "sections": 9,
+  "sectionTypes": [
+   "INTRO",
+   "GROOVE",
+   "TENSION",
+   "BUILD",
+   "DROP",
+   "BREAKDOWN",
+   "BURST"
+  ],
+  "keyChanges": [
+   {
+    "t": 5,
+    "key": "F DORIAN"
+   }
+  ],
+  "agentActivityPct": {
+   "kick": 100,
+   "snare": 78,
+   "hat": 73,
+   "bass": 88,
+   "acid": 28,
+   "riff": 88,
+   "stab": 73,
+   "noise": 32,
+   "atmos": 5,
+   "fx": 5,
+   "lead": 8
+  },
+  "avgMelodicLayers": 3.23,
+  "maxMelodicLayers": 5,
+  "scheduler": {
+   "eventsPlayed": 6487,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 13.1,
+   "heapEndMB": 14.4,
+   "heapMaxMB": 34.6,
+   "heapPerMinute": [
+    13.1,
+    12,
+    9.7,
+    34.1,
+    9.5
+   ]
+  },
+  "decisions": 115,
+  "decisionKinds": {
+   "sound": 1,
+   "brain": 1,
+   "part": 16,
+   "section": 9,
+   "arrange": 8,
+   "mix": 9,
+   "dj": 32,
+   "space": 3,
+   "hold": 3,
+   "obsession": 4,
+   "motif": 4,
+   "conflict": 8,
+   "noise": 4,
+   "relation": 6,
+   "tension": 3,
+   "anti": 3,
+   "evaluate": 1
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 299.9785941043084,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ },
+ "sections": [
+  {
+   "t": 5,
+   "bar": 0,
+   "type": "INTRO",
+   "len": 32,
+   "lead": [
+    "atmos"
+   ]
+  },
+  {
+   "t": 65.3,
+   "bar": 32,
+   "type": "GROOVE",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 95.5,
+   "bar": 48,
+   "type": "TENSION",
+   "len": 16,
+   "lead": [
+    "atmos"
+   ]
+  },
+  {
+   "t": 125.6,
+   "bar": 64,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 160.8,
+   "bar": 80,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "bass",
+    "stab"
+   ]
+  },
+  {
+   "t": 191,
+   "bar": 96,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 221.1,
+   "bar": 112,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 256.3,
+   "bar": 128,
+   "type": "GROOVE",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 286.5,
+   "bar": 144,
+   "type": "BURST",
+   "len": 16,
+   "lead": [
+    "stab"
+   ]
+  }
+ ],
+ "motifs": {
+  "themes": [
+   {
+    "id": "M7",
+    "name": "“syncop”",
+    "agent": "stab",
+    "importance": 0.71,
+    "plays": 97,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 23,
+    "lastHeard": 152,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": "...x..x....x..x.",
+     "intervals": [
+      0,
+      0,
+      0
+     ],
+     "articulation": 1,
+     "accents": 0
+    },
+    "history": [
+     {
+      "bar": 23,
+      "how": "born",
+      "agent": "stab",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "stab"
+    ]
+   },
+   {
+    "id": "M4",
+    "name": "M4",
+    "agent": "bass",
+    "importance": 0.7,
+    "plays": 92,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 44,
+    "lastHeard": 152,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": "x..x..x.x..x..x.",
+     "intervals": [
+      0,
+      7,
+      -7,
+      6,
+      -2
+     ],
+     "articulation": 2,
+     "accents": 0
+    },
+    "history": [
+     {
+      "bar": 44,
+      "how": "born",
+      "agent": "bass",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "bass"
+    ]
+   },
+   {
+    "id": "M6",
+    "name": "“offbeat-riff”",
+    "agent": "riff",
+    "importance": 0.66,
+    "plays": 67,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 75,
+    "lastHeard": 152,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": ".x.x.x.x.x.x.x.x",
+     "intervals": [
+      0,
+      4,
+      -4,
+      0,
+      6,
+      -2,
+      -2
+     ],
+     "articulation": 1,
+     "accents": 0
+    },
+    "history": [
+     {
+      "bar": 75,
+      "how": "born",
+      "agent": "riff",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "riff"
+    ]
+   },
+   {
+    "id": "M8",
+    "name": "M8",
+    "agent": "lead",
+    "importance": 0.53,
+    "plays": 1,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 94,
+    "lastHeard": 95,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": "x.....x.....x...x.....x.....x...",
+     "intervals": [
+      0,
+      -1,
+      -1,
+      2,
+      0
+     ],
+     "articulation": 3.5,
+     "accents": 1
+    },
+    "history": [
+     {
+      "bar": 94,
+      "how": "born",
+      "agent": "lead",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "lead"
+    ]
+   }
+  ],
+  "themeEvents": [
+   {
+    "t": 45.2,
+    "bar": 23,
+    "msg": "Obsession: STABS M7 “syncop” becomes a theme (importance 0.60)"
+   },
+   {
+    "t": 90.4,
+    "bar": 44,
+    "msg": "Obsession: BASS M4 becomes a theme (importance 0.60)"
+   },
+   {
+    "t": 150.8,
+    "bar": 75,
+    "msg": "Obsession: RIFF M6 “offbeat-riff” becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 185.9,
+    "bar": 94,
+    "msg": "Obsession: LEAD M8 becomes a theme (importance 0.60)"
+   }
+  ],
+  "recalls": [
+   {
+    "t": 65.3,
+    "bar": 32,
+    "msg": "Theme of act I: RIFF M6"
+   },
+   {
+    "t": 65.3,
+    "bar": 32,
+    "msg": "Theme of act I: BASS M4"
+   },
+   {
+    "t": 160.8,
+    "bar": 80,
+    "msg": "Release (roll): snare roll + hat ratchets → harmony pulled to V → full groove returns"
+   }
+  ],
+  "motifsCreated": 18,
+  "sources": {
+   "library": 8,
+   "procedural": 5,
+   "developed": 1,
+   "human": 0
+  }
+ },
+ "interventions": [],
+ "v3": {
+  "structure": {
+   "drops": 1,
+   "buildToDrop": "1/2",
+   "distinctTransitions": 8,
+   "trigramRepetition": 0,
+   "oddLengths": 0,
+   "sectionLengths": [
+    32,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ]
+  },
+  "antiFormula": {
+   "strategies": [
+    {
+     "t": 160.8,
+     "bar": 80,
+     "msg": "Subtracting HATS for half of the drop instead of adding anything"
+    },
+    {
+     "t": 160.8,
+     "bar": 80,
+     "msg": "Anti-formula: an expected element is removed instead of adding one — energy target 0.53"
+    },
+    {
+     "t": 256.3,
+     "bar": 128,
+     "msg": "Anti-formula: the transition refuses resolution (no impact, no drop) — refusing the expected release"
+    }
+   ],
+   "recipes": {
+    "ROLL": 2
+   },
+   "longform": [],
+   "finalMonotony": 0.15,
+   "finalMetrics": {
+    "layerVar": 1.02,
+    "energyRange": 0.46,
+    "dominance": 0.5,
+    "dominant": "riff",
+    "harmonies": 1,
+    "sectionTypes": 3,
+    "noise": 0,
+    "silenceBars": 0,
+    "transitionDiversity": 0.88,
+    "dense": false
+   }
+  },
+  "conflicts": {
+   "events": [
+    {
+     "t": 65.3,
+     "bar": 32,
+     "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
+    },
+    {
+     "t": 95.5,
+     "bar": 47,
+     "msg": "NOISE interrupts the transition: the planned BREAKDOWN becomes TENSION, and the noise keeps the drums"
+    },
+    {
+     "t": 95.5,
+     "bar": 47,
+     "msg": "NOISE VS ARRANGEMENT ends (15 bars): consequence: the arrangement changed course"
+    },
+    {
+     "t": 256.3,
+     "bar": 128,
+     "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
+    },
+    {
+     "t": 281.5,
+     "bar": 143,
+     "msg": "NOISE interrupts the transition: the planned DEVELOPMENT becomes BURST, and the noise keeps the drums"
+    },
+    {
+     "t": 281.5,
+     "bar": 143,
+     "msg": "NOISE VS ARRANGEMENT ends (15 bars): consequence: the arrangement changed course"
+    },
+    {
+     "t": 286.5,
+     "bar": 144,
+     "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+    },
+    {
+     "t": 300.1,
+     "bar": 152,
+     "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
+    }
+   ],
+   "recent": [
+    {
+     "kind": "noiseVsArrangement",
+     "bars": 15,
+     "outcome": "consequence: the arrangement changed course",
+     "events": [
+      "BREAKDOWN → TENSION"
+     ]
+    },
+    {
+     "kind": "noiseVsArrangement",
+     "bars": 15,
+     "outcome": "consequence: the arrangement changed course",
+     "events": [
+      "DEVELOPMENT → BURST"
+     ]
+    }
+   ]
+  },
+  "noise": {
+   "rolesAnnounced": {
+    "ATMOS": 1,
+    "REPLACE": 2,
+    "TEXTURE": 1
+   },
+   "activePollsByRole": {
+    "atmos": 3,
+    "replace": 10,
+    "texture": 6
+   },
+   "activePct": 32
+  },
+  "evolution": {
+   "themes": [
+    {
+     "name": "“syncop”",
+     "agent": "stab",
+     "state": "theme",
+     "returns": 0,
+     "plays": 97,
+     "human": false,
+     "agents": [
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "...x..x....x..x.",
+      "intervals": [
+       0,
+       0,
+       0
+      ],
+      "articulation": 1,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 23,
+       "how": "born",
+       "agent": "stab",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M4",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 92,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x..x..x.x..x..x.",
+      "intervals": [
+       0,
+       7,
+       -7,
+       6,
+       -2
+      ],
+      "articulation": 2,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 44,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "“offbeat-riff”",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 0,
+     "plays": 67,
+     "human": false,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": ".x.x.x.x.x.x.x.x",
+      "intervals": [
+       0,
+       4,
+       -4,
+       0,
+       6,
+       -2,
+       -2
+      ],
+      "articulation": 1,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 75,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M8",
+     "agent": "lead",
+     "state": "theme",
+     "returns": 0,
+     "plays": 1,
+     "human": false,
+     "agents": [
+      "lead"
+     ],
+     "identity": {
+      "rhythm": "x.....x.....x...x.....x.....x...",
+      "intervals": [
+       0,
+       -1,
+       -1,
+       2,
+       0
+      ],
+      "articulation": 3.5,
+      "accents": 1
+     },
+     "history": [
+      {
+       "bar": 94,
+       "how": "born",
+       "agent": "lead",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": []
+  },
+  "human": {
+   "log": [],
+   "motifs": []
+  },
+  "snapshots": []
+ }
+}

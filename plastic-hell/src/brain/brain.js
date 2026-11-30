@@ -745,7 +745,8 @@ export class Brain {
   // HUMAN CO-COMPOSITION — every intervention is classified, remembered, and (when significant) preceded by a snapshot
   classifyHuman(action) {
     const t = action.type; const pol = (this.policy || 'persistent').toUpperCase();
-    const C = { step: pol, pattern: pol, inject: pol, rel: pol, keep: 'PERSISTENT', mutate: 'TEMPORARY', destroy: 'TEMPORARY', reverse: 'TEMPORARY', swap: 'TEMPORARY', fill: 'TEMPORARY', interrupt: 'TEMPORARY', density: 'TEMPORARY', section: 'TEMPORARY', extend: 'TEMPORARY', chord: 'TEMPORARY', key: 'PERSISTENT', progression: pol === 'LEARNED' ? 'LEARNED' : 'PERSISTENT', freeze: 'TEMPORARY', macro: 'TEMPORARY', sound: 'TEMPORARY', timbre: 'TEMPORARY', preset: 'TEMPORARY', presetStep: 'TEMPORARY', presetRandom: 'TEMPORARY', mix: 'TEMPORARY', mixMode: 'PERSISTENT', personality: 'PERSISTENT', tempo: 'PERSISTENT', swing: 'PERSISTENT', gesture: 'PERSISTENT' };
+    const C = { step: pol, pattern: pol, inject: pol, rel: pol, keep: 'PERSISTENT', mutate: 'TEMPORARY', destroy: 'TEMPORARY', reverse: 'TEMPORARY', swap: 'TEMPORARY', fill: 'TEMPORARY', interrupt: 'TEMPORARY', density: 'TEMPORARY', section: 'TEMPORARY', extend: 'TEMPORARY', chord: 'TEMPORARY', key: 'PERSISTENT', progression: pol === 'LEARNED' ? 'LEARNED' : 'PERSISTENT', freeze: 'TEMPORARY', macro: 'TEMPORARY', sound: 'TEMPORARY', timbre: 'TEMPORARY', preset: 'TEMPORARY', presetStep: 'TEMPORARY', presetRandom: 'TEMPORARY', mix: 'TEMPORARY', mixMode: 'PERSISTENT', personality: 'PERSISTENT', tempo: 'PERSISTENT', swing: 'PERSISTENT', gesture: 'PERSISTENT', mode: 'PERSISTENT', policy: 'PERSISTENT' };
+    if (t === 'agent') return action.prop === 'frozen' || action.prop === 'locked' ? 'TEMPORARY' : action.prop === 'enabled' ? 'PERSISTENT' : 'TEMPORARY';
     return C[t] || null;
   }
   act(action) {
@@ -753,9 +754,9 @@ export class Brain {
     this.planLog = [];
     const hClass = action.auto ? null : this.classifyHuman(action);
     if (hClass) {
-      const significant = ['step', 'pattern', 'inject', 'progression', 'key', 'section', 'freeze', 'mutate', 'interrupt', 'personality', 'mixMode', 'destroy', 'swap'].includes(action.type);
+      const significant = ['step', 'pattern', 'inject', 'progression', 'key', 'section', 'freeze', 'mutate', 'interrupt', 'personality', 'mixMode', 'destroy', 'swap', 'mode'].includes(action.type) || (action.type === 'agent' && ['frozen', 'enabled'].includes(action.prop));
       let snap = null; if (significant && this.director.section) snap = this.autoSnapshot(`before your ${action.type}${action.agent ? ' ' + action.agent : ''}`);
-      const h = { n: (this.humanCount = (this.humanCount || 0) + 1), bar: this.bar, type: action.type, target: action.agent || action.key || action.sectionType || action.value || null, cls: hClass, snap, responses: [] };
+      const h = { n: (this.humanCount = (this.humanCount || 0) + 1), bar: this.bar, type: action.type, target: action.agent || action.key || action.sectionType || (action.prop ? `${action.prop}=${action.value}` : action.value) || null, cls: hClass, snap, responses: [] };
       (this.humanLog = this.humanLog || []).push(h); if (this.humanLog.length > 60) this.humanLog.shift();
     }
     const A = this.agents; const rng = this.rng;

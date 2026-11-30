@@ -1,0 +1,788 @@
+{
+ "definition": "activity = % of 5 s live polls where the agent was on, level > 0 and had notes",
+ "runs": [
+  {
+   "tag": "v3-test-A-french-destroyer",
+   "agentActivityPct": {
+    "kick": 100,
+    "snare": 78,
+    "hat": 73,
+    "bass": 88,
+    "acid": 28,
+    "riff": 88,
+    "stab": 73,
+    "noise": 32,
+    "atmos": 5,
+    "fx": 5,
+    "lead": 8
+   },
+   "avgMelodicLayers": 3.23,
+   "maxMelodicLayers": 5,
+   "noise": {
+    "rolesAnnounced": {
+     "ATMOS": 1,
+     "REPLACE": 2,
+     "TEXTURE": 1
+    },
+    "activePollsByRole": {
+     "atmos": 3,
+     "replace": 10,
+     "texture": 6
+    },
+    "activePct": 32
+   },
+   "conflicts": {
+    "events": [
+     {
+      "t": 65.3,
+      "bar": 32,
+      "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
+     },
+     {
+      "t": 95.5,
+      "bar": 47,
+      "msg": "NOISE interrupts the transition: the planned BREAKDOWN becomes TENSION, and the noise keeps the drums"
+     },
+     {
+      "t": 95.5,
+      "bar": 47,
+      "msg": "NOISE VS ARRANGEMENT ends (15 bars): consequence: the arrangement changed course"
+     },
+     {
+      "t": 256.3,
+      "bar": 128,
+      "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
+     },
+     {
+      "t": 281.5,
+      "bar": 143,
+      "msg": "NOISE interrupts the transition: the planned DEVELOPMENT becomes BURST, and the noise keeps the drums"
+     },
+     {
+      "t": 281.5,
+      "bar": 143,
+      "msg": "NOISE VS ARRANGEMENT ends (15 bars): consequence: the arrangement changed course"
+     },
+     {
+      "t": 286.5,
+      "bar": 144,
+      "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+     },
+     {
+      "t": 300.1,
+      "bar": 152,
+      "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
+     }
+    ],
+    "recent": [
+     {
+      "kind": "noiseVsArrangement",
+      "bars": 15,
+      "outcome": "consequence: the arrangement changed course",
+      "events": [
+       "BREAKDOWN → TENSION"
+      ]
+     },
+     {
+      "kind": "noiseVsArrangement",
+      "bars": 15,
+      "outcome": "consequence: the arrangement changed course",
+      "events": [
+       "DEVELOPMENT → BURST"
+      ]
+     }
+    ]
+   },
+   "decisionKinds": {
+    "sound": 1,
+    "brain": 1,
+    "part": 16,
+    "section": 9,
+    "arrange": 8,
+    "mix": 9,
+    "dj": 32,
+    "space": 3,
+    "hold": 3,
+    "obsession": 4,
+    "motif": 4,
+    "conflict": 8,
+    "noise": 4,
+    "relation": 6,
+    "tension": 3,
+    "anti": 3,
+    "evaluate": 1
+   }
+  },
+  {
+   "tag": "v3-test-B-autonomous-evolution",
+   "agentActivityPct": {
+    "kick": 90,
+    "snare": 78,
+    "hat": 82,
+    "bass": 90,
+    "acid": 43,
+    "riff": 87,
+    "stab": 65,
+    "noise": 47,
+    "atmos": 6,
+    "fx": 8,
+    "lead": 16
+   },
+   "avgMelodicLayers": 3.54,
+   "maxMelodicLayers": 6,
+   "noise": {
+    "rolesAnnounced": {
+     "COUNTER": 10,
+     "PERC": 3,
+     "ATMOS": 1,
+     "REPLACE": 4,
+     "TEXTURE": 2
+    },
+    "activePollsByRole": {
+     "counter": 90,
+     "perc": 18,
+     "atmos": 5,
+     "replace": 45,
+     "texture": 12
+    },
+    "activePct": 47
+   },
+   "conflicts": {
+    "events": [
+     {
+      "t": 125.6,
+      "bar": 64,
+      "msg": "RIFF VS BASS begins — the bass supports the riff, then grows a competing rhythm of its own"
+     },
+     {
+      "t": 145.7,
+      "bar": 72,
+      "msg": "BASS stops supporting the RIFF and develops a competing rhythm (M16)"
+     },
+     {
+      "t": 160.8,
+      "bar": 80,
+      "msg": "RIFF VS BASS ends (16 bars): PRESERVED — M16 kept as material"
+     },
+     {
+      "t": 221.2,
+      "bar": 112,
+      "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
+     },
+     {
+      "t": 236.3,
+      "bar": 119,
+      "msg": "NOISE interrupts the transition: the planned DROP becomes TENSION, and the noise keeps the drums"
+     },
+     {
+      "t": 236.3,
+      "bar": 119,
+      "msg": "NOISE VS ARRANGEMENT ends (7 bars): consequence: the arrangement changed course"
+     },
+     {
+      "t": 377.5,
+      "bar": 192,
+      "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+     },
+     {
+      "t": 392.6,
+      "bar": 200,
+      "msg": "ACID VS HARMONY ends (8 bars): RESOLVED for the drop"
+     },
+     {
+      "t": 427.8,
+      "bar": 216,
+      "msg": "LOST SYNC begins — coordination slips for a moment — every voice displaced — then snaps back"
+     },
+     {
+      "t": 427.8,
+      "bar": 218,
+      "msg": "LOST SYNC ends (2 bars): coherence restored with an impact"
+     },
+     {
+      "t": 644,
+      "bar": 328,
+      "msg": "STABS VS RIFF begins — the stabs answer the riff, drift away, and become a new motif"
+     },
+     {
+      "t": 659.1,
+      "bar": 336,
+      "msg": "STABS drift away from the RIFF (displaced by three steps)"
+     },
+     {
+      "t": 674.2,
+      "bar": 344,
+      "msg": "STABS VS RIFF ends (16 bars): PRESERVED — left open"
+     },
+     {
+      "t": 799.8,
+      "bar": 408,
+      "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+     },
+     {
+      "t": 814.9,
+      "bar": 416,
+      "msg": "The band holds the key — the ACID keeps pulling, the conflict stays open"
+     },
+     {
+      "t": 835,
+      "bar": 424,
+      "msg": "ACID VS HARMONY ends (16 bars): PRESERVED — left open"
+     },
+     {
+      "t": 1403.3,
+      "bar": 716,
+      "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
+     },
+     {
+      "t": 1428.4,
+      "bar": 731,
+      "msg": "NOISE interrupts the transition: the planned GROOVE becomes DEVELOPMENT, and the noise keeps the drums"
+     },
+     {
+      "t": 1428.4,
+      "bar": 731,
+      "msg": "NOISE VS ARRANGEMENT ends (15 bars): consequence: the arrangement changed course"
+     },
+     {
+      "t": 1508.9,
+      "bar": 772,
+      "msg": "RIFF VS BASS begins — the bass supports the riff, then grows a competing rhythm of its own"
+     },
+     {
+      "t": 1524,
+      "bar": 780,
+      "msg": "BASS stops supporting the RIFF and develops a competing rhythm (M80)"
+     },
+     {
+      "t": 1539.1,
+      "bar": 788,
+      "msg": "RIFF VS BASS ends (16 bars): PRESERVED — M80 kept as material"
+     },
+     {
+      "t": 1569.3,
+      "bar": 804,
+      "msg": "STABS VS RIFF begins — the stabs answer the riff, drift away, and become a new motif"
+     },
+     {
+      "t": 1584.3,
+      "bar": 812,
+      "msg": "RIFF is dominating the arrangement (54% of the melodic notes for 40+ bars) — it is pushed back"
+     },
+     {
+      "t": 1584.3,
+      "bar": 812,
+      "msg": "STABS drift away from the RIFF (displaced by three steps)"
+     },
+     {
+      "t": 1599.5,
+      "bar": 820,
+      "msg": "STABS VS RIFF ends (16 bars): PRESERVED — left open"
+     },
+     {
+      "t": 1735.3,
+      "bar": 892,
+      "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
+     },
+     {
+      "t": 1765.5,
+      "bar": 907,
+      "msg": "NOISE interrupts the transition: the planned DROP becomes TENSION, and the noise keeps the drums"
+     },
+     {
+      "t": 1765.5,
+      "bar": 907,
+      "msg": "NOISE VS ARRANGEMENT ends (15 bars): consequence: the arrangement changed course"
+     },
+     {
+      "t": 1765.5,
+      "bar": 908,
+      "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+     },
+     {
+      "t": 1780.6,
+      "bar": 916,
+      "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
+     },
+     {
+      "t": 1790.6,
+      "bar": 920,
+      "msg": "ACID VS HARMONY ends (12 bars): PRESERVED — left open"
+     }
+    ],
+    "recent": [
+     {
+      "kind": "noiseVsArrangement",
+      "bars": 15,
+      "outcome": "consequence: the arrangement changed course",
+      "events": [
+       "GROOVE → DEVELOPMENT"
+      ]
+     },
+     {
+      "kind": "riffVsBass",
+      "bars": 16,
+      "outcome": "PRESERVED — M80 kept as material",
+      "events": [
+       "bass competes"
+      ]
+     },
+     {
+      "kind": "stabsVsRiff",
+      "bars": 16,
+      "outcome": "PRESERVED — left open",
+      "events": [
+       "stabs drift"
+      ]
+     },
+     {
+      "kind": "noiseVsArrangement",
+      "bars": 15,
+      "outcome": "consequence: the arrangement changed course",
+      "events": [
+       "DROP → TENSION"
+      ]
+     },
+     {
+      "kind": "acidVsHarmony",
+      "bars": 12,
+      "outcome": "PRESERVED — left open",
+      "events": [
+       "harmony yields"
+      ]
+     }
+    ]
+   },
+   "decisionKinds": {
+    "sound": 11,
+    "brain": 1,
+    "part": 20,
+    "section": 48,
+    "arrange": 26,
+    "mix": 48,
+    "dj": 211,
+    "harmony": 15,
+    "motif": 46,
+    "relation": 23,
+    "noise": 20,
+    "obsession": 54,
+    "tension": 16,
+    "conflict": 32,
+    "evaluate": 16,
+    "hold": 22,
+    "act": 5,
+    "plan": 5,
+    "space": 15,
+    "memory": 8,
+    "mutate": 10,
+    "anti": 12,
+    "longform": 4
+   }
+  },
+  {
+   "tag": "v3-test-C-human-co-composition",
+   "agentActivityPct": {
+    "kick": 85,
+    "snare": 74,
+    "hat": 88,
+    "bass": 87,
+    "acid": 23,
+    "riff": 64,
+    "stab": 86,
+    "noise": 38,
+    "atmos": 4,
+    "fx": 6,
+    "lead": 15
+   },
+   "avgMelodicLayers": 3.17,
+   "maxMelodicLayers": 5,
+   "noise": {
+    "rolesAnnounced": {
+     "PERC": 2,
+     "TEXTURE": 2
+    },
+    "activePollsByRole": {
+     "atmos": 1,
+     "perc": 18,
+     "texture": 13
+    },
+    "activePct": 38
+   },
+   "conflicts": {
+    "events": [
+     {
+      "t": 206.5,
+      "bar": 104,
+      "msg": "RIFF VS BASS begins — the bass supports the riff, then grows a competing rhythm of its own"
+     },
+     {
+      "t": 206.5,
+      "bar": 105,
+      "msg": "RIFF VS BASS ends (1 bars): PRESERVED — left open"
+     },
+     {
+      "t": 367.6,
+      "bar": 185,
+      "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+     },
+     {
+      "t": 382.6,
+      "bar": 193,
+      "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
+     },
+     {
+      "t": 387.7,
+      "bar": 197,
+      "msg": "Conflict AMPLIFIED: ACID pushed harder"
+     },
+     {
+      "t": 387.7,
+      "bar": 197,
+      "msg": "ACID VS HARMONY ends (12 bars): amplified, then released"
+     }
+    ],
+    "recent": [
+     {
+      "kind": "riffVsBass",
+      "bars": 1,
+      "outcome": "PRESERVED — left open",
+      "events": []
+     },
+     {
+      "kind": "acidVsHarmony",
+      "bars": 12,
+      "outcome": "amplified, then released",
+      "events": [
+       "harmony yields",
+       "amplified"
+      ]
+     }
+    ]
+   },
+   "decisionKinds": {
+    "sound": 2,
+    "brain": 2,
+    "part": 15,
+    "section": 12,
+    "arrange": 6,
+    "mix": 12,
+    "dj": 50,
+    "motif": 17,
+    "relation": 6,
+    "noise": 4,
+    "hold": 7,
+    "human": 23,
+    "plan": 6,
+    "obsession": 11,
+    "space": 2,
+    "tension": 7,
+    "mutate": 3,
+    "conflict": 6,
+    "evaluate": 2,
+    "act": 1,
+    "longform": 1,
+    "memory": 1
+   }
+  },
+  {
+   "tag": "v3-mode-clean",
+   "agentActivityPct": {
+    "kick": 100,
+    "snare": 83,
+    "hat": 100,
+    "bass": 94,
+    "acid": 14,
+    "riff": 81,
+    "stab": 67,
+    "noise": 36,
+    "atmos": 0,
+    "fx": 11,
+    "lead": 0
+   },
+   "avgMelodicLayers": 2.92,
+   "maxMelodicLayers": 4,
+   "noise": {
+    "rolesAnnounced": {
+     "COUNTER": 1,
+     "PERC": 1
+    },
+    "activePollsByRole": {
+     "counter": 6,
+     "perc": 7
+    },
+    "activePct": 36
+   },
+   "conflicts": {
+    "events": [
+     {
+      "t": 35.2,
+      "bar": 16,
+      "msg": "STABS VS RIFF begins — the stabs answer the riff, drift away, and become a new motif"
+     },
+     {
+      "t": 50.2,
+      "bar": 24,
+      "msg": "STABS drift away from the RIFF (displaced by three steps)"
+     },
+     {
+      "t": 65.3,
+      "bar": 32,
+      "msg": "STABS VS RIFF ends (16 bars): PRESERVED — left open"
+     },
+     {
+      "t": 95.5,
+      "bar": 48,
+      "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+     },
+     {
+      "t": 110.5,
+      "bar": 56,
+      "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
+     },
+     {
+      "t": 120.6,
+      "bar": 60,
+      "msg": "ACID VS HARMONY ends (12 bars): RESOLVED for the development"
+     }
+    ],
+    "recent": [
+     {
+      "kind": "stabsVsRiff",
+      "bars": 16,
+      "outcome": "PRESERVED — left open",
+      "events": [
+       "stabs drift"
+      ]
+     },
+     {
+      "kind": "acidVsHarmony",
+      "bars": 12,
+      "outcome": "RESOLVED for the development",
+      "events": [
+       "harmony yields"
+      ]
+     }
+    ]
+   },
+   "decisionKinds": {
+    "sound": 1,
+    "brain": 1,
+    "part": 11,
+    "section": 6,
+    "arrange": 6,
+    "mix": 7,
+    "dj": 23,
+    "hold": 2,
+    "space": 3,
+    "motif": 7,
+    "anti": 1,
+    "conflict": 6,
+    "noise": 2,
+    "evaluate": 2,
+    "obsession": 3,
+    "relation": 1,
+    "tension": 2
+   }
+  },
+  {
+   "tag": "v3-mode-pushed",
+   "agentActivityPct": {
+    "kick": 92,
+    "snare": 75,
+    "hat": 100,
+    "bass": 83,
+    "acid": 31,
+    "riff": 75,
+    "stab": 78,
+    "noise": 36,
+    "atmos": 3,
+    "fx": 8,
+    "lead": 8
+   },
+   "avgMelodicLayers": 3.14,
+   "maxMelodicLayers": 4,
+   "noise": {
+    "rolesAnnounced": {
+     "COUNTER": 1,
+     "PERC": 1
+    },
+    "activePollsByRole": {
+     "counter": 6,
+     "perc": 7
+    },
+    "activePct": 36
+   },
+   "conflicts": {
+    "events": [
+     {
+      "t": 35.2,
+      "bar": 16,
+      "msg": "STABS VS RIFF begins — the stabs answer the riff, drift away, and become a new motif"
+     },
+     {
+      "t": 50.2,
+      "bar": 24,
+      "msg": "STABS drift away from the RIFF (displaced by three steps)"
+     },
+     {
+      "t": 65.3,
+      "bar": 32,
+      "msg": "STABS VS RIFF ends (16 bars): PRESERVED — left open"
+     },
+     {
+      "t": 95.5,
+      "bar": 48,
+      "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+     },
+     {
+      "t": 110.5,
+      "bar": 56,
+      "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
+     },
+     {
+      "t": 120.6,
+      "bar": 60,
+      "msg": "ACID VS HARMONY ends (12 bars): RESOLVED for the development"
+     }
+    ],
+    "recent": [
+     {
+      "kind": "stabsVsRiff",
+      "bars": 16,
+      "outcome": "PRESERVED — left open",
+      "events": [
+       "stabs drift"
+      ]
+     },
+     {
+      "kind": "acidVsHarmony",
+      "bars": 12,
+      "outcome": "RESOLVED for the development",
+      "events": [
+       "harmony yields"
+      ]
+     }
+    ]
+   },
+   "decisionKinds": {
+    "sound": 1,
+    "brain": 1,
+    "part": 12,
+    "section": 7,
+    "arrange": 4,
+    "mix": 8,
+    "dj": 26,
+    "hold": 2,
+    "motif": 7,
+    "anti": 1,
+    "conflict": 6,
+    "noise": 2,
+    "obsession": 3,
+    "evaluate": 2,
+    "relation": 2,
+    "tension": 2,
+    "harmony": 1
+   }
+  },
+  {
+   "tag": "v3-mode-destroyed",
+   "agentActivityPct": {
+    "kick": 92,
+    "snare": 75,
+    "hat": 100,
+    "bass": 83,
+    "acid": 31,
+    "riff": 75,
+    "stab": 89,
+    "noise": 36,
+    "atmos": 6,
+    "fx": 11,
+    "lead": 8
+   },
+   "avgMelodicLayers": 3.28,
+   "maxMelodicLayers": 4,
+   "noise": {
+    "rolesAnnounced": {
+     "COUNTER": 1,
+     "PERC": 1
+    },
+    "activePollsByRole": {
+     "counter": 6,
+     "perc": 7
+    },
+    "activePct": 36
+   },
+   "conflicts": {
+    "events": [
+     {
+      "t": 35.2,
+      "bar": 16,
+      "msg": "STABS VS RIFF begins — the stabs answer the riff, drift away, and become a new motif"
+     },
+     {
+      "t": 50.2,
+      "bar": 24,
+      "msg": "STABS drift away from the RIFF (displaced by three steps)"
+     },
+     {
+      "t": 65.3,
+      "bar": 32,
+      "msg": "STABS VS RIFF ends (16 bars): PRESERVED — left open"
+     },
+     {
+      "t": 95.5,
+      "bar": 48,
+      "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+     },
+     {
+      "t": 110.6,
+      "bar": 56,
+      "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
+     },
+     {
+      "t": 120.6,
+      "bar": 60,
+      "msg": "ACID VS HARMONY ends (12 bars): RESOLVED for the development"
+     }
+    ],
+    "recent": [
+     {
+      "kind": "stabsVsRiff",
+      "bars": 16,
+      "outcome": "PRESERVED — left open",
+      "events": [
+       "stabs drift"
+      ]
+     },
+     {
+      "kind": "acidVsHarmony",
+      "bars": 12,
+      "outcome": "RESOLVED for the development",
+      "events": [
+       "harmony yields"
+      ]
+     }
+    ]
+   },
+   "decisionKinds": {
+    "sound": 1,
+    "brain": 1,
+    "part": 12,
+    "section": 7,
+    "arrange": 4,
+    "mix": 8,
+    "dj": 26,
+    "hold": 2,
+    "motif": 7,
+    "anti": 1,
+    "conflict": 6,
+    "noise": 2,
+    "obsession": 3,
+    "evaluate": 2,
+    "relation": 2,
+    "tension": 2,
+    "harmony": 1
+   }
+  }
+ ]
+}

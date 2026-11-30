@@ -1,0 +1,191 @@
+[
+ {
+  "tag": "v3-test-A-french-destroyer",
+  "seconds": 299.98,
+  "scheduler": {
+   "eventsPlayed": 6487,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 13.1,
+   "heapEndMB": 14.4,
+   "heapMaxMB": 34.6,
+   "heapPerMinute": [
+    13.1,
+    12,
+    9.7,
+    34.1,
+    9.5
+   ]
+  },
+  "pageErrors": 0,
+  "recorder": {
+   "mode": "opfs",
+   "warnings": 0
+  }
+ },
+ {
+  "tag": "v3-test-B-autonomous-evolution",
+  "seconds": 1799.51,
+  "scheduler": {
+   "eventsPlayed": 31599,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 11,
+   "heapEndMB": 21.7,
+   "heapMaxMB": 41.6,
+   "heapPerMinute": [
+    11,
+    13.7,
+    16.7,
+    17.8,
+    31.9,
+    26.3,
+    19.5,
+    24.4,
+    15.9,
+    19.7,
+    25.3,
+    21.1,
+    10.6,
+    41.6,
+    24.8,
+    36.2,
+    33.8,
+    20.4,
+    35,
+    18.3,
+    9.9,
+    37.1,
+    12.7,
+    33.2,
+    28.6,
+    23.1,
+    30.1,
+    18.4,
+    20.7,
+    12.4
+   ]
+  },
+  "pageErrors": 0,
+  "recorder": {
+   "mode": "opfs",
+   "warnings": 0
+  }
+ },
+ {
+  "tag": "v3-test-C-human-co-composition",
+  "seconds": 420.18,
+  "scheduler": {
+   "eventsPlayed": 8478,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 12.1,
+   "heapEndMB": 37.8,
+   "heapMaxMB": 37.8,
+   "heapPerMinute": [
+    12.1,
+    27.3,
+    22.3,
+    36.1,
+    19.3,
+    15.7,
+    30.4
+   ]
+  },
+  "pageErrors": 0,
+  "recorder": {
+   "mode": "opfs",
+   "warnings": 0
+  }
+ },
+ {
+  "tag": "v3-mode-clean",
+  "seconds": 180.39,
+  "scheduler": {
+   "eventsPlayed": 4505,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 11.5,
+   "heapEndMB": 10.1,
+   "heapMaxMB": 34.1,
+   "heapPerMinute": [
+    11.5,
+    20.7,
+    19.2
+   ]
+  },
+  "pageErrors": 0,
+  "recorder": {
+   "mode": "opfs",
+   "warnings": 0
+  }
+ },
+ {
+  "tag": "v3-mode-pushed",
+  "seconds": 180.28,
+  "scheduler": {
+   "eventsPlayed": 5004,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 11.6,
+   "heapEndMB": 35.3,
+   "heapMaxMB": 35.3,
+   "heapPerMinute": [
+    11.6,
+    33.9,
+    25.6
+   ]
+  },
+  "pageErrors": 0,
+  "recorder": {
+   "mode": "opfs",
+   "warnings": 0
+  }
+ },
+ {
+  "tag": "v3-mode-destroyed",
+  "seconds": 180.33,
+  "scheduler": {
+   "eventsPlayed": 5333,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 12.7,
+   "heapEndMB": 34.3,
+   "heapMaxMB": 36,
+   "heapPerMinute": [
+    12.7,
+    36,
+    22
+   ]
+  },
+  "pageErrors": 0,
+  "recorder": {
+   "mode": "opfs",
+   "warnings": 0
+  }
+ }
+]

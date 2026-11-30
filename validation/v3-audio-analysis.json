@@ -1,0 +1,442 @@
+{
+ "generatedBy": "validation/analyze.mjs (streams each WAV) + aggregate-v3.mjs",
+ "v3": [
+  {
+   "tag": "v3-test-A-french-destroyer",
+   "file": "v3-test-A-french-destroyer.wav",
+   "format": "PCM",
+   "riffValid": true,
+   "headerMatchesFile": true,
+   "sampleRate": 44100,
+   "channels": 2,
+   "bits": 16,
+   "durationSec": 299.98,
+   "peakDbfs": -0.97,
+   "rmsDb": -11.94,
+   "crestDb": 10.98,
+   "dcOffset": {
+    "L": 0.0000341,
+    "R": 0.0000308
+   },
+   "clippedSamples": 0,
+   "silentSeconds": 0,
+   "dropoutsOver50ms": 0,
+   "dynamics": {
+    "quietest10pctDb": -15.6,
+    "medianDb": -11.9,
+    "loudest10pctDb": -9.9,
+    "rangeDb": 5.7
+   },
+   "spectrumShare": {
+    "sub": 46.4,
+    "low": 16.3,
+    "lowmid": 9.9,
+    "mid": 14.2,
+    "high": 7.9,
+    "air": 5.3
+   },
+   "rmsPerMinute": [
+    -14,
+    -11.9,
+    -11,
+    -14,
+    -10.9
+   ]
+  },
+  {
+   "tag": "v3-test-B-autonomous-evolution",
+   "file": "v3-test-B-autonomous-evolution.wav",
+   "format": "PCM",
+   "riffValid": true,
+   "headerMatchesFile": true,
+   "sampleRate": 44100,
+   "channels": 2,
+   "bits": 16,
+   "durationSec": 1799.51,
+   "peakDbfs": -0.9,
+   "rmsDb": -11.71,
+   "crestDb": 10.8,
+   "dcOffset": {
+    "L": 0.0000669,
+    "R": 0.0000655
+   },
+   "clippedSamples": 0,
+   "silentSeconds": 0,
+   "dropoutsOver50ms": 0,
+   "dynamics": {
+    "quietest10pctDb": -14.8,
+    "medianDb": -11.7,
+    "loudest10pctDb": -9.7,
+    "rangeDb": 5.1
+   },
+   "spectrumShare": {
+    "sub": 31,
+    "low": 13,
+    "lowmid": 14.2,
+    "mid": 20,
+    "high": 12.8,
+    "air": 8.9
+   },
+   "rmsPerMinute": [
+    -12.8,
+    -11.5,
+    -10.5,
+    -20.7,
+    -12.2,
+    -9.8,
+    -11.7,
+    -11.5,
+    -11.7,
+    -13.4,
+    -12.8,
+    -12.2,
+    -11.8,
+    -12.5,
+    -12.8,
+    -12.4,
+    -11.7,
+    -13.2,
+    -13.1,
+    -10.7,
+    -10.6,
+    -12,
+    -14.3,
+    -12.1,
+    -12,
+    -9.4,
+    -10.6,
+    -13.8,
+    -13.4,
+    -11.7
+   ]
+  },
+  {
+   "tag": "v3-test-C-human-co-composition",
+   "file": "v3-test-C-human-co-composition.wav",
+   "format": "PCM",
+   "riffValid": true,
+   "headerMatchesFile": true,
+   "sampleRate": 44100,
+   "channels": 2,
+   "bits": 16,
+   "durationSec": 420.18,
+   "peakDbfs": -0.97,
+   "rmsDb": -11.7,
+   "crestDb": 10.74,
+   "dcOffset": {
+    "L": 0.0000509,
+    "R": 0.0000503
+   },
+   "clippedSamples": 0,
+   "silentSeconds": 0,
+   "dropoutsOver50ms": 0,
+   "dynamics": {
+    "quietest10pctDb": -16.9,
+    "medianDb": -11.7,
+    "loudest10pctDb": -9.9,
+    "rangeDb": 7
+   },
+   "spectrumShare": {
+    "sub": 38.8,
+    "low": 18.7,
+    "lowmid": 12.6,
+    "mid": 13.7,
+    "high": 10.2,
+    "air": 6
+   },
+   "rmsPerMinute": [
+    -12.8,
+    -13.9,
+    -11.2,
+    -14.6,
+    -10.8,
+    -11.7,
+    -11.2,
+    -10.1
+   ]
+  },
+  {
+   "tag": "v3-mode-clean",
+   "file": "v3-mode-clean.wav",
+   "format": "PCM",
+   "riffValid": true,
+   "headerMatchesFile": true,
+   "sampleRate": 44100,
+   "channels": 2,
+   "bits": 16,
+   "durationSec": 180.39,
+   "peakDbfs": -3.9,
+   "rmsDb": -13.59,
+   "crestDb": 9.69,
+   "dcOffset": {
+    "L": 0.0000691,
+    "R": 0.0000678
+   },
+   "clippedSamples": 0,
+   "silentSeconds": 0,
+   "dropoutsOver50ms": 0,
+   "dynamics": {
+    "quietest10pctDb": -16.4,
+    "medianDb": -13.7,
+    "loudest10pctDb": -11.7,
+    "rangeDb": 4.7
+   },
+   "spectrumShare": {
+    "sub": 31,
+    "low": 11.3,
+    "lowmid": 7.3,
+    "mid": 18.2,
+    "high": 21.8,
+    "air": 10.4
+   },
+   "rmsPerMinute": [
+    -15.2,
+    -13.7,
+    -12.7,
+    -11.4
+   ]
+  },
+  {
+   "tag": "v3-mode-pushed",
+   "file": "v3-mode-pushed.wav",
+   "format": "PCM",
+   "riffValid": true,
+   "headerMatchesFile": true,
+   "sampleRate": 44100,
+   "channels": 2,
+   "bits": 16,
+   "durationSec": 180.28,
+   "peakDbfs": -4.01,
+   "rmsDb": -12.05,
+   "crestDb": 8.03,
+   "dcOffset": {
+    "L": 0.0000409,
+    "R": 0.0000418
+   },
+   "clippedSamples": 0,
+   "silentSeconds": 0,
+   "dropoutsOver50ms": 0,
+   "dynamics": {
+    "quietest10pctDb": -14.4,
+    "medianDb": -11.5,
+    "loudest10pctDb": -11.2,
+    "rangeDb": 3.2
+   },
+   "spectrumShare": {
+    "sub": 28.2,
+    "low": 11,
+    "lowmid": 9.9,
+    "mid": 19.3,
+    "high": 19.9,
+    "air": 11.8
+   },
+   "rmsPerMinute": [
+    -12.9,
+    -11.4,
+    -12.8,
+    -12.2
+   ]
+  },
+  {
+   "tag": "v3-mode-destroyed",
+   "file": "v3-mode-destroyed.wav",
+   "format": "PCM",
+   "riffValid": true,
+   "headerMatchesFile": true,
+   "sampleRate": 44100,
+   "channels": 2,
+   "bits": 16,
+   "durationSec": 180.33,
+   "peakDbfs": -4.14,
+   "rmsDb": -10.53,
+   "crestDb": 6.39,
+   "dcOffset": {
+    "L": 0.0000208,
+    "R": 0.0000212
+   },
+   "clippedSamples": 0,
+   "silentSeconds": 0,
+   "dropoutsOver50ms": 0,
+   "dynamics": {
+    "quietest10pctDb": -13,
+    "medianDb": -10.1,
+    "loudest10pctDb": -9.7,
+    "rangeDb": 3.3
+   },
+   "spectrumShare": {
+    "sub": 23.6,
+    "low": 11.5,
+    "lowmid": 10.8,
+    "mid": 20.7,
+    "high": 20,
+    "air": 13.4
+   },
+   "rmsPerMinute": [
+    -11.6,
+    -9.9,
+    -10.8,
+    -11.1
+   ]
+  }
+ ],
+ "v2Baseline": [
+  {
+   "tag": "test-01-french-destroyer",
+   "note": "v2 Test 1 (same seed as v3 Test A)",
+   "file": "test-01-french-destroyer.wav",
+   "format": "PCM",
+   "riffValid": true,
+   "headerMatchesFile": true,
+   "sampleRate": 44100,
+   "channels": 2,
+   "bits": 16,
+   "durationSec": 330.1,
+   "peakDbfs": -2.04,
+   "rmsDb": -12,
+   "crestDb": 9.97,
+   "dcOffset": {
+    "L": 0.0000826,
+    "R": 0.0000842
+   },
+   "clippedSamples": 0,
+   "silentSeconds": 0,
+   "dropoutsOver50ms": 0,
+   "dynamics": {
+    "quietest10pctDb": -14.4,
+    "medianDb": -11.7,
+    "loudest10pctDb": -10.1,
+    "rangeDb": 4.3
+   },
+   "spectrumShare": {
+    "sub": 49.6,
+    "low": 15.1,
+    "lowmid": 15.4,
+    "mid": 8.3,
+    "high": 6.4,
+    "air": 5.3
+   },
+   "rmsPerMinute": [
+    -14,
+    -11.8,
+    -11.5,
+    -14.5,
+    -10.4,
+    -12.3
+   ]
+  },
+  {
+   "tag": "test-02-endless-jam",
+   "note": "v2 Test 2 (30 min)",
+   "file": "test-02-endless-jam.wav",
+   "format": "PCM",
+   "riffValid": true,
+   "headerMatchesFile": true,
+   "sampleRate": 44100,
+   "channels": 2,
+   "bits": 16,
+   "durationSec": 1800.11,
+   "peakDbfs": -0.91,
+   "rmsDb": -11.1,
+   "crestDb": 10.19,
+   "dcOffset": {
+    "L": 0.0000224,
+    "R": 0.0000232
+   },
+   "clippedSamples": 0,
+   "silentSeconds": 0,
+   "dropoutsOver50ms": 0,
+   "dynamics": {
+    "quietest10pctDb": -14.4,
+    "medianDb": -11.1,
+    "loudest10pctDb": -9.7,
+    "rangeDb": 4.7
+   },
+   "spectrumShare": {
+    "sub": 38.9,
+    "low": 11.7,
+    "lowmid": 13.1,
+    "mid": 16.5,
+    "high": 13.4,
+    "air": 6.4
+   },
+   "rmsPerMinute": [
+    -12.2,
+    -11.4,
+    -12.7,
+    -10.2,
+    -11.2,
+    -11,
+    -12.3,
+    -14.9,
+    -13.1,
+    -11.8,
+    -14.7,
+    -10.3,
+    -10.7,
+    -11.6,
+    -10.9,
+    -11.3,
+    -11.6,
+    -11.5,
+    -9.6,
+    -11.2,
+    -15.2,
+    -10.6,
+    -9.8,
+    -9.9,
+    -10.9,
+    -11.2,
+    -14.9,
+    -10.4,
+    -11,
+    -10.4,
+    -10.6
+   ]
+  },
+  {
+   "tag": "test-03-human-contamination",
+   "note": "v2 Test 3",
+   "file": "test-03-human-contamination.wav",
+   "format": "PCM",
+   "riffValid": true,
+   "headerMatchesFile": true,
+   "sampleRate": 44100,
+   "channels": 2,
+   "bits": 16,
+   "durationSec": 419.99,
+   "peakDbfs": -0.92,
+   "rmsDb": -11.93,
+   "crestDb": 11.01,
+   "dcOffset": {
+    "L": 0.000129,
+    "R": 0.000128
+   },
+   "clippedSamples": 0,
+   "silentSeconds": 0,
+   "dropoutsOver50ms": 0,
+   "dynamics": {
+    "quietest10pctDb": -16.6,
+    "medianDb": -11.9,
+    "loudest10pctDb": -9.9,
+    "rangeDb": 6.7
+   },
+   "spectrumShare": {
+    "sub": 31.8,
+    "low": 14.9,
+    "lowmid": 14.1,
+    "mid": 15.9,
+    "high": 14.6,
+    "air": 8.8
+   },
+   "rmsPerMinute": [
+    -14.6,
+    -11.8,
+    -13,
+    -14.5,
+    -11.7,
+    -11.9,
+    -10.1
+   ]
+  }
+ ]
+}

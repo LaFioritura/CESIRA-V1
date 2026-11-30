@@ -1,0 +1,670 @@
+{
+ "interventions": [
+  {
+   "t": 52.2,
+   "bar": 26,
+   "action": "0 save the current riff in the pattern bank (for step 9)"
+  },
+  {
+   "t": 60.4,
+   "bar": 30,
+   "action": "1 change the bass pattern while it plays"
+  },
+  {
+   "t": 80.1,
+   "bar": 41,
+   "action": "2 introduce a new riff (hand-written phrase)"
+  },
+  {
+   "t": 105.3,
+   "bar": 53,
+   "action": "3 change the harmonic direction (progression VI–VII–i–i)"
+  },
+  {
+   "t": 125.4,
+   "bar": 63,
+   "action": "4 increase distortion during a phrase"
+  },
+  {
+   "t": 141,
+   "bar": 71,
+   "action": "4b distortion back"
+  },
+  {
+   "t": 150.1,
+   "bar": 76,
+   "action": "5 freeze an autonomous agent (STABS)"
+  },
+  {
+   "t": 170.3,
+   "bar": 86,
+   "action": "6 mutate the drum pattern"
+  },
+  {
+   "t": 190.4,
+   "bar": 96,
+   "action": "7 interrupt the arrangement"
+  },
+  {
+   "t": 205,
+   "bar": 104,
+   "action": "8 trigger a breakdown now"
+  },
+  {
+   "t": 245.3,
+   "bar": 124,
+   "action": "9 reintroduce the established riff from the pattern bank"
+  },
+  {
+   "t": 265.5,
+   "bar": 135,
+   "action": "10 release control: unfreeze, back to AUTONOMOUS"
+  }
+ ],
+ "classifiedLog": [
+  {
+   "n": 6,
+   "bar": 54,
+   "type": "progression",
+   "target": null,
+   "cls": "PERSISTENT",
+   "snap": "AUTO6",
+   "responses": 6
+  },
+  {
+   "n": 7,
+   "bar": 65,
+   "type": "sound",
+   "target": "distortion",
+   "cls": "TEMPORARY",
+   "snap": null,
+   "responses": 6
+  },
+  {
+   "n": 8,
+   "bar": 72,
+   "type": "sound",
+   "target": "distortion",
+   "cls": "TEMPORARY",
+   "snap": null,
+   "responses": 9
+  },
+  {
+   "n": 9,
+   "bar": 87,
+   "type": "mutate",
+   "target": null,
+   "cls": "TEMPORARY",
+   "snap": "AUTO7",
+   "responses": 5
+  },
+  {
+   "n": 10,
+   "bar": 87,
+   "type": "mutate",
+   "target": null,
+   "cls": "TEMPORARY",
+   "snap": "AUTO8",
+   "responses": 4
+  },
+  {
+   "n": 11,
+   "bar": 98,
+   "type": "interrupt",
+   "target": null,
+   "cls": "TEMPORARY",
+   "snap": "AUTO9",
+   "responses": 7
+  },
+  {
+   "n": 12,
+   "bar": 105,
+   "type": "section",
+   "target": "BREAKDOWN",
+   "cls": "TEMPORARY",
+   "snap": "AUTO10",
+   "responses": 5
+  },
+  {
+   "n": 13,
+   "bar": 125,
+   "type": "pattern",
+   "target": "riff",
+   "cls": "PERSISTENT",
+   "snap": "AUTO11",
+   "responses": 8
+  }
+ ],
+ "humanMotifs": [
+  {
+   "id": "M11",
+   "agent": "bass",
+   "born": 31,
+   "origin": "user",
+   "how": "human:step edit",
+   "alive": true,
+   "protected": true,
+   "derived": [
+    {
+     "id": "M12",
+     "agent": "bass",
+     "how": "human:step edit"
+    },
+    {
+     "id": "M13",
+     "agent": "bass",
+     "how": "human:step edit"
+    },
+    {
+     "id": "M14",
+     "agent": "bass",
+     "how": "human:step edit"
+    },
+    {
+     "id": "M15",
+     "agent": "riff",
+     "how": "from bass"
+    },
+    {
+     "id": "M16",
+     "agent": "riff",
+     "how": "from bass"
+    },
+    {
+     "id": "M17",
+     "agent": "lead",
+     "how": "from bass"
+    },
+    {
+     "id": "M18",
+     "agent": "riff",
+     "how": "from bass"
+    },
+    {
+     "id": "M19",
+     "agent": "riff",
+     "how": "human:pattern"
+    },
+    {
+     "id": "M27",
+     "agent": "lead",
+     "how": "displace"
+    },
+    {
+     "id": "M30",
+     "agent": "bass",
+     "how": "theme octave"
+    },
+    {
+     "id": "M34",
+     "agent": "stab",
+     "how": "theme handover"
+    },
+    {
+     "id": "M37",
+     "agent": "acid",
+     "how": "theme handover"
+    },
+    {
+     "id": "M40",
+     "agent": "acid",
+     "how": "theme handover"
+    },
+    {
+     "id": "M43",
+     "agent": "lead",
+     "how": "fragment via lead"
+    }
+   ],
+   "heardBars": 0,
+   "theme": null,
+   "playingNow": true
+  },
+  {
+   "id": "M12",
+   "agent": "bass",
+   "born": 31,
+   "origin": "user",
+   "how": "human:step edit",
+   "alive": true,
+   "protected": true,
+   "derived": [
+    {
+     "id": "M13",
+     "agent": "bass",
+     "how": "human:step edit"
+    },
+    {
+     "id": "M14",
+     "agent": "bass",
+     "how": "human:step edit"
+    },
+    {
+     "id": "M16",
+     "agent": "riff",
+     "how": "from bass"
+    },
+    {
+     "id": "M17",
+     "agent": "lead",
+     "how": "from bass"
+    },
+    {
+     "id": "M18",
+     "agent": "riff",
+     "how": "from bass"
+    },
+    {
+     "id": "M19",
+     "agent": "riff",
+     "how": "human:pattern"
+    },
+    {
+     "id": "M27",
+     "agent": "lead",
+     "how": "displace"
+    },
+    {
+     "id": "M30",
+     "agent": "bass",
+     "how": "theme octave"
+    },
+    {
+     "id": "M34",
+     "agent": "stab",
+     "how": "theme handover"
+    },
+    {
+     "id": "M37",
+     "agent": "acid",
+     "how": "theme handover"
+    },
+    {
+     "id": "M40",
+     "agent": "acid",
+     "how": "theme handover"
+    },
+    {
+     "id": "M43",
+     "agent": "lead",
+     "how": "fragment via lead"
+    }
+   ],
+   "heardBars": 0,
+   "theme": null,
+   "playingNow": true
+  },
+  {
+   "id": "M13",
+   "agent": "bass",
+   "born": 31,
+   "origin": "user",
+   "how": "human:step edit",
+   "alive": true,
+   "protected": true,
+   "derived": [
+    {
+     "id": "M14",
+     "agent": "bass",
+     "how": "human:step edit"
+    },
+    {
+     "id": "M17",
+     "agent": "lead",
+     "how": "from bass"
+    },
+    {
+     "id": "M18",
+     "agent": "riff",
+     "how": "from bass"
+    },
+    {
+     "id": "M19",
+     "agent": "riff",
+     "how": "human:pattern"
+    },
+    {
+     "id": "M27",
+     "agent": "lead",
+     "how": "displace"
+    },
+    {
+     "id": "M30",
+     "agent": "bass",
+     "how": "theme octave"
+    },
+    {
+     "id": "M34",
+     "agent": "stab",
+     "how": "theme handover"
+    },
+    {
+     "id": "M37",
+     "agent": "acid",
+     "how": "theme handover"
+    },
+    {
+     "id": "M40",
+     "agent": "acid",
+     "how": "theme handover"
+    },
+    {
+     "id": "M43",
+     "agent": "lead",
+     "how": "fragment via lead"
+    }
+   ],
+   "heardBars": 0,
+   "theme": null,
+   "playingNow": true
+  },
+  {
+   "id": "M14",
+   "agent": "bass",
+   "born": 31,
+   "origin": "user",
+   "how": "human:step edit",
+   "alive": true,
+   "protected": true,
+   "derived": [
+    {
+     "id": "M18",
+     "agent": "riff",
+     "how": "from bass"
+    },
+    {
+     "id": "M19",
+     "agent": "riff",
+     "how": "human:pattern"
+    },
+    {
+     "id": "M30",
+     "agent": "bass",
+     "how": "theme octave"
+    },
+    {
+     "id": "M34",
+     "agent": "stab",
+     "how": "theme handover"
+    },
+    {
+     "id": "M40",
+     "agent": "acid",
+     "how": "theme handover"
+    }
+   ],
+   "heardBars": 39,
+   "theme": {
+    "state": "developing",
+    "returns": 2,
+    "agents": [
+     "bass",
+     "acid"
+    ]
+   },
+   "playingNow": true
+  },
+  {
+   "id": "M19",
+   "agent": "riff",
+   "born": 42,
+   "origin": "user",
+   "how": "human:pattern",
+   "alive": true,
+   "protected": true,
+   "derived": [
+    {
+     "id": "M34",
+     "agent": "stab",
+     "how": "theme handover"
+    }
+   ],
+   "heardBars": 45,
+   "theme": {
+    "state": "theme",
+    "returns": 1,
+    "agents": [
+     "riff",
+     "stab"
+    ]
+   },
+   "playingNow": true
+  },
+  {
+   "id": "M31",
+   "agent": "riff",
+   "born": 125,
+   "origin": "user",
+   "how": "human:pattern",
+   "alive": true,
+   "protected": true,
+   "derived": [
+    {
+     "id": "M32",
+     "agent": "lead",
+     "how": "from riff"
+    }
+   ],
+   "heardBars": 68,
+   "theme": {
+    "state": "theme",
+    "returns": 0,
+    "agents": [
+     "riff"
+    ]
+   },
+   "playingNow": true
+  }
+ ],
+ "snapshots": [
+  {
+   "id": "AUTO1",
+   "label": "before your step bass",
+   "bar": 31,
+   "time": 1796043177760,
+   "auto": true
+  },
+  {
+   "id": "AUTO2",
+   "label": "before your step bass",
+   "bar": 31,
+   "time": 1796043177762,
+   "auto": true
+  },
+  {
+   "id": "AUTO3",
+   "label": "before your step bass",
+   "bar": 31,
+   "time": 1796043177763,
+   "auto": true
+  },
+  {
+   "id": "AUTO4",
+   "label": "before your step bass",
+   "bar": 31,
+   "time": 1796043177764,
+   "auto": true
+  },
+  {
+   "id": "AUTO5",
+   "label": "before your pattern riff",
+   "bar": 42,
+   "time": 1796043197542,
+   "auto": true
+  },
+  {
+   "id": "AUTO6",
+   "label": "before your progression",
+   "bar": 54,
+   "time": 1796043222723,
+   "auto": true
+  },
+  {
+   "id": "AUTO7",
+   "label": "before your mutate",
+   "bar": 87,
+   "time": 1796043287706,
+   "auto": true
+  },
+  {
+   "id": "AUTO8",
+   "label": "before your mutate",
+   "bar": 87,
+   "time": 1796043287717,
+   "auto": true
+  },
+  {
+   "id": "AUTO9",
+   "label": "before your interrupt",
+   "bar": 98,
+   "time": 1796043307861,
+   "auto": true
+  },
+  {
+   "id": "AUTO10",
+   "label": "before your section",
+   "bar": 105,
+   "time": 1796043322473,
+   "auto": true
+  },
+  {
+   "id": "AUTO11",
+   "label": "before your pattern riff",
+   "bar": 125,
+   "time": 1796043362731,
+   "auto": true
+  }
+ ],
+ "humanThemes": [
+  {
+   "name": "“acid-pulse”",
+   "agent": "bass",
+   "state": "developing",
+   "returns": 2,
+   "plays": 81,
+   "human": true,
+   "agents": [
+    "bass",
+    "acid"
+   ],
+   "identity": {
+    "rhythm": ".x.x.x.x.x.x.xxx",
+    "intervals": [
+     7,
+     -7,
+     4,
+     -4,
+     6,
+     -6,
+     7,
+     -7
+    ],
+    "articulation": 1,
+    "accents": 4
+   },
+   "history": [
+    {
+     "bar": 34,
+     "how": "born",
+     "agent": "bass",
+     "sim": 1
+    },
+    {
+     "how": "octave",
+     "agent": "bass",
+     "sim": 1,
+     "bar": 121
+    },
+    {
+     "how": "handover",
+     "agent": "acid",
+     "sim": 1,
+     "bar": 185
+    }
+   ]
+  },
+  {
+   "name": "HUMAN M19",
+   "agent": "riff",
+   "state": "theme",
+   "returns": 1,
+   "plays": 103,
+   "human": true,
+   "agents": [
+    "riff",
+    "stab"
+   ],
+   "identity": {
+    "rhythm": "x..xx...x..xx...x..xx...x..xx...",
+    "intervals": [
+     7,
+     -1,
+     -6,
+     4,
+     3,
+     -7,
+     7,
+     -1,
+     3,
+     -2,
+     -1
+    ],
+    "articulation": 1.67,
+    "accents": 12
+   },
+   "history": [
+    {
+     "bar": 45,
+     "how": "born",
+     "agent": "riff",
+     "sim": 1
+    },
+    {
+     "how": "handover",
+     "agent": "stab",
+     "sim": 0.8125,
+     "bar": 153
+    }
+   ]
+  },
+  {
+   "name": "HUMAN M31",
+   "agent": "riff",
+   "state": "theme",
+   "returns": 0,
+   "plays": 64,
+   "human": true,
+   "agents": [
+    "riff"
+   ],
+   "identity": {
+    "rhythm": "x.xx.x..x.xx.x..x.xx.x..x.xx.x..",
+    "intervals": [
+     -1,
+     1,
+     4,
+     -4,
+     -1,
+     1,
+     4,
+     -4,
+     -1,
+     1,
+     4,
+     -4
+    ],
+    "articulation": 1.75,
+    "accents": 4
+   },
+   "history": [
+    {
+     "bar": 128,
+     "how": "born",
+     "agent": "riff",
+     "sim": 1
+    }
+   ]
+  }
+ ],
+ "note": "freeze (type agent) and the return to AUTONOMOUS (type mode) were NOT classified during this run; fixed afterwards in brain.classifyHuman (verified by unit check), not re-run live."
+}

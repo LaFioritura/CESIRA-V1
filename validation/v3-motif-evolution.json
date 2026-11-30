@@ -1,0 +1,1660 @@
+{
+ "runs": [
+  {
+   "tag": "v3-test-A-french-destroyer",
+   "themes": [
+    {
+     "name": "“syncop”",
+     "agent": "stab",
+     "state": "theme",
+     "returns": 0,
+     "plays": 97,
+     "human": false,
+     "agents": [
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "...x..x....x..x.",
+      "intervals": [
+       0,
+       0,
+       0
+      ],
+      "articulation": 1,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 23,
+       "how": "born",
+       "agent": "stab",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M4",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 92,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x..x..x.x..x..x.",
+      "intervals": [
+       0,
+       7,
+       -7,
+       6,
+       -2
+      ],
+      "articulation": 2,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 44,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "“offbeat-riff”",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 0,
+     "plays": 67,
+     "human": false,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": ".x.x.x.x.x.x.x.x",
+      "intervals": [
+       0,
+       4,
+       -4,
+       0,
+       6,
+       -2,
+       -2
+      ],
+      "articulation": 1,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 75,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M8",
+     "agent": "lead",
+     "state": "theme",
+     "returns": 0,
+     "plays": 1,
+     "human": false,
+     "agents": [
+      "lead"
+     ],
+     "identity": {
+      "rhythm": "x.....x.....x...x.....x.....x...",
+      "intervals": [
+       0,
+       -1,
+       -1,
+       2,
+       0
+      ],
+      "articulation": 3.5,
+      "accents": 1
+     },
+     "history": [
+      {
+       "bar": 94,
+       "how": "born",
+       "agent": "lead",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": [],
+   "themeEvents": [
+    {
+     "t": 45.2,
+     "bar": 23,
+     "msg": "Obsession: STABS M7 “syncop” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 90.4,
+     "bar": 44,
+     "msg": "Obsession: BASS M4 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 150.8,
+     "bar": 75,
+     "msg": "Obsession: RIFF M6 “offbeat-riff” becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 185.9,
+     "bar": 94,
+     "msg": "Obsession: LEAD M8 becomes a theme (importance 0.60)"
+    }
+   ]
+  },
+  {
+   "tag": "v3-test-B-autonomous-evolution",
+   "themes": [
+    {
+     "name": "M5",
+     "agent": "acid",
+     "state": "retired",
+     "returns": 3,
+     "plays": 206,
+     "human": false,
+     "agents": [
+      "acid"
+     ],
+     "identity": {
+      "rhythm": "xx.xxx.xxx.xxx.x",
+      "intervals": [
+       0,
+       3,
+       0,
+       7,
+       -2,
+       3,
+       -1,
+       -7,
+       0,
+       -1,
+       0
+      ],
+      "articulation": 1.33,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 77,
+       "how": "born",
+       "agent": "acid",
+       "sim": 1
+      },
+      {
+       "how": "return",
+       "agent": "acid",
+       "sim": 1,
+       "bar": 216
+      },
+      {
+       "how": "octave",
+       "agent": "acid",
+       "sim": 1,
+       "bar": 312
+      },
+      {
+       "how": "augment",
+       "agent": "acid",
+       "sim": 0.9625,
+       "bar": 540
+      }
+     ]
+    },
+    {
+     "name": "M23",
+     "agent": "lead",
+     "state": "developing",
+     "returns": 3,
+     "plays": 158,
+     "human": false,
+     "agents": [
+      "lead",
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "....x.....x.....x...x.....x.....",
+      "intervals": [
+       -3,
+       -4,
+       4,
+       1
+      ],
+      "articulation": 5,
+      "accents": 1
+     },
+     "history": [
+      {
+       "bar": 181,
+       "how": "born",
+       "agent": "lead",
+       "sim": 1
+      },
+      {
+       "how": "fragment",
+       "agent": "lead",
+       "sim": 0.665,
+       "bar": 296
+      },
+      {
+       "how": "counter",
+       "agent": "stab",
+       "sim": 0,
+       "bar": 524
+      },
+      {
+       "how": "invert",
+       "agent": "lead",
+       "sim": 0.7300000000000001,
+       "bar": 684
+      }
+     ]
+    },
+    {
+     "name": "M48",
+     "agent": "acid",
+     "state": "developing",
+     "returns": 3,
+     "plays": 170,
+     "human": false,
+     "agents": [
+      "acid",
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "....x.......x...",
+      "intervals": [
+       0
+      ],
+      "articulation": 2,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 507,
+       "how": "born",
+       "agent": "acid",
+       "sim": 1
+      },
+      {
+       "how": "octave",
+       "agent": "acid",
+       "sim": 1,
+       "bar": 604
+      },
+      {
+       "how": "return",
+       "agent": "acid",
+       "sim": 1,
+       "bar": 700
+      },
+      {
+       "how": "handover",
+       "agent": "stab",
+       "sim": 0.55,
+       "bar": 772
+      }
+     ]
+    },
+    {
+     "name": "M51",
+     "agent": "riff",
+     "state": "developing",
+     "returns": 3,
+     "plays": 120,
+     "human": false,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": ".x..x.x..x..x.x.",
+      "intervals": [
+       -1,
+       1,
+       0,
+       6,
+       -6
+      ],
+      "articulation": 2,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 547,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      },
+      {
+       "how": "timbre",
+       "agent": "riff",
+       "sim": 1,
+       "bar": 716
+      },
+      {
+       "how": "aggressive",
+       "agent": "riff",
+       "sim": 0.925,
+       "bar": 804
+      },
+      {
+       "how": "reharm",
+       "agent": "riff",
+       "sim": 0.55,
+       "bar": 892
+      }
+     ]
+    },
+    {
+     "name": "M54",
+     "agent": "bass",
+     "state": "developing",
+     "returns": 3,
+     "plays": 117,
+     "human": false,
+     "agents": [
+      "bass",
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "xx.xxx.xxx.xxx.x",
+      "intervals": [
+       0,
+       3,
+       0,
+       7,
+       -2,
+       3,
+       -1,
+       -7,
+       0,
+       -1,
+       0
+      ],
+      "articulation": 1.33,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 555,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      },
+      {
+       "how": "return",
+       "agent": "bass",
+       "sim": 1,
+       "bar": 636
+      },
+      {
+       "how": "handover",
+       "agent": "stab",
+       "sim": 0.775,
+       "bar": 732
+      },
+      {
+       "how": "contract",
+       "agent": "bass",
+       "sim": 0.25,
+       "bar": 852
+      }
+     ]
+    },
+    {
+     "name": "M60",
+     "agent": "lead",
+     "state": "theme",
+     "returns": 1,
+     "plays": 10,
+     "human": false,
+     "agents": [
+      "lead",
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "x.....x.....x...x.....x.....x...",
+      "intervals": [
+       0,
+       -1,
+       -2,
+       3,
+       6
+      ],
+      "articulation": 4,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 635,
+       "how": "born",
+       "agent": "lead",
+       "sim": 1
+      },
+      {
+       "how": "counter",
+       "agent": "stab",
+       "sim": 0,
+       "bar": 764
+      }
+     ]
+    },
+    {
+     "name": "“echo-hook”",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 0,
+     "plays": 110,
+     "human": false,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": "x..x..x..x..x...",
+      "intervals": [
+       0,
+       -7,
+       0,
+       4
+      ],
+      "articulation": 1,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 698,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M68",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 0,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x..x..x.x..x..x.",
+      "intervals": [
+       0,
+       -1,
+       1,
+       0,
+       6
+      ],
+      "articulation": 2,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 715,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M74",
+     "agent": "riff",
+     "state": "developing",
+     "returns": 2,
+     "plays": 27,
+     "human": false,
+     "agents": [
+      "riff",
+      "lead"
+     ],
+     "identity": {
+      "rhythm": "....x.....x.....",
+      "intervals": [
+       -3
+      ],
+      "articulation": 5.5,
+      "accents": 1
+     },
+     "history": [
+      {
+       "bar": 748,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      },
+      {
+       "how": "counter",
+       "agent": "lead",
+       "sim": 0,
+       "bar": 820
+      },
+      {
+       "how": "return",
+       "agent": "riff",
+       "sim": 1,
+       "bar": 916
+      }
+     ]
+    },
+    {
+     "name": "M78",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 1,
+     "plays": 17,
+     "human": false,
+     "agents": [
+      "riff",
+      "lead"
+     ],
+     "identity": {
+      "rhythm": "xx.xxx.xxx.xxx.x",
+      "intervals": [
+       0,
+       3,
+       0,
+       3,
+       2,
+       3,
+       -1,
+       -7,
+       0,
+       -1,
+       0
+      ],
+      "articulation": 1.33,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 783,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      },
+      {
+       "how": "counter",
+       "agent": "lead",
+       "sim": 0.47291666666666665,
+       "bar": 860
+      }
+     ]
+    },
+    {
+     "name": "M80",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 1,
+     "plays": 25,
+     "human": false,
+     "agents": [
+      "bass",
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "x..x..x.x..x..x.",
+      "intervals": [
+       0,
+       7,
+       -7,
+       6,
+       -2
+      ],
+      "articulation": 2,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 795,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      },
+      {
+       "how": "counter",
+       "agent": "stab",
+       "sim": 0,
+       "bar": 908
+      }
+     ]
+    },
+    {
+     "name": "M91",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 0,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x..x..x.x..x..x.",
+      "intervals": [
+       0,
+       -1,
+       1,
+       0,
+       -1
+      ],
+      "articulation": 2,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 891,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": [
+    {
+     "t": 372.5,
+     "bar": 188,
+     "msg": "Theme M6 is now DEVELOPING"
+    },
+    {
+     "t": 488.1,
+     "bar": 249,
+     "msg": "Theme M6 is now FADING — one last statement, then it leaves"
+    },
+    {
+     "t": 613.8,
+     "bar": 312,
+     "msg": "Theme M5 is now DEVELOPING"
+    },
+    {
+     "t": 1026,
+     "bar": 524,
+     "msg": "Theme M23 is now DEVELOPING"
+    },
+    {
+     "t": 1091.4,
+     "bar": 556,
+     "msg": "Theme M12 is now DEVELOPING"
+    },
+    {
+     "t": 1192,
+     "bar": 608,
+     "msg": "Theme M12 is now FADING — one last statement, then it leaves"
+    },
+    {
+     "t": 1373.1,
+     "bar": 700,
+     "msg": "Theme M48 is now DEVELOPING"
+    },
+    {
+     "t": 1433.5,
+     "bar": 732,
+     "msg": "Theme M54 is now DEVELOPING"
+    },
+    {
+     "t": 1569.3,
+     "bar": 804,
+     "msg": "Theme M51 is now DEVELOPING"
+    },
+    {
+     "t": 1780.6,
+     "bar": 916,
+     "msg": "Theme M74 is now DEVELOPING"
+    }
+   ],
+   "themeEvents": [
+    {
+     "t": 80.4,
+     "bar": 39,
+     "msg": "Obsession: STABS M12 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 135.7,
+     "bar": 69,
+     "msg": "Obsession: RIFF M6 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 135.7,
+     "bar": 69,
+     "msg": "Obsession: BASS M4 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 155.8,
+     "bar": 77,
+     "msg": "Obsession: ACID M5 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 175.9,
+     "bar": 88,
+     "msg": "Theme M6 returns — counter through STABS → M17 · 0% of the original · theme"
+    },
+    {
+     "t": 302.1,
+     "bar": 152,
+     "msg": "Theme M12 returns — return → M12 · 100% of the original · theme"
+    },
+    {
+     "t": 357.4,
+     "bar": 181,
+     "msg": "Obsession: LEAD M23 becomes a theme (importance 0.62)"
+    },
+    {
+     "t": 372.5,
+     "bar": 188,
+     "msg": "Theme M6 returns — handover through ACID → M28 · 100% of the original · theme"
+    },
+    {
+     "t": 372.5,
+     "bar": 188,
+     "msg": "Theme M6 is now DEVELOPING"
+    },
+    {
+     "t": 427.8,
+     "bar": 216,
+     "msg": "Theme M5 returns — return → M5 · 100% of the original · theme"
+    },
+    {
+     "t": 488.1,
+     "bar": 249,
+     "msg": "Theme M6 is now FADING — one last statement, then it leaves"
+    },
+    {
+     "t": 533.4,
+     "bar": 272,
+     "msg": "Theme M6 returns — handover through BASS → M34 · 100% of the original · fading"
+    },
+    {
+     "t": 583.7,
+     "bar": 296,
+     "msg": "Theme M23 returns — fragment → M36 · 67% of the original · theme"
+    },
+    {
+     "t": 613.8,
+     "bar": 312,
+     "msg": "Theme M5 returns — octave → M37 · 100% of the original · theme"
+    },
+    {
+     "t": 613.8,
+     "bar": 312,
+     "msg": "Theme M5 is now DEVELOPING"
+    },
+    {
+     "t": 659.1,
+     "bar": 335,
+     "msg": "Theme M6 retires after 300 bars (3 variations) — room for a new idea"
+    },
+    {
+     "t": 910.4,
+     "bar": 465,
+     "msg": "Theme M4 retires after 300 bars (0 variations) — room for a new idea"
+    },
+    {
+     "t": 995.9,
+     "bar": 507,
+     "msg": "Obsession: ACID M48 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1026,
+     "bar": 524,
+     "msg": "Theme M23 returns — counter through STABS → M52 · 0% of the original · theme"
+    },
+    {
+     "t": 1026,
+     "bar": 524,
+     "msg": "Theme M23 is now DEVELOPING"
+    },
+    {
+     "t": 1061.3,
+     "bar": 540,
+     "msg": "Theme M5 returns — augment → M53 · 96% of the original · pulled back toward the original · developing"
+    },
+    {
+     "t": 1071.3,
+     "bar": 547,
+     "msg": "Obsession: RIFF M51 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1086.4,
+     "bar": 555,
+     "msg": "Obsession: BASS M54 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1091.4,
+     "bar": 556,
+     "msg": "Theme M12 returns — counter → M56 · 0% of the original · theme"
+    },
+    {
+     "t": 1091.4,
+     "bar": 556,
+     "msg": "Theme M12 is now DEVELOPING"
+    },
+    {
+     "t": 1182,
+     "bar": 604,
+     "msg": "Theme M48 returns — octave → M59 · 100% of the original · theme"
+    },
+    {
+     "t": 1192,
+     "bar": 608,
+     "msg": "Theme M12 is now FADING — one last statement, then it leaves"
+    },
+    {
+     "t": 1242.3,
+     "bar": 635,
+     "msg": "Obsession: LEAD M60 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1247.3,
+     "bar": 636,
+     "msg": "Theme M54 returns — return → M54 · 100% of the original · theme"
+    },
+    {
+     "t": 1337.9,
+     "bar": 684,
+     "msg": "Theme M23 returns — invert → M67 · 73% of the original · developing"
+    },
+    {
+     "t": 1348,
+     "bar": 687,
+     "msg": "Theme M12 retires after 300 bars (2 variations) — room for a new idea"
+    },
+    {
+     "t": 1368.1,
+     "bar": 698,
+     "msg": "Obsession: RIFF M66 “echo-hook” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1373.1,
+     "bar": 700,
+     "msg": "Theme M48 returns — return → M48 · 100% of the original · theme"
+    },
+    {
+     "t": 1373.1,
+     "bar": 700,
+     "msg": "Theme M48 is now DEVELOPING"
+    },
+    {
+     "t": 1398.2,
+     "bar": 715,
+     "msg": "Obsession: BASS M68 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1403.3,
+     "bar": 716,
+     "msg": "Theme M51 returns — timbre → M71 · 100% of the original · theme"
+    },
+    {
+     "t": 1433.5,
+     "bar": 732,
+     "msg": "Theme M54 returns — handover through STABS → M73 · 78% of the original · theme"
+    },
+    {
+     "t": 1433.5,
+     "bar": 732,
+     "msg": "Theme M54 is now DEVELOPING"
+    },
+    {
+     "t": 1463.6,
+     "bar": 748,
+     "msg": "Obsession: RIFF M74 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 1493.8,
+     "bar": 764,
+     "msg": "Theme M60 returns — counter through STABS → M76 · 0% of the original · theme"
+    },
+    {
+     "t": 1508.9,
+     "bar": 772,
+     "msg": "Theme M48 returns — handover through STABS → M77 · 55% of the original · developing"
+    },
+    {
+     "t": 1529,
+     "bar": 783,
+     "msg": "Obsession: RIFF M78 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1554.2,
+     "bar": 795,
+     "msg": "Obsession: BASS M80 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 1569.3,
+     "bar": 804,
+     "msg": "Theme M51 returns — aggressive → M84 · 93% of the original · theme"
+    },
+    {
+     "t": 1569.3,
+     "bar": 804,
+     "msg": "Theme M51 is now DEVELOPING"
+    },
+    {
+     "t": 1599.5,
+     "bar": 820,
+     "msg": "Theme M74 returns — counter through LEAD → M85 · 0% of the original · theme"
+    },
+    {
+     "t": 1659.8,
+     "bar": 852,
+     "msg": "Theme M54 returns — contract → M89 · 25% of the original · developing"
+    },
+    {
+     "t": 1664.9,
+     "bar": 855,
+     "msg": "Theme M5 retires after 206 bars (3 variations) — room for a new idea"
+    },
+    {
+     "t": 1674.9,
+     "bar": 860,
+     "msg": "Theme M78 returns — counter through LEAD → M90 · 47% of the original · theme"
+    },
+    {
+     "t": 1735.3,
+     "bar": 891,
+     "msg": "Obsession: BASS M91 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1735.3,
+     "bar": 892,
+     "msg": "Theme M51 returns — reharm → M94 · 55% of the original · developing"
+    },
+    {
+     "t": 1765.5,
+     "bar": 908,
+     "msg": "Theme M80 returns — counter through STABS → M95 · 0% of the original · theme"
+    },
+    {
+     "t": 1780.6,
+     "bar": 916,
+     "msg": "Theme M74 returns — return → M74 · 100% of the original · theme"
+    },
+    {
+     "t": 1780.6,
+     "bar": 916,
+     "msg": "Theme M74 is now DEVELOPING"
+    }
+   ]
+  },
+  {
+   "tag": "v3-test-C-human-co-composition",
+   "themes": [
+    {
+     "name": "“acid-pulse”",
+     "agent": "bass",
+     "state": "developing",
+     "returns": 2,
+     "plays": 81,
+     "human": true,
+     "agents": [
+      "bass",
+      "acid"
+     ],
+     "identity": {
+      "rhythm": ".x.x.x.x.x.x.xxx",
+      "intervals": [
+       7,
+       -7,
+       4,
+       -4,
+       6,
+       -6,
+       7,
+       -7
+      ],
+      "articulation": 1,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 34,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      },
+      {
+       "how": "octave",
+       "agent": "bass",
+       "sim": 1,
+       "bar": 121
+      },
+      {
+       "how": "handover",
+       "agent": "acid",
+       "sim": 1,
+       "bar": 185
+      }
+     ]
+    },
+    {
+     "name": "HUMAN M19",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 1,
+     "plays": 103,
+     "human": true,
+     "agents": [
+      "riff",
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "x..xx...x..xx...x..xx...x..xx...",
+      "intervals": [
+       7,
+       -1,
+       -6,
+       4,
+       3,
+       -7,
+       7,
+       -1,
+       3,
+       -2,
+       -1
+      ],
+      "articulation": 1.67,
+      "accents": 12
+     },
+     "history": [
+      {
+       "bar": 45,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      },
+      {
+       "how": "handover",
+       "agent": "stab",
+       "sim": 0.8125,
+       "bar": 153
+      }
+     ]
+    },
+    {
+     "name": "“acid-pulse”",
+     "agent": "lead",
+     "state": "theme",
+     "returns": 1,
+     "plays": 20,
+     "human": false,
+     "agents": [
+      "lead",
+      "acid"
+     ],
+     "identity": {
+      "rhythm": "..x...x...x...x...x...x...x...x.",
+      "intervals": [
+       7,
+       -7,
+       4,
+       -4,
+       6,
+       -6,
+       0
+      ],
+      "articulation": 2,
+      "accents": 3
+     },
+     "history": [
+      {
+       "bar": 59,
+       "how": "born",
+       "agent": "lead",
+       "sim": 1
+      },
+      {
+       "how": "handover",
+       "agent": "acid",
+       "sim": 0.8875000000000001,
+       "bar": 169
+      }
+     ]
+    },
+    {
+     "name": "“call-response”",
+     "agent": "stab",
+     "state": "theme",
+     "returns": 0,
+     "plays": 78,
+     "human": false,
+     "agents": [
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "x.........x.x...",
+      "intervals": [
+       0,
+       0
+      ],
+      "articulation": 1,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 72,
+       "how": "born",
+       "agent": "stab",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "“acid-pulse”",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 104,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": ".x.x.x.x.x.x.x.x",
+      "intervals": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "articulation": 1,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 78,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "HUMAN M31",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 0,
+     "plays": 64,
+     "human": true,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": "x.xx.x..x.xx.x..x.xx.x..x.xx.x..",
+      "intervals": [
+       -1,
+       1,
+       4,
+       -4,
+       -1,
+       1,
+       4,
+       -4,
+       -1,
+       1,
+       4,
+       -4
+      ],
+      "articulation": 1.75,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 128,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": [
+    {
+     "t": 367.6,
+     "bar": 185,
+     "msg": "Theme “acid-pulse” is now DEVELOPING"
+    }
+   ],
+   "themeEvents": [
+    {
+     "t": 70.5,
+     "bar": 34,
+     "msg": "Obsession: BASS M14 “acid-pulse” becomes a theme (importance 0.76)"
+    },
+    {
+     "t": 90.7,
+     "bar": 45,
+     "msg": "Obsession: RIFF M19 HUMAN M19 becomes a theme (importance 0.76)"
+    },
+    {
+     "t": 115.8,
+     "bar": 59,
+     "msg": "Obsession: LEAD M17 “acid-pulse” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 146,
+     "bar": 72,
+     "msg": "Obsession: STABS M7 “call-response” becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 156.2,
+     "bar": 78,
+     "msg": "Obsession: BASS M4 “acid-pulse” becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 241.7,
+     "bar": 121,
+     "msg": "Theme “acid-pulse” returns — octave → M30 · 100% of the original · theme"
+    },
+    {
+     "t": 251.8,
+     "bar": 128,
+     "msg": "Obsession: RIFF M31 HUMAN M31 becomes a theme (importance 0.76)"
+    },
+    {
+     "t": 302.2,
+     "bar": 153,
+     "msg": "Theme HUMAN M19 returns — handover through STABS → M34 · 81% of the original · theme"
+    },
+    {
+     "t": 332.4,
+     "bar": 169,
+     "msg": "Theme “acid-pulse” returns — handover through ACID → M37 · 89% of the original · theme"
+    },
+    {
+     "t": 367.6,
+     "bar": 185,
+     "msg": "Theme “acid-pulse” returns — handover through ACID → M40 · 100% of the original · theme"
+    },
+    {
+     "t": 367.6,
+     "bar": 185,
+     "msg": "Theme “acid-pulse” is now DEVELOPING"
+    }
+   ]
+  },
+  {
+   "tag": "v3-mode-clean",
+   "themes": [
+    {
+     "name": "M12",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 3,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x.x.x.x.x.x.x.x.",
+      "intervals": [
+       7,
+       -7,
+       7,
+       -7,
+       -1,
+       1,
+       7
+      ],
+      "articulation": 1,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 44,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M6",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 0,
+     "plays": 18,
+     "human": false,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": ".xx.x.x..xx.x.x..xx.x.x..xx.x.x.",
+      "intervals": [
+       0,
+       7,
+       0,
+       -7,
+       0,
+       7,
+       0,
+       -7,
+       0,
+       7,
+       0,
+       -7
+      ],
+      "articulation": 1.5,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 74,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M7",
+     "agent": "stab",
+     "state": "theme",
+     "returns": 0,
+     "plays": 9,
+     "human": false,
+     "agents": [
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "x..x....x..x....",
+      "intervals": [
+       0,
+       0,
+       0
+      ],
+      "articulation": 1.5,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 83,
+       "how": "born",
+       "agent": "stab",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": [],
+   "themeEvents": [
+    {
+     "t": 90.4,
+     "bar": 44,
+     "msg": "Obsession: BASS M12 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 145.7,
+     "bar": 74,
+     "msg": "Obsession: RIFF M6 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 165.8,
+     "bar": 83,
+     "msg": "Obsession: STABS M7 becomes a theme (importance 0.60)"
+    }
+   ]
+  },
+  {
+   "tag": "v3-mode-pushed",
+   "themes": [
+    {
+     "name": "M7",
+     "agent": "stab",
+     "state": "theme",
+     "returns": 0,
+     "plays": 44,
+     "human": false,
+     "agents": [
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "x..x....x..x....",
+      "intervals": [
+       0,
+       0,
+       0
+      ],
+      "articulation": 1.5,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 31,
+       "how": "born",
+       "agent": "stab",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M12",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 3,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x.x.x.x.x.x.x.x.",
+      "intervals": [
+       7,
+       -7,
+       7,
+       -7,
+       -1,
+       1,
+       7
+      ],
+      "articulation": 1,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 44,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M6",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 0,
+     "plays": 10,
+     "human": false,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": ".xx.x.x..xx.x.x..xx.x.x..xx.x.x.",
+      "intervals": [
+       0,
+       7,
+       0,
+       -7,
+       0,
+       7,
+       0,
+       -7,
+       0,
+       7,
+       0,
+       -7
+      ],
+      "articulation": 1.5,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 74,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": [],
+   "themeEvents": [
+    {
+     "t": 65.3,
+     "bar": 31,
+     "msg": "Obsession: STABS M7 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 90.4,
+     "bar": 44,
+     "msg": "Obsession: BASS M12 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 145.7,
+     "bar": 74,
+     "msg": "Obsession: RIFF M6 becomes a theme (importance 0.60)"
+    }
+   ]
+  },
+  {
+   "tag": "v3-mode-destroyed",
+   "themes": [
+    {
+     "name": "M7",
+     "agent": "stab",
+     "state": "theme",
+     "returns": 0,
+     "plays": 53,
+     "human": false,
+     "agents": [
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "x..x....x..x....",
+      "intervals": [
+       0,
+       0,
+       0
+      ],
+      "articulation": 1.5,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 31,
+       "how": "born",
+       "agent": "stab",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M12",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 3,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x.x.x.x.x.x.x.x.",
+      "intervals": [
+       7,
+       -7,
+       7,
+       -7,
+       -1,
+       1,
+       7
+      ],
+      "articulation": 1,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 44,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M6",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 0,
+     "plays": 10,
+     "human": false,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": ".xx.x.x..xx.x.x..xx.x.x..xx.x.x.",
+      "intervals": [
+       0,
+       7,
+       0,
+       -7,
+       0,
+       7,
+       0,
+       -7,
+       0,
+       7,
+       0,
+       -7
+      ],
+      "articulation": 1.5,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 74,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": [],
+   "themeEvents": [
+    {
+     "t": 60.3,
+     "bar": 31,
+     "msg": "Obsession: STABS M7 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 90.5,
+     "bar": 44,
+     "msg": "Obsession: BASS M12 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 145.8,
+     "bar": 74,
+     "msg": "Obsession: RIFF M6 becomes a theme (importance 0.60)"
+    }
+   ]
+  }
+ ]
+}

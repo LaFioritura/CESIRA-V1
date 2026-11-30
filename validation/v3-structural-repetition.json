@@ -1,0 +1,185 @@
+{
+ "live": {
+  "v3TestB": {
+   "drops": 5,
+   "buildToDrop": "4/9",
+   "distinctTransitions": 27,
+   "trigramRepetition": 0.17,
+   "oddLengths": 0,
+   "sectionLengths": [
+    16,
+    32,
+    16,
+    16,
+    16,
+    16,
+    8,
+    32,
+    32,
+    8,
+    8,
+    16,
+    16,
+    32,
+    16,
+    16,
+    16,
+    16,
+    16,
+    32,
+    32,
+    16,
+    16,
+    16,
+    4,
+    16,
+    32,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    32,
+    16,
+    32,
+    16,
+    16,
+    16,
+    32,
+    8,
+    32,
+    16,
+    32,
+    8,
+    32,
+    16,
+    32
+   ]
+  },
+  "v3StrategiesUsed": [
+   {
+    "t": 362.5,
+    "bar": 184,
+    "msg": "Anti-formula: the breakdown brings the most aggressive riff instead of a pad — a breakdown that attacks instead of resting"
+   },
+   {
+    "t": 458,
+    "bar": 232,
+    "msg": "Anti-formula: the groove slowly loses its meter (3 against 4), then snaps back — energy target 0.62"
+   },
+   {
+    "t": 518.3,
+    "bar": 264,
+    "msg": "Subtracting SNARE for half of the development instead of adding anything"
+   },
+   {
+    "t": 518.3,
+    "bar": 264,
+    "msg": "Anti-formula: an expected element is removed instead of adding one — energy target 0.30"
+   },
+   {
+    "t": 644,
+    "bar": 328,
+    "msg": "Anti-formula: the build collapses instead of dropping — the build collapses instead of dropping (1 drops in the last 8 sections)"
+   },
+   {
+    "t": 739.5,
+    "bar": 376,
+    "msg": "Anti-formula: a dense passage suddenly becomes minimal — energy target 0.45"
+   },
+   {
+    "t": 835,
+    "bar": 424,
+    "msg": "Anti-formula: the breakdown brings the most aggressive riff instead of a pad — a breakdown that attacks instead of resting"
+   },
+   {
+    "t": 995.9,
+    "bar": 508,
+    "msg": "Anti-formula: the groove slowly loses its meter (3 against 4), then snaps back — energy target 0.86"
+   },
+   {
+    "t": 1277.5,
+    "bar": 652,
+    "msg": "Subtracting RIFF for half of the development instead of adding anything"
+   },
+   {
+    "t": 1277.5,
+    "bar": 652,
+    "msg": "Anti-formula: an expected element is removed instead of adding one — energy target 0.73"
+   },
+   {
+    "t": 1508.9,
+    "bar": 772,
+    "msg": "Anti-formula: a drop without the kick — bass and riff carry it — energy target 0.88"
+   },
+   {
+    "t": 1599.5,
+    "bar": 820,
+    "msg": "Anti-formula: the groove slowly loses its meter (3 against 4), then snaps back — energy target 0.85"
+   }
+  ],
+  "recipes": {
+   "SWEEP": 3,
+   "RISER": 2,
+   "STRIP": 2,
+   "CLASSIC": 1
+  },
+  "longform": [
+   {
+    "t": 563.6,
+    "bar": 287,
+    "msg": "Long-form (monotony 0.53): energy has stayed flat — changing direction toward BREAKDOWN"
+   },
+   {
+    "t": 754.6,
+    "bar": 383,
+    "msg": "Long-form (monotony 0.33): density has not moved for 64 bars — removing RIFF"
+   },
+   {
+    "t": 814.9,
+    "bar": 415,
+    "msg": "Long-form (monotony 0.5): noise has been absent — it will take a rhythmic role next"
+   },
+   {
+    "t": 1312.7,
+    "bar": 671,
+    "msg": "Long-form (monotony 0.37): no negative space for 64 bars — an unexpected silence"
+   }
+  ],
+  "v2Test2": {
+   "sections": 52,
+   "drops": 13,
+   "buildToDrop": "10/10",
+   "distinctTransitions": 23,
+   "trigramRepetition": 0.3
+  }
+ },
+ "brainOnly6Seeds": {
+  "baseline": {
+   "bars": 900,
+   "seeds": [
+    23,
+    99739281,
+    5,
+    777,
+    4242,
+    31337
+   ],
+   "avg": {
+    "sections": 49,
+    "distinctTypes": 9.67,
+    "dropsPer30min": 10.23,
+    "buildToDropShare": 0.81,
+    "distinctTransitions": 23.5,
+    "trigramRepetition": 0.28,
+    "oddLengths": 0,
+    "longformResponses": 0,
+    "themeReturns": 31.17,
+    "crossAgentThemes": 0,
+    "deepestTransformation": 1
+   }
+  },
+  "v3": null
+ }
+}
