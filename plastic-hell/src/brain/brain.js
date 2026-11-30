@@ -286,6 +286,13 @@ export class Brain {
     for (const id of AGENT_IDS) { const a = this.agents[id]; const fp = a.level + a.relation + (a.pattern ? fingerprint(a.pattern) : ''); if (fp === a._sfp) a.repeatCount++; else a.repeatCount = 0; a._sfp = fp; }
     this.evaluator.globalRepeat = this.staleBars;
     this.obsession.observe(byAgent);
+    // VOID GUARD — the music must not disappear by accident: two bars without any melodic/harmonic voice → bring the pad and the stabs
+    const melodic = ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos'].reduce((s, id) => s + (byAgent[id] || []).length, 0);
+    this.voidBars = melodic === 0 && !ctx.flags.gap && sec.type !== 'INTRO' ? (this.voidBars || 0) + 1 : 0;
+    if (this.voidBars >= 2 && this.mode !== 'manual') {
+      for (const id of ['atmos', 'stab']) { const a = this.agents[id]; if (!a.enabled || a.frozen) continue; a.level = Math.max(a.level, id === 'atmos' ? 2 : 1); if (!a.pattern) a.ensurePattern(this.rng, this.contextForBar(), this); }
+      this.say('evaluate', 'Void detected (no harmonic voice for 2 bars) — bringing in the pad and the stabs'); this.voidBars = 0;
+    }
     const signals = this.evaluator.observeBar(this, ctx, byAgent);
     if (this.mode !== 'manual' && !this.freezeAll) this.react(signals, ctx);
     // automation
@@ -354,6 +361,7 @@ export class Brain {
     for (const [id, r] of Object.entries(this.rel || {})) {
       if (r.internal || !this.agents[id] || !this.agents[id].playing || this.agents[id].frozen || !byAgent[id] || !byAgent[id].length) continue;
       if (r.mode === 'INTERRUPT') { if (ctx.barInPhrase === ctx.phraseLen - 1 && ctx.rng.chance(0.5)) { const c = applyInterrupt(byAgent, id, ctx); this.relStats[id] = (this.relStats[id] || 0) + c; } continue; }
+      if (!byAgent[r.target] || !byAgent[r.target].length) continue; // a relation needs a partner: never silence an agent because its target rests
       const res = applyRelation(r.mode, byAgent[id], byAgent[r.target], ctx, ctx.rng);
       byAgent[id] = res.notes.filter((n) => n.s >= 0 && n.s < 16); this.relStats[id] = (this.relStats[id] || 0) + res.changed;
     }
@@ -855,7 +863,7 @@ export class Brain {
     const d = this.director; const sec = d.section; const ctx = this.lastCtx;
     const motifs = [...this.memory.motifs.values()].slice(-40).map((m) => ({ id: m.id, kind: m.kind, agent: m.agent, born: m.born, uses: m.uses, fitness: +m.fitness.toFixed(2), origin: m.origin, parent: m.parent, transform: m.transform, protected: m.protected }));
     return {
-      bar: this.bar - 1, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, mode: this.mode, policy: this.policy, mix: this.mix, personality: this.P.name, mixMode: this.mixMode, core: this.core ? [...this.core] : [], pcolor: this.P.color,
+      seed: this.seed, bar: this.bar - 1, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, mode: this.mode, policy: this.policy, mix: this.mix, personality: this.P.name, mixMode: this.mixMode, core: this.core ? [...this.core] : [], pcolor: this.P.color,
       key: keyName(this.key), keyRoot: this.key.root, keyMode: this.key.mode, root: NOTE_NAMES[this.key.root], chord: ctx ? chordName(this.key, ctx.chord) : '', chordDeg: ctx ? ctx.chord.deg : 0,
       prog: this.prog.id, progText: this.progText(), progDegs: this.prog.chords.map((c) => c.deg), progBarsPer: this.prog.barsPer, forcedChord: this.forcedChord,
       section: sec ? { id: sec.id, type: sec.type, start: sec.start, len: sec.len, energy: sec.energy, fg: sec.orch ? sec.orch.fg : [], why: sec.why, purpose: SECTIONS[sec.type].purpose, phrase: sec.phrase } : null,

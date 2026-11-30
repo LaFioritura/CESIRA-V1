@@ -13,6 +13,18 @@ npm run test:e2e     # boots the instrument in Chromium, checks real audio, grid
 npm run test:render  # renders 15 minutes of brain + audio offline to WAV and analyses it
 ```
 
+Refinement v2 adds these tests:
+
+```bash
+npm run test:daw     # piano roll, automation, pattern bank, recording waveform + trim (real data)
+npm run test:modes   # CLEAN / PUSHED / DESTROYED compared on real renders (level, crest, clipping, DC)
+node plastic-hell/tests/record.mjs 120 out.wav   # live streaming recording, checked with ffprobe
+node validation/run-live.mjs <1|2|3> <minutes> validation   # live validation runs (see validation/)
+node validation/analyze.mjs test-02-endless-jam # audio + performance analysis of a run
+```
+
+**Rollback.** Commit `71d9e42` is the version before Refinement v2. To return to it, run `git checkout 71d9e42 -- plastic-hell package.json`.
+
 The existing CESIRA V1 app is untouched. PLASTIC HELL is a second Vite entry point (`plastic-hell/index.html`).
 
 ## Architecture
@@ -56,6 +68,29 @@ All of it is written from scratch in one self-contained AudioWorklet:
 * Every channel has drive and kick sidechain ducking (the French pump).
 * Effects: a tempo-synced ping-pong delay with saturated feedback (capped below runaway), and an 8-line Hadamard FDN reverb with damping.
 * Master chain: DJ LP/HP filter, distortion, asymmetric saturation, bit and sample-rate crusher, DC blocker, glue compressor, M/S width, a beat-repeat stutter buffer, a lookahead limiter with soft clip, and a NaN/runaway guard.
+
+## Refinement v2 (what changed)
+
+* **Identity.** `tuning.js` defines `IDENTITY` per personality. FRENCH DESTROYER starts with kick, snare, hat, bass, **riff** and **stab** as core voices. Acid, noise, lead, fx and atmos are support voices that enter by context.
+* **Mix behaviours.** `MIX_MODES` defines CLEAN / PUSHED / DESTROYED, replacing the fixed layer limits.
+  * Each mode sets the layer budget (scaled by the DENSITY macro), collision arbitration (strict / soft / off), the destruction amounts, instrument drive and output gain.
+  * The limiter, DC blocker and feedback caps stay active in every mode.
+* **Sound.**
+  * Kick: 808 / 909 / FRENCH models.
+  * Snare: layered, with clap bursts and a metal ring.
+  * Bass: Moog / FM / folded models.
+  * NOISE: chop and grain resampling of the machine's own output, tuned feedback textures, gated noise.
+  * Stabs: real voicings (inversions, power chords, spread voicings, clusters) and fragmentation.
+  * Seeded random streams in the worklet (deterministic audio verified).
+* **Composition.**
+  * `sources.js`: library / procedural / developed / human material, chosen by context.
+  * `patterns.js`: Riff Engine 2.0 (A A A A′ phrases, counter-riffs).
+  * `obsession.js`: themes are promoted, return, are handed over and retire.
+  * `tension.js`: prepared releases.
+  * `relations.js`: FOLLOW / ANSWER / CONTRADICT / AVOID / REINFORCE / INTERRUPT / MIRROR / TRANSFORM, applied to notes.
+* **Performance.** The PERFORMER adds beat repeat, rhythmic gate, tape stop, pitch bends, distortion and delay-feedback moves. All of them are also on live pads, plus Z X C V drum hits and Shift+A…K riff notes.
+* **Recording.** `engine/recorder.js` streams to OPFS (IndexedDB fallback) with bounded memory.
+* **DAW 2.0.** Piano roll, automation editor (step/linear), pattern bank, and an audio view (waveform, playback, trimmed export).
 
 ## Using it
 
