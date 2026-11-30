@@ -5,7 +5,7 @@
 import { degreeToMidi, nearestChordTone, pitchRelation, mod } from './theory.js';
 import { clamp } from './rng.js';
 import { pickPart } from '../library/index.js';
-import { LIBRARY_BIAS } from '../tuning.js';
+import { LIBRARY_BIAS, SNARE } from '../tuning.js';
 
 // take a hand-written part from the library (most of the time) — returns a fresh copy tagged with its name
 function fromLibrary(kind, rng, ctx, style, filter) {
@@ -150,22 +150,27 @@ class SnareAgent extends Agent {
     const vs = this.level === 1 ? 0.75 : 1;
     let notes = [
       ...this.cellsToNotes(L.snare, DRUM.snare, ctx, { velScale: vs }),
-      ...this.cellsToNotes(L.clap, DRUM.clap, ctx, { velScale: vs }),
-      ...this.cellsToNotes(L.perc, DRUM.perc, ctx, { velScale: vs * (0.7 + ctx.macros.aggression * 0.3), probScale: 0.6 + ctx.energy * 0.5 }),
+      ...this.cellsToNotes(L.clap, SNARE.dry ? DRUM.snare : DRUM.clap, ctx, { velScale: vs }),
+      ...this.cellsToNotes(L.perc, DRUM.perc, ctx, { velScale: vs * 0.6, probScale: SNARE.perc * (0.6 + ctx.energy * 0.5) }),
     ];
-    if (this.relation === 'ghost' && !this.frozen) for (const s of [3, 7, 11, 15]) if (rng.chance(0.4)) notes.push({ s, n: DRUM.snare, v: 0.22, l: 1 });
+    const t = ctx.section.type; const half = t === 'BREAKDOWN' || this.style === 'half';
+    if (SNARE.strictBackbeat && !this.frozen && !half && !(this.userTouch && this.userTouch.until > ctx.bar)) {
+      // the backbeat is sacred: exactly one solid hit on 2 and 4, anything else in between stays a whisper
+      notes = notes.filter((n) => n.n === DRUM.perc || ((n.s === 4 || n.s === 12) ? false : n.v < 0.5));
+      for (const s of [4, 12]) notes.push({ s, n: DRUM.snare, v: 0.96, l: 1 });
+    }
+    if (SNARE.dry) { const seen = new Set(); notes = notes.filter((n) => { const k = `${n.n}:${n.s}`; if (seen.has(k)) return false; seen.add(k); return true; }); }
+    if (SNARE.ghosts && this.relation === 'ghost' && !this.frozen) for (const s of [3, 7, 11, 15]) if (rng.chance(0.4)) notes.push({ s, n: DRUM.snare, v: 0.22, l: 1 });
     if (f.snareRoll) {
       // build roll: density grows with section progress
       const p = f.snareRoll; const div = p < 0.25 ? 4 : p < 0.5 ? 2 : 1; const rat = p > 0.8 ? 2 : 1;
       notes = notes.filter((n) => n.n !== DRUM.snare);
       for (let s = 0; s < 16; s += div) for (let k = 0; k < rat; k++) notes.push({ s: s + k / rat, n: DRUM.snare, v: clamp(0.35 + p * 0.5 + (s / 16) * 0.15, 0, 1), l: 1 / rat });
-    } else if (f.fill && !this.frozen) {
-      const big = f.bigFill || this.relation === 'fills';
-      const start = big ? 8 : 12;
-      for (let s = start; s < 16; s++) if (rng.chance(big ? 0.75 : 0.55)) {
-        const r = rng.chance(0.25) ? 2 : 1;
-        for (let k = 0; k < r; k++) notes.push({ s: s + k / r, n: rng.chance(0.7) ? DRUM.snare : DRUM.perc, v: 0.4 + ((s - start) / (16 - start)) * 0.55, l: 1 / r });
-      }
+    } else if (f.fill && !this.frozen && (f.bigFill || !SNARE.fillAtSectionEnd || rng.chance(SNARE.phraseFillChance))) {
+      // a classic snare fill: straight 16ths on the last beat (two beats at a section end), crescendo
+      const start = f.bigFill ? 8 : 12;
+      notes = notes.filter((n) => n.s < start);
+      for (let s = start; s < 16; s++) if (s % 2 === 0 || s >= 12) notes.push({ s, n: DRUM.snare, v: 0.45 + ((s - start) / (16 - start)) * 0.5, l: 1 });
     }
     if (f.gap) notes = notes.filter((n) => n.s < f.gap);
     return notes;

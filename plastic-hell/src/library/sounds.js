@@ -14,8 +14,11 @@ const A = {
     ['IRON GATE', 'i', { tune: 0.55, decay: 0.2, drive: 0.9, click: 1, pitch: 0.45 }],
   ],
   snare: [
+    ['DRY SNARE', 'dipan dry', { tune: 0.55, decay: 0.18, drive: 0.3, tone: 0.6, snap: 0.72 }],
+    ['TIGHT SNARE', 'dip dry', { tune: 0.62, decay: 0.12, drive: 0.35, tone: 0.68, snap: 0.8 }],
+    ['WOOD SNARE', 'dpa dry', { tune: 0.45, decay: 0.16, drive: 0.25, tone: 0.45, snap: 0.6 }],
     ['FAT CLAP', 'dp', { tune: 0.5, decay: 0.5, drive: 0.4, tone: 0.5, snap: 0.6 }],
-    ['DRY SNAP', 'dpi', { tune: 0.6, decay: 0.3, drive: 0.5, tone: 0.65, snap: 0.85 }],
+    ['DRY SNAP', 'dpi dry', { tune: 0.6, decay: 0.3, drive: 0.5, tone: 0.65, snap: 0.85 }],
     ['ROOM CLAP', 'pa', { tune: 0.45, decay: 0.75, drive: 0.25, tone: 0.45, snap: 0.5 }],
     ['TIN SNARE', 'in', { tune: 0.75, decay: 0.35, drive: 0.65, tone: 0.8, snap: 0.9 }],
     ['BODY SNARE', 'dp', { tune: 0.35, decay: 0.45, drive: 0.45, tone: 0.35, snap: 0.3 }],
@@ -135,7 +138,7 @@ const LETTER = { destroyer: 'd', industrial: 'i', acid: 'a', pop: 'p', noise: 'n
 
 export function pickSound(agent, rng, mix = {}, avoid = null) {
   const pool = SOUNDS[agent] || []; if (!pool.length) return null;
-  const w = pool.map((s, i) => { let a = 0.1; for (const [id, x] of Object.entries(mix)) if (x > 0 && s.pers.includes(LETTER[id])) a += x; if (s.id === avoid) a *= 0.05; if (!s.name.match(/ I[IV]+$/)) a *= 1.6; return [i, a]; });
+  const w = pool.map((s, i) => { let a = 0.1; if (agent === 'snare' && !s.pers.includes('dry')) return [i, 0.0001]; for (const [id, x] of Object.entries(mix)) if (x > 0 && s.pers.includes(LETTER[id])) a += x; if (s.id === avoid) a *= 0.05; if (!s.name.match(/ I[IV]+$/)) a *= 1.6; return [i, a]; });
   return pool[rng.weighted(w)];
 }
 export function stepSound(agent, currentId, dir) {

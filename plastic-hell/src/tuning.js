@@ -12,8 +12,8 @@ export const MIX = {
   hp: { kick: 28, snare: 120, hat: 0, bass: 52, acid: 110, riff: 230, stab: 320, noise: 380, atmos: 300, fx: 120, lead: 340 },
   lp: { kick: 0, snare: 0, hat: 15500, bass: 4500, acid: 6500, riff: 9000, stab: 9000, noise: 7500, atmos: 5500, fx: 9000, lead: 10000 },
   // send multipliers (0.5 = engine default amount)
-  dly: { kick: 0.5, snare: 0.4, hat: 0.4, bass: 0.5, acid: 0.5, riff: 0.45, stab: 0.4, noise: 0.5, atmos: 0.4, fx: 0.5, lead: 0.5 },
-  rev: { kick: 0.5, snare: 0.32, hat: 0.4, bass: 0.5, acid: 0.4, riff: 0.35, stab: 0.32, noise: 0.4, atmos: 0.3, fx: 0.45, lead: 0.4 },
+  dly: { kick: 0.5, snare: 0.08, hat: 0.4, bass: 0.5, acid: 0.5, riff: 0.45, stab: 0.4, noise: 0.5, atmos: 0.4, fx: 0.5, lead: 0.5 },
+  rev: { kick: 0.5, snare: 0.14, hat: 0.4, bass: 0.5, acid: 0.4, riff: 0.35, stab: 0.32, noise: 0.4, atmos: 0.3, fx: 0.45, lead: 0.4 },
   // master: how much of the DISTORTION / SATURATION knobs hit the whole mix (the rest drives instruments)
   masterDrive: 0.3,
   masterSat: 0.35,
@@ -21,6 +21,16 @@ export const MIX = {
 };
 
 // ---------------------------------------------------------------- BRAIN: SPACE BUDGET
+// ---------------------------------------------------------------- SNARE BEHAVIOUR (the snare must behave like a snare)
+export const SNARE = {
+  dry: true, // one dry snare voice: clap lanes are played by the snare (no clap layering)
+  strictBackbeat: true, // always on 2 and 4 (steps 4 and 12) when the groove plays; nothing else loud in between
+  ghosts: false, // random ghost notes
+  perc: 0.15, // probability scale of the metallic perc lane
+  fillAtSectionEnd: true, // fills only on the last bar of a section (builds keep their roll)
+  phraseFillChance: 0.2, // occasional small fill at the end of an 8-bar phrase
+};
+
 export const LIBRARY_BIAS = 0.9; // share of new parts taken from the hand-written library (the rest is generated)
 
 export const SPACE = {

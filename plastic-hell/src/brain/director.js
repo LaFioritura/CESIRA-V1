@@ -178,7 +178,7 @@ export class Director {
     if (t === 'TENSION' && rng.chance(0.5)) ks = 'broken';
     if (['DROP', 'RELEASE', 'BUILD', 'GROOVE'].includes(t) && ks === 'half') ks = 'four';
     out.kick = keep('kick', ks);
-    out.snare = t === 'BREAKDOWN' ? 'half' : t === 'TENSION' && rng.chance(0.5) ? 'broken' : rng.chance(P.syncopation * 0.25) ? 'broken' : 'back';
+    out.snare = t === 'BREAKDOWN' ? 'half' : 'back';
     let hs = rng.weighted(P.hatStyles);
     if (t === 'DROP' && hs === 'swing') hs = 'sixteen';
     out.hat = keep('hat', hs); out.snare = keep('snare', out.snare);
