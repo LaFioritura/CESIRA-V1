@@ -1,0 +1,9 @@
+[120.6s] bar 61 TENSION heap 15.3MB late 0/2267
+[241.8s] bar 123 BUILD heap 29.5MB late 0/5108
+done: v3-test-A-french-destroyer.wav 300.0 s (opfs), 60 polls, 115 decisions, 0 interventions, page errors 0
+[120.6s] bar 61 DEVELOPMENT heap 21.7MB late 0/2714
+done: v3-mode-clean.wav 180.4 s (opfs), 36 polls, 84 decisions, 0 interventions, page errors 0
+[120.6s] bar 61 DEVELOPMENT heap 33.9MB late 0/3391
+done: v3-mode-pushed.wav 180.4 s (opfs), 36 polls, 87 decisions, 0 interventions, page errors 0
+[120.6s] bar 61 DEVELOPMENT heap 27.4MB late 0/3543
+done: v3-mode-destroyed.wav 180.4 s (opfs), 36 polls, 87 decisions, 0 interventions, page errors 0

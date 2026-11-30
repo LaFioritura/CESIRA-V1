@@ -10,37 +10,38 @@
    "sampleRate": 44100,
    "channels": 2,
    "bits": 16,
-   "durationSec": 299.98,
+   "durationSec": 300.04,
    "peakDbfs": -0.97,
-   "rmsDb": -11.94,
-   "crestDb": 10.98,
+   "rmsDb": -11.99,
+   "crestDb": 11.02,
    "dcOffset": {
-    "L": 0.0000341,
-    "R": 0.0000308
+    "L": 0.00000249,
+    "R": 0.00000251
    },
    "clippedSamples": 0,
    "silentSeconds": 0,
    "dropoutsOver50ms": 0,
    "dynamics": {
-    "quietest10pctDb": -15.6,
+    "quietest10pctDb": -14.7,
     "medianDb": -11.9,
     "loudest10pctDb": -9.9,
-    "rangeDb": 5.7
+    "rangeDb": 4.8
    },
    "spectrumShare": {
-    "sub": 46.4,
-    "low": 16.3,
-    "lowmid": 9.9,
-    "mid": 14.2,
-    "high": 7.9,
-    "air": 5.3
+    "sub": 37.1,
+    "low": 17.9,
+    "lowmid": 11.7,
+    "mid": 17.1,
+    "high": 9.2,
+    "air": 6.6
    },
    "rmsPerMinute": [
+    -14.3,
+    -12,
+    -10.9,
     -14,
-    -11.9,
-    -11,
-    -14,
-    -10.9
+    -10.9,
+    -10.3
    ]
   },
   {
@@ -164,34 +165,34 @@
    "sampleRate": 44100,
    "channels": 2,
    "bits": 16,
-   "durationSec": 180.39,
-   "peakDbfs": -3.9,
-   "rmsDb": -13.59,
-   "crestDb": 9.69,
+   "durationSec": 180.36,
+   "peakDbfs": -3.92,
+   "rmsDb": -13.7,
+   "crestDb": 9.77,
    "dcOffset": {
-    "L": 0.0000691,
-    "R": 0.0000678
+    "L": 0.000079,
+    "R": 0.0000784
    },
    "clippedSamples": 0,
    "silentSeconds": 0,
    "dropoutsOver50ms": 0,
    "dynamics": {
-    "quietest10pctDb": -16.4,
-    "medianDb": -13.7,
-    "loudest10pctDb": -11.7,
-    "rangeDb": 4.7
+    "quietest10pctDb": -17.1,
+    "medianDb": -13.9,
+    "loudest10pctDb": -11.8,
+    "rangeDb": 5.3
    },
    "spectrumShare": {
-    "sub": 31,
-    "low": 11.3,
-    "lowmid": 7.3,
-    "mid": 18.2,
-    "high": 21.8,
-    "air": 10.4
+    "sub": 25.9,
+    "low": 11.4,
+    "lowmid": 7.8,
+    "mid": 19.5,
+    "high": 23.7,
+    "air": 11.9
    },
    "rmsPerMinute": [
-    -15.2,
-    -13.7,
+    -15.5,
+    -13.8,
     -12.7,
     -11.4
    ]
@@ -205,36 +206,36 @@
    "sampleRate": 44100,
    "channels": 2,
    "bits": 16,
-   "durationSec": 180.28,
-   "peakDbfs": -4.01,
-   "rmsDb": -12.05,
-   "crestDb": 8.03,
+   "durationSec": 180.39,
+   "peakDbfs": -3.86,
+   "rmsDb": -12,
+   "crestDb": 8.14,
    "dcOffset": {
-    "L": 0.0000409,
-    "R": 0.0000418
+    "L": 0.0000514,
+    "R": 0.0000493
    },
    "clippedSamples": 0,
    "silentSeconds": 0,
    "dropoutsOver50ms": 0,
    "dynamics": {
-    "quietest10pctDb": -14.4,
-    "medianDb": -11.5,
-    "loudest10pctDb": -11.2,
-    "rangeDb": 3.2
+    "quietest10pctDb": -14.7,
+    "medianDb": -11.4,
+    "loudest10pctDb": -11,
+    "rangeDb": 3.7
    },
    "spectrumShare": {
-    "sub": 28.2,
-    "low": 11,
-    "lowmid": 9.9,
-    "mid": 19.3,
-    "high": 19.9,
-    "air": 11.8
+    "sub": 22.1,
+    "low": 10.7,
+    "lowmid": 10.5,
+    "mid": 21.1,
+    "high": 22.3,
+    "air": 13.4
    },
    "rmsPerMinute": [
-    -12.9,
-    -11.4,
-    -12.8,
-    -12.2
+    -13,
+    -11.3,
+    -12.7,
+    -12.4
    ]
   },
   {
@@ -246,36 +247,36 @@
    "sampleRate": 44100,
    "channels": 2,
    "bits": 16,
-   "durationSec": 180.33,
-   "peakDbfs": -4.14,
-   "rmsDb": -10.53,
-   "crestDb": 6.39,
+   "durationSec": 180.45,
+   "peakDbfs": -3.96,
+   "rmsDb": -10.38,
+   "crestDb": 6.41,
    "dcOffset": {
-    "L": 0.0000208,
-    "R": 0.0000212
+    "L": 0.0000221,
+    "R": 0.0000204
    },
    "clippedSamples": 0,
    "silentSeconds": 0,
    "dropoutsOver50ms": 0,
    "dynamics": {
     "quietest10pctDb": -13,
-    "medianDb": -10.1,
-    "loudest10pctDb": -9.7,
-    "rangeDb": 3.3
+    "medianDb": -9.9,
+    "loudest10pctDb": -9.5,
+    "rangeDb": 3.5
    },
    "spectrumShare": {
-    "sub": 23.6,
-    "low": 11.5,
-    "lowmid": 10.8,
-    "mid": 20.7,
-    "high": 20,
-    "air": 13.4
+    "sub": 18.9,
+    "low": 11.4,
+    "lowmid": 11.1,
+    "mid": 22.6,
+    "high": 21.5,
+    "air": 14.4
    },
    "rmsPerMinute": [
-    -11.6,
-    -9.9,
-    -10.8,
-    -11.1
+    -11.5,
+    -9.7,
+    -10.7,
+    -11.2
    ]
   }
  ],

@@ -10,13 +10,13 @@
     "bass": 88,
     "acid": 28,
     "riff": 88,
-    "stab": 73,
-    "noise": 32,
+    "stab": 77,
+    "noise": 33,
     "atmos": 5,
-    "fx": 5,
+    "fx": 3,
     "lead": 8
    },
-   "avgMelodicLayers": 3.23,
+   "avgMelodicLayers": 3.28,
    "maxMelodicLayers": 5,
    "noise": {
     "rolesAnnounced": {
@@ -27,14 +27,14 @@
     "activePollsByRole": {
      "atmos": 3,
      "replace": 10,
-     "texture": 6
+     "texture": 7
     },
-    "activePct": 32
+    "activePct": 33
    },
    "conflicts": {
     "events": [
      {
-      "t": 65.3,
+      "t": 65.4,
       "bar": 32,
       "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
      },
@@ -49,27 +49,27 @@
       "msg": "NOISE VS ARRANGEMENT ends (15 bars): consequence: the arrangement changed course"
      },
      {
-      "t": 256.3,
+      "t": 251.9,
       "bar": 128,
       "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
      },
      {
-      "t": 281.5,
+      "t": 282.6,
       "bar": 143,
       "msg": "NOISE interrupts the transition: the planned DEVELOPMENT becomes BURST, and the noise keeps the drums"
      },
      {
-      "t": 281.5,
+      "t": 282.6,
       "bar": 143,
       "msg": "NOISE VS ARRANGEMENT ends (15 bars): consequence: the arrangement changed course"
      },
      {
-      "t": 286.5,
+      "t": 287.6,
       "bar": 144,
       "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
      },
      {
-      "t": 300.1,
+      "t": 300.2,
       "bar": 152,
       "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
      }
@@ -492,14 +492,14 @@
     "hat": 100,
     "bass": 94,
     "acid": 14,
-    "riff": 81,
+    "riff": 83,
     "stab": 67,
     "noise": 36,
     "atmos": 0,
-    "fx": 11,
+    "fx": 8,
     "lead": 0
    },
-   "avgMelodicLayers": 2.92,
+   "avgMelodicLayers": 2.94,
    "maxMelodicLayers": 4,
    "noise": {
     "rolesAnnounced": {
@@ -530,7 +530,7 @@
       "msg": "STABS VS RIFF ends (16 bars): PRESERVED — left open"
      },
      {
-      "t": 95.5,
+      "t": 95.4,
       "bar": 48,
       "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
      },
@@ -596,7 +596,7 @@
     "stab": 78,
     "noise": 36,
     "atmos": 3,
-    "fx": 8,
+    "fx": 11,
     "lead": 8
    },
    "avgMelodicLayers": 3.14,
@@ -620,7 +620,7 @@
       "msg": "STABS VS RIFF begins — the stabs answer the riff, drift away, and become a new motif"
      },
      {
-      "t": 50.2,
+      "t": 50.3,
       "bar": 24,
       "msg": "STABS drift away from the RIFF (displaced by three steps)"
      },
@@ -635,7 +635,7 @@
       "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
      },
      {
-      "t": 110.5,
+      "t": 110.6,
       "bar": 56,
       "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
      },
@@ -720,7 +720,7 @@
       "msg": "STABS VS RIFF begins — the stabs answer the riff, drift away, and become a new motif"
      },
      {
-      "t": 50.2,
+      "t": 50.3,
       "bar": 24,
       "msg": "STABS drift away from the RIFF (displaced by three steps)"
      },
@@ -740,7 +740,7 @@
       "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
      },
      {
-      "t": 120.6,
+      "t": 120.7,
       "bar": 60,
       "msg": "ACID VS HARMONY ends (12 bars): RESOLVED for the development"
      }

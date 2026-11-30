@@ -131,22 +131,22 @@
    "stateChanges": [],
    "themeEvents": [
     {
-     "t": 45.2,
+     "t": 45.3,
      "bar": 23,
      "msg": "Obsession: STABS M7 “syncop” becomes a theme (importance 0.60)"
     },
     {
-     "t": 90.4,
+     "t": 90.5,
      "bar": 44,
      "msg": "Obsession: BASS M4 becomes a theme (importance 0.60)"
     },
     {
-     "t": 150.8,
+     "t": 151.3,
      "bar": 75,
      "msg": "Obsession: RIFF M6 “offbeat-riff” becomes a theme (importance 0.61)"
     },
     {
-     "t": 185.9,
+     "t": 186.5,
      "bar": 94,
      "msg": "Obsession: LEAD M8 becomes a theme (importance 0.60)"
     }
@@ -1517,12 +1517,12 @@
    "stateChanges": [],
    "themeEvents": [
     {
-     "t": 65.3,
+     "t": 60.3,
      "bar": 31,
      "msg": "Obsession: STABS M7 becomes a theme (importance 0.61)"
     },
     {
-     "t": 90.4,
+     "t": 90.5,
      "bar": 44,
      "msg": "Obsession: BASS M12 becomes a theme (importance 0.61)"
     },
@@ -1650,7 +1650,7 @@
      "msg": "Obsession: BASS M12 becomes a theme (importance 0.61)"
     },
     {
-     "t": 145.8,
+     "t": 146.3,
      "bar": 74,
      "msg": "Obsession: RIFF M6 becomes a theme (importance 0.60)"
     }

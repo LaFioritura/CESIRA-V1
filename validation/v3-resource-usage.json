@@ -1,7 +1,7 @@
 [
  {
   "tag": "v3-test-A-french-destroyer",
-  "seconds": 299.98,
+  "seconds": 300.04,
   "scheduler": {
    "eventsPlayed": 6487,
    "lateEvents": 0,
@@ -10,15 +10,15 @@
    "nanResets": 0
   },
   "memory": {
-   "heapStartMB": 13.1,
+   "heapStartMB": 11.2,
    "heapEndMB": 14.4,
-   "heapMaxMB": 34.6,
+   "heapMaxMB": 37.2,
    "heapPerMinute": [
-    13.1,
-    12,
-    9.7,
-    34.1,
-    9.5
+    11.2,
+    33.5,
+    23.5,
+    26.3,
+    18.1
    ]
   },
   "pageErrors": 0,
@@ -112,22 +112,22 @@
  },
  {
   "tag": "v3-mode-clean",
-  "seconds": 180.39,
+  "seconds": 180.36,
   "scheduler": {
-   "eventsPlayed": 4505,
+   "eventsPlayed": 4503,
    "lateEvents": 0,
    "droppedEvents": 0,
    "maxLateMs": 0,
    "nanResets": 0
   },
   "memory": {
-   "heapStartMB": 11.5,
-   "heapEndMB": 10.1,
-   "heapMaxMB": 34.1,
+   "heapStartMB": 15.7,
+   "heapEndMB": 39.9,
+   "heapMaxMB": 39.9,
    "heapPerMinute": [
-    11.5,
-    20.7,
-    19.2
+    15.7,
+    24.8,
+    18.9
    ]
   },
   "pageErrors": 0,
@@ -138,7 +138,7 @@
  },
  {
   "tag": "v3-mode-pushed",
-  "seconds": 180.28,
+  "seconds": 180.39,
   "scheduler": {
    "eventsPlayed": 5004,
    "lateEvents": 0,
@@ -147,13 +147,13 @@
    "nanResets": 0
   },
   "memory": {
-   "heapStartMB": 11.6,
-   "heapEndMB": 35.3,
-   "heapMaxMB": 35.3,
+   "heapStartMB": 16.7,
+   "heapEndMB": 29.9,
+   "heapMaxMB": 35.1,
    "heapPerMinute": [
-    11.6,
-    33.9,
-    25.6
+    16.7,
+    29.5,
+    16.9
    ]
   },
   "pageErrors": 0,
@@ -164,22 +164,22 @@
  },
  {
   "tag": "v3-mode-destroyed",
-  "seconds": 180.33,
+  "seconds": 180.45,
   "scheduler": {
-   "eventsPlayed": 5333,
+   "eventsPlayed": 5334,
    "lateEvents": 0,
    "droppedEvents": 0,
    "maxLateMs": 0,
    "nanResets": 0
   },
   "memory": {
-   "heapStartMB": 12.7,
-   "heapEndMB": 34.3,
-   "heapMaxMB": 36,
+   "heapStartMB": 11.4,
+   "heapEndMB": 35.8,
+   "heapMaxMB": 37.1,
    "heapPerMinute": [
-    12.7,
-    36,
-    22
+    11.4,
+    29.3,
+    13.2
    ]
   },
   "pageErrors": 0,

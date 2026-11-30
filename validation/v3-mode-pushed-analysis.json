@@ -1,0 +1,572 @@
+{
+ "tag": "v3-mode-pushed",
+ "audio": {
+  "file": "v3-mode-pushed.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 180.39,
+  "peakDbfs": -3.86,
+  "rmsDb": -12,
+  "crestDb": 8.14,
+  "dcOffset": {
+   "L": 0.0000514,
+   "R": 0.0000493
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 0,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -14.7,
+   "medianDb": -11.4,
+   "loudest10pctDb": -11,
+   "rangeDb": 3.7
+  },
+  "spectrumShare": {
+   "sub": 22.1,
+   "low": 10.7,
+   "lowmid": 10.5,
+   "mid": 21.1,
+   "high": 22.3,
+   "air": 13.4
+  },
+  "rmsPerMinute": [
+   -13,
+   -11.3,
+   -12.7,
+   -12.4
+  ]
+ },
+ "performance": {
+  "bars": 90,
+  "sections": 7,
+  "sectionTypes": [
+   "INTRO",
+   "GROOVE",
+   "DEVELOPMENT",
+   "BUILD",
+   "BREAKDOWN"
+  ],
+  "keyChanges": [
+   {
+    "t": 5,
+    "key": "G MINOR"
+   }
+  ],
+  "agentActivityPct": {
+   "kick": 92,
+   "snare": 75,
+   "hat": 100,
+   "bass": 83,
+   "acid": 31,
+   "riff": 75,
+   "stab": 78,
+   "noise": 36,
+   "atmos": 3,
+   "fx": 11,
+   "lead": 8
+  },
+  "avgMelodicLayers": 3.14,
+  "maxMelodicLayers": 4,
+  "scheduler": {
+   "eventsPlayed": 5004,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 16.7,
+   "heapEndMB": 29.9,
+   "heapMaxMB": 35.1,
+   "heapPerMinute": [
+    16.7,
+    29.5,
+    16.9
+   ]
+  },
+  "decisions": 87,
+  "decisionKinds": {
+   "sound": 1,
+   "brain": 1,
+   "part": 12,
+   "section": 7,
+   "arrange": 4,
+   "mix": 8,
+   "dj": 26,
+   "hold": 2,
+   "motif": 7,
+   "anti": 1,
+   "conflict": 6,
+   "noise": 2,
+   "obsession": 3,
+   "evaluate": 2,
+   "relation": 2,
+   "tension": 2,
+   "harmony": 1
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 180.39002267573696,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ },
+ "sections": [
+  {
+   "t": 5,
+   "bar": 0,
+   "type": "INTRO",
+   "len": 16,
+   "lead": [
+    "acid"
+   ]
+  },
+  {
+   "t": 35.2,
+   "bar": 16,
+   "type": "GROOVE",
+   "len": 16,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 65.3,
+   "bar": 32,
+   "type": "DEVELOPMENT",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 95.5,
+   "bar": 48,
+   "type": "DEVELOPMENT",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 125.7,
+   "bar": 64,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 160.8,
+   "bar": 80,
+   "type": "BREAKDOWN",
+   "len": 8,
+   "lead": [
+    "lead"
+   ]
+  },
+  {
+   "t": 175.9,
+   "bar": 88,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "atmos"
+   ]
+  }
+ ],
+ "motifs": {
+  "themes": [
+   {
+    "id": "M7",
+    "name": "M7",
+    "agent": "stab",
+    "importance": 0.6,
+    "plays": 44,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 31,
+    "lastHeard": 92,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": "x..x....x..x....",
+     "intervals": [
+      0,
+      0,
+      0
+     ],
+     "articulation": 1.5,
+     "accents": 4
+    },
+    "history": [
+     {
+      "bar": 31,
+      "how": "born",
+      "agent": "stab",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "stab"
+    ]
+   },
+   {
+    "id": "M12",
+    "name": "M12",
+    "agent": "bass",
+    "importance": 0.56,
+    "plays": 3,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 44,
+    "lastHeard": 47,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": "x.x.x.x.x.x.x.x.",
+     "intervals": [
+      7,
+      -7,
+      7,
+      -7,
+      -1,
+      1,
+      7
+     ],
+     "articulation": 1,
+     "accents": 4
+    },
+    "history": [
+     {
+      "bar": 44,
+      "how": "born",
+      "agent": "bass",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "bass"
+    ]
+   },
+   {
+    "id": "M6",
+    "name": "M6",
+    "agent": "riff",
+    "importance": 0.61,
+    "plays": 10,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 74,
+    "lastHeard": 92,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": ".xx.x.x..xx.x.x..xx.x.x..xx.x.x.",
+     "intervals": [
+      0,
+      7,
+      0,
+      -7,
+      0,
+      7,
+      0,
+      -7,
+      0,
+      7,
+      0,
+      -7
+     ],
+     "articulation": 1.5,
+     "accents": 4
+    },
+    "history": [
+     {
+      "bar": 74,
+      "how": "born",
+      "agent": "riff",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "riff"
+    ]
+   }
+  ],
+  "themeEvents": [
+   {
+    "t": 60.3,
+    "bar": 31,
+    "msg": "Obsession: STABS M7 becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 90.5,
+    "bar": 44,
+    "msg": "Obsession: BASS M12 becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 145.7,
+    "bar": 74,
+    "msg": "Obsession: RIFF M6 becomes a theme (importance 0.60)"
+   }
+  ],
+  "recalls": [
+   {
+    "t": 35.2,
+    "bar": 16,
+    "msg": "Theme of act I: RIFF M6"
+   },
+   {
+    "t": 35.2,
+    "bar": 16,
+    "msg": "Theme of act I: BASS M4"
+   },
+   {
+    "t": 65.3,
+    "bar": 32,
+    "msg": "DEVELOPMENT: theme M4 varied (varyPitch) → M12"
+   },
+   {
+    "t": 95.5,
+    "bar": 48,
+    "msg": "DEVELOPMENT: theme M4 varied (displace) → M13"
+   },
+   {
+    "t": 160.8,
+    "bar": 80,
+    "msg": "Release (cold): no warning → full groove returns"
+   }
+  ],
+  "motifsCreated": 17,
+  "sources": {
+   "library": 5,
+   "procedural": 5,
+   "developed": 0,
+   "human": 0
+  }
+ },
+ "interventions": [],
+ "v3": {
+  "structure": {
+   "drops": 0,
+   "buildToDrop": "0/1",
+   "distinctTransitions": 6,
+   "trigramRepetition": 0,
+   "oddLengths": 0,
+   "sectionLengths": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    8,
+    16
+   ]
+  },
+  "antiFormula": {
+   "strategies": [
+    {
+     "t": 35.2,
+     "bar": 16,
+     "msg": "Anti-formula: the groove slowly loses its meter (3 against 4), then snaps back — energy target 0.31"
+    }
+   ],
+   "recipes": {
+    "COLD": 1
+   },
+   "longform": [],
+   "finalMonotony": 0.29,
+   "finalMetrics": {
+    "layerVar": 1.17,
+    "energyRange": 0.25,
+    "dominance": 0.5,
+    "dominant": "bass",
+    "harmonies": 1,
+    "sectionTypes": 3,
+    "noise": 0.25,
+    "silenceBars": 0,
+    "transitionDiversity": 1,
+    "dense": false
+   }
+  },
+  "conflicts": {
+   "events": [
+    {
+     "t": 35.2,
+     "bar": 16,
+     "msg": "STABS VS RIFF begins — the stabs answer the riff, drift away, and become a new motif"
+    },
+    {
+     "t": 50.3,
+     "bar": 24,
+     "msg": "STABS drift away from the RIFF (displaced by three steps)"
+    },
+    {
+     "t": 65.3,
+     "bar": 32,
+     "msg": "STABS VS RIFF ends (16 bars): PRESERVED — left open"
+    },
+    {
+     "t": 95.5,
+     "bar": 48,
+     "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+    },
+    {
+     "t": 110.6,
+     "bar": 56,
+     "msg": "The band gives in: the HARMONY moves toward the ACID's note for four bars"
+    },
+    {
+     "t": 120.6,
+     "bar": 60,
+     "msg": "ACID VS HARMONY ends (12 bars): RESOLVED for the development"
+    }
+   ],
+   "recent": [
+    {
+     "kind": "stabsVsRiff",
+     "bars": 16,
+     "outcome": "PRESERVED — left open",
+     "events": [
+      "stabs drift"
+     ]
+    },
+    {
+     "kind": "acidVsHarmony",
+     "bars": 12,
+     "outcome": "RESOLVED for the development",
+     "events": [
+      "harmony yields"
+     ]
+    }
+   ]
+  },
+  "noise": {
+   "rolesAnnounced": {
+    "COUNTER": 1,
+    "PERC": 1
+   },
+   "activePollsByRole": {
+    "counter": 6,
+    "perc": 7
+   },
+   "activePct": 36
+  },
+  "evolution": {
+   "themes": [
+    {
+     "name": "M7",
+     "agent": "stab",
+     "state": "theme",
+     "returns": 0,
+     "plays": 44,
+     "human": false,
+     "agents": [
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "x..x....x..x....",
+      "intervals": [
+       0,
+       0,
+       0
+      ],
+      "articulation": 1.5,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 31,
+       "how": "born",
+       "agent": "stab",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M12",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 3,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x.x.x.x.x.x.x.x.",
+      "intervals": [
+       7,
+       -7,
+       7,
+       -7,
+       -1,
+       1,
+       7
+      ],
+      "articulation": 1,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 44,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "M6",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 0,
+     "plays": 10,
+     "human": false,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": ".xx.x.x..xx.x.x..xx.x.x..xx.x.x.",
+      "intervals": [
+       0,
+       7,
+       0,
+       -7,
+       0,
+       7,
+       0,
+       -7,
+       0,
+       7,
+       0,
+       -7
+      ],
+      "articulation": 1.5,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 74,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": []
+  },
+  "human": {
+   "log": [],
+   "motifs": []
+  },
+  "snapshots": []
+ }
+}
