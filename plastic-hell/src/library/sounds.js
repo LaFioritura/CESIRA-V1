@@ -2,7 +2,9 @@
 // Every value is a voice parameter of the worklet (0..1). Tags as in parts.js (d i a p n).
 const A = {
   kick: [
-    ['PLASTIC THUMP', 'dp', { tune: 0.45, decay: 0.38, drive: 0.55, click: 0.6, pitch: 0.4 }],
+    ['909 PUNCH', 'dpa', { tune: 0.42, decay: 0.42, drive: 0.25, click: 0.55, pitch: 0.42 }],
+    ['808 LONG', 'dpa', { tune: 0.3, decay: 0.75, drive: 0.15, click: 0.25, pitch: 0.3 }],
+    ['PLASTIC THUMP', 'dp', { tune: 0.45, decay: 0.38, drive: 0.4, click: 0.6, pitch: 0.4 }],
     ['RUBBER BOOT', 'dp', { tune: 0.35, decay: 0.5, drive: 0.4, click: 0.3, pitch: 0.3 }],
     ['CONCRETE', 'in', { tune: 0.5, decay: 0.3, drive: 0.85, click: 0.8, pitch: 0.55 }],
     ['DEEP 909ISH', 'da', { tune: 0.3, decay: 0.6, drive: 0.35, click: 0.5, pitch: 0.35 }],
@@ -27,6 +29,7 @@ const A = {
     ['ELECTRO RIM', 'pi', { tune: 0.85, decay: 0.2, drive: 0.5, tone: 0.9, snap: 0.7 }],
   ],
   hat: [
+    ['909 HAT', 'dpa', { tune: 0.55, decay: 0.32, drive: 0.05, tone: 0.55 }],
     ['CRISP', 'dpa', { tune: 0.5, decay: 0.36, drive: 0.1, tone: 0.42 }],
     ['SILK', 'pa', { tune: 0.6, decay: 0.45, drive: 0.05, tone: 0.75 }],
     ['TIN CAN', 'in', { tune: 0.35, decay: 0.3, drive: 0.4, tone: 0.2 }],
@@ -35,19 +38,19 @@ const A = {
     ['DIRTY', 'n', { tune: 0.45, decay: 0.4, drive: 0.7, tone: 0.35 }],
     ['808 METAL', 'dp', { tune: 0.5, decay: 0.4, drive: 0.15, tone: 0.15 }],
   ],
-  bass: [
-    ['RUBBER SAW', 'dp', { cutoff: 0.45, res: 0.35, drive: 0.5, decay: 0.45, wave: 0, sub: 0.55, glide: 0.3 }],
-    ['FAT SQUARE', 'dp', { cutoff: 0.4, res: 0.25, drive: 0.45, decay: 0.4, wave: 0.8, sub: 0.6, glide: 0.3 }],
-    ['FRENCH GROWL', 'd', { cutoff: 0.55, res: 0.5, drive: 0.75, decay: 0.55, wave: 0.2, sub: 0.4, glide: 0.2 }],
-    ['SUB ONLY', 'pa', { cutoff: 0.2, res: 0.1, drive: 0.2, decay: 0.2, wave: 0.5, sub: 1, glide: 0.4 }],
-    ['PLUCK BASS', 'dp', { cutoff: 0.35, res: 0.4, drive: 0.4, decay: 0.25, wave: 0.1, sub: 0.5, glide: 0.1 }],
-    ['DISCO OCTAVE', 'p', { cutoff: 0.5, res: 0.3, drive: 0.3, decay: 0.35, wave: 0.35, sub: 0.45, glide: 0.2 }],
-    ['IRON BASS', 'in', { cutoff: 0.5, res: 0.55, drive: 0.85, decay: 0.3, wave: 0.6, sub: 0.35, glide: 0.1 }],
-    ['ACID SUB', 'a', { cutoff: 0.38, res: 0.65, drive: 0.5, decay: 0.5, wave: 0, sub: 0.5, glide: 0.6 }],
-    ['WOBBLE', 'dn', { cutoff: 0.6, res: 0.6, drive: 0.7, decay: 0.75, wave: 0.3, sub: 0.4, glide: 0.4 }],
-    ['FUNK FINGER', 'p', { cutoff: 0.3, res: 0.2, drive: 0.25, decay: 0.3, wave: 0.6, sub: 0.6, glide: 0.25 }],
-    ['DIRT TUBE', 'n', { cutoff: 0.6, res: 0.45, drive: 1, decay: 0.4, wave: 0.5, sub: 0.3, glide: 0.2 }],
-    ['ROUND MOOG', 'dpa', { cutoff: 0.3, res: 0.45, drive: 0.35, decay: 0.55, wave: 0.1, sub: 0.7, glide: 0.5 }],
+  bass: [ // MOOG-style mono synth: cutoff, res, drive, decay (filter env), env (amount), wave (osc2 saw→square), sub, glide
+    ['MINI FAT', 'dpa', { cutoff: 0.32, res: 0.3, drive: 0.35, decay: 0.4, env: 0.55, wave: 0, sub: 0.6, glide: 0.25 }],
+    ['ROUND BASS', 'dpa', { cutoff: 0.26, res: 0.2, drive: 0.25, decay: 0.5, env: 0.4, wave: 0.2, sub: 0.75, glide: 0.3 }],
+    ['PLUCK MOOG', 'dp', { cutoff: 0.22, res: 0.35, drive: 0.3, decay: 0.22, env: 0.7, wave: 0, sub: 0.5, glide: 0.15 }],
+    ['FRENCH GROWL', 'd', { cutoff: 0.38, res: 0.45, drive: 0.6, decay: 0.45, env: 0.6, wave: 0.15, sub: 0.45, glide: 0.2 }],
+    ['SQUARE FUNK', 'p', { cutoff: 0.3, res: 0.25, drive: 0.3, decay: 0.3, env: 0.5, wave: 1, sub: 0.55, glide: 0.25 }],
+    ['TAURUS SUB', 'pa', { cutoff: 0.18, res: 0.15, drive: 0.2, decay: 0.6, env: 0.25, wave: 0.5, sub: 1, glide: 0.35 }],
+    ['SQUELCH', 'a', { cutoff: 0.2, res: 0.75, drive: 0.4, decay: 0.3, env: 0.85, wave: 0, sub: 0.35, glide: 0.5 }],
+    ['RESO SWEEP', 'da', { cutoff: 0.28, res: 0.62, drive: 0.35, decay: 0.55, env: 0.7, wave: 0.1, sub: 0.45, glide: 0.3 }],
+    ['DIRTY LADDER', 'in', { cutoff: 0.4, res: 0.5, drive: 0.85, decay: 0.3, env: 0.55, wave: 0.6, sub: 0.4, glide: 0.1 }],
+    ['DISCO OCTAVE', 'p', { cutoff: 0.36, res: 0.3, drive: 0.25, decay: 0.28, env: 0.45, wave: 0.3, sub: 0.4, glide: 0.15 }],
+    ['LEAD BRASS', 'dp', { cutoff: 0.45, res: 0.25, drive: 0.45, decay: 0.5, env: 0.5, wave: 0.4, sub: 0.2, glide: 0.4 }],
+    ['ACID MOOG', 'a', { cutoff: 0.16, res: 0.85, drive: 0.5, decay: 0.25, env: 0.95, wave: 0, sub: 0.3, glide: 0.55 }],
   ],
   acid: [
     ['CLASSIC 303', 'a', { cutoff: 0.4, res: 0.75, drive: 0.5, env: 0.6, wave: 0 }],

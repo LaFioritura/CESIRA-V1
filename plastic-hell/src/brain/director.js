@@ -136,6 +136,7 @@ export class Director {
       orch[id] = rng.chance(clamp(p, 0, 0.98)) ? 1 : 0;
     });
     orch.fx = 1;
+    for (const id of AGENT_IDS) if (!b.agents[id].enabled) orch[id] = 0; // switched-off agents take no space
     // always some harmonic body in grooves
     if (['GROOVE', 'DEVELOPMENT', 'DROP', 'RELEASE', 'VALLEY'].includes(section.type) && !orch.bass && !orch.riff && !orch.acid) orch.bass = 1;
     if (section.type === 'BREAKDOWN' && !orch.atmos && !orch.stab) orch.atmos = 1;

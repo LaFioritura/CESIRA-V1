@@ -160,33 +160,61 @@ class HatVoice extends Voice { // closed 42 · open 46 · ride/tin 51 · crash 4
   }
 }
 
-class BassVoice extends Voice { // mono, legato
+// ---------------------------------------------------------------- MOOG-STYLE MONOSYNTH (bass channel)
+// 3 drifting oscillators → soft drive → nonlinear 4-pole ladder (2× oversampled, tanh per stage) → amp.
+class MoogLadder {
+  constructor() { this.s1 = this.s2 = this.s3 = this.s4 = 0; this.g = 0.1; this.r = 0; }
+  set(fc, res) { this.g = Math.min(0.92, 1 - Math.exp(-TAU * clamp(fc, 20, 18000) / (2 * SR))); this.r = clamp(res, 0, 1) * 4.1; }
+  run(x) {
+    for (let k = 0; k < 2; k++) {
+      const inp = tanh(x - this.r * this.s4);
+      this.s1 += this.g * (inp - tanh(this.s1));
+      this.s2 += this.g * (tanh(this.s1) - tanh(this.s2));
+      this.s3 += this.g * (tanh(this.s2) - tanh(this.s3));
+      this.s4 += this.g * (tanh(this.s3) - tanh(this.s4));
+    }
+    return this.s4 * (1 + this.r * 0.32);
+  }
+  reset() { this.s1 = this.s2 = this.s3 = this.s4 = 0; }
+}
+class BassVoice extends Voice { // MOOG: mono, legato, glide
   init(ev) {
-    if (!this.f) { this.f = new Ladder(); this.p1 = 0; this.p2 = 0; this.p3 = 0; this.amp = 0; this.post = 0; this.freq = mtof(ev.n); this.fenv = 1; }
-    this.target = mtof(ev.n); if (!this.slide || !this.wasOn) { this.fenv = 1; this.freq = this.wasOn ? this.freq : this.target; }
+    if (!this.f) { this.f = new MoogLadder(); this.p1 = Math.random(); this.p2 = Math.random(); this.p3 = 0; this.amp = 0; this.fenv = 0; this.freq = mtof(ev.n); this.d1 = 0; this.d2 = 0; this.hp = 0; this.hx = 0; }
+    this.target = mtof(ev.n);
+    if (!this.slide || !this.wasOn) { this.fenv = 1; this.fatk = 0; if (!this.wasOn) this.freq = this.target; }
     this.wasOn = true; this.cr = 0;
   }
   render(L, R, n, P) {
     const tp = P.t[3]; const acut = P.ac[3]; const chaos = P.chaosMod;
-    const wv = tp.wave ?? 0, subL = tp.sub ?? 0.55;
-    const glide = this.slide ? 1 - Math.exp(-1 / ((0.02 + (tp.glide ?? 0.3) * 0.12) * SR)) : 1 - Math.exp(-1 / (0.003 * SR));
-    const fc0 = 55 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 7.2); const envAmt = 1 + (0.4 + tp.decay) * 5;
-    const envC = decayCoef(0.05 + tp.decay * 0.35); const g = 1 + tp.drive * 6; const norm = 1 / tanh(g * 0.5);
-    const aAtk = 1 - Math.exp(-1 / (0.002 * SR)), aRel = 1 - Math.exp(-1 / (0.025 * SR));
+    const wv = tp.wave ?? 0, subL = tp.sub ?? 0.55, envAmt = tp.env ?? 0.55, sus = 0.12;
+    const glide = this.slide ? 1 - Math.exp(-1 / ((0.02 + (tp.glide ?? 0.3) * 0.15) * SR)) : 1 - Math.exp(-1 / (0.002 * SR));
+    const base = 38 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 8.2);
+    const fdec = decayCoef(0.04 + (tp.decay ?? 0.45) * 0.9); const acc = this.vel > 0.95 ? 1.35 : 1;
+    const drive = 1 + (tp.drive ?? 0.4) * 2.5;
+    const aAtk = 1 - Math.exp(-1 / (0.0025 * SR)), aRel = 1 - Math.exp(-1 / (0.03 * SR));
     for (let i = this.delay; i < n; i++) {
       this.freq += (this.target - this.freq) * glide;
-      if ((this.cr++ & 15) === 0) this.f.set(fc0 * (1 + envAmt * this.fenv) * Math.pow(2, chaos * 0.7), tp.res * 0.85);
-      const dt = this.freq / SR; const dt2 = dt * 1.0041;
-      this.p1 += dt; if (this.p1 >= 1) this.p1 -= 1; this.p2 += dt2; if (this.p2 >= 1) this.p2 -= 1; this.p3 += dt * 0.5; if (this.p3 >= 1) this.p3 -= 1;
-      const s1 = 2 * this.p1 - 1 - blep(this.p1, dt), s2 = 2 * this.p2 - 1 - blep(this.p2, dt2);
-      const sub = this.p3 < 0.5 ? 0.7 : -0.7;
+      if ((this.cr++ & 15) === 0) {
+        this.d1 = clamp(this.d1 * 0.995 + rnd() * 0.0006, -0.004, 0.004); this.d2 = clamp(this.d2 * 0.995 + rnd() * 0.0006, -0.004, 0.004); // analog drift
+        const key = Math.pow(this.freq / 110, 0.45);
+        const e = this.fenv * acc; this.f.set(base * key * Math.pow(2, envAmt * 5.5 * e + chaos * 0.6), tp.res ?? 0.35);
+      }
+      const f1 = this.freq * (1 + this.d1), f2 = this.freq * 1.0035 * (1 + this.d2);
+      const dt1 = f1 / SR, dt2 = f2 / SR;
+      this.p1 += dt1; if (this.p1 >= 1) this.p1 -= 1; this.p2 += dt2; if (this.p2 >= 1) this.p2 -= 1; this.p3 += dt1 * 0.5; if (this.p3 >= 1) this.p3 -= 1;
+      const o1 = 2 * this.p1 - 1 - blep(this.p1, dt1);
+      const saw2 = 2 * this.p2 - 1 - blep(this.p2, dt2);
+      let sq2 = this.p2 < 0.5 ? 1 : -1; sq2 += blep(this.p2, dt2) - blep((this.p2 + 0.5) % 1, dt2);
+      const o2 = saw2 * (1 - wv) + sq2 * wv;
+      let o3 = this.p3 < 0.5 ? 1 : -1; o3 += blep(this.p3, dt1 * 0.5) - blep((this.p3 + 0.5) % 1, dt1 * 0.5);
+      const mix = (o1 * 0.55 + o2 * 0.45 + o3 * subL * 0.7) * 0.5;
       const gateOn = this.t < this.gate;
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? aAtk : aRel);
-      const sq1 = this.p1 < 0.5 ? 1 : -1; const x = this.f.run(((s1 + s2) * (1 - wv) + (sq1 * 1.4) * wv) * 0.45 + sub * subL) * this.amp * this.vel;
-      let y = tanh(x * g) * norm * 0.55;
-      this.post += (y - this.post) * 0.35; y = this.post;
-      L[i] += y; R[i] += y; this.fenv *= envC; this.t++;
-      if (!gateOn && this.amp < 0.0005) { this.active = false; this.wasOn = false; this.f.reset(); break; }
+      this.fenv = gateOn ? sus + (this.fenv - sus) * fdec : this.fenv * fdec;
+      let y = this.f.run(tanh(mix * drive)) * this.amp * this.vel * 1.35;
+      this.hp = 0.9985 * (this.hp + y - this.hx); this.hx = y; y = this.hp; // DC/rumble guard
+      L[i] += y; R[i] += y; this.t++;
+      if (!gateOn && this.amp < 0.0004) { this.active = false; this.wasOn = false; break; }
     }
     this.delay = 0;
   }

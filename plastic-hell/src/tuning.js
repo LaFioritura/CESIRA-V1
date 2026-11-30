@@ -7,20 +7,28 @@
 // ---------------------------------------------------------------- AUDIO MIX (sent to the worklet as params)
 export const MIX = {
   // default channel faders
-  vol: { kick: 0.78, snare: 0.9, hat: 0.75, bass: 0.76, acid: 0.78, riff: 0.9, stab: 0.62, noise: 0.3, atmos: 0.46, fx: 0.42, lead: 0.64 },
+  vol: { kick: 0.8, snare: 0.85, hat: 0.7, bass: 0.95, acid: 0.78, riff: 0.9, stab: 0.5, noise: 0.3, atmos: 0.4, fx: 0.3, lead: 0.64 },
   // per-channel EQ: high-pass / low-pass corner in Hz (0 = off). Carves a lane for each agent.
-  hp: { kick: 28, snare: 120, hat: 0, bass: 52, acid: 110, riff: 230, stab: 320, noise: 380, atmos: 300, fx: 120, lead: 340 },
-  lp: { kick: 0, snare: 0, hat: 15500, bass: 4500, acid: 6500, riff: 9000, stab: 9000, noise: 7500, atmos: 5500, fx: 9000, lead: 10000 },
+  hp: { kick: 28, snare: 120, hat: 0, bass: 38, acid: 110, riff: 230, stab: 320, noise: 380, atmos: 300, fx: 120, lead: 340 },
+  lp: { kick: 0, snare: 0, hat: 15500, bass: 9000, acid: 6500, riff: 9000, stab: 9000, noise: 7500, atmos: 5500, fx: 9000, lead: 10000 },
   // send multipliers (0.5 = engine default amount)
   dly: { kick: 0.5, snare: 0.08, hat: 0.4, bass: 0.5, acid: 0.5, riff: 0.45, stab: 0.4, noise: 0.5, atmos: 0.4, fx: 0.5, lead: 0.5 },
   rev: { kick: 0.5, snare: 0.14, hat: 0.4, bass: 0.5, acid: 0.4, riff: 0.35, stab: 0.32, noise: 0.4, atmos: 0.3, fx: 0.45, lead: 0.4 },
   // master: how much of the DISTORTION / SATURATION knobs hit the whole mix (the rest drives instruments)
-  masterDrive: 0.3,
+  masterDrive: 0.12,
   masterSat: 0.35,
   reverbHp: 380, // Hz — keeps the reverb out of the low-mids
 };
 
 // ---------------------------------------------------------------- BRAIN: SPACE BUDGET
+// ---------------------------------------------------------------- THE RIG: a drum machine + a Moog (+ rare chords)
+// Agents outside the rig start switched off (the human can switch them on from the AGENT GRID).
+export const RIG = {
+  agents: ['kick', 'snare', 'hat', 'bass', 'stab', 'fx', 'atmos'],
+  signature: { destroyer: [], industrial: ['noise'], acid: ['acid'], pop: ['lead'], noise: ['noise'] }, // one signature voice per personality
+  moogPlaysHooks: 0.5, // in drops/releases the Moog may play a riff from the library instead of a bassline
+};
+
 // ---------------------------------------------------------------- SNARE BEHAVIOUR (the snare must behave like a snare)
 export const SNARE = {
   dry: true, // one dry snare voice: clap lanes are played by the snare (no clap layering)
@@ -35,7 +43,7 @@ export const LIBRARY_BIAS = 0.9; // share of new parts taken from the hand-writt
 
 export const SPACE = {
   // maximum simultaneous non-drum layers (bass, acid, riff, stab, lead, atmos, noise) by section energy
-  budget: [[0.4, 2], [0.65, 3], [0.85, 3], [1.01, 4]],
+  budget: [[0.5, 1], [0.8, 2], [1.01, 2]],
   // at most this many mid-band voices (riff / stab / lead) at once, and only one of them in the foreground
   maxMid: 2,
   // ATMOS only lives where there is room

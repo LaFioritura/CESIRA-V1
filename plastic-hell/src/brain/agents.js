@@ -5,7 +5,7 @@
 import { degreeToMidi, nearestChordTone, pitchRelation, mod } from './theory.js';
 import { clamp } from './rng.js';
 import { pickPart } from '../library/index.js';
-import { LIBRARY_BIAS, SNARE } from '../tuning.js';
+import { LIBRARY_BIAS, SNARE, RIG } from '../tuning.js';
 
 // take a hand-written part from the library (most of the time) — returns a fresh copy tagged with its name
 function fromLibrary(kind, rng, ctx, style, filter) {
@@ -213,6 +213,7 @@ class BassAgent extends Agent {
   motifKind() { return 'bass'; }
   generate(rng, ctx, style) {
     const avoid = ctx.bus.kick ? Object.fromEntries(ctx.bus.kick.onsets.map((s) => [s, true])) : null;
+    if (ctx.section && ['DROP', 'RELEASE'].includes(ctx.section.type) && rng.chance(RIG.moogPlaysHooks)) { const h = fromLibrary('riff', rng, ctx); if (h) { h.len = 16; h.lanes.n = h.lanes.n.slice(0, 16); return h; } }
     return fromLibrary('bass', rng, ctx) || genBassLine(rng, ctx.P, style, this.relation === 'avoid' ? avoid : null);
   }
   render(ctx) {

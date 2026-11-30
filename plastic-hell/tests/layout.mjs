@@ -21,7 +21,7 @@ for (const [w, h] of [[1920, 1080], [1440, 900], [1366, 768]]) {
     ok(m.sh <= m.ih + 1 && m.sw <= m.iw + 1, `${w}x${h} grid ${k}: no page scroll (${m.sw}x${m.sh})`);
     if (w !== 1366 || k === '1' || k === '2') await page.screenshot({ path: `${out}/lay-${w}-${k}.png` });
   }
-  for (const r of ['MIXER', 'TAP · GESTURE', 'PERSONALITY', 'REC · SAVE', 'SOUND LAB']) {
+  for (const r of ['DJ · PERFORMER', 'MIXER', 'TAP · GESTURE', 'PERSONALITY', 'REC · SAVE', 'SOUND LAB']) {
     await page.getByRole('button', { name: r, exact: true }).click(); await page.waitForTimeout(200);
     const m = await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1);
     ok(m, `${w}x${h} rack ${r}: no page scroll`);

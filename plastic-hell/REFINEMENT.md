@@ -50,6 +50,8 @@ Notes per 3 minutes (seed 23): 4465 → 2693.
 |---|---|
 | L1 library | `src/library/parts.js`: **231 hand-written parts** (20 kick, 20 snare/clap, 22 hat, 45 bass, 54 riff, 16 stab, 16 lead, 16 acid, 22 progressions) in compact notation (`notation.js`). Agents take 90 % of new parts from it (`LIBRARY_BIAS` in tuning.js), picked by personality, energy and novelty, then varied by the brain. `src/library/sounds.js`: **352 named sounds** (88 archetypes × 4 variants) on new voice parameters (wave, sub, glide, octave layer, attack/release, LP/BP filter, kick pitch, snare snap). The brain picks a palette per act and evolves it; the human browses ◀ ▶ 🎲 in SOUND LAB. Reference track: `tests/reference.mjs`. |
 
+| R1 rig | **PH-2001 RIG**: new Moog-style monosynth on the bass channel (3 drifting oscillators, soft drive, nonlinear 2× oversampled ladder, filter envelope, glide); cleaner drum-machine presets; clean master by default (distortion/saturation/crush/noise near zero). The rig plays drum machine + Moog + rare chords (+ one signature voice per personality); the other agents start off. **PERFORMER** agent rides the knobs (Moog cutoff journeys, resonance swells, envelope/decay tweaks, hat-decay rides, DJ filter dips, delay/reverb throws, bass kill before drops), visible in the DJ tab. Mix: avg layers 3.06, never > 5, crest 10.3 dB, low-mids 9 %. |
+
 To grow the library, add lines to `parts.js` / `sounds.js`: every entry is parsed at start-up and validated by `npm run test:brain`.
 
 ## Backlog (proposed order, to confirm by ear)

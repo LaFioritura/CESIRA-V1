@@ -396,3 +396,8 @@ body.is-mobile { overflow-x: hidden; }
 .is-mobile .mixer-scroll, .is-mobile .grid-body { max-width: 100%; }
 html:has(body.is-mobile) { overflow-x: hidden; }
 .m-app { width: 100%; max-width: 100vw; overflow-x: hidden; }
+.dj-deck .dj-lcd { margin-bottom: 6px; }
+.dj-deck .dj-lcd .row { font-size: 15px; }
+.dj-knobs { justify-content: flex-start !important; gap: 4px 10px !important; }
+.dj-knobs .knob svg { transition: transform 0.2s; }
+.d-rack .dj-knobs .knob { width: 74px; }

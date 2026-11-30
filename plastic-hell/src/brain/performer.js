@@ -1,0 +1,96 @@
+// THE PERFORMER — an agent whose instrument is the knobs. It plays the rig like a live act:
+// slow filter journeys on the Moog, resonance swells, envelope tweaks, 909-style hat decay rides,
+// DJ filter dips, delay/reverb throws and bass kills before drops. Every move is real automation,
+// and it is mirrored into the agents' timbre so the knobs on screen turn by themselves.
+import { clamp } from './rng.js';
+
+const KNOBS = {
+  'bass.cutoff': { agent: 'bass', key: 'cutoff', label: 'MOOG CUTOFF' },
+  'bass.res': { agent: 'bass', key: 'res', label: 'MOOG RESO' },
+  'bass.env': { agent: 'bass', key: 'env', label: 'MOOG ENV' },
+  'bass.decay': { agent: 'bass', key: 'decay', label: 'MOOG DECAY' },
+  'hat.decay': { agent: 'hat', key: 'decay', label: 'HAT DECAY' },
+  'kick.decay': { agent: 'kick', key: 'decay', label: 'KICK DECAY' },
+  'stab.cutoff': { agent: 'stab', key: 'cutoff', label: 'CHORD FILTER' },
+};
+export const DJ_KNOBS = Object.entries(KNOBS).map(([k, v]) => ({ id: k, ...v })).concat([
+  { id: 'auto.filter', label: 'DJ FILTER', bipolar: true }, { id: 'auto.delay', label: 'DELAY THROW' }, { id: 'auto.reverb', label: 'REVERB THROW' },
+]);
+
+export class Performer {
+  constructor(brain) { this.brain = brain; this.moves = []; this.last = ''; this.values = {}; }
+
+  // current value of a knob (for the UI), following active ramps
+  value(id) {
+    const b = this.brain; const k = KNOBS[id];
+    if (k) return b.agents[k.agent].timbre[k.key] ?? 0;
+    return this.values[id] ?? 0;
+  }
+  free(id) { const b = this.brain; return b.bar - (b.userTouched[`knob.${id}`] ?? -999) > 32 && b.bar - (b.userTouched[`snd.${(KNOBS[id] || {}).agent}`] ?? -999) > 32; }
+
+  ramp(auto, id, to, bars, why) {
+    if (!this.free(id)) return false;
+    to = clamp(to); const from = this.value(id);
+    this.moves.push({ id, from, to, start: this.brain.bar, bars: Math.max(0.25, bars) });
+    auto.push({ s: 0, key: id, to, dur: Math.round(bars * 16) });
+    if (why) this.say(why);
+    return true;
+  }
+  say(msg) { if (msg !== this.last) { this.brain.say('dj', msg); this.last = msg; } }
+
+  // mirror ramps into agent timbre each bar so the on-screen knobs move
+  tick() {
+    const b = this.brain;
+    this.moves = this.moves.filter((m) => {
+      const p = clamp((b.bar - m.start + 1) / m.bars); const v = m.from + (m.to - m.from) * p;
+      const k = KNOBS[m.id]; if (k) b.agents[k.agent].timbre[k.key] = +v.toFixed(3); else this.values[m.id] = v;
+      return p < 1;
+    });
+  }
+
+  bar(sec, bis, next, auto) {
+    const b = this.brain; const rng = b.rng; const t = sec.type; const len = sec.len; const phrase = sec.phrase;
+    this.tick();
+    if (b.mode === 'manual' || b.freezeAll) return;
+    const A = b.agents; const moog = A.bass.playing;
+    // ---- section-level moves (planned at the downbeat of a section)
+    if (bis === 0) {
+      if (t === 'INTRO') this.ramp(auto, 'bass.cutoff', 0.12, 0, null), this.ramp(auto, 'bass.cutoff', 0.32, len, 'DJ: the Moog starts closed and opens through the intro');
+      if (t === 'GROOVE' || t === 'VALLEY') this.ramp(auto, 'bass.cutoff', 0.24 + rng.next() * 0.12, len, 'DJ: slow filter journey on the Moog');
+      if (t === 'DEVELOPMENT') { this.ramp(auto, 'bass.cutoff', 0.3 + rng.next() * 0.15, len, 'DJ: opening the Moog over the whole section'); this.ramp(auto, 'hat.decay', 0.2 + rng.next() * 0.5, len / 2, null); }
+      if (t === 'BUILD') { this.ramp(auto, 'bass.cutoff', 0.5, len, 'DJ: filter rising with the build'); this.ramp(auto, 'bass.res', 0.68, len, null); this.ramp(auto, 'hat.decay', 0.65, len, null); this.ramp(auto, 'kick.decay', 0.22, len, null); }
+      if (t === 'TENSION') { this.ramp(auto, 'bass.res', 0.72, len / 2, 'DJ: resonance screaming'); this.ramp(auto, 'bass.env', 0.85, len / 2, null); }
+      if (t === 'DROP' || t === 'RELEASE' || t === 'BURST') {
+        this.ramp(auto, 'bass.cutoff', 0.42 + rng.next() * 0.1, 0, null); this.ramp(auto, 'bass.res', 0.35, 0, null); this.ramp(auto, 'kick.decay', 0.42, 0, null); this.ramp(auto, 'hat.decay', 0.3, 0, null);
+        this.ramp(auto, 'bass.cutoff', 0.3, len, `DJ: drop — Moog wide open, then slowly closing over ${len} bars`);
+        if (A.stab.playing) this.ramp(auto, 'stab.cutoff', 0.4 + rng.next() * 0.3, len, null);
+      }
+      if (t === 'BREAKDOWN') { this.ramp(auto, 'bass.cutoff', 0.16, 2, 'DJ: breakdown — everything filtered down'); this.ramp(auto, 'kick.decay', 0.7, 2, null); if (A.stab.playing) this.ramp(auto, 'stab.cutoff', 0.25, 2, null), this.ramp(auto, 'stab.cutoff', 0.6, len, null); }
+    }
+    // ---- phrase-level gestures: a musician touches one knob at a time
+    if (bis > 0 && bis % phrase === 0 && moog && !['BUILD', 'BREAKDOWN'].includes(t)) {
+      const g = rng.weighted({ swell: 0.8, env: 0.7, decay: 0.5, hats: 0.8, dip: 0.35, none: 0.6 });
+      if (g === 'swell') { this.ramp(auto, 'bass.res', 0.65 + rng.next() * 0.15, phrase / 2, 'DJ: resonance swell on the Moog'); this.brain.director.schedule(b.bar + phrase / 2, { action: 'djReturn', id: 'bass.res', to: 0.3 + rng.next() * 0.1, bars: phrase / 2 }, 'resonance back down'); }
+      if (g === 'env') this.ramp(auto, 'bass.env', 0.35 + rng.next() * 0.5, phrase, 'DJ: playing the filter envelope');
+      if (g === 'decay') this.ramp(auto, 'bass.decay', 0.15 + rng.next() * 0.6, phrase / 2, 'DJ: pluck ↔ sustain on the Moog decay');
+      if (g === 'hats') this.ramp(auto, 'hat.decay', rng.chance(0.5) ? 0.68 : 0.18, phrase, 'DJ: riding the hi-hat decay');
+      if (g === 'dip' && b.bar - (b.userTouched['m.filter'] ?? -999) > 16) { auto.push({ s: 0, key: 'auto.filter', to: -0.35, dur: 16 }, { s: 0, key: 'auto.filter', to: 0, dur: 32 }); this.values['auto.filter'] = -0.35; this.say('DJ: low-pass dip on the master, then back'); }
+    }
+    // ---- throws & kills around the end of phrases / sections
+    const lastBar = bis === len - 1; const phraseEnd = bis % phrase === phrase - 1;
+    if (phraseEnd && rng.chance(lastBar ? 0.7 : 0.3)) {
+      auto.push({ s: 12, key: 'auto.delay', to: 0.95, dur: 0 }, { s: 15.5, key: 'auto.delay', to: 0.12, dur: 8 }); this.values['auto.delay'] = 0.95;
+      this.say('DJ: delay throw on the last beat');
+    } else this.values['auto.delay'] = 0.12;
+    if (lastBar && rng.chance(0.4)) { auto.push({ s: 12, key: 'auto.reverb', to: 0.85, dur: 0 }, { s: 15.9, key: 'auto.reverb', to: 0.12, dur: 16 }); this.values['auto.reverb'] = 0.85; this.say('DJ: reverb throw into the next section'); }
+    else this.values['auto.reverb'] = t === 'BREAKDOWN' ? 0.6 : 0.12;
+    if (lastBar && next && ['DROP', 'RELEASE'].includes(next.type) && moog && rng.chance(0.55)) {
+      auto.push({ s: 0, key: 'bass.again', to: -60, dur: 2 }); b.mixGain.bass = -60; this.say('DJ: bass kill — one bar of air before the drop');
+    }
+    if (t === 'BUILD' || t === 'BREAKDOWN') this.values['auto.filter'] = this.values['auto.filter'] ?? 0;
+  }
+
+  state() { return DJ_KNOBS.map((k) => ({ id: k.id, label: k.label, bipolar: !!k.bipolar, value: +this.value(k.id).toFixed(3) })); }
+  serialize() { return { moves: this.moves, values: this.values }; }
+  restore(o) { if (o) { this.moves = o.moves || []; this.values = o.values || {}; } }
+}

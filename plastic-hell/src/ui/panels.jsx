@@ -263,3 +263,27 @@ export function Scope({ m }) {
   }, [m]);
   return <canvas ref={ref} className="scope" />;
 }
+
+// ------------------------------------------------------------------ DJ DECK — the PERFORMER's knobs (they move by themselves)
+const DJ_C = { 'bass.cutoff': '#00e5ff', 'bass.res': '#5ad1ff', 'bass.env': '#c6ff00', 'bass.decay': '#a6ff4d', 'hat.decay': '#fff04a', 'kick.decay': '#ff2bd6', 'stab.cutoff': '#b86bff', 'auto.filter': '#ff7a1a', 'auto.delay': '#ff9cf0', 'auto.reverb': '#ffffff' };
+export function DjDeck({ m, st }) {
+  const knobs = st.dj || [];
+  const grab = (k, v) => {
+    if (k.id.startsWith('auto.')) { if (k.id === 'auto.filter') m.sound('filter', v); return; }
+    const [agent, key] = k.id.split('.'); m.timbre(agent, key, v);
+  };
+  return (
+    <div className="dj-deck">
+      <div className="lcd dark dj-lcd"><div className="row"><span className="lbl">PERFORMER</span><span>{st.djLast ? st.djLast.replace(/^DJ: /, '') : 'listening…'}</span></div></div>
+      <div className="knob-grid dj-knobs">
+        {knobs.map((k) => (
+          <Knob key={k.id} small size={50} label={k.label} c={DJ_C[k.id] || '#fff'}
+            value={k.bipolar ? (k.value + 1) / 2 : k.value}
+            fmt={k.bipolar ? (v) => (v < 0.48 ? `LP ${Math.round((0.5 - v) * 200)}` : v > 0.52 ? `HP ${Math.round((v - 0.5) * 200)}` : 'OPEN') : undefined}
+            onChange={(v) => grab(k, v)} />
+        ))}
+      </div>
+      <div className="help">These knobs are played live by the PERFORMER agent (filter journeys, resonance swells, hat-decay rides, delay/reverb throws, bass kills before drops). Grab one and it is yours for ~1 minute.</div>
+    </div>
+  );
+}
