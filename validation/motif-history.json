@@ -1,0 +1,2072 @@
+{
+ "runs": [
+  {
+   "tag": "test-01-french-destroyer",
+   "themes": [
+    {
+     "id": "M6",
+     "name": "“echo-hook”",
+     "agent": "riff",
+     "importance": 0.71,
+     "plays": 122,
+     "returns": 1,
+     "variations": 1,
+     "retired": false,
+     "born": 31,
+     "lastHeard": 168
+    },
+    {
+     "id": "M5",
+     "name": "“octave-jumper”",
+     "agent": "acid",
+     "importance": 0.6,
+     "plays": 68,
+     "returns": 0,
+     "variations": 0,
+     "retired": false,
+     "born": 47,
+     "lastHeard": 163
+    },
+    {
+     "id": "M4",
+     "name": "“offbeat”",
+     "agent": "bass",
+     "importance": 0.7,
+     "plays": 48,
+     "returns": 0,
+     "variations": 0,
+     "retired": false,
+     "born": 120,
+     "lastHeard": 168
+    },
+    {
+     "id": "M7",
+     "name": "“house-push”",
+     "agent": "stab",
+     "importance": 0.73,
+     "plays": 47,
+     "returns": 0,
+     "variations": 0,
+     "retired": false,
+     "born": 121,
+     "lastHeard": 168
+    }
+   ],
+   "themeEvents": [
+    {
+     "t": 65.3,
+     "bar": 31,
+     "msg": "Obsession: RIFF M6 “echo-hook” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 80.4,
+     "bar": 40,
+     "msg": "Theme “echo-hook” returns — octave → M12"
+    },
+    {
+     "t": 95.5,
+     "bar": 47,
+     "msg": "Obsession: ACID M5 “octave-jumper” becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 236.2,
+     "bar": 120,
+     "msg": "Obsession: BASS M4 “offbeat” becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 241.2,
+     "bar": 121,
+     "msg": "Obsession: STABS M7 “house-push” becomes a theme (importance 0.62)"
+    }
+   ],
+   "recalls": [
+    {
+     "t": 65.3,
+     "bar": 32,
+     "msg": "Theme of act I: RIFF M6"
+    },
+    {
+     "t": 65.3,
+     "bar": 32,
+     "msg": "Theme of act I: BASS M4"
+    },
+    {
+     "t": 80.4,
+     "bar": 40,
+     "msg": "Theme “echo-hook” returns — octave → M12"
+    },
+    {
+     "t": 175.9,
+     "bar": 88,
+     "msg": "STABS returns"
+    },
+    {
+     "t": 231.2,
+     "bar": 116,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    }
+   ],
+   "motifsCreated": 19,
+   "sources": {
+    "library": 8,
+    "procedural": 3,
+    "developed": 1,
+    "human": 0
+   }
+  },
+  {
+   "tag": "test-02-endless-jam",
+   "themes": [
+    {
+     "id": "M8",
+     "name": "M8",
+     "agent": "lead",
+     "importance": 0.12,
+     "plays": 77,
+     "returns": 1,
+     "variations": 1,
+     "retired": true,
+     "born": 80,
+     "lastHeard": 532
+    },
+    {
+     "id": "M22",
+     "name": "M22",
+     "agent": "bass",
+     "importance": 0.12,
+     "plays": 212,
+     "returns": 3,
+     "variations": 3,
+     "retired": true,
+     "born": 143,
+     "lastHeard": 783
+    },
+    {
+     "id": "M27",
+     "name": "“minor-arp”",
+     "agent": "riff",
+     "importance": 0.12,
+     "plays": 40,
+     "returns": 3,
+     "variations": 3,
+     "retired": true,
+     "born": 227,
+     "lastHeard": 491
+    },
+    {
+     "id": "M40",
+     "name": "“octave-jumper”",
+     "agent": "bass",
+     "importance": 0.12,
+     "plays": 79,
+     "returns": 2,
+     "variations": 2,
+     "retired": true,
+     "born": 343,
+     "lastHeard": 667
+    },
+    {
+     "id": "M45",
+     "name": "“octave-jumper”",
+     "agent": "riff",
+     "importance": 0.29,
+     "plays": 81,
+     "returns": 4,
+     "variations": 4,
+     "retired": false,
+     "born": 435,
+     "lastHeard": 879
+    },
+    {
+     "id": "M52",
+     "name": "“minor-arp”",
+     "agent": "lead",
+     "importance": 0.13,
+     "plays": 33,
+     "returns": 3,
+     "variations": 3,
+     "retired": false,
+     "born": 472,
+     "lastHeard": 784
+    },
+    {
+     "id": "M59",
+     "name": "“octave-jumper”",
+     "agent": "riff",
+     "importance": 0.79,
+     "plays": 209,
+     "returns": 1,
+     "variations": 1,
+     "retired": false,
+     "born": 539,
+     "lastHeard": 855
+    },
+    {
+     "id": "M66",
+     "name": "“minor-arp”",
+     "agent": "lead",
+     "importance": 0.34,
+     "plays": 102,
+     "returns": 3,
+     "variations": 3,
+     "retired": false,
+     "born": 555,
+     "lastHeard": 909
+    },
+    {
+     "id": "M76",
+     "name": "“syncop”",
+     "agent": "stab",
+     "importance": 0.4,
+     "plays": 80,
+     "returns": 2,
+     "variations": 2,
+     "retired": false,
+     "born": 611,
+     "lastHeard": 831
+    },
+    {
+     "id": "M84",
+     "name": "M84",
+     "agent": "acid",
+     "importance": 0.51,
+     "plays": 98,
+     "returns": 1,
+     "variations": 1,
+     "retired": false,
+     "born": 683,
+     "lastHeard": 909
+    },
+    {
+     "id": "M96",
+     "name": "M96",
+     "agent": "lead",
+     "importance": 0.45,
+     "plays": 13,
+     "returns": 1,
+     "variations": 1,
+     "retired": false,
+     "born": 763,
+     "lastHeard": 855
+    },
+    {
+     "id": "M101",
+     "name": "“minor-arp”",
+     "agent": "acid",
+     "importance": 0.52,
+     "plays": 42,
+     "returns": 1,
+     "variations": 1,
+     "retired": false,
+     "born": 779,
+     "lastHeard": 887
+    }
+   ],
+   "themeEvents": [
+    {
+     "t": 55.3,
+     "bar": 26,
+     "msg": "Obsession: RIFF M6 “minor-arp” becomes a theme (importance 0.62)"
+    },
+    {
+     "t": 55.3,
+     "bar": 27,
+     "msg": "Obsession: STABS M7 “syncop” becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 55.3,
+     "bar": 28,
+     "msg": "Theme “minor-arp” returns — counter through STABS → M11"
+    },
+    {
+     "t": 60.4,
+     "bar": 30,
+     "msg": "Obsession: ACID M5 “octave-jumper” becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 65.4,
+     "bar": 32,
+     "msg": "Obsession: BASS M4 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 161.1,
+     "bar": 80,
+     "msg": "Obsession: LEAD M8 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 166.1,
+     "bar": 84,
+     "msg": "Theme “syncop” returns — fragment → M18"
+    },
+    {
+     "t": 191.2,
+     "bar": 96,
+     "msg": "Theme “octave-jumper” returns — return → M5"
+    },
+    {
+     "t": 281.9,
+     "bar": 143,
+     "msg": "Obsession: BASS M22 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 382.5,
+     "bar": 192,
+     "msg": "Theme M4 returns — counter through STABS → M26"
+    },
+    {
+     "t": 447.8,
+     "bar": 227,
+     "msg": "Obsession: RIFF M27 “minor-arp” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 523.3,
+     "bar": 264,
+     "msg": "Theme “minor-arp” returns — counter through STABS → M32"
+    },
+    {
+     "t": 588.6,
+     "bar": 296,
+     "msg": "Theme “minor-arp” returns — return → M27"
+    },
+    {
+     "t": 588.6,
+     "bar": 296,
+     "msg": "Theme M6 retires after 261 bars (2 variations) — room for a new idea"
+    },
+    {
+     "t": 618.8,
+     "bar": 312,
+     "msg": "Theme “octave-jumper” returns — handover through RIFF → M38"
+    },
+    {
+     "t": 648.9,
+     "bar": 328,
+     "msg": "Theme M4 returns — timbre → M39"
+    },
+    {
+     "t": 679.1,
+     "bar": 343,
+     "msg": "Obsession: BASS M40 “octave-jumper” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 684.1,
+     "bar": 344,
+     "msg": "Theme “syncop” returns — return → M7"
+    },
+    {
+     "t": 714.3,
+     "bar": 360,
+     "msg": "Theme M22 returns — handover through STABS → M42"
+    },
+    {
+     "t": 744.4,
+     "bar": 376,
+     "msg": "Theme “minor-arp” returns — timbre → M44"
+    },
+    {
+     "t": 784.7,
+     "bar": 396,
+     "msg": "Theme M4 returns — timbre → M46"
+    },
+    {
+     "t": 850,
+     "bar": 428,
+     "msg": "Theme “octave-jumper” returns — handover through STABS → M50"
+    },
+    {
+     "t": 865.1,
+     "bar": 435,
+     "msg": "Obsession: RIFF M45 “octave-jumper” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 880.2,
+     "bar": 444,
+     "msg": "Theme “syncop” returns — aggressive → M51"
+    },
+    {
+     "t": 940.6,
+     "bar": 472,
+     "msg": "Obsession: LEAD M52 “minor-arp” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 945.6,
+     "bar": 476,
+     "msg": "Theme “minor-arp” returns — timbre → M55"
+    },
+    {
+     "t": 970.7,
+     "bar": 489,
+     "msg": "Theme M4 retires after 261 bars (3 variations) — room for a new idea"
+    },
+    {
+     "t": 975.8,
+     "bar": 492,
+     "msg": "Theme M22 returns — handover through LEAD → M56"
+    },
+    {
+     "t": 995.9,
+     "bar": 500,
+     "msg": "Theme “octave-jumper” returns — aggressive → M58"
+    },
+    {
+     "t": 1026.1,
+     "bar": 516,
+     "msg": "Theme “octave-jumper” returns — handover through ACID → M60"
+    },
+    {
+     "t": 1056.3,
+     "bar": 532,
+     "msg": "Theme M8 returns — counter → M62"
+    },
+    {
+     "t": 1071.4,
+     "bar": 539,
+     "msg": "Obsession: RIFF M59 “octave-jumper” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1091.5,
+     "bar": 548,
+     "msg": "Theme “minor-arp” returns — octave → M65"
+    },
+    {
+     "t": 1101.5,
+     "bar": 555,
+     "msg": "Obsession: LEAD M66 “minor-arp” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1151.8,
+     "bar": 580,
+     "msg": "Theme “octave-jumper” returns — counter through LEAD → M74"
+    },
+    {
+     "t": 1212.1,
+     "bar": 611,
+     "msg": "Obsession: STABS M76 “syncop” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1217.1,
+     "bar": 612,
+     "msg": "Theme “octave-jumper” returns — fragment → M78"
+    },
+    {
+     "t": 1227.2,
+     "bar": 617,
+     "msg": "Theme M8 retires after 77 bars (1 variations) — room for a new idea"
+    },
+    {
+     "t": 1247.3,
+     "bar": 628,
+     "msg": "Theme “minor-arp” returns — return → M52"
+    },
+    {
+     "t": 1307.7,
+     "bar": 660,
+     "msg": "Theme “minor-arp” returns — counter through STABS → M83"
+    },
+    {
+     "t": 1322.7,
+     "bar": 668,
+     "msg": "Theme “octave-jumper” returns — return → M5"
+    },
+    {
+     "t": 1352.9,
+     "bar": 683,
+     "msg": "Obsession: ACID M84 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1388.1,
+     "bar": 700,
+     "msg": "Theme “octave-jumper” returns — aggressive → M87"
+    },
+    {
+     "t": 1438.4,
+     "bar": 727,
+     "msg": "Theme M27 retires after 40 bars (3 variations) — room for a new idea"
+    },
+    {
+     "t": 1448.5,
+     "bar": 732,
+     "msg": "Theme “syncop” returns — octave → M91"
+    },
+    {
+     "t": 1483.6,
+     "bar": 748,
+     "msg": "Theme “octave-jumper” returns — handover through STABS → M94"
+    },
+    {
+     "t": 1488.7,
+     "bar": 752,
+     "msg": "Theme “octave-jumper” returns — aggressive → M95"
+    },
+    {
+     "t": 1513.8,
+     "bar": 763,
+     "msg": "Obsession: LEAD M96 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1518.8,
+     "bar": 766,
+     "msg": "Theme M5 retires after 261 bars (5 variations) — room for a new idea"
+    },
+    {
+     "t": 1518.8,
+     "bar": 768,
+     "msg": "Theme M22 returns — timbre → M100"
+    },
+    {
+     "t": 1544,
+     "bar": 779,
+     "msg": "Obsession: ACID M101 “minor-arp” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1554,
+     "bar": 784,
+     "msg": "Theme “minor-arp” returns — return → M52"
+    },
+    {
+     "t": 1584.2,
+     "bar": 800,
+     "msg": "Theme “minor-arp” returns — fragment → M105"
+    },
+    {
+     "t": 1619.3,
+     "bar": 816,
+     "msg": "Theme “syncop” returns — counter through LEAD → M107"
+    },
+    {
+     "t": 1624.3,
+     "bar": 819,
+     "msg": "Theme M7 retires after 251 bars (3 variations) — room for a new idea"
+    },
+    {
+     "t": 1649.5,
+     "bar": 832,
+     "msg": "Theme M84 returns — aggressive → M108"
+    },
+    {
+     "t": 1664.6,
+     "bar": 841,
+     "msg": "Theme M40 retires after 79 bars (2 variations) — room for a new idea"
+    },
+    {
+     "t": 1679.7,
+     "bar": 848,
+     "msg": "Theme M96 returns — handover through BASS → M109"
+    },
+    {
+     "t": 1694.7,
+     "bar": 856,
+     "msg": "Theme “minor-arp” returns — counter through STABS → M110"
+    },
+    {
+     "t": 1714.8,
+     "bar": 864,
+     "msg": "Theme “octave-jumper” returns — aggressive → M111"
+    },
+    {
+     "t": 1735,
+     "bar": 874,
+     "msg": "Theme M22 retires after 212 bars (3 variations) — room for a new idea"
+    },
+    {
+     "t": 1745.1,
+     "bar": 880,
+     "msg": "Theme “minor-arp” returns — octave → M113"
+    }
+   ],
+   "recalls": [
+    {
+     "t": 35.2,
+     "bar": 16,
+     "msg": "Theme of act I: RIFF M6"
+    },
+    {
+     "t": 35.2,
+     "bar": 16,
+     "msg": "Theme of act I: BASS M4"
+    },
+    {
+     "t": 40.2,
+     "bar": 20,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 55.3,
+     "bar": 28,
+     "msg": "Theme “minor-arp” returns — counter through STABS → M11"
+    },
+    {
+     "t": 135.9,
+     "bar": 68,
+     "msg": "DEVELOPMENT: theme M6 varied (octave) → M13"
+    },
+    {
+     "t": 166.1,
+     "bar": 84,
+     "msg": "Theme “syncop” returns — fragment → M18"
+    },
+    {
+     "t": 191.2,
+     "bar": 96,
+     "msg": "Theme “octave-jumper” returns — return → M5"
+    },
+    {
+     "t": 191.2,
+     "bar": 96,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 271.8,
+     "bar": 136,
+     "msg": "Recalling lead M8 from 4.5 min ago → displace, handed to BASS as M22"
+    },
+    {
+     "t": 286.9,
+     "bar": 144,
+     "msg": "Theme of act II: RIFF M6"
+    },
+    {
+     "t": 286.9,
+     "bar": 144,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 8 → full groove returns"
+    },
+    {
+     "t": 317.1,
+     "bar": 160,
+     "msg": "RELEASE: theme M6 varied (octave) → M24"
+    },
+    {
+     "t": 317.1,
+     "bar": 160,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 347.2,
+     "bar": 176,
+     "msg": "Theme of act II: BASS M22"
+    },
+    {
+     "t": 382.5,
+     "bar": 192,
+     "msg": "Theme M4 returns — counter through STABS → M26"
+    },
+    {
+     "t": 427.7,
+     "bar": 216,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 493.1,
+     "bar": 248,
+     "msg": "RELEASE: theme M6 varied (octave) → M30"
+    },
+    {
+     "t": 493.1,
+     "bar": 248,
+     "msg": "RELEASE: theme M22 varied (varyPitch) → M31"
+    },
+    {
+     "t": 493.1,
+     "bar": 248,
+     "msg": "Release: hats thinned → harmony pulled to VII → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 523.3,
+     "bar": 264,
+     "msg": "Theme “minor-arp” returns — counter through STABS → M32"
+    },
+    {
+     "t": 588.6,
+     "bar": 296,
+     "msg": "DEVELOPMENT: theme M6 varied (varyPitch) → M36"
+    },
+    {
+     "t": 588.6,
+     "bar": 296,
+     "msg": "DEVELOPMENT: theme M22 varied (octave) → M37"
+    },
+    {
+     "t": 588.6,
+     "bar": 296,
+     "msg": "Theme “minor-arp” returns — return → M27"
+    },
+    {
+     "t": 618.8,
+     "bar": 312,
+     "msg": "Theme “octave-jumper” returns — handover through RIFF → M38"
+    },
+    {
+     "t": 648.9,
+     "bar": 328,
+     "msg": "Theme of act III: RIFF M38"
+    },
+    {
+     "t": 648.9,
+     "bar": 328,
+     "msg": "Theme of act III: BASS M37"
+    },
+    {
+     "t": 648.9,
+     "bar": 328,
+     "msg": "Theme M4 returns — timbre → M39"
+    },
+    {
+     "t": 664,
+     "bar": 336,
+     "msg": "Recalling acid M5 from 8.0 min ago → varyPitch, handed to BASS as M40"
+    },
+    {
+     "t": 684.1,
+     "bar": 344,
+     "msg": "Theme “syncop” returns — return → M7"
+    },
+    {
+     "t": 684.1,
+     "bar": 344,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 714.3,
+     "bar": 360,
+     "msg": "Theme M22 returns — handover through STABS → M42"
+    },
+    {
+     "t": 744.4,
+     "bar": 376,
+     "msg": "Theme “minor-arp” returns — timbre → M44"
+    },
+    {
+     "t": 744.4,
+     "bar": 376,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 754.5,
+     "bar": 380,
+     "msg": "RIFF theme M38 returns for the drop"
+    },
+    {
+     "t": 754.5,
+     "bar": 380,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 784.7,
+     "bar": 396,
+     "msg": "DEVELOPMENT: theme M38 varied (displace) → M45"
+    },
+    {
+     "t": 784.7,
+     "bar": 396,
+     "msg": "Theme M4 returns — timbre → M46"
+    },
+    {
+     "t": 850,
+     "bar": 428,
+     "msg": "Theme “octave-jumper” returns — handover through STABS → M50"
+    },
+    {
+     "t": 880.2,
+     "bar": 444,
+     "msg": "RIFF theme M38 returns for the drop"
+    },
+    {
+     "t": 880.2,
+     "bar": 444,
+     "msg": "Theme “syncop” returns — aggressive → M51"
+    },
+    {
+     "t": 880.2,
+     "bar": 444,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 930.5,
+     "bar": 468,
+     "msg": "Recalling riff M13 from 13.3 min ago → invert, handed to LEAD as M52"
+    },
+    {
+     "t": 945.6,
+     "bar": 476,
+     "msg": "Theme “minor-arp” returns — timbre → M55"
+    },
+    {
+     "t": 975.8,
+     "bar": 492,
+     "msg": "Theme M22 returns — handover through LEAD → M56"
+    },
+    {
+     "t": 995.9,
+     "bar": 500,
+     "msg": "Theme “octave-jumper” returns — aggressive → M58"
+    },
+    {
+     "t": 995.9,
+     "bar": 500,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1026.1,
+     "bar": 516,
+     "msg": "DEVELOPMENT: theme M38 varied (varyPitch) → M59"
+    },
+    {
+     "t": 1026.1,
+     "bar": 516,
+     "msg": "Theme “octave-jumper” returns — handover through ACID → M60"
+    },
+    {
+     "t": 1056.3,
+     "bar": 532,
+     "msg": "Theme of act IV: RIFF M59"
+    },
+    {
+     "t": 1056.3,
+     "bar": 532,
+     "msg": "Theme of act IV: BASS M37"
+    },
+    {
+     "t": 1056.3,
+     "bar": 532,
+     "msg": "Theme M8 returns — counter → M62"
+    },
+    {
+     "t": 1091.5,
+     "bar": 548,
+     "msg": "Theme “minor-arp” returns — octave → M65"
+    },
+    {
+     "t": 1091.5,
+     "bar": 548,
+     "msg": "Recalling riff M24 from 12.7 min ago → transpose, handed to LEAD as M66"
+    },
+    {
+     "t": 1091.5,
+     "bar": 548,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 1151.8,
+     "bar": 580,
+     "msg": "DEVELOPMENT: theme M37 varied (varyPitch) → M73"
+    },
+    {
+     "t": 1151.8,
+     "bar": 580,
+     "msg": "Theme “octave-jumper” returns — counter through LEAD → M74"
+    },
+    {
+     "t": 1217.1,
+     "bar": 612,
+     "msg": "Theme “octave-jumper” returns — fragment → M78"
+    },
+    {
+     "t": 1247.3,
+     "bar": 628,
+     "msg": "RELEASE: theme M59 varied (octave) → M79"
+    },
+    {
+     "t": 1247.3,
+     "bar": 628,
+     "msg": "RELEASE: theme M37 varied (octave) → M80"
+    },
+    {
+     "t": 1247.3,
+     "bar": 628,
+     "msg": "Theme “minor-arp” returns — return → M52"
+    },
+    {
+     "t": 1247.3,
+     "bar": 628,
+     "msg": "Release: hats thinned → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1307.7,
+     "bar": 660,
+     "msg": "Theme “minor-arp” returns — counter through STABS → M83"
+    },
+    {
+     "t": 1322.7,
+     "bar": 668,
+     "msg": "Theme “octave-jumper” returns — return → M5"
+    },
+    {
+     "t": 1322.7,
+     "bar": 668,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1388.1,
+     "bar": 700,
+     "msg": "RELEASE: theme M59 varied (displace) → M86"
+    },
+    {
+     "t": 1388.1,
+     "bar": 700,
+     "msg": "Theme “octave-jumper” returns — aggressive → M87"
+    },
+    {
+     "t": 1388.1,
+     "bar": 700,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1418.3,
+     "bar": 716,
+     "msg": "BASS returns"
+    },
+    {
+     "t": 1448.5,
+     "bar": 732,
+     "msg": "DEVELOPMENT: theme M59 varied (octave) → M89"
+    },
+    {
+     "t": 1448.5,
+     "bar": 732,
+     "msg": "DEVELOPMENT: theme M37 varied (varyPitch) → M90"
+    },
+    {
+     "t": 1448.5,
+     "bar": 732,
+     "msg": "Theme “syncop” returns — octave → M91"
+    },
+    {
+     "t": 1483.6,
+     "bar": 748,
+     "msg": "Theme of act V: RIFF M89"
+    },
+    {
+     "t": 1483.6,
+     "bar": 748,
+     "msg": "Theme of act V: BASS M90"
+    },
+    {
+     "t": 1483.6,
+     "bar": 748,
+     "msg": "Theme “octave-jumper” returns — handover through STABS → M94"
+    },
+    {
+     "t": 1488.7,
+     "bar": 752,
+     "msg": "Theme “octave-jumper” returns — aggressive → M95"
+    },
+    {
+     "t": 1488.7,
+     "bar": 752,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1503.7,
+     "bar": 760,
+     "msg": "Recalling bass M4 from 25.2 min ago → varyPitch, handed to LEAD as M96"
+    },
+    {
+     "t": 1518.8,
+     "bar": 768,
+     "msg": "DEVELOPMENT: theme M89 varied (varyPitch) → M98"
+    },
+    {
+     "t": 1518.8,
+     "bar": 768,
+     "msg": "DEVELOPMENT: theme M90 varied (displace) → M99"
+    },
+    {
+     "t": 1518.8,
+     "bar": 768,
+     "msg": "Theme M22 returns — timbre → M100"
+    },
+    {
+     "t": 1528.9,
+     "bar": 772,
+     "msg": "Recalling riff M30 from 17.4 min ago → octave, handed to ACID as M101"
+    },
+    {
+     "t": 1554,
+     "bar": 784,
+     "msg": "Theme “minor-arp” returns — return → M52"
+    },
+    {
+     "t": 1584.2,
+     "bar": 800,
+     "msg": "Theme “minor-arp” returns — fragment → M105"
+    },
+    {
+     "t": 1584.2,
+     "bar": 800,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1619.3,
+     "bar": 816,
+     "msg": "Theme “syncop” returns — counter through LEAD → M107"
+    },
+    {
+     "t": 1649.5,
+     "bar": 832,
+     "msg": "Theme M84 returns — aggressive → M108"
+    },
+    {
+     "t": 1649.5,
+     "bar": 832,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1679.7,
+     "bar": 848,
+     "msg": "Theme M96 returns — handover through BASS → M109"
+    },
+    {
+     "t": 1694.7,
+     "bar": 856,
+     "msg": "Theme “minor-arp” returns — counter through STABS → M110"
+    },
+    {
+     "t": 1714.8,
+     "bar": 864,
+     "msg": "Theme “octave-jumper” returns — aggressive → M111"
+    },
+    {
+     "t": 1714.8,
+     "bar": 864,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 1745.1,
+     "bar": 880,
+     "msg": "RELEASE: theme M89 varied (varyPitch) → M112"
+    },
+    {
+     "t": 1745.1,
+     "bar": 880,
+     "msg": "Theme “minor-arp” returns — octave → M113"
+    },
+    {
+     "t": 1745.1,
+     "bar": 880,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 1790.3,
+     "bar": 904,
+     "msg": "STABS returns"
+    }
+   ],
+   "motifsCreated": 117,
+   "sources": {
+    "library": 16,
+    "procedural": 7,
+    "developed": 3,
+    "human": 0
+   }
+  },
+  {
+   "tag": "test-03-human-contamination",
+   "themes": [
+    {
+     "id": "M16",
+     "name": "M16",
+     "agent": "bass",
+     "importance": 0.74,
+     "plays": 173,
+     "returns": 0,
+     "variations": 0,
+     "retired": false,
+     "born": 40,
+     "lastHeard": 213
+    },
+    {
+     "id": "M6",
+     "name": "“fifth-pump”",
+     "agent": "riff",
+     "importance": 0.55,
+     "plays": 43,
+     "returns": 1,
+     "variations": 1,
+     "retired": false,
+     "born": 41,
+     "lastHeard": 213
+    },
+    {
+     "id": "M20",
+     "name": "M20",
+     "agent": "riff",
+     "importance": 0.6,
+     "plays": 60,
+     "returns": 1,
+     "variations": 1,
+     "retired": false,
+     "born": 43,
+     "lastHeard": 176
+    },
+    {
+     "id": "M7",
+     "name": "“rave”",
+     "agent": "stab",
+     "importance": 0.66,
+     "plays": 115,
+     "returns": 0,
+     "variations": 0,
+     "retired": false,
+     "born": 54,
+     "lastHeard": 200
+    },
+    {
+     "id": "M18",
+     "name": "M18",
+     "agent": "lead",
+     "importance": 0.54,
+     "plays": 21,
+     "returns": 1,
+     "variations": 1,
+     "retired": false,
+     "born": 107,
+     "lastHeard": 192
+    },
+    {
+     "id": "M21",
+     "name": "M21",
+     "agent": "acid",
+     "importance": 0.54,
+     "plays": 14,
+     "returns": 0,
+     "variations": 0,
+     "retired": false,
+     "born": 146,
+     "lastHeard": 160
+    }
+   ],
+   "themeEvents": [
+    {
+     "t": 80.6,
+     "bar": 40,
+     "msg": "Obsession: BASS M16 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 80.6,
+     "bar": 41,
+     "msg": "Obsession: RIFF M6 “fifth-pump” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 85.6,
+     "bar": 43,
+     "msg": "Obsession: RIFF M20 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 105.8,
+     "bar": 54,
+     "msg": "Obsession: STABS M7 “rave” becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 211.7,
+     "bar": 107,
+     "msg": "Obsession: LEAD M18 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 287.2,
+     "bar": 146,
+     "msg": "Obsession: ACID M21 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 317.4,
+     "bar": 161,
+     "msg": "Theme M20 returns — handover through ACID → M32"
+    },
+    {
+     "t": 352.6,
+     "bar": 177,
+     "msg": "Theme M18 returns — timbre → M33"
+    },
+    {
+     "t": 382.8,
+     "bar": 193,
+     "msg": "Theme “fifth-pump” returns — aggressive → M34"
+    }
+   ],
+   "recalls": [
+    {
+     "t": 65.5,
+     "bar": 32,
+     "msg": "Theme of act I: RIFF M6"
+    },
+    {
+     "t": 80.6,
+     "bar": 40,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 176.4,
+     "bar": 88,
+     "msg": "Theme of act I: BASS M16"
+    },
+    {
+     "t": 221.7,
+     "bar": 112,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 272.1,
+     "bar": 137,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 287.2,
+     "bar": 145,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 317.4,
+     "bar": 161,
+     "msg": "Theme of act II: RIFF M30"
+    },
+    {
+     "t": 317.4,
+     "bar": 161,
+     "msg": "Theme of act II: BASS M16"
+    },
+    {
+     "t": 317.4,
+     "bar": 161,
+     "msg": "Theme M20 returns — handover through ACID → M32"
+    },
+    {
+     "t": 352.6,
+     "bar": 177,
+     "msg": "Theme M18 returns — timbre → M33"
+    },
+    {
+     "t": 382.8,
+     "bar": 193,
+     "msg": "Theme “fifth-pump” returns — aggressive → M34"
+    },
+    {
+     "t": 382.8,
+     "bar": 193,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 8 → full groove returns"
+    }
+   ],
+   "motifsCreated": 35,
+   "sources": {
+    "library": 9,
+    "procedural": 7,
+    "developed": 2,
+    "human": 0
+   }
+  },
+  {
+   "tag": "test-02-run1",
+   "note": "first 30-min run, BEFORE the silent-breakdown fix (kept as evidence of the bug)",
+   "themes": [
+    {
+     "id": "M6",
+     "name": "M6",
+     "agent": "riff",
+     "importance": 1,
+     "plays": 384,
+     "returns": 2,
+     "variations": 2,
+     "retired": true,
+     "born": 28,
+     "lastHeard": 683
+    },
+    {
+     "id": "M4",
+     "name": "M4",
+     "agent": "bass",
+     "importance": 0.77,
+     "plays": 264,
+     "returns": 1,
+     "variations": 1,
+     "retired": true,
+     "born": 75,
+     "lastHeard": 443
+    },
+    {
+     "id": "M8",
+     "name": "M8",
+     "agent": "lead",
+     "importance": 0.12,
+     "plays": 44,
+     "returns": 3,
+     "variations": 3,
+     "retired": true,
+     "born": 91,
+     "lastHeard": 410
+    },
+    {
+     "id": "M5",
+     "name": "“question”",
+     "agent": "acid",
+     "importance": 0.21,
+     "plays": 269,
+     "returns": 3,
+     "variations": 3,
+     "retired": true,
+     "born": 130,
+     "lastHeard": 851
+    },
+    {
+     "id": "M18",
+     "name": "“long-swell”",
+     "agent": "stab",
+     "importance": 0.21,
+     "plays": 149,
+     "returns": 5,
+     "variations": 5,
+     "retired": true,
+     "born": 160,
+     "lastHeard": 843
+    },
+    {
+     "id": "M26",
+     "name": "“question”",
+     "agent": "lead",
+     "importance": 0.12,
+     "plays": 90,
+     "returns": 4,
+     "variations": 4,
+     "retired": true,
+     "born": 212,
+     "lastHeard": 763
+    },
+    {
+     "id": "M29",
+     "name": "M29",
+     "agent": "acid",
+     "importance": 1,
+     "plays": 440,
+     "returns": 3,
+     "variations": 3,
+     "retired": true,
+     "born": 219,
+     "lastHeard": 907
+    },
+    {
+     "id": "M46",
+     "name": "M46",
+     "agent": "lead",
+     "importance": 0.12,
+     "plays": 75,
+     "returns": 4,
+     "variations": 4,
+     "retired": true,
+     "born": 384,
+     "lastHeard": 899
+    },
+    {
+     "id": "M53",
+     "name": "M53",
+     "agent": "bass",
+     "importance": 0.61,
+     "plays": 244,
+     "returns": 1,
+     "variations": 1,
+     "retired": false,
+     "born": 455,
+     "lastHeard": 859
+    },
+    {
+     "id": "M56",
+     "name": "“tension-acid”",
+     "agent": "acid",
+     "importance": 0.31,
+     "plays": 96,
+     "returns": 4,
+     "variations": 4,
+     "retired": false,
+     "born": 479,
+     "lastHeard": 907
+    },
+    {
+     "id": "M61",
+     "name": "M61",
+     "agent": "riff",
+     "importance": 0.5,
+     "plays": 135,
+     "returns": 3,
+     "variations": 3,
+     "retired": false,
+     "born": 539,
+     "lastHeard": 907
+    },
+    {
+     "id": "M92",
+     "name": "“question”",
+     "agent": "acid",
+     "importance": 0.59,
+     "plays": 16,
+     "returns": 0,
+     "variations": 0,
+     "retired": false,
+     "born": 859,
+     "lastHeard": 907
+    }
+   ],
+   "themeEvents": [
+    {
+     "t": 55.3,
+     "bar": 28,
+     "msg": "Obsession: RIFF M6 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 150.8,
+     "bar": 75,
+     "msg": "Obsession: BASS M4 becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 180.9,
+     "bar": 91,
+     "msg": "Obsession: LEAD M8 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 256.3,
+     "bar": 130,
+     "msg": "Obsession: ACID M5 “question” becomes a theme (importance 0.61)"
+    },
+    {
+     "t": 286.5,
+     "bar": 144,
+     "msg": "Theme M6 returns — counter through LEAD → M19"
+    },
+    {
+     "t": 316.7,
+     "bar": 160,
+     "msg": "Theme M8 returns — handover through ACID → M22"
+    },
+    {
+     "t": 316.7,
+     "bar": 160,
+     "msg": "Obsession: STABS M18 “long-swell” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 422.2,
+     "bar": 212,
+     "msg": "Obsession: LEAD M26 “question” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 432.3,
+     "bar": 219,
+     "msg": "Obsession: ACID M29 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 452.4,
+     "bar": 228,
+     "msg": "Theme “question” returns — timbre → M32"
+    },
+    {
+     "t": 482.5,
+     "bar": 244,
+     "msg": "Theme “long-swell” returns — handover through BASS → M34"
+    },
+    {
+     "t": 517.7,
+     "bar": 260,
+     "msg": "Theme M8 returns — handover through RIFF → M35"
+    },
+    {
+     "t": 562.9,
+     "bar": 284,
+     "msg": "Theme M29 returns — handover through STABS → M36"
+    },
+    {
+     "t": 723.6,
+     "bar": 364,
+     "msg": "Theme “question” returns — handover through ACID → M44"
+    },
+    {
+     "t": 738.7,
+     "bar": 372,
+     "msg": "Theme “long-swell” returns — handover through BASS → M45"
+    },
+    {
+     "t": 753.8,
+     "bar": 380,
+     "msg": "Theme “question” returns — return → M5"
+    },
+    {
+     "t": 763.8,
+     "bar": 384,
+     "msg": "Obsession: LEAD M46 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 783.9,
+     "bar": 396,
+     "msg": "Theme M8 returns — return → M8"
+    },
+    {
+     "t": 819.1,
+     "bar": 412,
+     "msg": "Theme M4 returns — handover through RIFF → M54"
+    },
+    {
+     "t": 874.4,
+     "bar": 440,
+     "msg": "Theme M4 retires after 261 bars (1 variations) — room for a new idea"
+    },
+    {
+     "t": 879.5,
+     "bar": 444,
+     "msg": "Theme M6 returns — return → M6"
+    },
+    {
+     "t": 889.5,
+     "bar": 449,
+     "msg": "Theme M6 retires after 261 bars (2 variations) — room for a new idea"
+    },
+    {
+     "t": 899.6,
+     "bar": 452,
+     "msg": "Theme M46 returns — return → M46"
+    },
+    {
+     "t": 904.6,
+     "bar": 455,
+     "msg": "Obsession: BASS M53 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 949.8,
+     "bar": 479,
+     "msg": "Obsession: ACID M56 “tension-acid” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 959.8,
+     "bar": 484,
+     "msg": "Theme “question” returns — return → M26"
+    },
+    {
+     "t": 1025.2,
+     "bar": 516,
+     "msg": "Theme “long-swell” returns — timbre → M59"
+    },
+    {
+     "t": 1055.3,
+     "bar": 532,
+     "msg": "Theme “question” returns — octave → M63"
+    },
+    {
+     "t": 1070.4,
+     "bar": 539,
+     "msg": "Obsession: RIFF M61 becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1090.5,
+     "bar": 548,
+     "msg": "Theme “tension-acid” returns — handover through RIFF → M65"
+    },
+    {
+     "t": 1090.5,
+     "bar": 549,
+     "msg": "Theme M8 retires after 44 bars (3 variations) — room for a new idea"
+    },
+    {
+     "t": 1150.8,
+     "bar": 580,
+     "msg": "Theme M29 returns — handover through STABS → M67"
+    },
+    {
+     "t": 1165.9,
+     "bar": 588,
+     "msg": "Theme M46 returns — octave → M68"
+    },
+    {
+     "t": 1201.1,
+     "bar": 604,
+     "msg": "Theme “question” returns — fragment → M69"
+    },
+    {
+     "t": 1231.2,
+     "bar": 620,
+     "msg": "Theme M61 returns — octave → M71"
+    },
+    {
+     "t": 1261.3,
+     "bar": 636,
+     "msg": "Theme “long-swell” returns — return → M18"
+    },
+    {
+     "t": 1326.7,
+     "bar": 668,
+     "msg": "Theme “tension-acid” returns — handover through LEAD → M73"
+    },
+    {
+     "t": 1356.8,
+     "bar": 684,
+     "msg": "Theme M29 returns — handover through RIFF → M74"
+    },
+    {
+     "t": 1382,
+     "bar": 696,
+     "msg": "Theme M29 retires after 261 bars (3 variations) — room for a new idea"
+    },
+    {
+     "t": 1392,
+     "bar": 700,
+     "msg": "Theme M61 returns — handover through LEAD → M77"
+    },
+    {
+     "t": 1422.2,
+     "bar": 716,
+     "msg": "Theme M46 returns — return → M46"
+    },
+    {
+     "t": 1487.5,
+     "bar": 748,
+     "msg": "Theme “question” returns — return → M26"
+    },
+    {
+     "t": 1517.6,
+     "bar": 764,
+     "msg": "Theme “tension-acid” returns — counter through LEAD → M82"
+    },
+    {
+     "t": 1552.8,
+     "bar": 780,
+     "msg": "Theme M61 returns — handover through BASS → M83"
+    },
+    {
+     "t": 1567.8,
+     "bar": 789,
+     "msg": "Theme M26 retires after 90 bars (4 variations) — room for a new idea"
+    },
+    {
+     "t": 1582.9,
+     "bar": 796,
+     "msg": "Theme “long-swell” returns — octave → M86"
+    },
+    {
+     "t": 1603,
+     "bar": 807,
+     "msg": "Theme M18 retires after 127 bars (5 variations) — room for a new idea"
+    },
+    {
+     "t": 1673.3,
+     "bar": 843,
+     "msg": "Theme M5 retires after 261 bars (3 variations) — room for a new idea"
+    },
+    {
+     "t": 1678.4,
+     "bar": 844,
+     "msg": "Theme M53 returns — timbre → M91"
+    },
+    {
+     "t": 1708.5,
+     "bar": 859,
+     "msg": "Obsession: ACID M92 “question” becomes a theme (importance 0.60)"
+    },
+    {
+     "t": 1708.5,
+     "bar": 860,
+     "msg": "Theme “tension-acid” returns — counter through STABS → M93"
+    },
+    {
+     "t": 1723.6,
+     "bar": 868,
+     "msg": "Theme M46 returns — return → M46"
+    },
+    {
+     "t": 1789,
+     "bar": 900,
+     "msg": "Theme M46 retires after 75 bars (4 variations) — room for a new idea"
+    }
+   ],
+   "recalls": [
+    {
+     "t": 35.2,
+     "bar": 16,
+     "msg": "Theme of act I: RIFF M6"
+    },
+    {
+     "t": 35.2,
+     "bar": 16,
+     "msg": "Theme of act I: BASS M4"
+    },
+    {
+     "t": 65.3,
+     "bar": 32,
+     "msg": "HATS returns"
+    },
+    {
+     "t": 125.7,
+     "bar": 64,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 251.3,
+     "bar": 128,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 286.5,
+     "bar": 144,
+     "msg": "Theme M6 returns — counter through LEAD → M19"
+    },
+    {
+     "t": 316.7,
+     "bar": 160,
+     "msg": "Theme of act II: RIFF M6"
+    },
+    {
+     "t": 316.7,
+     "bar": 160,
+     "msg": "Theme M8 returns — handover through ACID → M22"
+    },
+    {
+     "t": 316.7,
+     "bar": 160,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 331.7,
+     "bar": 168,
+     "msg": "Recalling riff M11 from 4.5 min ago → invert, handed to LEAD as M23"
+    },
+    {
+     "t": 346.8,
+     "bar": 176,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 356.9,
+     "bar": 180,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 8 → full groove returns"
+    },
+    {
+     "t": 387,
+     "bar": 196,
+     "msg": "DEVELOPMENT: theme M6 varied (octave) → M25"
+    },
+    {
+     "t": 387,
+     "bar": 196,
+     "msg": "Theme of act II: BASS M4"
+    },
+    {
+     "t": 402.1,
+     "bar": 204,
+     "msg": "Recalling acid M5 from 6.7 min ago → transpose, handed to LEAD as M26"
+    },
+    {
+     "t": 422.2,
+     "bar": 212,
+     "msg": "Recalling riff M6 from 5.4 min ago → transpose, handed to ACID as M29"
+    },
+    {
+     "t": 452.4,
+     "bar": 228,
+     "msg": "Theme “question” returns — timbre → M32"
+    },
+    {
+     "t": 482.5,
+     "bar": 244,
+     "msg": "Theme “long-swell” returns — handover through BASS → M34"
+    },
+    {
+     "t": 517.7,
+     "bar": 260,
+     "msg": "Theme M8 returns — handover through RIFF → M35"
+    },
+    {
+     "t": 532.8,
+     "bar": 268,
+     "msg": "RIFF theme M6 returns for the drop"
+    },
+    {
+     "t": 532.8,
+     "bar": 268,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 562.9,
+     "bar": 284,
+     "msg": "Theme M29 returns — handover through STABS → M36"
+    },
+    {
+     "t": 658.4,
+     "bar": 332,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 8 → full groove returns"
+    },
+    {
+     "t": 688.5,
+     "bar": 348,
+     "msg": "Recalling bass M34 from 3.4 min ago → octave, handed to ACID as M39"
+    },
+    {
+     "t": 723.6,
+     "bar": 364,
+     "msg": "Theme “question” returns — handover through ACID → M44"
+    },
+    {
+     "t": 738.7,
+     "bar": 372,
+     "msg": "Theme of act III: RIFF M6"
+    },
+    {
+     "t": 738.7,
+     "bar": 372,
+     "msg": "Theme of act III: BASS M4"
+    },
+    {
+     "t": 738.7,
+     "bar": 372,
+     "msg": "Theme “long-swell” returns — handover through BASS → M45"
+    },
+    {
+     "t": 753.8,
+     "bar": 380,
+     "msg": "Theme “question” returns — return → M5"
+    },
+    {
+     "t": 753.8,
+     "bar": 380,
+     "msg": "Recalling riff M25 from 6.1 min ago → invert, handed to LEAD as M46"
+    },
+    {
+     "t": 753.8,
+     "bar": 380,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 14 → full groove returns"
+    },
+    {
+     "t": 783.9,
+     "bar": 396,
+     "msg": "DEVELOPMENT: theme M6 varied (displace) → M48"
+    },
+    {
+     "t": 783.9,
+     "bar": 396,
+     "msg": "DEVELOPMENT: theme M4 varied (displace) → M49"
+    },
+    {
+     "t": 783.9,
+     "bar": 396,
+     "msg": "Theme M8 returns — return → M8"
+    },
+    {
+     "t": 819.1,
+     "bar": 412,
+     "msg": "DEVELOPMENT: theme M6 varied (octave) → M52"
+    },
+    {
+     "t": 819.1,
+     "bar": 412,
+     "msg": "DEVELOPMENT: theme M4 varied (displace) → M53"
+    },
+    {
+     "t": 819.1,
+     "bar": 412,
+     "msg": "Theme M4 returns — handover through RIFF → M54"
+    },
+    {
+     "t": 879.5,
+     "bar": 444,
+     "msg": "Theme M6 returns — return → M6"
+    },
+    {
+     "t": 899.6,
+     "bar": 452,
+     "msg": "Theme M46 returns — return → M46"
+    },
+    {
+     "t": 899.6,
+     "bar": 452,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 959.8,
+     "bar": 484,
+     "msg": "Theme of act IV: RIFF M6"
+    },
+    {
+     "t": 959.8,
+     "bar": 484,
+     "msg": "Theme of act IV: BASS M53"
+    },
+    {
+     "t": 959.8,
+     "bar": 484,
+     "msg": "Theme “question” returns — return → M26"
+    },
+    {
+     "t": 1025.2,
+     "bar": 516,
+     "msg": "Theme “long-swell” returns — timbre → M59"
+    },
+    {
+     "t": 1055.3,
+     "bar": 532,
+     "msg": "RELEASE: theme M6 varied (displace) → M61"
+    },
+    {
+     "t": 1055.3,
+     "bar": 532,
+     "msg": "RELEASE: theme M53 varied (varyPitch) → M62"
+    },
+    {
+     "t": 1055.3,
+     "bar": 532,
+     "msg": "Theme “question” returns — octave → M63"
+    },
+    {
+     "t": 1055.3,
+     "bar": 532,
+     "msg": "Release: hats thinned → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1090.5,
+     "bar": 548,
+     "msg": "DEVELOPMENT: theme M53 varied (varyPitch) → M64"
+    },
+    {
+     "t": 1090.5,
+     "bar": 548,
+     "msg": "Theme “tension-acid” returns — handover through RIFF → M65"
+    },
+    {
+     "t": 1150.8,
+     "bar": 580,
+     "msg": "Theme M29 returns — handover through STABS → M67"
+    },
+    {
+     "t": 1165.9,
+     "bar": 588,
+     "msg": "Theme M46 returns — octave → M68"
+    },
+    {
+     "t": 1165.9,
+     "bar": 588,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1201.1,
+     "bar": 604,
+     "msg": "Theme “question” returns — fragment → M69"
+    },
+    {
+     "t": 1231.2,
+     "bar": 620,
+     "msg": "Theme M61 returns — octave → M71"
+    },
+    {
+     "t": 1261.3,
+     "bar": 636,
+     "msg": "Theme “long-swell” returns — return → M18"
+    },
+    {
+     "t": 1326.7,
+     "bar": 668,
+     "msg": "Theme “tension-acid” returns — handover through LEAD → M73"
+    },
+    {
+     "t": 1356.8,
+     "bar": 684,
+     "msg": "Theme M29 returns — handover through RIFF → M74"
+    },
+    {
+     "t": 1371.9,
+     "bar": 692,
+     "msg": "Recalling acid M44 from 10.9 min ago → invert, handed to LEAD as M75"
+    },
+    {
+     "t": 1392,
+     "bar": 700,
+     "msg": "Theme of act V: RIFF M74"
+    },
+    {
+     "t": 1392,
+     "bar": 700,
+     "msg": "Theme of act V: BASS M53"
+    },
+    {
+     "t": 1392,
+     "bar": 700,
+     "msg": "Theme M61 returns — handover through LEAD → M77"
+    },
+    {
+     "t": 1422.2,
+     "bar": 716,
+     "msg": "Theme M46 returns — return → M46"
+    },
+    {
+     "t": 1422.2,
+     "bar": 716,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1487.5,
+     "bar": 748,
+     "msg": "DEVELOPMENT: theme M74 varied (displace) → M80"
+    },
+    {
+     "t": 1487.5,
+     "bar": 748,
+     "msg": "Theme “question” returns — return → M26"
+    },
+    {
+     "t": 1517.6,
+     "bar": 764,
+     "msg": "Theme “tension-acid” returns — counter through LEAD → M82"
+    },
+    {
+     "t": 1552.8,
+     "bar": 780,
+     "msg": "Theme M61 returns — handover through BASS → M83"
+    },
+    {
+     "t": 1582.9,
+     "bar": 796,
+     "msg": "Theme “long-swell” returns — octave → M86"
+    },
+    {
+     "t": 1582.9,
+     "bar": 796,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    },
+    {
+     "t": 1613,
+     "bar": 812,
+     "msg": "Theme of act VI: RIFF M74"
+    },
+    {
+     "t": 1613,
+     "bar": 812,
+     "msg": "Theme of act VI: BASS M83"
+    },
+    {
+     "t": 1648.2,
+     "bar": 828,
+     "msg": "Recalling bass M34 from 15.8 min ago → transpose, handed to LEAD as M87"
+    },
+    {
+     "t": 1678.4,
+     "bar": 844,
+     "msg": "Theme M53 returns — timbre → M91"
+    },
+    {
+     "t": 1708.5,
+     "bar": 860,
+     "msg": "Theme “tension-acid” returns — counter through STABS → M93"
+    },
+    {
+     "t": 1723.6,
+     "bar": 868,
+     "msg": "Theme M46 returns — return → M46"
+    },
+    {
+     "t": 1723.6,
+     "bar": 868,
+     "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    }
+   ],
+   "motifsCreated": 93,
+   "sources": {
+    "library": 8,
+    "procedural": 9,
+    "developed": 7,
+    "human": 0
+   }
+  }
+ ]
+}

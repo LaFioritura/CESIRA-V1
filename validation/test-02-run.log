@@ -1,0 +1,15 @@
+[120.8s] bar 61 GROOVE heap 27.5MB late 0/3465
+[241.6s] bar 123 DROP heap 23.8MB late 0/6541
+[362.3s] bar 184 VALLEY heap 15.4MB late 0/10374
+[483s] bar 245 BREAKDOWN heap 31.8MB late 0/13342
+[603.7s] bar 305 DEVELOPMENT heap 27.7MB late 0/15680
+[724.3s] bar 366 DEVELOPMENT heap 27.8MB late 0/18437
+[845s] bar 426 DEVELOPMENT heap 37.1MB late 0/21172
+[965.7s] bar 487 BREAKDOWN heap 34.3MB late 0/24210
+[1086.4s] bar 547 BUILD heap 33.1MB late 0/27525
+[1207.1s] bar 609 DEVELOPMENT heap 27.4MB late 0/30506
+[1327.7s] bar 670 DROP heap 31.6MB late 0/33860
+[1448.4s] bar 732 DEVELOPMENT heap 23.4MB late 0/37295
+[1569.1s] bar 793 TENSION heap 33.3MB late 0/41465
+[1689.7s] bar 853 TENSION heap 33.8MB late 0/45779
+done: test-02-endless-jam.wav 1800.1 s (opfs), 358 polls, 656 decisions, 0 interventions, page errors 0

@@ -8,184 +8,181 @@
   "sampleRate": 44100,
   "channels": 2,
   "bits": 16,
-  "durationSec": 1799.64,
-  "peakDbfs": -0.92,
-  "rmsDb": -11.29,
-  "crestDb": 10.37,
+  "durationSec": 1800.11,
+  "peakDbfs": -0.91,
+  "rmsDb": -11.1,
+  "crestDb": 10.19,
   "dcOffset": {
-   "L": 0.0000231,
-   "R": 0.0000227
+   "L": 0.0000224,
+   "R": 0.0000232
   },
   "clippedSamples": 0,
-  "silentSeconds": 15,
+  "silentSeconds": 0,
   "dropoutsOver50ms": 0,
   "dynamics": {
-   "quietest10pctDb": -16.3,
-   "medianDb": -11.4,
-   "loudest10pctDb": -9.8,
-   "rangeDb": 6.5
+   "quietest10pctDb": -14.4,
+   "medianDb": -11.1,
+   "loudest10pctDb": -9.7,
+   "rangeDb": 4.7
   },
   "spectrumShare": {
-   "sub": 32.2,
-   "low": 17.7,
-   "lowmid": 15.9,
-   "mid": 18.1,
-   "high": 9.8,
-   "air": 6.3
+   "sub": 38.9,
+   "low": 11.7,
+   "lowmid": 13.1,
+   "mid": 16.5,
+   "high": 13.4,
+   "air": 6.4
   },
   "rmsPerMinute": [
-   -12.8,
-   -11.5,
-   -9.7,
-   -14.9,
-   -9.7,
-   -10.8,
-   -10.8,
-   -11.6,
-   -16.3,
-   -11.1,
-   -11.6,
-   -10,
-   -13,
-   -11.5,
-   -11.4,
-   -9.9,
-   -11.8,
-   -13.6,
-   -11.5,
-   -11.1,
-   -29.8,
-   -11.8,
-   -14,
-   -11.6,
-   -10.4,
    -12.2,
-   -10.1,
+   -11.4,
+   -12.7,
+   -10.2,
+   -11.2,
+   -11,
+   -12.3,
+   -14.9,
+   -13.1,
+   -11.8,
+   -14.7,
+   -10.3,
+   -10.7,
+   -11.6,
    -10.9,
-   -14.1,
-   -10.2
+   -11.3,
+   -11.6,
+   -11.5,
+   -9.6,
+   -11.2,
+   -15.2,
+   -10.6,
+   -9.8,
+   -9.9,
+   -10.9,
+   -11.2,
+   -14.9,
+   -10.4,
+   -11,
+   -10.4,
+   -10.6
   ]
  },
  "performance": {
-  "bars": 905,
-  "sections": 359,
+  "bars": 907,
+  "sections": 52,
   "sectionTypes": [
    "INTRO",
-   "DEVELOPMENT",
    "BUILD",
    "DROP",
-   "BREAKDOWN",
-   "BURST",
    "GROOVE",
+   "DEVELOPMENT",
+   "BREAKDOWN",
+   "TENSION",
    "RELEASE",
    "VALLEY",
-   "TENSION"
+   "BURST"
   ],
   "keyChanges": [
    {
     "t": 5,
-    "key": "A HARM.MIN"
+    "key": "C HARM.MIN"
    },
    {
-    "t": 316.7,
-    "key": "D HARM.MIN"
+    "t": 648.9,
+    "key": "F HARM.MIN"
    },
    {
-    "t": 723.6,
-    "key": "D PHRYGIAN"
+    "t": 1056.3,
+    "key": "F MINOR"
    },
    {
-    "t": 959.8,
-    "key": "F PHRYGIAN"
-   },
-   {
-    "t": 1356.8,
-    "key": "Bb PHRYGIAN"
+    "t": 1483.6,
+    "key": "Bb MINOR"
    }
   ],
   "agentActivityPct": {
-   "kick": 89,
-   "snare": 89,
-   "hat": 88,
-   "bass": 91,
-   "acid": 44,
-   "riff": 82,
-   "stab": 44,
+   "kick": 93,
+   "snare": 91,
+   "hat": 89,
+   "bass": 94,
+   "acid": 38,
+   "riff": 91,
+   "stab": 86,
    "noise": 10,
    "atmos": 7,
-   "fx": 7,
-   "lead": 29
+   "fx": 8,
+   "lead": 22
   },
-  "avgMelodicLayers": 3.08,
+  "avgMelodicLayers": 3.49,
   "maxMelodicLayers": 6,
   "scheduler": {
-   "eventsPlayed": 39450,
+   "eventsPlayed": 49357,
    "lateEvents": 0,
    "droppedEvents": 0,
    "maxLateMs": 0,
    "nanResets": 0
   },
   "memory": {
-   "heapStartMB": 14.2,
-   "heapEndMB": 20.8,
-   "heapMaxMB": 42,
+   "heapStartMB": 15.8,
+   "heapEndMB": 30.5,
+   "heapMaxMB": 42.1,
    "heapPerMinute": [
-    14.2,
-    28.4,
-    13.9,
-    35.1,
-    19.1,
-    25.4,
-    25.9,
-    13.1,
     15.8,
-    18.4,
-    20,
-    15.7,
-    33.4,
-    16.5,
-    18,
-    12.3,
-    28,
-    29,
-    14.3,
-    23.9,
-    20.8,
-    28.9,
-    9.8,
-    34.4,
-    11.3,
-    9.8,
-    10.2,
-    22.8,
-    16.6,
-    33.7
+    20.2,
+    12.1,
+    22.5,
+    12.8,
+    30,
+    28.2,
+    24.1,
+    10.1,
+    7.1,
+    14.7,
+    18.1,
+    14.8,
+    26.1,
+    24.7,
+    28.8,
+    15.9,
+    16.8,
+    11.1,
+    27.7,
+    15.1,
+    37.4,
+    18.8,
+    8.9,
+    30.5,
+    34.5,
+    23.8,
+    26.9,
+    24.3,
+    23.8
    ]
   },
-  "decisions": 599,
+  "decisions": 656,
   "decisionKinds": {
-   "sound": 11,
+   "sound": 12,
    "brain": 1,
-   "part": 18,
-   "relation": 30,
-   "section": 48,
-   "arrange": 15,
-   "mix": 48,
-   "dj": 225,
-   "motif": 49,
-   "obsession": 53,
-   "hold": 18,
-   "tension": 28,
-   "evaluate": 18,
-   "act": 5,
-   "memory": 7,
-   "mutate": 8,
-   "space": 3,
-   "plan": 4,
-   "harmony": 10
+   "part": 20,
+   "section": 52,
+   "arrange": 17,
+   "mix": 52,
+   "dj": 238,
+   "motif": 64,
+   "relation": 34,
+   "tension": 40,
+   "obsession": 62,
+   "hold": 19,
+   "evaluate": 12,
+   "memory": 6,
+   "mutate": 7,
+   "act": 4,
+   "space": 1,
+   "harmony": 10,
+   "plan": 5
   },
   "pageErrors": 0,
-  "recordedSeconds": 1799.639365079365,
+  "recordedSeconds": 1800.1095691609978,
   "recorderMode": "opfs",
   "recorderWarnings": 0
  },
@@ -200,3787 +197,943 @@
    ]
   },
   {
-   "t": 10,
-   "bar": 0,
-   "type": "INTRO",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 15.1,
-   "bar": 0,
-   "type": "INTRO",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 20.1,
-   "bar": 0,
-   "type": "INTRO",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 25.1,
-   "bar": 0,
-   "type": "INTRO",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 30.1,
-   "bar": 0,
-   "type": "INTRO",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
    "t": 35.2,
    "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
+   "type": "BUILD",
+   "len": 4,
    "lead": [
-    "riff"
+    "acid"
    ]
   },
   {
    "t": 40.2,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 45.2,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 50.2,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 55.3,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 60.3,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 65.3,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 70.3,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 75.4,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 80.4,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 85.4,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 90.5,
-   "bar": 16,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 95.5,
-   "bar": 48,
-   "type": "BUILD",
+   "bar": 20,
+   "type": "DROP",
    "len": 16,
    "lead": [
+    "stab",
     "riff"
    ]
   },
   {
-   "t": 100.5,
-   "bar": 48,
-   "type": "BUILD",
+   "t": 70.5,
+   "bar": 36,
+   "type": "GROOVE",
+   "len": 32,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 135.9,
+   "bar": 68,
+   "type": "DEVELOPMENT",
    "len": 16,
    "lead": [
-    "riff"
+    "lead"
    ]
   },
   {
-   "t": 105.5,
-   "bar": 48,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 110.5,
-   "bar": 48,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 115.6,
-   "bar": 48,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 120.6,
-   "bar": 48,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 125.7,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 130.7,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 135.7,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 140.7,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 145.8,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 150.8,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 155.8,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 160.9,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 165.9,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 170.9,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 175.9,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 180.9,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 186,
-   "bar": 64,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 191,
-   "bar": 96,
+   "t": 166.1,
+   "bar": 84,
    "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 196,
-   "bar": 96,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 201.1,
-   "bar": 96,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 206.1,
-   "bar": 96,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 211.1,
-   "bar": 96,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 216.1,
-   "bar": 96,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 221.2,
-   "bar": 112,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 226.2,
-   "bar": 112,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 231.2,
-   "bar": 112,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 236.2,
-   "bar": 112,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 241.3,
-   "bar": 112,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 246.3,
-   "bar": 112,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 251.3,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "atmos"
-   ]
-  },
-  {
-   "t": 256.3,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "atmos"
-   ]
-  },
-  {
-   "t": 261.4,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "atmos"
-   ]
-  },
-  {
-   "t": 266.4,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "atmos"
-   ]
-  },
-  {
-   "t": 271.4,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "atmos"
-   ]
-  },
-  {
-   "t": 276.4,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "atmos"
-   ]
-  },
-  {
-   "t": 281.5,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "atmos"
-   ]
-  },
-  {
-   "t": 286.5,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "atmos"
-   ]
-  },
-  {
-   "t": 291.5,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "atmos"
-   ]
-  },
-  {
-   "t": 296.5,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "atmos"
-   ]
-  },
-  {
-   "t": 301.6,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "lead",
-    "atmos"
-   ]
-  },
-  {
-   "t": 306.6,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "lead",
-    "atmos"
-   ]
-  },
-  {
-   "t": 311.6,
-   "bar": 128,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "lead",
-    "atmos"
-   ]
-  },
-  {
-   "t": 316.7,
-   "bar": 160,
-   "type": "DEVELOPMENT",
-   "len": 16,
+   "len": 8,
    "lead": [
     "stab"
    ]
   },
   {
-   "t": 321.7,
-   "bar": 160,
-   "type": "DEVELOPMENT",
-   "len": 16,
+   "t": 181.2,
+   "bar": 92,
+   "type": "BUILD",
+   "len": 4,
    "lead": [
-    "stab"
+    "riff"
    ]
   },
   {
-   "t": 326.7,
-   "bar": 160,
-   "type": "DEVELOPMENT",
-   "len": 16,
+   "t": 191.2,
+   "bar": 96,
+   "type": "DROP",
+   "len": 32,
    "lead": [
-    "stab"
+    "riff",
+    "atmos"
    ]
   },
   {
-   "t": 331.7,
-   "bar": 160,
-   "type": "DEVELOPMENT",
+   "t": 251.6,
+   "bar": 128,
+   "type": "TENSION",
    "len": 16,
    "lead": [
-    "lead",
-    "stab"
+    "atmos",
+    "riff"
    ]
   },
   {
-   "t": 336.8,
-   "bar": 160,
-   "type": "DEVELOPMENT",
+   "t": 286.9,
+   "bar": 144,
+   "type": "DROP",
    "len": 16,
    "lead": [
-    "lead",
-    "stab"
+    "riff",
+    "atmos"
    ]
   },
   {
-   "t": 341.8,
+   "t": 317.1,
    "bar": 160,
-   "type": "DEVELOPMENT",
+   "type": "RELEASE",
    "len": 16,
    "lead": [
-    "lead",
-    "stab"
+    "riff",
+    "lead"
    ]
   },
   {
-   "t": 346.8,
+   "t": 347.2,
    "bar": 176,
+   "type": "VALLEY",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 382.5,
+   "bar": 192,
+   "type": "DEVELOPMENT",
+   "len": 16,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 412.7,
+   "bar": 208,
+   "type": "BUILD",
+   "len": 8,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 427.7,
+   "bar": 216,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "acid",
+    "riff"
+   ]
+  },
+  {
+   "t": 457.9,
+   "bar": 232,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 493.1,
+   "bar": 248,
+   "type": "RELEASE",
+   "len": 16,
+   "lead": [
+    "riff",
+    "stab"
+   ]
+  },
+  {
+   "t": 523.3,
+   "bar": 264,
+   "type": "GROOVE",
+   "len": 32,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 588.6,
+   "bar": 296,
+   "type": "DEVELOPMENT",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 618.8,
+   "bar": 312,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 648.9,
+   "bar": 328,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 684.1,
+   "bar": 344,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 714.3,
+   "bar": 360,
+   "type": "DEVELOPMENT",
+   "len": 16,
+   "lead": [
+    "noise"
+   ]
+  },
+  {
+   "t": 744.4,
+   "bar": 376,
    "type": "BURST",
    "len": 4,
    "lead": [
+    "bass",
+    "riff"
+   ]
+  },
+  {
+   "t": 754.5,
+   "bar": 380,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "atmos",
+    "stab"
+   ]
+  },
+  {
+   "t": 784.7,
+   "bar": 396,
+   "type": "DEVELOPMENT",
+   "len": 32,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 850,
+   "bar": 428,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 880.2,
+   "bar": 444,
+   "type": "DROP",
+   "len": 32,
+   "lead": [
     "riff",
     "bass"
    ]
   },
   {
-   "t": 351.9,
-   "bar": 176,
-   "type": "BURST",
+   "t": 945.6,
+   "bar": 476,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 975.8,
+   "bar": 492,
+   "type": "BUILD",
+   "len": 8,
+   "lead": [
+    "atmos"
+   ]
+  },
+  {
+   "t": 995.9,
+   "bar": 500,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "riff",
+    "acid"
+   ]
+  },
+  {
+   "t": 1026.1,
+   "bar": 516,
+   "type": "DEVELOPMENT",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 1056.3,
+   "bar": 532,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 1091.5,
+   "bar": 548,
+   "type": "DROP",
+   "len": 32,
+   "lead": [
+    "lead",
+    "bass"
+   ]
+  },
+  {
+   "t": 1151.8,
+   "bar": 580,
+   "type": "DEVELOPMENT",
+   "len": 32,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 1217.1,
+   "bar": 612,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 1247.3,
+   "bar": 628,
+   "type": "RELEASE",
+   "len": 32,
+   "lead": [
+    "bass",
+    "riff"
+   ]
+  },
+  {
+   "t": 1307.7,
+   "bar": 660,
+   "type": "TENSION",
+   "len": 8,
+   "lead": [
+    "riff",
+    "atmos"
+   ]
+  },
+  {
+   "t": 1322.7,
+   "bar": 668,
+   "type": "DROP",
+   "len": 32,
+   "lead": [
+    "bass",
+    "riff"
+   ]
+  },
+  {
+   "t": 1388.1,
+   "bar": 700,
+   "type": "RELEASE",
+   "len": 32,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 1448.5,
+   "bar": 732,
+   "type": "DEVELOPMENT",
+   "len": 16,
+   "lead": [
+    "atmos"
+   ]
+  },
+  {
+   "t": 1483.6,
+   "bar": 748,
+   "type": "BUILD",
    "len": 4,
    "lead": [
-    "riff",
-    "bass"
+    "riff"
    ]
   },
   {
-   "t": 356.9,
-   "bar": 180,
+   "t": 1488.7,
+   "bar": 752,
    "type": "DROP",
    "len": 16,
    "lead": [
-    "riff",
+    "stab",
     "bass"
    ]
   },
   {
-   "t": 361.9,
-   "bar": 180,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 366.9,
-   "bar": 180,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 372,
-   "bar": 180,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 377,
-   "bar": 180,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 382,
-   "bar": 180,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 387,
-   "bar": 196,
+   "t": 1518.8,
+   "bar": 768,
    "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 392.1,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 397.1,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 402.1,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "lead",
-    "riff"
-   ]
-  },
-  {
-   "t": 407.1,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "lead",
-    "riff"
-   ]
-  },
-  {
-   "t": 412.2,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "lead",
-    "riff"
-   ]
-  },
-  {
-   "t": 417.2,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "lead",
-    "riff"
-   ]
-  },
-  {
-   "t": 422.2,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "acid",
-    "lead"
-   ]
-  },
-  {
-   "t": 427.2,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "acid",
-    "lead"
-   ]
-  },
-  {
-   "t": 432.3,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "acid",
-    "lead"
-   ]
-  },
-  {
-   "t": 437.3,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "acid",
-    "lead"
-   ]
-  },
-  {
-   "t": 442.3,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "acid",
-    "lead"
-   ]
-  },
-  {
-   "t": 447.3,
-   "bar": 196,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "acid",
-    "lead"
-   ]
-  },
-  {
-   "t": 452.4,
-   "bar": 228,
-   "type": "BUILD",
    "len": 16,
    "lead": [
     "riff"
    ]
   },
   {
-   "t": 457.4,
-   "bar": 228,
-   "type": "BUILD",
+   "t": 1554,
+   "bar": 784,
+   "type": "TENSION",
    "len": 16,
    "lead": [
-    "riff"
+    "stab"
    ]
   },
   {
-   "t": 462.4,
-   "bar": 228,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 467.4,
-   "bar": 228,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 472.5,
-   "bar": 228,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 477.5,
-   "bar": 228,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 482.5,
-   "bar": 244,
+   "t": 1584.2,
+   "bar": 800,
    "type": "BREAKDOWN",
    "len": 16,
    "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 1619.3,
+   "bar": 816,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "riff",
     "noise"
    ]
   },
   {
-   "t": 487.5,
-   "bar": 244,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "noise"
-   ]
-  },
-  {
-   "t": 492.6,
-   "bar": 244,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "noise"
-   ]
-  },
-  {
-   "t": 497.6,
-   "bar": 244,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "noise"
-   ]
-  },
-  {
-   "t": 502.6,
-   "bar": 244,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "noise"
-   ]
-  },
-  {
-   "t": 507.6,
-   "bar": 244,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "noise"
-   ]
-  },
-  {
-   "t": 512.7,
-   "bar": 244,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "noise"
-   ]
-  },
-  {
-   "t": 517.7,
-   "bar": 260,
-   "type": "BUILD",
-   "len": 8,
-   "lead": []
-  },
-  {
-   "t": 522.7,
-   "bar": 260,
-   "type": "BUILD",
-   "len": 8,
-   "lead": []
-  },
-  {
-   "t": 527.7,
-   "bar": 260,
-   "type": "BUILD",
-   "len": 8,
-   "lead": []
-  },
-  {
-   "t": 532.8,
-   "bar": 268,
+   "t": 1649.5,
+   "bar": 832,
    "type": "DROP",
    "len": 16,
    "lead": [
-    "atmos",
-    "riff"
-   ]
-  },
-  {
-   "t": 537.8,
-   "bar": 268,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "atmos",
-    "riff"
-   ]
-  },
-  {
-   "t": 542.8,
-   "bar": 268,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "atmos",
-    "riff"
-   ]
-  },
-  {
-   "t": 547.8,
-   "bar": 268,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "atmos",
-    "riff"
-   ]
-  },
-  {
-   "t": 552.9,
-   "bar": 268,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "atmos",
-    "riff"
-   ]
-  },
-  {
-   "t": 557.9,
-   "bar": 268,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "atmos",
-    "riff"
-   ]
-  },
-  {
-   "t": 562.9,
-   "bar": 284,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "lead"
-   ]
-  },
-  {
-   "t": 567.9,
-   "bar": 284,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "lead"
-   ]
-  },
-  {
-   "t": 573,
-   "bar": 284,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "lead"
-   ]
-  },
-  {
-   "t": 578,
-   "bar": 284,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "lead"
-   ]
-  },
-  {
-   "t": 583,
-   "bar": 284,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "lead"
-   ]
-  },
-  {
-   "t": 588,
-   "bar": 284,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "lead"
-   ]
-  },
-  {
-   "t": 593,
-   "bar": 300,
-   "type": "GROOVE",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 598.1,
-   "bar": 300,
-   "type": "GROOVE",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 603.1,
-   "bar": 300,
-   "type": "GROOVE",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 608.1,
-   "bar": 300,
-   "type": "GROOVE",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 613.1,
-   "bar": 300,
-   "type": "GROOVE",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 618.2,
-   "bar": 300,
-   "type": "GROOVE",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 623.2,
-   "bar": 300,
-   "type": "GROOVE",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 628.2,
-   "bar": 316,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
+    "riff",
     "bass"
    ]
   },
   {
-   "t": 633.2,
-   "bar": 316,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 638.3,
-   "bar": 316,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 643.3,
-   "bar": 316,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 648.3,
-   "bar": 316,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 653.3,
-   "bar": 316,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 658.4,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 663.4,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 668.4,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 673.4,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 678.4,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 683.5,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "stab",
-    "riff"
-   ]
-  },
-  {
-   "t": 688.5,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "acid",
-    "stab"
-   ]
-  },
-  {
-   "t": 693.5,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "acid",
-    "stab"
-   ]
-  },
-  {
-   "t": 698.5,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "acid",
-    "stab"
-   ]
-  },
-  {
-   "t": 703.6,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "acid",
-    "stab"
-   ]
-  },
-  {
-   "t": 708.6,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "acid",
-    "stab"
-   ]
-  },
-  {
-   "t": 713.6,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "acid",
-    "stab"
-   ]
-  },
-  {
-   "t": 718.6,
-   "bar": 332,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "acid",
-    "stab"
-   ]
-  },
-  {
-   "t": 723.6,
-   "bar": 364,
-   "type": "BREAKDOWN",
-   "len": 8,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 728.7,
-   "bar": 364,
-   "type": "BREAKDOWN",
-   "len": 8,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 733.7,
-   "bar": 364,
-   "type": "BREAKDOWN",
-   "len": 8,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 738.7,
-   "bar": 372,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 743.7,
-   "bar": 372,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 748.8,
-   "bar": 372,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 753.8,
-   "bar": 380,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 758.8,
-   "bar": 380,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 763.8,
-   "bar": 380,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 768.9,
-   "bar": 380,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 773.9,
-   "bar": 380,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 778.9,
-   "bar": 380,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 783.9,
-   "bar": 396,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 788.9,
-   "bar": 396,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 794,
-   "bar": 396,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 799,
-   "bar": 396,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 804,
-   "bar": 396,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 809.1,
-   "bar": 396,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 814.1,
-   "bar": 396,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 819.1,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 824.1,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 829.2,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 834.2,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 839.2,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 844.3,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 849.3,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 854.3,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 859.3,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 864.4,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 869.4,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 874.4,
-   "bar": 412,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 879.5,
-   "bar": 444,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "noise"
-   ]
-  },
-  {
-   "t": 884.5,
-   "bar": 444,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "noise"
-   ]
-  },
-  {
-   "t": 889.5,
-   "bar": 444,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "noise"
-   ]
-  },
-  {
-   "t": 894.5,
-   "bar": 444,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "noise"
-   ]
-  },
-  {
-   "t": 899.6,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 904.6,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 909.6,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 914.6,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 919.6,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 924.7,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 929.7,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 934.7,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 939.7,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 944.8,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 949.8,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 954.8,
-   "bar": 452,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 959.8,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 964.9,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 969.9,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 974.9,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 980,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 985,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 990,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 995,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1000,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1005.1,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1010.1,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1015.1,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1020.1,
-   "bar": 484,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1025.2,
-   "bar": 516,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1030.2,
-   "bar": 516,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1035.2,
-   "bar": 516,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1040.2,
-   "bar": 516,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1045.3,
-   "bar": 516,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1050.3,
-   "bar": 516,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1055.3,
-   "bar": 532,
-   "type": "RELEASE",
-   "len": 16,
-   "lead": [
-    "stab",
-    "bass"
-   ]
-  },
-  {
-   "t": 1060.3,
-   "bar": 532,
-   "type": "RELEASE",
-   "len": 16,
-   "lead": [
-    "stab",
-    "bass"
-   ]
-  },
-  {
-   "t": 1065.4,
-   "bar": 532,
-   "type": "RELEASE",
-   "len": 16,
-   "lead": [
-    "stab",
-    "bass"
-   ]
-  },
-  {
-   "t": 1070.4,
-   "bar": 532,
-   "type": "RELEASE",
-   "len": 16,
-   "lead": [
-    "stab",
-    "bass"
-   ]
-  },
-  {
-   "t": 1075.4,
-   "bar": 532,
-   "type": "RELEASE",
-   "len": 16,
-   "lead": [
-    "stab",
-    "bass"
-   ]
-  },
-  {
-   "t": 1080.4,
-   "bar": 532,
-   "type": "RELEASE",
-   "len": 16,
-   "lead": [
-    "stab",
-    "bass"
-   ]
-  },
-  {
-   "t": 1085.5,
-   "bar": 532,
-   "type": "RELEASE",
-   "len": 16,
-   "lead": [
-    "stab",
-    "bass"
-   ]
-  },
-  {
-   "t": 1090.5,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1095.5,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1100.5,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1105.6,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1110.6,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1115.6,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1120.6,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1125.7,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1130.7,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1135.7,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1140.7,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1145.8,
-   "bar": 548,
-   "type": "DEVELOPMENT",
-   "len": 32,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1150.8,
-   "bar": 580,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1155.8,
-   "bar": 580,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1160.8,
-   "bar": 580,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1165.9,
-   "bar": 588,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "stab",
-    "atmos"
-   ]
-  },
-  {
-   "t": 1170.9,
-   "bar": 588,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "stab",
-    "atmos"
-   ]
-  },
-  {
-   "t": 1175.9,
-   "bar": 588,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "stab",
-    "atmos"
-   ]
-  },
-  {
-   "t": 1181,
-   "bar": 588,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "stab",
-    "atmos"
-   ]
-  },
-  {
-   "t": 1186,
-   "bar": 588,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "stab",
-    "atmos"
-   ]
-  },
-  {
-   "t": 1191,
-   "bar": 588,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "stab",
-    "atmos"
-   ]
-  },
-  {
-   "t": 1196,
-   "bar": 588,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "stab",
-    "atmos"
-   ]
-  },
-  {
-   "t": 1201.1,
-   "bar": 604,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1206.1,
-   "bar": 604,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1211.1,
-   "bar": 604,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1216.1,
-   "bar": 604,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1221.1,
-   "bar": 604,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1226.2,
-   "bar": 604,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1231.2,
-   "bar": 620,
-   "type": "VALLEY",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1236.2,
-   "bar": 620,
-   "type": "VALLEY",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1241.2,
-   "bar": 620,
-   "type": "VALLEY",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1246.3,
-   "bar": 620,
-   "type": "VALLEY",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1251.3,
-   "bar": 620,
-   "type": "VALLEY",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1256.3,
-   "bar": 620,
-   "type": "VALLEY",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1261.3,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1266.4,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1271.4,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1276.4,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1281.4,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1286.5,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1291.5,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1296.5,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1301.5,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1306.6,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1311.6,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1316.6,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1321.6,
-   "bar": 636,
-   "type": "GROOVE",
-   "len": 32,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1326.7,
-   "bar": 668,
+   "t": 1679.7,
+   "bar": 848,
    "type": "TENSION",
-   "len": 16,
+   "len": 8,
    "lead": [
+    "noise",
     "stab"
    ]
   },
   {
-   "t": 1331.7,
-   "bar": 668,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1336.7,
-   "bar": 668,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1341.8,
-   "bar": 668,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1346.8,
-   "bar": 668,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1351.8,
-   "bar": 668,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "stab"
-   ]
-  },
-  {
-   "t": 1356.8,
-   "bar": 684,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1361.9,
-   "bar": 684,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1366.9,
-   "bar": 684,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1371.9,
-   "bar": 684,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "lead",
-    "riff"
-   ]
-  },
-  {
-   "t": 1376.9,
-   "bar": 684,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "lead",
-    "riff"
-   ]
-  },
-  {
-   "t": 1382,
-   "bar": 684,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "lead",
-    "riff"
-   ]
-  },
-  {
-   "t": 1387,
-   "bar": 684,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "lead",
-    "riff"
-   ]
-  },
-  {
-   "t": 1392,
-   "bar": 700,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1397,
-   "bar": 700,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1402.1,
-   "bar": 700,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1407.1,
-   "bar": 700,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1412.1,
-   "bar": 700,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1417.1,
-   "bar": 700,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1422.2,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1427.2,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1432.2,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1437.2,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1442.2,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1447.3,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1452.3,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1457.3,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1462.3,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1467.4,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1472.4,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1477.4,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1482.4,
-   "bar": 716,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "bass",
-    "riff"
-   ]
-  },
-  {
-   "t": 1487.5,
-   "bar": 748,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 1492.5,
-   "bar": 748,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 1497.5,
-   "bar": 748,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 1502.5,
-   "bar": 748,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 1507.6,
-   "bar": 748,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 1512.6,
-   "bar": 748,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "atmos"
-   ]
-  },
-  {
-   "t": 1517.6,
-   "bar": 764,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1522.6,
-   "bar": 764,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1527.6,
-   "bar": 764,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1532.7,
-   "bar": 764,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1537.7,
-   "bar": 764,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1542.7,
-   "bar": 764,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1547.7,
-   "bar": 764,
-   "type": "TENSION",
-   "len": 16,
-   "lead": [
-    "riff"
-   ]
-  },
-  {
-   "t": 1552.8,
-   "bar": 780,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1557.8,
-   "bar": 780,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1562.8,
-   "bar": 780,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1567.8,
-   "bar": 780,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1572.9,
-   "bar": 780,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1577.9,
-   "bar": 780,
-   "type": "BUILD",
-   "len": 16,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1582.9,
-   "bar": 796,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 1587.9,
-   "bar": 796,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 1592.9,
-   "bar": 796,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 1598,
-   "bar": 796,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 1603,
-   "bar": 796,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 1608,
-   "bar": 796,
-   "type": "DROP",
-   "len": 16,
-   "lead": [
-    "riff",
-    "bass"
-   ]
-  },
-  {
-   "t": 1613,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "stab",
-    "acid"
-   ]
-  },
-  {
-   "t": 1618.1,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "stab",
-    "acid"
-   ]
-  },
-  {
-   "t": 1623.1,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "stab",
-    "acid"
-   ]
-  },
-  {
-   "t": 1628.1,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "stab",
-    "acid"
-   ]
-  },
-  {
-   "t": 1633.2,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "stab",
-    "acid"
-   ]
-  },
-  {
-   "t": 1638.2,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "stab",
-    "acid"
-   ]
-  },
-  {
-   "t": 1643.2,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "stab",
-    "acid"
-   ]
-  },
-  {
-   "t": 1648.2,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 1653.2,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 1658.3,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 1663.3,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 1668.3,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 1673.3,
-   "bar": 812,
-   "type": "RELEASE",
-   "len": 32,
-   "lead": [
-    "lead",
-    "stab"
-   ]
-  },
-  {
-   "t": 1678.4,
-   "bar": 844,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "acid"
-   ]
-  },
-  {
-   "t": 1683.4,
-   "bar": 844,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "acid"
-   ]
-  },
-  {
-   "t": 1688.4,
-   "bar": 844,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "acid"
-   ]
-  },
-  {
-   "t": 1693.4,
-   "bar": 844,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "acid"
-   ]
-  },
-  {
-   "t": 1698.5,
-   "bar": 844,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "acid"
-   ]
-  },
-  {
-   "t": 1703.5,
-   "bar": 844,
-   "type": "BREAKDOWN",
-   "len": 16,
-   "lead": [
-    "acid"
-   ]
-  },
-  {
-   "t": 1708.5,
-   "bar": 860,
+   "t": 1694.7,
+   "bar": 856,
    "type": "BUILD",
    "len": 8,
    "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 1714.8,
+   "bar": 864,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "bass",
+    "acid"
+   ]
+  },
+  {
+   "t": 1745.1,
+   "bar": 880,
+   "type": "RELEASE",
+   "len": 32,
+   "lead": [
+    "riff",
     "bass"
-   ]
-  },
-  {
-   "t": 1713.5,
-   "bar": 860,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1718.6,
-   "bar": 860,
-   "type": "BUILD",
-   "len": 8,
-   "lead": [
-    "bass"
-   ]
-  },
-  {
-   "t": 1723.6,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1728.6,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1733.6,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1738.7,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1743.7,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1748.7,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1753.8,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1758.8,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1763.8,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1768.8,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1773.8,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1778.9,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1783.9,
-   "bar": 868,
-   "type": "DROP",
-   "len": 32,
-   "lead": [
-    "riff",
-    "stab"
-   ]
-  },
-  {
-   "t": 1789,
-   "bar": 900,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "acid"
-   ]
-  },
-  {
-   "t": 1794,
-   "bar": 900,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "acid"
-   ]
-  },
-  {
-   "t": 1799,
-   "bar": 900,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "acid"
-   ]
-  },
-  {
-   "t": 1800,
-   "bar": 900,
-   "type": "DEVELOPMENT",
-   "len": 16,
-   "lead": [
-    "acid"
    ]
   }
  ],
  "motifs": {
   "themes": [
    {
-    "id": "M6",
-    "name": "M6",
-    "agent": "riff",
-    "importance": 1,
-    "plays": 384,
-    "returns": 2,
-    "variations": 2,
-    "retired": true,
-    "born": 28,
-    "lastHeard": 683
-   },
-   {
-    "id": "M4",
-    "name": "M4",
-    "agent": "bass",
-    "importance": 0.77,
-    "plays": 264,
-    "returns": 1,
-    "variations": 1,
-    "retired": true,
-    "born": 75,
-    "lastHeard": 443
-   },
-   {
     "id": "M8",
     "name": "M8",
     "agent": "lead",
     "importance": 0.12,
-    "plays": 44,
-    "returns": 3,
-    "variations": 3,
+    "plays": 77,
+    "returns": 1,
+    "variations": 1,
     "retired": true,
-    "born": 91,
-    "lastHeard": 410
+    "born": 80,
+    "lastHeard": 532
    },
    {
-    "id": "M5",
-    "name": "“question”",
-    "agent": "acid",
-    "importance": 0.21,
-    "plays": 269,
-    "returns": 3,
-    "variations": 3,
-    "retired": true,
-    "born": 130,
-    "lastHeard": 851
-   },
-   {
-    "id": "M18",
-    "name": "“long-swell”",
-    "agent": "stab",
-    "importance": 0.21,
-    "plays": 149,
-    "returns": 5,
-    "variations": 5,
-    "retired": true,
-    "born": 160,
-    "lastHeard": 843
-   },
-   {
-    "id": "M26",
-    "name": "“question”",
-    "agent": "lead",
-    "importance": 0.12,
-    "plays": 90,
-    "returns": 4,
-    "variations": 4,
-    "retired": true,
-    "born": 212,
-    "lastHeard": 763
-   },
-   {
-    "id": "M29",
-    "name": "M29",
-    "agent": "acid",
-    "importance": 1,
-    "plays": 440,
-    "returns": 3,
-    "variations": 3,
-    "retired": true,
-    "born": 219,
-    "lastHeard": 907
-   },
-   {
-    "id": "M46",
-    "name": "M46",
-    "agent": "lead",
-    "importance": 0.12,
-    "plays": 75,
-    "returns": 4,
-    "variations": 4,
-    "retired": true,
-    "born": 384,
-    "lastHeard": 899
-   },
-   {
-    "id": "M53",
-    "name": "M53",
+    "id": "M22",
+    "name": "M22",
     "agent": "bass",
-    "importance": 0.61,
-    "plays": 244,
+    "importance": 0.12,
+    "plays": 212,
+    "returns": 3,
+    "variations": 3,
+    "retired": true,
+    "born": 143,
+    "lastHeard": 783
+   },
+   {
+    "id": "M27",
+    "name": "“minor-arp”",
+    "agent": "riff",
+    "importance": 0.12,
+    "plays": 40,
+    "returns": 3,
+    "variations": 3,
+    "retired": true,
+    "born": 227,
+    "lastHeard": 491
+   },
+   {
+    "id": "M40",
+    "name": "“octave-jumper”",
+    "agent": "bass",
+    "importance": 0.12,
+    "plays": 79,
+    "returns": 2,
+    "variations": 2,
+    "retired": true,
+    "born": 343,
+    "lastHeard": 667
+   },
+   {
+    "id": "M45",
+    "name": "“octave-jumper”",
+    "agent": "riff",
+    "importance": 0.29,
+    "plays": 81,
+    "returns": 4,
+    "variations": 4,
+    "retired": false,
+    "born": 435,
+    "lastHeard": 879
+   },
+   {
+    "id": "M52",
+    "name": "“minor-arp”",
+    "agent": "lead",
+    "importance": 0.13,
+    "plays": 33,
+    "returns": 3,
+    "variations": 3,
+    "retired": false,
+    "born": 472,
+    "lastHeard": 784
+   },
+   {
+    "id": "M59",
+    "name": "“octave-jumper”",
+    "agent": "riff",
+    "importance": 0.79,
+    "plays": 209,
     "returns": 1,
     "variations": 1,
     "retired": false,
-    "born": 455,
-    "lastHeard": 859
+    "born": 539,
+    "lastHeard": 855
    },
    {
-    "id": "M56",
-    "name": "“tension-acid”",
-    "agent": "acid",
-    "importance": 0.31,
-    "plays": 96,
-    "returns": 4,
-    "variations": 4,
-    "retired": false,
-    "born": 479,
-    "lastHeard": 907
-   },
-   {
-    "id": "M61",
-    "name": "M61",
-    "agent": "riff",
-    "importance": 0.5,
-    "plays": 135,
+    "id": "M66",
+    "name": "“minor-arp”",
+    "agent": "lead",
+    "importance": 0.34,
+    "plays": 102,
     "returns": 3,
     "variations": 3,
     "retired": false,
-    "born": 539,
-    "lastHeard": 907
+    "born": 555,
+    "lastHeard": 909
    },
    {
-    "id": "M92",
-    "name": "“question”",
-    "agent": "acid",
-    "importance": 0.59,
-    "plays": 16,
-    "returns": 0,
-    "variations": 0,
+    "id": "M76",
+    "name": "“syncop”",
+    "agent": "stab",
+    "importance": 0.4,
+    "plays": 80,
+    "returns": 2,
+    "variations": 2,
     "retired": false,
-    "born": 859,
-    "lastHeard": 907
+    "born": 611,
+    "lastHeard": 831
+   },
+   {
+    "id": "M84",
+    "name": "M84",
+    "agent": "acid",
+    "importance": 0.51,
+    "plays": 98,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 683,
+    "lastHeard": 909
+   },
+   {
+    "id": "M96",
+    "name": "M96",
+    "agent": "lead",
+    "importance": 0.45,
+    "plays": 13,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 763,
+    "lastHeard": 855
+   },
+   {
+    "id": "M101",
+    "name": "“minor-arp”",
+    "agent": "acid",
+    "importance": 0.52,
+    "plays": 42,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 779,
+    "lastHeard": 887
    }
   ],
   "themeEvents": [
    {
     "t": 55.3,
-    "bar": 28,
-    "msg": "Obsession: RIFF M6 becomes a theme (importance 0.60)"
+    "bar": 26,
+    "msg": "Obsession: RIFF M6 “minor-arp” becomes a theme (importance 0.62)"
    },
    {
-    "t": 150.8,
-    "bar": 75,
+    "t": 55.3,
+    "bar": 27,
+    "msg": "Obsession: STABS M7 “syncop” becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 55.3,
+    "bar": 28,
+    "msg": "Theme “minor-arp” returns — counter through STABS → M11"
+   },
+   {
+    "t": 60.4,
+    "bar": 30,
+    "msg": "Obsession: ACID M5 “octave-jumper” becomes a theme (importance 0.61)"
+   },
+   {
+    "t": 65.4,
+    "bar": 32,
     "msg": "Obsession: BASS M4 becomes a theme (importance 0.61)"
    },
    {
-    "t": 180.9,
-    "bar": 91,
+    "t": 161.1,
+    "bar": 80,
     "msg": "Obsession: LEAD M8 becomes a theme (importance 0.60)"
    },
    {
-    "t": 256.3,
-    "bar": 130,
-    "msg": "Obsession: ACID M5 “question” becomes a theme (importance 0.61)"
+    "t": 166.1,
+    "bar": 84,
+    "msg": "Theme “syncop” returns — fragment → M18"
    },
    {
-    "t": 286.5,
-    "bar": 144,
-    "msg": "Theme M6 returns — counter through LEAD → M19"
+    "t": 191.2,
+    "bar": 96,
+    "msg": "Theme “octave-jumper” returns — return → M5"
    },
    {
-    "t": 316.7,
-    "bar": 160,
-    "msg": "Theme M8 returns — handover through ACID → M22"
+    "t": 281.9,
+    "bar": 143,
+    "msg": "Obsession: BASS M22 becomes a theme (importance 0.60)"
    },
    {
-    "t": 316.7,
-    "bar": 160,
-    "msg": "Obsession: STABS M18 “long-swell” becomes a theme (importance 0.60)"
+    "t": 382.5,
+    "bar": 192,
+    "msg": "Theme M4 returns — counter through STABS → M26"
    },
    {
-    "t": 422.2,
-    "bar": 212,
-    "msg": "Obsession: LEAD M26 “question” becomes a theme (importance 0.60)"
+    "t": 447.8,
+    "bar": 227,
+    "msg": "Obsession: RIFF M27 “minor-arp” becomes a theme (importance 0.60)"
    },
    {
-    "t": 432.3,
-    "bar": 219,
-    "msg": "Obsession: ACID M29 becomes a theme (importance 0.60)"
+    "t": 523.3,
+    "bar": 264,
+    "msg": "Theme “minor-arp” returns — counter through STABS → M32"
    },
    {
-    "t": 452.4,
-    "bar": 228,
-    "msg": "Theme “question” returns — timbre → M32"
+    "t": 588.6,
+    "bar": 296,
+    "msg": "Theme “minor-arp” returns — return → M27"
    },
    {
-    "t": 482.5,
-    "bar": 244,
-    "msg": "Theme “long-swell” returns — handover through BASS → M34"
-   },
-   {
-    "t": 517.7,
-    "bar": 260,
-    "msg": "Theme M8 returns — handover through RIFF → M35"
-   },
-   {
-    "t": 562.9,
-    "bar": 284,
-    "msg": "Theme M29 returns — handover through STABS → M36"
-   },
-   {
-    "t": 723.6,
-    "bar": 364,
-    "msg": "Theme “question” returns — handover through ACID → M44"
-   },
-   {
-    "t": 738.7,
-    "bar": 372,
-    "msg": "Theme “long-swell” returns — handover through BASS → M45"
-   },
-   {
-    "t": 753.8,
-    "bar": 380,
-    "msg": "Theme “question” returns — return → M5"
-   },
-   {
-    "t": 763.8,
-    "bar": 384,
-    "msg": "Obsession: LEAD M46 becomes a theme (importance 0.60)"
-   },
-   {
-    "t": 783.9,
-    "bar": 396,
-    "msg": "Theme M8 returns — return → M8"
-   },
-   {
-    "t": 819.1,
-    "bar": 412,
-    "msg": "Theme M4 returns — handover through RIFF → M54"
-   },
-   {
-    "t": 874.4,
-    "bar": 440,
-    "msg": "Theme M4 retires after 261 bars (1 variations) — room for a new idea"
-   },
-   {
-    "t": 879.5,
-    "bar": 444,
-    "msg": "Theme M6 returns — return → M6"
-   },
-   {
-    "t": 889.5,
-    "bar": 449,
+    "t": 588.6,
+    "bar": 296,
     "msg": "Theme M6 retires after 261 bars (2 variations) — room for a new idea"
    },
    {
-    "t": 899.6,
-    "bar": 452,
-    "msg": "Theme M46 returns — return → M46"
+    "t": 618.8,
+    "bar": 312,
+    "msg": "Theme “octave-jumper” returns — handover through RIFF → M38"
    },
    {
-    "t": 904.6,
-    "bar": 455,
-    "msg": "Obsession: BASS M53 becomes a theme (importance 0.60)"
+    "t": 648.9,
+    "bar": 328,
+    "msg": "Theme M4 returns — timbre → M39"
    },
    {
-    "t": 949.8,
-    "bar": 479,
-    "msg": "Obsession: ACID M56 “tension-acid” becomes a theme (importance 0.60)"
+    "t": 679.1,
+    "bar": 343,
+    "msg": "Obsession: BASS M40 “octave-jumper” becomes a theme (importance 0.60)"
    },
    {
-    "t": 959.8,
-    "bar": 484,
-    "msg": "Theme “question” returns — return → M26"
+    "t": 684.1,
+    "bar": 344,
+    "msg": "Theme “syncop” returns — return → M7"
    },
    {
-    "t": 1025.2,
+    "t": 714.3,
+    "bar": 360,
+    "msg": "Theme M22 returns — handover through STABS → M42"
+   },
+   {
+    "t": 744.4,
+    "bar": 376,
+    "msg": "Theme “minor-arp” returns — timbre → M44"
+   },
+   {
+    "t": 784.7,
+    "bar": 396,
+    "msg": "Theme M4 returns — timbre → M46"
+   },
+   {
+    "t": 850,
+    "bar": 428,
+    "msg": "Theme “octave-jumper” returns — handover through STABS → M50"
+   },
+   {
+    "t": 865.1,
+    "bar": 435,
+    "msg": "Obsession: RIFF M45 “octave-jumper” becomes a theme (importance 0.60)"
+   },
+   {
+    "t": 880.2,
+    "bar": 444,
+    "msg": "Theme “syncop” returns — aggressive → M51"
+   },
+   {
+    "t": 940.6,
+    "bar": 472,
+    "msg": "Obsession: LEAD M52 “minor-arp” becomes a theme (importance 0.60)"
+   },
+   {
+    "t": 945.6,
+    "bar": 476,
+    "msg": "Theme “minor-arp” returns — timbre → M55"
+   },
+   {
+    "t": 970.7,
+    "bar": 489,
+    "msg": "Theme M4 retires after 261 bars (3 variations) — room for a new idea"
+   },
+   {
+    "t": 975.8,
+    "bar": 492,
+    "msg": "Theme M22 returns — handover through LEAD → M56"
+   },
+   {
+    "t": 995.9,
+    "bar": 500,
+    "msg": "Theme “octave-jumper” returns — aggressive → M58"
+   },
+   {
+    "t": 1026.1,
     "bar": 516,
-    "msg": "Theme “long-swell” returns — timbre → M59"
+    "msg": "Theme “octave-jumper” returns — handover through ACID → M60"
    },
    {
-    "t": 1055.3,
+    "t": 1056.3,
     "bar": 532,
-    "msg": "Theme “question” returns — octave → M63"
+    "msg": "Theme M8 returns — counter → M62"
    },
    {
-    "t": 1070.4,
+    "t": 1071.4,
     "bar": 539,
-    "msg": "Obsession: RIFF M61 becomes a theme (importance 0.60)"
+    "msg": "Obsession: RIFF M59 “octave-jumper” becomes a theme (importance 0.60)"
    },
    {
-    "t": 1090.5,
+    "t": 1091.5,
     "bar": 548,
-    "msg": "Theme “tension-acid” returns — handover through RIFF → M65"
+    "msg": "Theme “minor-arp” returns — octave → M65"
    },
    {
-    "t": 1090.5,
-    "bar": 549,
-    "msg": "Theme M8 retires after 44 bars (3 variations) — room for a new idea"
+    "t": 1101.5,
+    "bar": 555,
+    "msg": "Obsession: LEAD M66 “minor-arp” becomes a theme (importance 0.60)"
    },
    {
-    "t": 1150.8,
+    "t": 1151.8,
     "bar": 580,
-    "msg": "Theme M29 returns — handover through STABS → M67"
+    "msg": "Theme “octave-jumper” returns — counter through LEAD → M74"
    },
    {
-    "t": 1165.9,
-    "bar": 588,
-    "msg": "Theme M46 returns — octave → M68"
+    "t": 1212.1,
+    "bar": 611,
+    "msg": "Obsession: STABS M76 “syncop” becomes a theme (importance 0.60)"
    },
    {
-    "t": 1201.1,
-    "bar": 604,
-    "msg": "Theme “question” returns — fragment → M69"
+    "t": 1217.1,
+    "bar": 612,
+    "msg": "Theme “octave-jumper” returns — fragment → M78"
    },
    {
-    "t": 1231.2,
-    "bar": 620,
-    "msg": "Theme M61 returns — octave → M71"
+    "t": 1227.2,
+    "bar": 617,
+    "msg": "Theme M8 retires after 77 bars (1 variations) — room for a new idea"
    },
    {
-    "t": 1261.3,
-    "bar": 636,
-    "msg": "Theme “long-swell” returns — return → M18"
+    "t": 1247.3,
+    "bar": 628,
+    "msg": "Theme “minor-arp” returns — return → M52"
    },
    {
-    "t": 1326.7,
+    "t": 1307.7,
+    "bar": 660,
+    "msg": "Theme “minor-arp” returns — counter through STABS → M83"
+   },
+   {
+    "t": 1322.7,
     "bar": 668,
-    "msg": "Theme “tension-acid” returns — handover through LEAD → M73"
+    "msg": "Theme “octave-jumper” returns — return → M5"
    },
    {
-    "t": 1356.8,
-    "bar": 684,
-    "msg": "Theme M29 returns — handover through RIFF → M74"
+    "t": 1352.9,
+    "bar": 683,
+    "msg": "Obsession: ACID M84 becomes a theme (importance 0.60)"
    },
    {
-    "t": 1382,
-    "bar": 696,
-    "msg": "Theme M29 retires after 261 bars (3 variations) — room for a new idea"
-   },
-   {
-    "t": 1392,
+    "t": 1388.1,
     "bar": 700,
-    "msg": "Theme M61 returns — handover through LEAD → M77"
+    "msg": "Theme “octave-jumper” returns — aggressive → M87"
    },
    {
-    "t": 1422.2,
-    "bar": 716,
-    "msg": "Theme M46 returns — return → M46"
+    "t": 1438.4,
+    "bar": 727,
+    "msg": "Theme M27 retires after 40 bars (3 variations) — room for a new idea"
    },
    {
-    "t": 1487.5,
+    "t": 1448.5,
+    "bar": 732,
+    "msg": "Theme “syncop” returns — octave → M91"
+   },
+   {
+    "t": 1483.6,
     "bar": 748,
-    "msg": "Theme “question” returns — return → M26"
+    "msg": "Theme “octave-jumper” returns — handover through STABS → M94"
    },
    {
-    "t": 1517.6,
-    "bar": 764,
-    "msg": "Theme “tension-acid” returns — counter through LEAD → M82"
+    "t": 1488.7,
+    "bar": 752,
+    "msg": "Theme “octave-jumper” returns — aggressive → M95"
    },
    {
-    "t": 1552.8,
-    "bar": 780,
-    "msg": "Theme M61 returns — handover through BASS → M83"
+    "t": 1513.8,
+    "bar": 763,
+    "msg": "Obsession: LEAD M96 becomes a theme (importance 0.60)"
    },
    {
-    "t": 1567.8,
-    "bar": 789,
-    "msg": "Theme M26 retires after 90 bars (4 variations) — room for a new idea"
+    "t": 1518.8,
+    "bar": 766,
+    "msg": "Theme M5 retires after 261 bars (5 variations) — room for a new idea"
    },
    {
-    "t": 1582.9,
-    "bar": 796,
-    "msg": "Theme “long-swell” returns — octave → M86"
+    "t": 1518.8,
+    "bar": 768,
+    "msg": "Theme M22 returns — timbre → M100"
    },
    {
-    "t": 1603,
-    "bar": 807,
-    "msg": "Theme M18 retires after 127 bars (5 variations) — room for a new idea"
+    "t": 1544,
+    "bar": 779,
+    "msg": "Obsession: ACID M101 “minor-arp” becomes a theme (importance 0.60)"
    },
    {
-    "t": 1673.3,
-    "bar": 843,
-    "msg": "Theme M5 retires after 261 bars (3 variations) — room for a new idea"
+    "t": 1554,
+    "bar": 784,
+    "msg": "Theme “minor-arp” returns — return → M52"
    },
    {
-    "t": 1678.4,
-    "bar": 844,
-    "msg": "Theme M53 returns — timbre → M91"
+    "t": 1584.2,
+    "bar": 800,
+    "msg": "Theme “minor-arp” returns — fragment → M105"
    },
    {
-    "t": 1708.5,
-    "bar": 859,
-    "msg": "Obsession: ACID M92 “question” becomes a theme (importance 0.60)"
+    "t": 1619.3,
+    "bar": 816,
+    "msg": "Theme “syncop” returns — counter through LEAD → M107"
    },
    {
-    "t": 1708.5,
-    "bar": 860,
-    "msg": "Theme “tension-acid” returns — counter through STABS → M93"
+    "t": 1624.3,
+    "bar": 819,
+    "msg": "Theme M7 retires after 251 bars (3 variations) — room for a new idea"
    },
    {
-    "t": 1723.6,
-    "bar": 868,
-    "msg": "Theme M46 returns — return → M46"
+    "t": 1649.5,
+    "bar": 832,
+    "msg": "Theme M84 returns — aggressive → M108"
    },
    {
-    "t": 1789,
-    "bar": 900,
-    "msg": "Theme M46 retires after 75 bars (4 variations) — room for a new idea"
+    "t": 1664.6,
+    "bar": 841,
+    "msg": "Theme M40 retires after 79 bars (2 variations) — room for a new idea"
+   },
+   {
+    "t": 1679.7,
+    "bar": 848,
+    "msg": "Theme M96 returns — handover through BASS → M109"
+   },
+   {
+    "t": 1694.7,
+    "bar": 856,
+    "msg": "Theme “minor-arp” returns — counter through STABS → M110"
+   },
+   {
+    "t": 1714.8,
+    "bar": 864,
+    "msg": "Theme “octave-jumper” returns — aggressive → M111"
+   },
+   {
+    "t": 1735,
+    "bar": 874,
+    "msg": "Theme M22 retires after 212 bars (3 variations) — room for a new idea"
+   },
+   {
+    "t": 1745.1,
+    "bar": 880,
+    "msg": "Theme “minor-arp” returns — octave → M113"
    }
   ],
   "recalls": [
@@ -3995,386 +1148,476 @@
     "msg": "Theme of act I: BASS M4"
    },
    {
-    "t": 65.3,
-    "bar": 32,
-    "msg": "HATS returns"
-   },
-   {
-    "t": 125.7,
-    "bar": 64,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 14 → full groove returns"
-   },
-   {
-    "t": 251.3,
-    "bar": 128,
+    "t": 40.2,
+    "bar": 20,
     "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
    },
    {
-    "t": 286.5,
-    "bar": 144,
-    "msg": "Theme M6 returns — counter through LEAD → M19"
+    "t": 55.3,
+    "bar": 28,
+    "msg": "Theme “minor-arp” returns — counter through STABS → M11"
    },
    {
-    "t": 316.7,
-    "bar": 160,
+    "t": 135.9,
+    "bar": 68,
+    "msg": "DEVELOPMENT: theme M6 varied (octave) → M13"
+   },
+   {
+    "t": 166.1,
+    "bar": 84,
+    "msg": "Theme “syncop” returns — fragment → M18"
+   },
+   {
+    "t": 191.2,
+    "bar": 96,
+    "msg": "Theme “octave-jumper” returns — return → M5"
+   },
+   {
+    "t": 191.2,
+    "bar": 96,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 14 → full groove returns"
+   },
+   {
+    "t": 271.8,
+    "bar": 136,
+    "msg": "Recalling lead M8 from 4.5 min ago → displace, handed to BASS as M22"
+   },
+   {
+    "t": 286.9,
+    "bar": 144,
     "msg": "Theme of act II: RIFF M6"
    },
    {
-    "t": 316.7,
+    "t": 286.9,
+    "bar": 144,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 8 → full groove returns"
+   },
+   {
+    "t": 317.1,
     "bar": 160,
-    "msg": "Theme M8 returns — handover through ACID → M22"
+    "msg": "RELEASE: theme M6 varied (octave) → M24"
    },
    {
-    "t": 316.7,
+    "t": 317.1,
     "bar": 160,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
    },
    {
-    "t": 331.7,
-    "bar": 168,
-    "msg": "Recalling riff M11 from 4.5 min ago → invert, handed to LEAD as M23"
-   },
-   {
-    "t": 346.8,
+    "t": 347.2,
     "bar": 176,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+    "msg": "Theme of act II: BASS M22"
    },
    {
-    "t": 356.9,
-    "bar": 180,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 8 → full groove returns"
+    "t": 382.5,
+    "bar": 192,
+    "msg": "Theme M4 returns — counter through STABS → M26"
    },
    {
-    "t": 387,
-    "bar": 196,
-    "msg": "DEVELOPMENT: theme M6 varied (octave) → M25"
-   },
-   {
-    "t": 387,
-    "bar": 196,
-    "msg": "Theme of act II: BASS M4"
-   },
-   {
-    "t": 402.1,
-    "bar": 204,
-    "msg": "Recalling acid M5 from 6.7 min ago → transpose, handed to LEAD as M26"
-   },
-   {
-    "t": 422.2,
-    "bar": 212,
-    "msg": "Recalling riff M6 from 5.4 min ago → transpose, handed to ACID as M29"
-   },
-   {
-    "t": 452.4,
-    "bar": 228,
-    "msg": "Theme “question” returns — timbre → M32"
-   },
-   {
-    "t": 482.5,
-    "bar": 244,
-    "msg": "Theme “long-swell” returns — handover through BASS → M34"
-   },
-   {
-    "t": 517.7,
-    "bar": 260,
-    "msg": "Theme M8 returns — handover through RIFF → M35"
-   },
-   {
-    "t": 532.8,
-    "bar": 268,
-    "msg": "RIFF theme M6 returns for the drop"
-   },
-   {
-    "t": 532.8,
-    "bar": 268,
+    "t": 427.7,
+    "bar": 216,
     "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 12 → full groove returns"
    },
    {
-    "t": 562.9,
-    "bar": 284,
-    "msg": "Theme M29 returns — handover through STABS → M36"
+    "t": 493.1,
+    "bar": 248,
+    "msg": "RELEASE: theme M6 varied (octave) → M30"
    },
    {
-    "t": 658.4,
-    "bar": 332,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 8 → full groove returns"
+    "t": 493.1,
+    "bar": 248,
+    "msg": "RELEASE: theme M22 varied (varyPitch) → M31"
    },
    {
-    "t": 688.5,
-    "bar": 348,
-    "msg": "Recalling bass M34 from 3.4 min ago → octave, handed to ACID as M39"
+    "t": 493.1,
+    "bar": 248,
+    "msg": "Release: hats thinned → harmony pulled to VII → silence from step 12 → full groove returns"
    },
    {
-    "t": 723.6,
-    "bar": 364,
-    "msg": "Theme “question” returns — handover through ACID → M44"
+    "t": 523.3,
+    "bar": 264,
+    "msg": "Theme “minor-arp” returns — counter through STABS → M32"
    },
    {
-    "t": 738.7,
-    "bar": 372,
-    "msg": "Theme of act III: RIFF M6"
+    "t": 588.6,
+    "bar": 296,
+    "msg": "DEVELOPMENT: theme M6 varied (varyPitch) → M36"
    },
    {
-    "t": 738.7,
-    "bar": 372,
-    "msg": "Theme of act III: BASS M4"
+    "t": 588.6,
+    "bar": 296,
+    "msg": "DEVELOPMENT: theme M22 varied (octave) → M37"
    },
    {
-    "t": 738.7,
-    "bar": 372,
-    "msg": "Theme “long-swell” returns — handover through BASS → M45"
+    "t": 588.6,
+    "bar": 296,
+    "msg": "Theme “minor-arp” returns — return → M27"
    },
    {
-    "t": 753.8,
+    "t": 618.8,
+    "bar": 312,
+    "msg": "Theme “octave-jumper” returns — handover through RIFF → M38"
+   },
+   {
+    "t": 648.9,
+    "bar": 328,
+    "msg": "Theme of act III: RIFF M38"
+   },
+   {
+    "t": 648.9,
+    "bar": 328,
+    "msg": "Theme of act III: BASS M37"
+   },
+   {
+    "t": 648.9,
+    "bar": 328,
+    "msg": "Theme M4 returns — timbre → M39"
+   },
+   {
+    "t": 664,
+    "bar": 336,
+    "msg": "Recalling acid M5 from 8.0 min ago → varyPitch, handed to BASS as M40"
+   },
+   {
+    "t": 684.1,
+    "bar": 344,
+    "msg": "Theme “syncop” returns — return → M7"
+   },
+   {
+    "t": 684.1,
+    "bar": 344,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+   },
+   {
+    "t": 714.3,
+    "bar": 360,
+    "msg": "Theme M22 returns — handover through STABS → M42"
+   },
+   {
+    "t": 744.4,
+    "bar": 376,
+    "msg": "Theme “minor-arp” returns — timbre → M44"
+   },
+   {
+    "t": 744.4,
+    "bar": 376,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+   },
+   {
+    "t": 754.5,
     "bar": 380,
-    "msg": "Theme “question” returns — return → M5"
+    "msg": "RIFF theme M38 returns for the drop"
    },
    {
-    "t": 753.8,
+    "t": 754.5,
     "bar": 380,
-    "msg": "Recalling riff M25 from 6.1 min ago → invert, handed to LEAD as M46"
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 12 → full groove returns"
    },
    {
-    "t": 753.8,
-    "bar": 380,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 14 → full groove returns"
-   },
-   {
-    "t": 783.9,
+    "t": 784.7,
     "bar": 396,
-    "msg": "DEVELOPMENT: theme M6 varied (displace) → M48"
+    "msg": "DEVELOPMENT: theme M38 varied (displace) → M45"
    },
    {
-    "t": 783.9,
+    "t": 784.7,
     "bar": 396,
-    "msg": "DEVELOPMENT: theme M4 varied (displace) → M49"
+    "msg": "Theme M4 returns — timbre → M46"
    },
    {
-    "t": 783.9,
-    "bar": 396,
-    "msg": "Theme M8 returns — return → M8"
+    "t": 850,
+    "bar": 428,
+    "msg": "Theme “octave-jumper” returns — handover through STABS → M50"
    },
    {
-    "t": 819.1,
-    "bar": 412,
-    "msg": "DEVELOPMENT: theme M6 varied (octave) → M52"
-   },
-   {
-    "t": 819.1,
-    "bar": 412,
-    "msg": "DEVELOPMENT: theme M4 varied (displace) → M53"
-   },
-   {
-    "t": 819.1,
-    "bar": 412,
-    "msg": "Theme M4 returns — handover through RIFF → M54"
-   },
-   {
-    "t": 879.5,
+    "t": 880.2,
     "bar": 444,
-    "msg": "Theme M6 returns — return → M6"
+    "msg": "RIFF theme M38 returns for the drop"
    },
    {
-    "t": 899.6,
-    "bar": 452,
-    "msg": "Theme M46 returns — return → M46"
+    "t": 880.2,
+    "bar": 444,
+    "msg": "Theme “syncop” returns — aggressive → M51"
    },
    {
-    "t": 899.6,
-    "bar": 452,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    "t": 880.2,
+    "bar": 444,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
    },
    {
-    "t": 959.8,
-    "bar": 484,
-    "msg": "Theme of act IV: RIFF M6"
+    "t": 930.5,
+    "bar": 468,
+    "msg": "Recalling riff M13 from 13.3 min ago → invert, handed to LEAD as M52"
    },
    {
-    "t": 959.8,
-    "bar": 484,
-    "msg": "Theme of act IV: BASS M53"
+    "t": 945.6,
+    "bar": 476,
+    "msg": "Theme “minor-arp” returns — timbre → M55"
    },
    {
-    "t": 959.8,
-    "bar": 484,
-    "msg": "Theme “question” returns — return → M26"
+    "t": 975.8,
+    "bar": 492,
+    "msg": "Theme M22 returns — handover through LEAD → M56"
    },
    {
-    "t": 1025.2,
+    "t": 995.9,
+    "bar": 500,
+    "msg": "Theme “octave-jumper” returns — aggressive → M58"
+   },
+   {
+    "t": 995.9,
+    "bar": 500,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+   },
+   {
+    "t": 1026.1,
     "bar": 516,
-    "msg": "Theme “long-swell” returns — timbre → M59"
+    "msg": "DEVELOPMENT: theme M38 varied (varyPitch) → M59"
    },
    {
-    "t": 1055.3,
+    "t": 1026.1,
+    "bar": 516,
+    "msg": "Theme “octave-jumper” returns — handover through ACID → M60"
+   },
+   {
+    "t": 1056.3,
     "bar": 532,
-    "msg": "RELEASE: theme M6 varied (displace) → M61"
+    "msg": "Theme of act IV: RIFF M59"
    },
    {
-    "t": 1055.3,
+    "t": 1056.3,
     "bar": 532,
-    "msg": "RELEASE: theme M53 varied (varyPitch) → M62"
+    "msg": "Theme of act IV: BASS M37"
    },
    {
-    "t": 1055.3,
+    "t": 1056.3,
     "bar": 532,
-    "msg": "Theme “question” returns — octave → M63"
+    "msg": "Theme M8 returns — counter → M62"
    },
    {
-    "t": 1055.3,
-    "bar": 532,
-    "msg": "Release: hats thinned → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
-   },
-   {
-    "t": 1090.5,
+    "t": 1091.5,
     "bar": 548,
-    "msg": "DEVELOPMENT: theme M53 varied (varyPitch) → M64"
+    "msg": "Theme “minor-arp” returns — octave → M65"
    },
    {
-    "t": 1090.5,
+    "t": 1091.5,
     "bar": 548,
-    "msg": "Theme “tension-acid” returns — handover through RIFF → M65"
+    "msg": "Recalling riff M24 from 12.7 min ago → transpose, handed to LEAD as M66"
    },
    {
-    "t": 1150.8,
+    "t": 1091.5,
+    "bar": 548,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+   },
+   {
+    "t": 1151.8,
     "bar": 580,
-    "msg": "Theme M29 returns — handover through STABS → M67"
+    "msg": "DEVELOPMENT: theme M37 varied (varyPitch) → M73"
    },
    {
-    "t": 1165.9,
-    "bar": 588,
-    "msg": "Theme M46 returns — octave → M68"
+    "t": 1151.8,
+    "bar": 580,
+    "msg": "Theme “octave-jumper” returns — counter through LEAD → M74"
    },
    {
-    "t": 1165.9,
-    "bar": 588,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    "t": 1217.1,
+    "bar": 612,
+    "msg": "Theme “octave-jumper” returns — fragment → M78"
    },
    {
-    "t": 1201.1,
-    "bar": 604,
-    "msg": "Theme “question” returns — fragment → M69"
+    "t": 1247.3,
+    "bar": 628,
+    "msg": "RELEASE: theme M59 varied (octave) → M79"
    },
    {
-    "t": 1231.2,
-    "bar": 620,
-    "msg": "Theme M61 returns — octave → M71"
+    "t": 1247.3,
+    "bar": 628,
+    "msg": "RELEASE: theme M37 varied (octave) → M80"
    },
    {
-    "t": 1261.3,
-    "bar": 636,
-    "msg": "Theme “long-swell” returns — return → M18"
+    "t": 1247.3,
+    "bar": 628,
+    "msg": "Theme “minor-arp” returns — return → M52"
    },
    {
-    "t": 1326.7,
+    "t": 1247.3,
+    "bar": 628,
+    "msg": "Release: hats thinned → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+   },
+   {
+    "t": 1307.7,
+    "bar": 660,
+    "msg": "Theme “minor-arp” returns — counter through STABS → M83"
+   },
+   {
+    "t": 1322.7,
     "bar": 668,
-    "msg": "Theme “tension-acid” returns — handover through LEAD → M73"
+    "msg": "Theme “octave-jumper” returns — return → M5"
    },
    {
-    "t": 1356.8,
-    "bar": 684,
-    "msg": "Theme M29 returns — handover through RIFF → M74"
+    "t": 1322.7,
+    "bar": 668,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 12 → full groove returns"
    },
    {
-    "t": 1371.9,
-    "bar": 692,
-    "msg": "Recalling acid M44 from 10.9 min ago → invert, handed to LEAD as M75"
-   },
-   {
-    "t": 1392,
+    "t": 1388.1,
     "bar": 700,
-    "msg": "Theme of act V: RIFF M74"
+    "msg": "RELEASE: theme M59 varied (displace) → M86"
    },
    {
-    "t": 1392,
+    "t": 1388.1,
     "bar": 700,
-    "msg": "Theme of act V: BASS M53"
+    "msg": "Theme “octave-jumper” returns — aggressive → M87"
    },
    {
-    "t": 1392,
+    "t": 1388.1,
     "bar": 700,
-    "msg": "Theme M61 returns — handover through LEAD → M77"
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
    },
    {
-    "t": 1422.2,
+    "t": 1418.3,
     "bar": 716,
-    "msg": "Theme M46 returns — return → M46"
+    "msg": "BASS returns"
    },
    {
-    "t": 1422.2,
-    "bar": 716,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    "t": 1448.5,
+    "bar": 732,
+    "msg": "DEVELOPMENT: theme M59 varied (octave) → M89"
    },
    {
-    "t": 1487.5,
+    "t": 1448.5,
+    "bar": 732,
+    "msg": "DEVELOPMENT: theme M37 varied (varyPitch) → M90"
+   },
+   {
+    "t": 1448.5,
+    "bar": 732,
+    "msg": "Theme “syncop” returns — octave → M91"
+   },
+   {
+    "t": 1483.6,
     "bar": 748,
-    "msg": "DEVELOPMENT: theme M74 varied (displace) → M80"
+    "msg": "Theme of act V: RIFF M89"
    },
    {
-    "t": 1487.5,
+    "t": 1483.6,
     "bar": 748,
-    "msg": "Theme “question” returns — return → M26"
+    "msg": "Theme of act V: BASS M90"
    },
    {
-    "t": 1517.6,
-    "bar": 764,
-    "msg": "Theme “tension-acid” returns — counter through LEAD → M82"
+    "t": 1483.6,
+    "bar": 748,
+    "msg": "Theme “octave-jumper” returns — handover through STABS → M94"
    },
    {
-    "t": 1552.8,
-    "bar": 780,
-    "msg": "Theme M61 returns — handover through BASS → M83"
+    "t": 1488.7,
+    "bar": 752,
+    "msg": "Theme “octave-jumper” returns — aggressive → M95"
    },
    {
-    "t": 1582.9,
-    "bar": 796,
-    "msg": "Theme “long-swell” returns — octave → M86"
+    "t": 1488.7,
+    "bar": 752,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
    },
    {
-    "t": 1582.9,
-    "bar": 796,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    "t": 1503.7,
+    "bar": 760,
+    "msg": "Recalling bass M4 from 25.2 min ago → varyPitch, handed to LEAD as M96"
    },
    {
-    "t": 1613,
-    "bar": 812,
-    "msg": "Theme of act VI: RIFF M74"
+    "t": 1518.8,
+    "bar": 768,
+    "msg": "DEVELOPMENT: theme M89 varied (varyPitch) → M98"
    },
    {
-    "t": 1613,
-    "bar": 812,
-    "msg": "Theme of act VI: BASS M83"
+    "t": 1518.8,
+    "bar": 768,
+    "msg": "DEVELOPMENT: theme M90 varied (displace) → M99"
    },
    {
-    "t": 1648.2,
-    "bar": 828,
-    "msg": "Recalling bass M34 from 15.8 min ago → transpose, handed to LEAD as M87"
+    "t": 1518.8,
+    "bar": 768,
+    "msg": "Theme M22 returns — timbre → M100"
    },
    {
-    "t": 1678.4,
-    "bar": 844,
-    "msg": "Theme M53 returns — timbre → M91"
+    "t": 1528.9,
+    "bar": 772,
+    "msg": "Recalling riff M30 from 17.4 min ago → octave, handed to ACID as M101"
    },
    {
-    "t": 1708.5,
-    "bar": 860,
-    "msg": "Theme “tension-acid” returns — counter through STABS → M93"
+    "t": 1554,
+    "bar": 784,
+    "msg": "Theme “minor-arp” returns — return → M52"
    },
    {
-    "t": 1723.6,
-    "bar": 868,
-    "msg": "Theme M46 returns — return → M46"
+    "t": 1584.2,
+    "bar": 800,
+    "msg": "Theme “minor-arp” returns — fragment → M105"
    },
    {
-    "t": 1723.6,
-    "bar": 868,
-    "msg": "Release: hats thinned → bass motif held → harmony pulled to bII → riff filtered → silence from step 12 → full groove returns"
+    "t": 1584.2,
+    "bar": 800,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 12 → full groove returns"
+   },
+   {
+    "t": 1619.3,
+    "bar": 816,
+    "msg": "Theme “syncop” returns — counter through LEAD → M107"
+   },
+   {
+    "t": 1649.5,
+    "bar": 832,
+    "msg": "Theme M84 returns — aggressive → M108"
+   },
+   {
+    "t": 1649.5,
+    "bar": 832,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to VII → riff filtered → silence from step 12 → full groove returns"
+   },
+   {
+    "t": 1679.7,
+    "bar": 848,
+    "msg": "Theme M96 returns — handover through BASS → M109"
+   },
+   {
+    "t": 1694.7,
+    "bar": 856,
+    "msg": "Theme “minor-arp” returns — counter through STABS → M110"
+   },
+   {
+    "t": 1714.8,
+    "bar": 864,
+    "msg": "Theme “octave-jumper” returns — aggressive → M111"
+   },
+   {
+    "t": 1714.8,
+    "bar": 864,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+   },
+   {
+    "t": 1745.1,
+    "bar": 880,
+    "msg": "RELEASE: theme M89 varied (varyPitch) → M112"
+   },
+   {
+    "t": 1745.1,
+    "bar": 880,
+    "msg": "Theme “minor-arp” returns — octave → M113"
+   },
+   {
+    "t": 1745.1,
+    "bar": 880,
+    "msg": "Release: hats thinned → bass motif held → harmony pulled to V → riff filtered → silence from step 14 → full groove returns"
+   },
+   {
+    "t": 1790.3,
+    "bar": 904,
+    "msg": "STABS returns"
    }
   ],
-  "motifsCreated": 93,
+  "motifsCreated": 117,
   "sources": {
-   "library": 8,
-   "procedural": 9,
-   "developed": 7,
+   "library": 16,
+   "procedural": 7,
+   "developed": 3,
    "human": 0
   }
  },

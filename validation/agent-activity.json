@@ -1,0 +1,1425 @@
+{
+ "definition": "% of 5 s live polls where the agent was on, level > 0 and had notes in its current pattern",
+ "runs": [
+  {
+   "tag": "test-01-french-destroyer",
+   "agentActivityPct": {
+    "kick": 91,
+    "snare": 89,
+    "hat": 98,
+    "bass": 85,
+    "acid": 52,
+    "riff": 82,
+    "stab": 80,
+    "noise": 5,
+    "atmos": 5,
+    "fx": 3,
+    "lead": 0
+   },
+   "avgMelodicLayers": 3.08,
+   "maxMelodicLayers": 4,
+   "decisionKinds": {
+    "sound": 1,
+    "brain": 1,
+    "part": 14,
+    "section": 8,
+    "arrange": 8,
+    "mix": 8,
+    "dj": 37,
+    "mutate": 1,
+    "space": 1,
+    "obsession": 5,
+    "motif": 5,
+    "hold": 5,
+    "harmony": 2,
+    "relation": 2,
+    "tension": 2
+   },
+   "scheduler": {
+    "eventsPlayed": 6790,
+    "lateEvents": 0,
+    "droppedEvents": 0,
+    "maxLateMs": 0,
+    "nanResets": 0
+   },
+   "memory": {
+    "heapStartMB": 11,
+    "heapEndMB": 37.2,
+    "heapMaxMB": 37.2,
+    "heapPerMinute": [
+     11,
+     28.2,
+     27.3,
+     32.1,
+     31.1,
+     25.7
+    ]
+   },
+   "sections": [
+    {
+     "t": 5,
+     "bar": 0,
+     "type": "INTRO",
+     "len": 32,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 65.3,
+     "bar": 32,
+     "type": "GROOVE",
+     "len": 32,
+     "lead": [
+      "acid"
+     ]
+    },
+    {
+     "t": 125.6,
+     "bar": 64,
+     "type": "DEVELOPMENT",
+     "len": 32,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 191,
+     "bar": 96,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "atmos"
+     ]
+    },
+    {
+     "t": 221.1,
+     "bar": 112,
+     "type": "BUILD",
+     "len": 4,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 231.2,
+     "bar": 116,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "bass",
+      "stab"
+     ]
+    },
+    {
+     "t": 291.5,
+     "bar": 148,
+     "type": "GROOVE",
+     "len": 16,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 326.6,
+     "bar": 164,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "riff",
+      "bass"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "test-02-endless-jam",
+   "agentActivityPct": {
+    "kick": 93,
+    "snare": 91,
+    "hat": 89,
+    "bass": 94,
+    "acid": 38,
+    "riff": 91,
+    "stab": 86,
+    "noise": 10,
+    "atmos": 7,
+    "fx": 8,
+    "lead": 22
+   },
+   "avgMelodicLayers": 3.49,
+   "maxMelodicLayers": 6,
+   "decisionKinds": {
+    "sound": 12,
+    "brain": 1,
+    "part": 20,
+    "section": 52,
+    "arrange": 17,
+    "mix": 52,
+    "dj": 238,
+    "motif": 64,
+    "relation": 34,
+    "tension": 40,
+    "obsession": 62,
+    "hold": 19,
+    "evaluate": 12,
+    "memory": 6,
+    "mutate": 7,
+    "act": 4,
+    "space": 1,
+    "harmony": 10,
+    "plan": 5
+   },
+   "scheduler": {
+    "eventsPlayed": 49357,
+    "lateEvents": 0,
+    "droppedEvents": 0,
+    "maxLateMs": 0,
+    "nanResets": 0
+   },
+   "memory": {
+    "heapStartMB": 15.8,
+    "heapEndMB": 30.5,
+    "heapMaxMB": 42.1,
+    "heapPerMinute": [
+     15.8,
+     20.2,
+     12.1,
+     22.5,
+     12.8,
+     30,
+     28.2,
+     24.1,
+     10.1,
+     7.1,
+     14.7,
+     18.1,
+     14.8,
+     26.1,
+     24.7,
+     28.8,
+     15.9,
+     16.8,
+     11.1,
+     27.7,
+     15.1,
+     37.4,
+     18.8,
+     8.9,
+     30.5,
+     34.5,
+     23.8,
+     26.9,
+     24.3,
+     23.8
+    ]
+   },
+   "sections": [
+    {
+     "t": 5,
+     "bar": 0,
+     "type": "INTRO",
+     "len": 16,
+     "lead": [
+      "atmos"
+     ]
+    },
+    {
+     "t": 35.2,
+     "bar": 16,
+     "type": "BUILD",
+     "len": 4,
+     "lead": [
+      "acid"
+     ]
+    },
+    {
+     "t": 40.2,
+     "bar": 20,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "stab",
+      "riff"
+     ]
+    },
+    {
+     "t": 70.5,
+     "bar": 36,
+     "type": "GROOVE",
+     "len": 32,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 135.9,
+     "bar": 68,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "lead"
+     ]
+    },
+    {
+     "t": 166.1,
+     "bar": 84,
+     "type": "BREAKDOWN",
+     "len": 8,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 181.2,
+     "bar": 92,
+     "type": "BUILD",
+     "len": 4,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 191.2,
+     "bar": 96,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "riff",
+      "atmos"
+     ]
+    },
+    {
+     "t": 251.6,
+     "bar": 128,
+     "type": "TENSION",
+     "len": 16,
+     "lead": [
+      "atmos",
+      "riff"
+     ]
+    },
+    {
+     "t": 286.9,
+     "bar": 144,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "riff",
+      "atmos"
+     ]
+    },
+    {
+     "t": 317.1,
+     "bar": 160,
+     "type": "RELEASE",
+     "len": 16,
+     "lead": [
+      "riff",
+      "lead"
+     ]
+    },
+    {
+     "t": 347.2,
+     "bar": 176,
+     "type": "VALLEY",
+     "len": 16,
+     "lead": [
+      "bass"
+     ]
+    },
+    {
+     "t": 382.5,
+     "bar": 192,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 412.7,
+     "bar": 208,
+     "type": "BUILD",
+     "len": 8,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 427.7,
+     "bar": 216,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "acid",
+      "riff"
+     ]
+    },
+    {
+     "t": 457.9,
+     "bar": 232,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 493.1,
+     "bar": 248,
+     "type": "RELEASE",
+     "len": 16,
+     "lead": [
+      "riff",
+      "stab"
+     ]
+    },
+    {
+     "t": 523.3,
+     "bar": 264,
+     "type": "GROOVE",
+     "len": 32,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 588.6,
+     "bar": 296,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "bass"
+     ]
+    },
+    {
+     "t": 618.8,
+     "bar": 312,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "bass"
+     ]
+    },
+    {
+     "t": 648.9,
+     "bar": 328,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 684.1,
+     "bar": 344,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 714.3,
+     "bar": 360,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "noise"
+     ]
+    },
+    {
+     "t": 744.4,
+     "bar": 376,
+     "type": "BURST",
+     "len": 4,
+     "lead": [
+      "bass",
+      "riff"
+     ]
+    },
+    {
+     "t": 754.5,
+     "bar": 380,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "atmos",
+      "stab"
+     ]
+    },
+    {
+     "t": 784.7,
+     "bar": 396,
+     "type": "DEVELOPMENT",
+     "len": 32,
+     "lead": [
+      "bass"
+     ]
+    },
+    {
+     "t": 850,
+     "bar": 428,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 880.2,
+     "bar": 444,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "riff",
+      "bass"
+     ]
+    },
+    {
+     "t": 945.6,
+     "bar": 476,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 975.8,
+     "bar": 492,
+     "type": "BUILD",
+     "len": 8,
+     "lead": [
+      "atmos"
+     ]
+    },
+    {
+     "t": 995.9,
+     "bar": 500,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "riff",
+      "acid"
+     ]
+    },
+    {
+     "t": 1026.1,
+     "bar": 516,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "bass"
+     ]
+    },
+    {
+     "t": 1056.3,
+     "bar": 532,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1091.5,
+     "bar": 548,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "lead",
+      "bass"
+     ]
+    },
+    {
+     "t": 1151.8,
+     "bar": 580,
+     "type": "DEVELOPMENT",
+     "len": 32,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 1217.1,
+     "bar": 612,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 1247.3,
+     "bar": 628,
+     "type": "RELEASE",
+     "len": 32,
+     "lead": [
+      "bass",
+      "riff"
+     ]
+    },
+    {
+     "t": 1307.7,
+     "bar": 660,
+     "type": "TENSION",
+     "len": 8,
+     "lead": [
+      "riff",
+      "atmos"
+     ]
+    },
+    {
+     "t": 1322.7,
+     "bar": 668,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "bass",
+      "riff"
+     ]
+    },
+    {
+     "t": 1388.1,
+     "bar": 700,
+     "type": "RELEASE",
+     "len": 32,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1448.5,
+     "bar": 732,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "atmos"
+     ]
+    },
+    {
+     "t": 1483.6,
+     "bar": 748,
+     "type": "BUILD",
+     "len": 4,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1488.7,
+     "bar": 752,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "stab",
+      "bass"
+     ]
+    },
+    {
+     "t": 1518.8,
+     "bar": 768,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1554,
+     "bar": 784,
+     "type": "TENSION",
+     "len": 16,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 1584.2,
+     "bar": 800,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 1619.3,
+     "bar": 816,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "riff",
+      "noise"
+     ]
+    },
+    {
+     "t": 1649.5,
+     "bar": 832,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "riff",
+      "bass"
+     ]
+    },
+    {
+     "t": 1679.7,
+     "bar": 848,
+     "type": "TENSION",
+     "len": 8,
+     "lead": [
+      "noise",
+      "stab"
+     ]
+    },
+    {
+     "t": 1694.7,
+     "bar": 856,
+     "type": "BUILD",
+     "len": 8,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1714.8,
+     "bar": 864,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "bass",
+      "acid"
+     ]
+    },
+    {
+     "t": 1745.1,
+     "bar": 880,
+     "type": "RELEASE",
+     "len": 32,
+     "lead": [
+      "riff",
+      "bass"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "test-03-human-contamination",
+   "agentActivityPct": {
+    "kick": 85,
+    "snare": 90,
+    "hat": 87,
+    "bass": 98,
+    "acid": 23,
+    "riff": 69,
+    "stab": 68,
+    "noise": 18,
+    "atmos": 4,
+    "fx": 8,
+    "lead": 17
+   },
+   "avgMelodicLayers": 2.95,
+   "maxMelodicLayers": 5,
+   "decisionKinds": {
+    "sound": 3,
+    "brain": 2,
+    "part": 18,
+    "section": 14,
+    "arrange": 3,
+    "mix": 14,
+    "dj": 61,
+    "mutate": 3,
+    "motif": 6,
+    "human": 22,
+    "plan": 3,
+    "relation": 6,
+    "tension": 12,
+    "obsession": 9,
+    "harmony": 3,
+    "hold": 4,
+    "space": 2,
+    "act": 1,
+    "evaluate": 2
+   },
+   "scheduler": {
+    "eventsPlayed": 9187,
+    "lateEvents": 0,
+    "droppedEvents": 0,
+    "maxLateMs": 0,
+    "nanResets": 0
+   },
+   "memory": {
+    "heapStartMB": 12,
+    "heapEndMB": 19.5,
+    "heapMaxMB": 35.8,
+    "heapPerMinute": [
+     12,
+     27.1,
+     17.5,
+     23,
+     25.8,
+     31,
+     22.3
+    ]
+   },
+   "sections": [
+    {
+     "t": 5,
+     "bar": 0,
+     "type": "INTRO",
+     "len": 32,
+     "lead": [
+      "atmos"
+     ]
+    },
+    {
+     "t": 65.5,
+     "bar": 32,
+     "type": "BUILD",
+     "len": 8,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 80.6,
+     "bar": 40,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "bass",
+      "riff"
+     ]
+    },
+    {
+     "t": 110.9,
+     "bar": 56,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 141.1,
+     "bar": 72,
+     "type": "RELEASE",
+     "len": 16,
+     "lead": [
+      "stab",
+      "riff"
+     ]
+    },
+    {
+     "t": 176.4,
+     "bar": 88,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 206.6,
+     "bar": 105,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "lead"
+     ]
+    },
+    {
+     "t": 241.8,
+     "bar": 121,
+     "type": "TENSION",
+     "len": 16,
+     "lead": [
+      "noise",
+      "stab"
+     ]
+    },
+    {
+     "t": 272.1,
+     "bar": 137,
+     "type": "BUILD",
+     "len": 8,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 287.2,
+     "bar": 145,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "bass",
+      "riff"
+     ]
+    },
+    {
+     "t": 317.4,
+     "bar": 161,
+     "type": "TENSION",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 352.6,
+     "bar": 177,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 382.8,
+     "bar": 193,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "stab",
+      "riff"
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "test-02-run1",
+   "note": "first 30-min run, BEFORE the silent-breakdown fix (kept as evidence of the bug)",
+   "agentActivityPct": {
+    "kick": 89,
+    "snare": 89,
+    "hat": 88,
+    "bass": 91,
+    "acid": 44,
+    "riff": 82,
+    "stab": 44,
+    "noise": 10,
+    "atmos": 7,
+    "fx": 7,
+    "lead": 29
+   },
+   "avgMelodicLayers": 3.08,
+   "maxMelodicLayers": 6,
+   "decisionKinds": {
+    "sound": 11,
+    "brain": 1,
+    "part": 18,
+    "relation": 30,
+    "section": 48,
+    "arrange": 15,
+    "mix": 48,
+    "dj": 225,
+    "motif": 49,
+    "obsession": 53,
+    "hold": 18,
+    "tension": 28,
+    "evaluate": 18,
+    "act": 5,
+    "memory": 7,
+    "mutate": 8,
+    "space": 3,
+    "plan": 4,
+    "harmony": 10
+   },
+   "scheduler": {
+    "eventsPlayed": 39450,
+    "lateEvents": 0,
+    "droppedEvents": 0,
+    "maxLateMs": 0,
+    "nanResets": 0
+   },
+   "memory": {
+    "heapStartMB": 14.2,
+    "heapEndMB": 20.8,
+    "heapMaxMB": 42,
+    "heapPerMinute": [
+     14.2,
+     28.4,
+     13.9,
+     35.1,
+     19.1,
+     25.4,
+     25.9,
+     13.1,
+     15.8,
+     18.4,
+     20,
+     15.7,
+     33.4,
+     16.5,
+     18,
+     12.3,
+     28,
+     29,
+     14.3,
+     23.9,
+     20.8,
+     28.9,
+     9.8,
+     34.4,
+     11.3,
+     9.8,
+     10.2,
+     22.8,
+     16.6,
+     33.7
+    ]
+   },
+   "sections": [
+    {
+     "t": 5,
+     "bar": 0,
+     "type": "INTRO",
+     "len": 16,
+     "lead": [
+      "atmos"
+     ]
+    },
+    {
+     "t": 35.2,
+     "bar": 16,
+     "type": "DEVELOPMENT",
+     "len": 32,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 95.5,
+     "bar": 48,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 125.7,
+     "bar": 64,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "stab",
+      "riff"
+     ]
+    },
+    {
+     "t": 191,
+     "bar": 96,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "atmos"
+     ]
+    },
+    {
+     "t": 221.2,
+     "bar": 112,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "bass",
+      "riff"
+     ]
+    },
+    {
+     "t": 251.3,
+     "bar": 128,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "riff",
+      "atmos"
+     ]
+    },
+    {
+     "t": 316.7,
+     "bar": 160,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 346.8,
+     "bar": 176,
+     "type": "BURST",
+     "len": 4,
+     "lead": [
+      "riff",
+      "bass"
+     ]
+    },
+    {
+     "t": 356.9,
+     "bar": 180,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "riff",
+      "bass"
+     ]
+    },
+    {
+     "t": 387,
+     "bar": 196,
+     "type": "DEVELOPMENT",
+     "len": 32,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 452.4,
+     "bar": 228,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 482.5,
+     "bar": 244,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "noise"
+     ]
+    },
+    {
+     "t": 517.7,
+     "bar": 260,
+     "type": "BUILD",
+     "len": 8,
+     "lead": []
+    },
+    {
+     "t": 532.8,
+     "bar": 268,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "atmos",
+      "riff"
+     ]
+    },
+    {
+     "t": 562.9,
+     "bar": 284,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "lead"
+     ]
+    },
+    {
+     "t": 593,
+     "bar": 300,
+     "type": "GROOVE",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 628.2,
+     "bar": 316,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "bass"
+     ]
+    },
+    {
+     "t": 658.4,
+     "bar": 332,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "stab",
+      "riff"
+     ]
+    },
+    {
+     "t": 723.6,
+     "bar": 364,
+     "type": "BREAKDOWN",
+     "len": 8,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 738.7,
+     "bar": 372,
+     "type": "BUILD",
+     "len": 8,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 753.8,
+     "bar": 380,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "lead",
+      "stab"
+     ]
+    },
+    {
+     "t": 783.9,
+     "bar": 396,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 819.1,
+     "bar": 412,
+     "type": "DEVELOPMENT",
+     "len": 32,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 879.5,
+     "bar": 444,
+     "type": "BUILD",
+     "len": 8,
+     "lead": [
+      "noise"
+     ]
+    },
+    {
+     "t": 899.6,
+     "bar": 452,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "bass",
+      "riff"
+     ]
+    },
+    {
+     "t": 959.8,
+     "bar": 484,
+     "type": "DEVELOPMENT",
+     "len": 32,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 1025.2,
+     "bar": 516,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1055.3,
+     "bar": 532,
+     "type": "RELEASE",
+     "len": 16,
+     "lead": [
+      "stab",
+      "bass"
+     ]
+    },
+    {
+     "t": 1090.5,
+     "bar": 548,
+     "type": "DEVELOPMENT",
+     "len": 32,
+     "lead": [
+      "bass"
+     ]
+    },
+    {
+     "t": 1150.8,
+     "bar": 580,
+     "type": "BUILD",
+     "len": 8,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 1165.9,
+     "bar": 588,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "stab",
+      "atmos"
+     ]
+    },
+    {
+     "t": 1201.1,
+     "bar": 604,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 1231.2,
+     "bar": 620,
+     "type": "VALLEY",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1261.3,
+     "bar": 636,
+     "type": "GROOVE",
+     "len": 32,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1326.7,
+     "bar": 668,
+     "type": "TENSION",
+     "len": 16,
+     "lead": [
+      "stab"
+     ]
+    },
+    {
+     "t": 1356.8,
+     "bar": 684,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1392,
+     "bar": 700,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1422.2,
+     "bar": 716,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "bass",
+      "riff"
+     ]
+    },
+    {
+     "t": 1487.5,
+     "bar": 748,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "atmos"
+     ]
+    },
+    {
+     "t": 1517.6,
+     "bar": 764,
+     "type": "TENSION",
+     "len": 16,
+     "lead": [
+      "riff"
+     ]
+    },
+    {
+     "t": 1552.8,
+     "bar": 780,
+     "type": "BUILD",
+     "len": 16,
+     "lead": [
+      "bass"
+     ]
+    },
+    {
+     "t": 1582.9,
+     "bar": 796,
+     "type": "DROP",
+     "len": 16,
+     "lead": [
+      "riff",
+      "bass"
+     ]
+    },
+    {
+     "t": 1613,
+     "bar": 812,
+     "type": "RELEASE",
+     "len": 32,
+     "lead": [
+      "stab",
+      "acid"
+     ]
+    },
+    {
+     "t": 1678.4,
+     "bar": 844,
+     "type": "BREAKDOWN",
+     "len": 16,
+     "lead": [
+      "acid"
+     ]
+    },
+    {
+     "t": 1708.5,
+     "bar": 860,
+     "type": "BUILD",
+     "len": 8,
+     "lead": [
+      "bass"
+     ]
+    },
+    {
+     "t": 1723.6,
+     "bar": 868,
+     "type": "DROP",
+     "len": 32,
+     "lead": [
+      "riff",
+      "stab"
+     ]
+    },
+    {
+     "t": 1789,
+     "bar": 900,
+     "type": "DEVELOPMENT",
+     "len": 16,
+     "lead": [
+      "acid"
+     ]
+    }
+   ]
+  }
+ ]
+}
