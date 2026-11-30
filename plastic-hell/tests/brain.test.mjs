@@ -154,6 +154,35 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   check('H continuous: every bar decided far faster than real time', maxMs < 40, `worst bar ${maxMs.toFixed(1)} ms (a bar lasts ~1970 ms)`);
 }
 
+// ---------------- v3: anti-formula, conflicts, noise roles, motif evolution, human co-composition
+{
+  const stats = { strategies: new Set(), recipes: new Set(), b2d: 0, builds: 0, conflicts: 0, outcomes: new Set(), roles: new Set(), states: new Set(), longform: 0 };
+  for (const seed of [23, 5, 777]) {
+    const b = new Brain({ seed }); let last = null, prev = null;
+    for (let i = 0; i < 900; i++) { const p = b.nextBar(); const s = b.director.section; if (s.id !== last) { last = s.id; if (s.anti) stats.strategies.add(s.anti); if (prev === 'BUILD') { stats.builds++; if (s.type === 'DROP') stats.b2d++; } prev = s.type; } for (const e of p.log) { if (e.kind === 'longform') stats.longform++; const m = /role ([A-Z]+)/.exec(e.msg); if (e.kind === 'noise' && m) stats.roles.add(m[1]); } }
+    for (const r of b.anti.recipes) stats.recipes.add(r); stats.conflicts += b.conflicts.history.length; for (const c of b.conflicts.history) stats.outcomes.add(c.outcome.split(' ')[0]);
+    for (const t of b.obsession.themes) stats.states.add(t.state || 'theme');
+  }
+  check('I anti-formula: several distinct structural strategies in 30 min', stats.strategies.size >= 4, [...stats.strategies].join(', '));
+  check('I anti-formula: releases prepared in several different ways', stats.recipes.size >= 5, [...stats.recipes].join(', '));
+  check('I anti-formula: BUILD does not always lead to DROP', stats.builds > 0 && stats.b2d / stats.builds < 0.8, `${stats.b2d}/${stats.builds} builds dropped`);
+  check('I long-form: the monotony monitor intervenes', stats.longform >= 3, `${stats.longform} responses over 3 × 900 bars`);
+  check('J conflicts: multi-bar conflicts with different outcomes', stats.conflicts >= 6 && stats.outcomes.size >= 2, `${stats.conflicts} stories · outcomes ${[...stats.outcomes].join(', ')}`);
+  check('K noise: at least four compositional roles', stats.roles.size >= 4, [...stats.roles].join(', '));
+  check('L evolution: themes move through evolutionary states', stats.states.size >= 3, [...stats.states].join(', '));
+}
+{
+  const b = new Brain({ seed: 31 }); for (let i = 0; i < 40; i++) b.nextBar();
+  const before = b.agents.bass.pattern; const p = JSON.parse(JSON.stringify(before)); const lane = p.lanes.n; const s0 = lane.findIndex((c, i) => !c && i % 2 === 1); if (s0 >= 0) lane[s0] = { d: 4, o: 0, c: 0, l: 1, v: 0.9, p: 1 };
+  b.act({ type: 'pattern', agent: 'bass', pattern: p });
+  const hm = b.agents.bass.motifId; const snap = b.snapshots.find((x) => x.auto);
+  for (let i = 0; i < 700; i++) b.nextBar();
+  const rep = b.humanMotifs(); const mine = rep.find((x) => x.id === hm);
+  check('M human: intervention classified and preceded by a restorable snapshot', b.humanLog[0] && b.humanLog[0].cls === 'PERSISTENT' && !!snap, `${b.humanLog[0] && b.humanLog[0].cls} · ${snap && snap.id}`);
+  check('M human: the human motif survives 700 bars of autonomous evolution', !!mine && !!b.memory.getMotif(hm) && b.memory.getMotif(hm).protected, mine ? `${hm} alive · ${mine.derived.length} derived · heard ${mine.heardBars} bars` : 'lost');
+  check('M human: the machine responded to it', b.humanLog[0].responses.length > 0, `${b.humanLog[0].responses.length} responses`);
+}
+
 console.log(results.join('\n'));
 console.log(failed ? `\n${failed} FAILED` : '\nALL BRAIN ACCEPTANCE TESTS PASSED');
 process.exit(failed ? 1 : 0);

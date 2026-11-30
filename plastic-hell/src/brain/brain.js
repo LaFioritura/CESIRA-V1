@@ -65,6 +65,7 @@ export class Brain {
   // ------------------------------------------------------------ helpers
   say(kind, msg) {
     const e = this.memory.log(this.bar, kind, msg);
+    if (this.humanLog && this.humanLog.length && !['dj', 'mix', 'human'].includes(kind)) for (const h of this.humanLog.slice(-3)) if (this.bar - h.bar <= 16 && h.responses.length < 10) h.responses.push({ bar: this.bar, kind, msg });
     this.recent.push(e); if (this.recent.length > 80) this.recent.shift();
     this.planLog.push(e);
     return e;
@@ -723,6 +724,7 @@ export class Brain {
     if (!a.pattern) return;
     const sim = this.memory.findSimilar(a.pattern, a.motifKind(), a.motifId);
     const m = this.memory.addMotif({ kind: a.motifKind(), agent: id, pattern: a.pattern, bar: this.bar, origin: policy === 'learned' ? 'learned' : 'user', parent: a.motifId, transform: `human:${kind}`, fitness: 0.7, protect: policy !== 'temporary' });
+    if (this.sources && this.sources.stats) this.sources.stats.human = (this.sources.stats.human || 0) + 1;;
     if (policy === 'temporary') m.protected = false;
     a.motifId = m.id;
     let msg = `Human contaminated ${a.name} (${kind}) → ${m.id} [${policy.toUpperCase()}]`;
@@ -740,9 +742,22 @@ export class Brain {
     if (this.memory.identity.tendencies && kind === 'inject') this.memory.learnPattern(a.pattern, 0.04);
   }
 
+  // HUMAN CO-COMPOSITION — every intervention is classified, remembered, and (when significant) preceded by a snapshot
+  classifyHuman(action) {
+    const t = action.type; const pol = (this.policy || 'persistent').toUpperCase();
+    const C = { step: pol, pattern: pol, inject: pol, rel: pol, keep: 'PERSISTENT', mutate: 'TEMPORARY', destroy: 'TEMPORARY', reverse: 'TEMPORARY', swap: 'TEMPORARY', fill: 'TEMPORARY', interrupt: 'TEMPORARY', density: 'TEMPORARY', section: 'TEMPORARY', extend: 'TEMPORARY', chord: 'TEMPORARY', key: 'PERSISTENT', progression: pol === 'LEARNED' ? 'LEARNED' : 'PERSISTENT', freeze: 'TEMPORARY', macro: 'TEMPORARY', sound: 'TEMPORARY', timbre: 'TEMPORARY', preset: 'TEMPORARY', presetStep: 'TEMPORARY', presetRandom: 'TEMPORARY', mix: 'TEMPORARY', mixMode: 'PERSISTENT', personality: 'PERSISTENT', tempo: 'PERSISTENT', swing: 'PERSISTENT', gesture: 'PERSISTENT' };
+    return C[t] || null;
+  }
   act(action) {
     const out = { rerender: null, params: [], immediate: [], log: [] };
     this.planLog = [];
+    const hClass = action.auto ? null : this.classifyHuman(action);
+    if (hClass) {
+      const significant = ['step', 'pattern', 'inject', 'progression', 'key', 'section', 'freeze', 'mutate', 'interrupt', 'personality', 'mixMode', 'destroy', 'swap'].includes(action.type);
+      let snap = null; if (significant && this.director.section) snap = this.autoSnapshot(`before your ${action.type}${action.agent ? ' ' + action.agent : ''}`);
+      const h = { n: (this.humanCount = (this.humanCount || 0) + 1), bar: this.bar, type: action.type, target: action.agent || action.key || action.sectionType || action.value || null, cls: hClass, snap, responses: [] };
+      (this.humanLog = this.humanLog || []).push(h); if (this.humanLog.length > 60) this.humanLog.shift();
+    }
     const A = this.agents; const rng = this.rng;
     const touchStart = (id) => { this.pushUndo(`${action.type} ${id}`, [id]); return A[id].pattern ? clonePattern(A[id].pattern) : null; };
     switch (action.type) {
@@ -900,6 +915,22 @@ export class Brain {
     this.say('memory', `SNAPSHOT ${s.id} "${s.label}" saved at bar ${this.bar} — performance continues`);
     return s;
   }
+  autoSnapshot(label) { // light snapshot for restoration: no rewards, no protection side effects
+    const s = { id: 'AUTO' + ((this.autoSnapN = (this.autoSnapN || 0) + 1)), label, bar: this.bar, time: Date.now(), state: this.musicalState(), auto: true };
+    this.snapshots.push(s); const autos = this.snapshots.filter((x) => x.auto); if (autos.length > 16) this.snapshots.splice(this.snapshots.indexOf(autos[0]), 1);
+    if (this.snapshots.length > 64) this.snapshots.shift(); return s.id;
+  }
+  // which material came from the human, what became of it
+  humanMotifs() {
+    const all = [...this.memory.motifs.values()]; const isHuman = (m) => m.origin === 'user' || m.origin === 'learned' || (m.transform || '').startsWith('human');
+    const roots = all.filter(isHuman);
+    const descends = (m, rootId) => { let x = m; for (let i = 0; i < 12 && x; i++) { if (x.parent === rootId) return true; x = this.memory.getMotif(x.parent); } return false; };
+    const playing = new Set(AGENT_IDS.map((id) => this.agents[id].motifId).filter(Boolean));
+    return roots.slice(-12).map((m) => {
+      const kids = all.filter((x) => x.id !== m.id && descends(x, m.id)); const th = this.obsession.theme(m.id); const heard = this.obsession.heard[m.id];
+      return { id: m.id, agent: m.agent, born: m.born, origin: m.origin, how: m.transform, alive: true, protected: !!m.protected, derived: kids.map((k) => ({ id: k.id, agent: k.agent, how: k.transform })), heardBars: heard ? heard.bars : 0, theme: th ? { state: th.state, returns: th.returns, agents: [...new Set((th.history || []).map((x) => x.agent))] } : null, playingNow: playing.has(m.id) || kids.some((k) => playing.has(k.id)) };
+    });
+  }
   applySnapshot(s) {
     const st = s.state;
     for (const id of AGENT_IDS) if (st.agents[id]) this.agents[id].restore(st.agents[id]);
@@ -929,7 +960,7 @@ export class Brain {
       bar: this.bar, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, key: this.key, prog: this.prog, homeProg: this.homeProg,
       macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, mode: this.mode, policy: this.policy, mix: this.mix,
       agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
-      memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), anti: this.anti.serialize(), conflicts: this.conflicts.serialize(), noiseRoles: this.noiseRoles, rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
+      memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), anti: this.anti.serialize(), conflicts: this.conflicts.serialize(), humanLog: this.humanLog || [], humanCount: this.humanCount || 0, autoSnapN: this.autoSnapN || 0, noiseRoles: this.noiseRoles, rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
       snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, recentLib: this.recentLib, structFp: this.structFp, cooldown: this.cooldown, forceFill: this.forceFill, freezeAll: this.freezeAll, gestures: this.gestures, forcedChord: this.forcedChord,
       undo: this.undoStack.slice(-20),
     };
@@ -939,7 +970,7 @@ export class Brain {
     b.rng.state = o.rng; b.renderRng.state = o.renderRng;
     Object.assign(b, { mixMode: o.mixMode || b.mixMode, bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, recentLib: o.recentLib || [], structFp: o.structFp || '', cooldown: o.cooldown || {}, forceFill: !!o.forceFill, freezeAll: !!o.freezeAll, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
     for (const id of AGENT_IDS) b.agents[id].restore(o.agents[id]);
-    b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.conflicts.restore(o.conflicts); b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
+    b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.conflicts.restore(o.conflicts); b.humanLog = o.humanLog || []; b.humanCount = o.humanCount || 0; b.autoSnapN = o.autoSnapN || 0; b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
     b.recent = b.memory.history.slice(-40); b.mixGain = {};
     b.say('brain', `Session restored at bar ${b.bar} · identity "${b.memory.identity.name}" · ${b.memory.motifs.size} motifs remembered`);
     for (const p of b.allParams()) b.pendingParams.push(p);
@@ -961,11 +992,11 @@ export class Brain {
       targetEnergy: this.intel.targetEnergy(this.bar), energy: this.evaluator.actualEnergy, tension: ctx ? ctx.tension : 0,
       dims: this.evaluator.dims, signals: this.evaluator.lastSignals, staleBars: this.staleBars, tolerance: this.repetitionTolerance(), hypnotic: this.isHypnotic(),
       macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain,
-      library: { parts: LIBRARY_COUNT, sounds: SOUND_COUNT }, dj: this.performer.state(), djLast: this.performer.last, themes: this.obsession.state(), anti: this.anti.state(), conflicts: this.conflicts.state(), noiseRole: this.agents.noise.role || null, sources: this.sources.stats, relations: Object.entries(this.rel || {}).map(([id, r]) => ({ id, mode: r.mode, target: r.target, changed: this.relStats[id] || 0, human: !!r.human })), tensionPlan: this.tension.plan ? { target: this.tension.plan.target, steps: this.tension.plan.steps } : null, tensionBoost: +this.tension.boost.toFixed(2),
+      library: { parts: LIBRARY_COUNT, sounds: SOUND_COUNT }, dj: this.performer.state(), djLast: this.performer.last, themes: this.obsession.state(), anti: this.anti.state(), conflicts: this.conflicts.state(), human: { log: (this.humanLog || []).slice(-8).map((h) => ({ n: h.n, bar: h.bar, type: h.type, target: h.target, cls: h.cls, snap: h.snap, responses: h.responses.length })), motifs: this.humanMotifs() }, noiseRole: this.agents.noise.role || null, sources: this.sources.stats, relations: Object.entries(this.rel || {}).map(([id, r]) => ({ id, mode: r.mode, target: r.target, changed: this.relStats[id] || 0, human: !!r.human })), tensionPlan: this.tension.plan ? { target: this.tension.plan.target, steps: this.tension.plan.steps } : null, tensionBoost: +this.tension.boost.toFixed(2),
       agents: AGENT_IDS.map((id) => { const a = this.agents[id]; const snd = a.preset && (SOUNDS[id] || []).find((x) => x.id === a.preset); return { id, name: a.name, preset: snd ? snd.name : null, presetCount: (SOUNDS[id] || []).length, lib: a.pattern && a.pattern.lib, enabled: a.enabled, locked: a.locked, frozen: a.frozen, level: a.level, style: a.style, relation: a.relation, motifId: a.motifId, intention: a.intention, pattern: a.pattern, timbre: a.timbre, energy: a.energy, repeat: a.repeatCount, touched: a.userTouch ? { policy: a.userTouch.policy, until: a.userTouch.until } : null, notes: a.lastNotes.map((n) => [+n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2)]) }; }),
       history: this.memory.sections.slice(-48).map((s) => ({ type: s.type, start: s.start, len: s.len, energy: s.energy, success: s.success, act: s.act, prog: s.prog, key: s.key })),
       log: this.recent.slice(-50), motifs, motifCount: this.memory.motifs.size, identity: this.memory.identity,
-      snapshots: this.snapshots.map((s) => ({ id: s.id, label: s.label, bar: s.bar, time: s.time })), undoDepth: this.undoStack.length, gestures: this.gestures.map((g) => ({ key: g.key, bars: g.bars })),
+      snapshots: this.snapshots.map((s) => ({ id: s.id, label: s.label, bar: s.bar, time: s.time, auto: !!s.auto })), undoDepth: this.undoStack.length, gestures: this.gestures.map((g) => ({ key: g.key, bars: g.bars })),
     };
   }
 }

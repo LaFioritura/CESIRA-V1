@@ -30,6 +30,9 @@ export function Conductor({ st, className = '' }) {
         {st.tensionPlan && <div className="row"><span className="lbl">PREPARING</span><span>{st.tensionPlan.target}: {st.tensionPlan.steps.join(' › ')}</span></div>}
         <div className="row"><span className="lbl">THEMES</span><span>{(st.themes || []).filter((t) => !t.retired).slice(-3).map((t) => `${t.name}·${t.agent} ${Math.round(t.importance * 100)}`).join('  ') || 'none yet'}</span></div>
         <div className="row"><span className="lbl">SOURCES</span><span>{st.sources ? `lib ${st.sources.library} · inv ${st.sources.procedural} · dev ${st.sources.developed} · human ${st.sources.human}` : ''}</span></div>
+        <div className="row"><span className="lbl">FORM</span><span>{st.anti ? `monotony ${st.anti.monotony}${st.anti.strategies.length ? ' · ' + st.anti.strategies.slice(-2).map((x) => x.name).join(', ') : ''}${st.anti.recipes.length ? ' · prep ' + st.anti.recipes.slice(-1)[0] : ''}` : ''}{st.noiseRole ? ` · noise ${st.noiseRole}` : ''}</span></div>
+        {st.conflicts && st.conflicts.active && <div className="row"><span className="lbl">CONFLICT</span><span>{st.conflicts.active.kind} · {st.conflicts.active.events.join(' › ') || 'opening'}</span></div>}
+        {st.human && st.human.motifs.length > 0 && <div className="row"><span className="lbl">HUMAN</span><span>{st.human.motifs.slice(-3).map((h) => `${h.id}·${h.agent}${h.playingNow ? '▶' : ''} +${h.derived.length}`).join('  ')}</span></div>}
       </div>
       <div className="lcd">
         <div className="dims">{dims.map((d) => <div className="dim" key={d}><span>{d.slice(0, 7).toUpperCase()}</span><i><b style={{ width: `${(st.dims[d] || 0) * 100}%` }} /></i></div>)}</div>
@@ -232,7 +235,7 @@ export function RecordingDeck({ m, s, st, bare = false }) {
       <input placeholder="name the moment (optional)" value={label} onChange={(e) => setLabel(e.target.value)} style={{ width: '100%', marginTop: 8, padding: 6, borderRadius: 8, border: 0, fontFamily: 'var(--f-mono)' }} />
       <div className="snaplist">
         {st.snapshots.slice().reverse().map((x) => (
-          <div key={x.id}><Led c="#fff04a" lit /><span title={x.label}>{x.id} · {x.label} · bar {x.bar}</span>
+          <div key={x.id}><Led c={x.auto ? '#00e5ff' : '#fff04a'} lit /><span title={x.label}>{x.id} · {x.label} · bar {x.bar}</span>
             <Btn size="xs" c="#c6ff00" onClick={() => m.act({ type: 'recall', id: x.id })}>NEXT</Btn>
             <Btn size="xs" c="#ff2bd6" onClick={() => m.act({ type: 'recall', id: x.id, now: true })}>NOW</Btn>
             <Btn size="xs" c="#555" onClick={() => m.act({ type: 'deleteSnapshot', id: x.id })}>×</Btn></div>

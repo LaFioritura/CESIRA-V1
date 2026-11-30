@@ -30,7 +30,7 @@ export class ConflictEngine {
       noiseVsArrangement: A.noise.enabled && sec.len >= 8 && ['GROOVE', 'DEVELOPMENT', 'BUILD'].includes(t) && since('noiseVsArrangement') > 80 ? 0.7 : 0,
       lostSync: ['TENSION', 'BURST', 'DEVELOPMENT'].includes(t) && since('lostSync') > 64 ? 0.4 + b.chaos() : 0,
     };
-    const cands = Object.entries(w).filter(([, x]) => x > 0); if (!cands.length || !rng.chance(0.55 + b.chaos() * 0.3)) return;
+    const cands = Object.entries(w).filter(([, x]) => x > 0); if (!cands.length || !rng.chance(0.35 + b.chaos() * 0.25)) return;
     const kind = rng.weighted(cands); this.start(kind, sec, rng);
   }
 

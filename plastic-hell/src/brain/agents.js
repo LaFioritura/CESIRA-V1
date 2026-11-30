@@ -64,6 +64,10 @@ export class Agent {
   motifKind() { return this.id; }
 
   setPattern(pattern, motifId, brain, why) {
+    if (brain && this.motifId && motifId !== this.motifId) { // never overwrite human material silently
+      const old = brain.memory.getMotif(this.motifId); const nu = brain.memory.getMotif(motifId);
+      if (old && (old.origin === 'user' || old.origin === 'learned') && !(nu && nu.parent === old.id)) brain.say('human', `${this.name} moves on from your motif ${old.id} — it stays protected in memory and can return`);
+    }
     this.pattern = clonePattern(pattern); this.motifId = motifId; this.response = null;
     if (brain && motifId) brain.memory.touch(motifId, brain.bar);
     if (why) this.intention = why;
