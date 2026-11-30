@@ -1,8 +1,24 @@
 import React, { useRef, useState } from 'react';
 import { Btn, Led, AGENT_COLORS, SECTION_COLORS, useFrame } from './controls.jsx';
+import { PianoRoll, AutomationEditor, PatternBank, AudioView } from './daw2.jsx';
 
+const SUB = [['timeline', 'TIMELINE'], ['roll', 'PIANO ROLL'], ['auto', 'AUTOMATION'], ['patterns', 'PATTERNS'], ['audio', 'AUDIO']];
 export function Daw({ m, s, st }) {
-  const d = s.daw; const [zoom, setZoom] = useState(10); const [sel, setSel] = useState(null); const [autoKey, setAutoKey] = useState(null);
+  const [sub, setSub] = useState('timeline'); const [sel, setSel] = useState(null);
+  return (
+    <div className="daw2">
+      <div className="btn-row" style={{ marginBottom: 6 }}>{SUB.map(([id, l]) => <Btn key={id} size="xs" c="#b86bff" on={sub === id} onClick={() => setSub(id)}>{l}</Btn>)}{sel && <span className="muted">clip selected: {s.daw.tracks[sel.ti].id.toUpperCase()}</span>}</div>
+      {sub === 'timeline' && <DawTimeline m={m} s={s} st={st} sel={sel} setSel={setSel} onEdit={() => setSub('roll')} />}
+      {sub === 'roll' && <PianoRoll m={m} s={s} st={st} sel={sel} />}
+      {sub === 'auto' && <AutomationEditor m={m} s={s} />}
+      {sub === 'patterns' && <PatternBank m={m} s={s} st={st} />}
+      {sub === 'audio' && <AudioView m={m} s={s} />}
+    </div>
+  );
+}
+
+function DawTimeline({ m, s, st, sel, setSel, onEdit }) {
+  const d = s.daw; const [zoom, setZoom] = useState(10); const [autoKey, setAutoKey] = useState(null);
   const drag = useRef(null); const headRef = useRef(null);
   const len = Math.max(d.length, ...d.tracks.flatMap((t) => t.clips.map((c) => c.start + c.len)), 16);
   const width = len * zoom + 40;
@@ -29,6 +45,7 @@ export function Daw({ m, s, st }) {
         <Btn size="sm" c="#fff" disabled={!sel} onClick={dupSection}>DUP ALL TRACKS</Btn>
         <Btn size="sm" c="#fff" disabled={!sel} onClick={split}>SPLIT</Btn>
         <Btn size="sm" c="#ff2a4f" disabled={!sel} onClick={del}>DELETE</Btn>
+        <Btn size="sm" c="#c6ff00" disabled={!sel} onClick={onEdit}>EDIT NOTES</Btn>
         <Btn size="sm" c="#00e5ff" disabled={!d.length} onClick={() => m.renderArrangement()}>RENDER WAV</Btn>
         <Btn size="sm" c="#b86bff" disabled={!d.length} onClick={() => m.exportMidi()}>MIDI</Btn>
         <Btn size="xs" c="#fff" onClick={() => setZoom(Math.max(3, zoom - 3))}>−</Btn><Btn size="xs" c="#fff" onClick={() => setZoom(Math.min(40, zoom + 3))}>+</Btn>
@@ -50,7 +67,7 @@ export function Daw({ m, s, st }) {
                   <Btn size="xs" c="#00e5ff" title="render this track as a WAV stem" disabled={!t.clips.length} onClick={() => m.renderStem(ti)}>⤓</Btn>
                 </div>
                 <div className="dlane" style={{ width }} onPointerDown={() => setSel(null)}>
-                  {t.clips.map((cl) => <div key={cl.id} className={`clip ${sel && sel.ti === ti && sel.id === cl.id ? 'sel' : ''}`} style={{ '--c': c, left: cl.start * zoom, width: Math.max(3, cl.len * zoom - 1) }} onPointerDown={(e) => onDown(e, ti, cl)} title={`bars ${cl.start}–${cl.start + cl.len} (source ${cl.src})`}><span>{cl.len >= 4 ? cl.len : ''}</span></div>)}
+                  {t.clips.map((cl) => <div key={cl.id} className={`clip ${sel && sel.ti === ti && sel.id === cl.id ? 'sel' : ''}`} style={{ '--c': c, left: cl.start * zoom, width: Math.max(3, cl.len * zoom - 1) }} onPointerDown={(e) => onDown(e, ti, cl)} onDoubleClick={onEdit} title={`bars ${cl.start}–${cl.start + cl.len} (source ${cl.src})`}><span>{cl.len >= 4 ? cl.len : ''}</span></div>)}
                 </div>
               </div>
             );

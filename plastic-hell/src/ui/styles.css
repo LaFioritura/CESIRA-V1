@@ -404,3 +404,20 @@ html:has(body.is-mobile) { overflow-x: hidden; }
 .is-desktop .d-pads .pads { grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .is-desktop .d-pads .pad { height: 30px; font-size: 7.5px; }
 @media (max-height: 820px) and (min-width: 901px) { .is-desktop .d-pads .pad { height: 24px; } }
+/* DAW 2.0 */
+.proll { max-height: 100%; }
+.prow { display: flex; align-items: stretch; }
+.pname { width: 52px; flex: none; font-family: var(--f-lcd); font-size: 12px; color: var(--ink-mute); padding-right: 4px; text-align: right; line-height: 14px; }
+.pname.in { color: var(--ink-dim); } .pname.root { color: var(--lime); }
+.pcell { flex: none; position: relative; border: 0; padding: 0; background: rgba(255,255,255,0.03); border-right: 1px solid rgba(255,255,255,0.04); border-bottom: 1px solid rgba(0,0,0,0.25); cursor: pointer; }
+.pcell.scale { background: rgba(198,255,0,0.05); } .pcell.beat { border-left: 1px solid rgba(255,255,255,0.12); } .pcell.bar { border-left: 2px solid rgba(255,255,255,0.3); }
+.pcell i { position: absolute; left: 1px; top: 1px; bottom: 1px; border-radius: 3px; background: var(--c); box-shadow: 0 0 5px var(--c); z-index: 1; pointer-events: none; }
+.autosvg { display: block; background: rgba(0,0,0,0.25); border-radius: 8px; cursor: crosshair; }
+.autosvg circle { cursor: grab; }
+.pbank { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.pitem { border-radius: 10px; padding: 6px; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 25%, transparent), rgba(255,255,255,0.04)); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); display: flex; flex-direction: column; gap: 4px; }
+.pname2 { font-family: var(--f-head); font-size: 9px; }
+.minipat { display: flex; flex-direction: column; gap: 1px; } .minipat .mrow { display: flex; gap: 1px; } .minipat i { flex: 1; height: 5px; background: rgba(0,0,0,0.4); border-radius: 1px; }
+.minipat.big i { height: 10px; }
+.pcompare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; font-size: 10px; }
+.wave { width: 100%; height: 120px; display: block; border-radius: 8px; cursor: crosshair; }

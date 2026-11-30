@@ -10,8 +10,11 @@
     "test:brain": "node plastic-hell/tests/brain.test.mjs",
     "test:e2e": "node plastic-hell/tests/e2e.mjs",
     "test:render": "node plastic-hell/tests/render-offline.mjs 900 23 destroyer .",
-    "test": "npm run test:brain && npm run test:e2e && npm run test:layout",
-    "test:layout": "node plastic-hell/tests/layout.mjs"
+    "test": "npm run test:brain && npm run test:e2e && npm run test:layout && npm run test:daw",
+    "test:layout": "node plastic-hell/tests/layout.mjs",
+    "test:daw": "node plastic-hell/tests/daw.mjs",
+    "test:record": "node plastic-hell/tests/record.mjs 120 ./rec-test.wav",
+    "test:modes": "node plastic-hell/tests/modes.mjs 120 23"
   },
   "dependencies": {
     "@fontsource/bungee": "^5.3.0",

@@ -3,6 +3,7 @@ import workletUrl from '../audio/plastic-worklet.js?url';
 import { wavFromInt16Chunks, wavFromAudioBuffer } from '../audio/wav.js';
 import { AGENT_IDS } from '../brain/agents.js';
 import { stepFrames, planToEvents } from '../brain/performance.js';
+import { StreamRecorder } from './recorder.js';
 
 const LS_KEY = 'plastic-hell.session.v1';
 const LS_ID = 'plastic-hell.identity.v1';
@@ -52,8 +53,8 @@ export class Machine {
 
   onAudio(m) {
     if (m.type === 'lateDbg') { (this.lateLog = this.lateLog || []).push(m); if (this.lateLog.length > 20) this.lateLog.shift(); } if (m.type === 'meter') this.s.meter = m; // read by animation loop, no React re-render
-    else if (m.type === 'rec') { this.recChunks.push(m.data); this.recFrames += m.data.length / 2; this.s.recSeconds = this.recFrames / this.sr; }
-    else if (m.type === 'recStopped') { const blob = wavFromInt16Chunks(this.recChunks, this.sr, 2); this.recChunks = []; const secs = this.recFrames / this.sr; this.recFrames = 0; this.set({ recording: false }); download(blob, `plastic-hell-live-${stamp()}.wav`); this.toast(`Live recording saved (${secs.toFixed(1)} s WAV)`); }
+    else if (m.type === 'rec') { if (this.recorder) this.recorder.write(m.data); this.recFrames += m.data.length / 2; this.s.recSeconds = this.recFrames / this.sr; }
+    else if (m.type === 'recStopped') this.finishRecording();
   }
 
   onWorker(m) {
@@ -117,7 +118,20 @@ export class Machine {
   }
 
   // ---- recording
-  startRecording() { if (!this.node) return; this.recChunks = []; this.recFrames = 0; this.node.port.postMessage({ type: 'record', on: true }); this.set({ recording: true, recSeconds: 0 }); }
+  // live recording streams to disk (OPFS / IndexedDB) — memory stays bounded for hour-long sessions
+  async startRecording() {
+    if (!this.node || this.s.recording) return;
+    this.recorder = new StreamRecorder(this.sr); this.recFrames = 0;
+    const mode = await this.recorder.start();
+    this.node.port.postMessage({ type: 'record', on: true }); this.set({ recording: true, recSeconds: 0, recMode: mode });
+  }
+  async finishRecording() {
+    const r = this.recorder; if (!r) return; const res = await r.stop(); this.recorder = null;
+    this.lastRecording = res ? { ...res, peaks: r.peaks, sr: this.sr } : null;
+    this.set({ recording: false, lastRecording: res ? { name: res.name, seconds: res.seconds, mode: res.mode, errors: res.errors.length } : null });
+    if (res) { download(res.blob, res.name); this.toast(`Live recording saved: ${res.seconds.toFixed(1)} s WAV (${res.mode}${res.errors.length ? `, ${res.errors.length} warnings` : ''})`); }
+  }
+  exportTrim(startSec, endSec) { const r = this.lastRecording; if (!r) return; download(StreamRecorder.trim(r.blob, r.sr, startSec, endSec), r.name.replace('.wav', `-trim-${startSec.toFixed(1)}-${endSec.toFixed(1)}.wav`)); }
   stopRecording() { if (this.node) this.node.port.postMessage({ type: 'record', on: false }); }
 
   // ---- DAW capture (records actual note material bar by bar)
@@ -146,8 +160,9 @@ export class Machine {
   buildArrangement(daw = this.s.daw, opts = {}) {
     const solo = daw.tracks.some((t) => t.solo);
     const len = Math.max(0, ...daw.tracks.flatMap((t) => t.clips.map((c) => c.start + c.len)));
-    const bars = [];
-    for (let t = 0; t < len; t++) {
+    const bars = []; const [r0, r1] = opts.range || [0, len];
+    const autoSorted = Object.fromEntries(Object.entries(daw.automation).map(([k, p]) => [k, p.slice().sort((a, b) => a.at - b.at)]));
+    for (let t = r0; t < Math.min(len, r1); t++) {
       let tmpl = null; const notes = [];
       daw.tracks.forEach((tr, ti) => {
         if (opts.only !== undefined && opts.only !== ti) return;
@@ -156,7 +171,11 @@ export class Machine {
       });
       const base = tmpl || daw.bars[Math.min(t, daw.bars.length - 1)] || { bpm: 120, swing: 0, auto: [] };
       const auto = [...(base.auto || [])];
-      for (const [key, pts] of Object.entries(daw.automation)) for (const p of pts) if (p.at >= t && p.at < t + 1) auto.push({ s: (p.at - t) * 16, key, to: p.v, dur: 0 });
+      for (const [key, pts] of Object.entries(autoSorted)) pts.forEach((p, i) => {
+        if (p.at < t || p.at >= t + 1) return;
+        auto.push({ s: (p.at - t) * 16, key, to: p.v, dur: 0 });
+        const nx = pts[i + 1]; if (nx && (daw.autoInterp || {})[key] === 'linear') auto.push({ s: (p.at - t) * 16 + 0.01, key, to: nx.v, dur: (nx.at - p.at) * 16 });
+      });
       bars.push({ bpm: base.bpm, swing: base.swing, notes, auto, section: { type: (daw.sections.find((s) => s.at === t) || {}).type || 'ARR', barInSection: t, len }, chord: base.chord });
     }
     return { bars };
@@ -166,6 +185,20 @@ export class Machine {
     this.worker.postMessage({ type: 'source', source: 'arrangement', arrangement: arr, from, loop: true }); this.play();
   }
   backToBrain() { this.worker.postMessage({ type: 'source', source: 'brain' }); }
+  playClip(clip) { const arr = this.buildArrangement(this.s.daw, { range: [clip.start, clip.start + clip.len] }); if (!arr.bars.length) return; this.worker.postMessage({ type: 'source', source: 'arrangement', arrangement: arr, from: 0, loop: true }); this.play(); this.toast(`Looping ${clip.len} bars`); }
+  // clips that share source bars are made independent before their notes are edited
+  makeUnique(d, ti, clipId) {
+    const c = d.tracks[ti].clips.find((x) => x.id === clipId); if (!c) return null;
+    const shared = d.tracks.some((t, i) => t.clips.some((x) => x !== c && x.src < c.src + c.len && c.src < x.src + x.len && (i === ti)));
+    if (!shared && !c.copied) return c;
+    const base = d.bars.length; for (let k = 0; k < c.len; k++) d.bars.push(structuredClone(d.bars[c.src + k]));
+    c.src = base; c.copied = false; return c;
+  }
+  savePattern(agentId, name) {
+    const a = this.s.state && this.s.state.agents.find((x) => x.id === agentId); if (!a || !a.pattern) return this.toast('That agent has no pattern yet');
+    this.dawUpdate((d) => { d.patterns = d.patterns || []; d.nextPattern = d.nextPattern || 1; d.patterns.push({ id: d.nextPattern++, agent: agentId, name: name || `${a.name} ${a.lib ? `“${a.lib}”` : a.motifId || ''}`.trim(), pattern: structuredClone(a.pattern), at: Date.now(), locked: false }); });
+    this.toast(`Pattern saved to the bank`);
+  }
 
   // ---- offline rendering (arrangement, stems, or the brain's own future)
   async renderEvents({ events, autos, frames, params, bpm }, name) {
@@ -238,7 +271,7 @@ export class Machine {
 }
 
 function emptyDaw() {
-  return { armed: false, length: 0, bars: [], tracks: AGENT_IDS.map((id) => ({ id, clips: [], mute: false, solo: false, gain: 1 })), sections: [], automation: {}, nextClip: 1 };
+  return { armed: false, length: 0, bars: [], tracks: AGENT_IDS.map((id) => ({ id, clips: [], mute: false, solo: false, gain: 1 })), sections: [], automation: {}, autoInterp: {}, patterns: [], nextClip: 1, nextPattern: 1 };
 }
 const compactNote = (n) => [n.ag, +n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2), n.a ? 1 : 0, n.sl ? 1 : 0];
 const expandNote = (c, gain = 1) => ({ ag: c[0], s: c[1], n: c[2], v: Math.min(1, c[3] * gain), l: c[4], a: c[5], sl: c[6] });
