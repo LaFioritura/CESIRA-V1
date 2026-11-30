@@ -92,6 +92,45 @@ All of it is written from scratch in one self-contained AudioWorklet:
 * **Recording.** `engine/recorder.js` streams to OPFS (IndexedDB fallback) with bounded memory.
 * **DAW 2.0.** Piano roll, automation editor (step/linear), pattern bank, and an audio view (waveform, playback, trimmed export).
 
+## Evolution v3 — musical identity (what changed)
+
+* **Sound** (`plastic-worklet.js`, `tuning.js` → `MIX_MODES[mode].tone`).
+  * Bass: the sub ducks fully under the kick, while its harmonics keep talking. Generated harmonics let the bass read without more sub.
+  * Master: a low-band compressor whose 8 ms attack lets transients through, a mono sub, and a 290 Hz mud cut.
+  * Mids: a parallel band-limited saturation bus through a moving formant pair (vowel morph).
+  * Stabs: punchier.
+  * Noise voices: industrial metal, pitched noise (the riff turned into texture), and an iron snare.
+* **Noise as an instrument.** Each section, the NOISE agent takes one role:
+  * PERC: industrial percussion in the holes of the kick;
+  * COUNTER: rhythm where the riff is silent;
+  * TEXTURE: the riff as resonant noise;
+  * REPLACE: takes over the hats and the snare;
+  * ATMOS or MINIMAL.
+* **Anti-formula director** (`antiformula.js`).
+  * It tracks its own transition, preparation and length habits.
+  * When a solution has become predictable, it picks a motivated alternative: a collapsing build, a kickless drop, a fierce breakdown, an unresolved transition, a minimal turn, meter drift, subtraction, noise takeover, or an odd section length.
+  * Releases are prepared by 7 recipes (classic, riser, roll, strip, noise wall, cold, sweep). The least-used one wins.
+  * A long-form monitor scores monotony every 32 bars and responds: rest a dominant voice, subtract, leave an unexpected silence, destabilise the harmony, change direction, or reinterpret a theme.
+* **Conflict engine** (`conflicts.js`).
+  * Stories over several bars: riff vs bass, acid vs harmony, stabs vs riff (the stabs become a new motif), noise vs arrangement (it redirects the next section), and lost sync.
+  * Dominance detection. The conductor PRESERVES, RESOLVES or AMPLIFIES each conflict.
+  * New relations: COMPETE and DISPLACE.
+* **Motif evolution** (`obsession.js`).
+  * Each theme keeps an identity (rhythm, intervals, articulation) and a history.
+  * States: theme → developing → obsessed → fading → farewell.
+  * New transforms: invert, contract, augment, reharm, rhythm, register, function, fragmentAcross, distort.
+  * A variation must keep at least 20 % of the original.
+* **Human co-composition.**
+  * Every intervention is classified TEMPORARY, PERSISTENT or LEARNED.
+  * An automatic snapshot (AUTO*) is taken before significant interventions, and the machine's responses are recorded.
+  * `humanMotifs()` reports what became of human material. Human themes go dormant and are never erased, and agents announce when they move on from a human motif.
+* **New tools.**
+  * `?seed=N` gives a reproducible session.
+  * `node plastic-hell/tests/sonic.mjs [s] [seed] --stems` reports level, spectrum and audible agents per mode.
+  * `node plastic-hell/tests/structure.mjs [bars] [seeds]` analyses structural repetition.
+  * `node validation/run-live.mjs A|B|C|mode:<m> <min> validation [seed]` runs the live tests.
+* **Rollback to v2:** `git checkout 08cdc4e -- plastic-hell package.json`.
+
 ## Using it
 
 * **SPACE** play/stop · **S** SNAPSHOT (saves the musical state without stopping) · **M** mutate · **F** fill · **T** tap a rhythm, then **ENTER** injects it into the selected agent · **1–6** switch grids · **Ctrl+Z** undo.
