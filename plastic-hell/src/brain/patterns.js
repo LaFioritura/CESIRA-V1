@@ -246,6 +246,20 @@ export const T = {
     return q;
   },
   reverse(p) { return T.retrograde(p); },
+  // contraction (diminution): the phrase squeezed into half the time, then stated twice
+  contract(p) {
+    const q = clonePattern(p);
+    for (const key of Object.keys(q.lanes)) { const lane = q.lanes[key]; const n = lane.length; const out = emptyLane(n); lane.forEach((c, i) => { if (c && i % 2 === 0) { const j = i / 2; out[j] = { ...c, l: Math.max(1, (c.l || 1) / 2) }; out[j + n / 2] = { ...c, l: Math.max(1, (c.l || 1) / 2) }; } }); q.lanes[key] = out; }
+    return q;
+  },
+  // rhythmic reinterpretation: keep the pitch sequence, impose another idea's rhythm
+  rhythmOf(p, src) {
+    const q = clonePattern(p); const lane = q.lanes.n; const sl = src && (src.lanes.n || Object.values(src.lanes)[0]); if (!lane || !sl) return q;
+    const pitches = lane.filter(Boolean); const on = sl.map((c, i) => (c ? i : -1)).filter((i) => i >= 0); if (!pitches.length || !on.length) return q;
+    const out = emptyLane(lane.length); on.forEach((s, k) => { if (s < out.length) out[s] = { ...pitches[k % pitches.length], l: (sl[s] && sl[s].l) || 1 }; }); q.lanes.n = out; return q;
+  },
+  // harmonic reinterpretation: the same contour heard against the key instead of the chord (or vice versa), moved by a third
+  reharm(p, k = 2) { const q = T.transpose(p, k); q.follow = p.follow === 'key' ? 'chord' : 'key'; return q; },
 };
 
 // ---------- SIMILARITY ----------

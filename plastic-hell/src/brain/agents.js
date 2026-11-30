@@ -444,6 +444,7 @@ class NoiseAgent extends Agent {
     if (f.sectionEnd && rng.chance(0.55 + amount * 0.3)) notes.push({ s: 12, n: NOISE_N.chop, v: 0.75, l: 4, a: rng.chance(0.5) ? 1 : 0 });
     else if (f.sectionEnd || (f.fill && rng.chance(0.3))) notes.push({ s: 8, n: NOISE_N.sweep, v: 0.35 + amount * 0.3, l: 8 });
     if (['BUILD', 'TENSION'].includes(ctx.section.type) && role !== 'minimal' && this.level > 0 && ctx.barInSection % 2 === 0) notes.push({ s: 0, n: NOISE_N.gated, v: 0.35 + amount * 0.3, l: 16 });
+    if (f.noiseWall !== undefined) notes.push({ s: 0, n: NOISE_N.gated, v: 0.4 + f.noiseWall * 0.5, l: 16 }, { s: 8, n: NOISE_N.burst, v: 0.5 + f.noiseWall * 0.4, l: 8 });
     if (f.sectionStart && ctx.section.type !== 'BREAKDOWN' && role !== 'minimal') notes.push({ s: 0, n: NOISE_N.metal, v: 0.8, l: 4 });
     return f.gap ? notes.filter((n) => n.s < f.gap) : notes;
   }

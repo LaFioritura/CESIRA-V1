@@ -1,0 +1,160 @@
+{
+ "summary": {
+  "bars": 900,
+  "seeds": [
+   23,
+   99739281,
+   5,
+   777,
+   4242,
+   31337
+  ],
+  "avg": {
+   "sections": 49,
+   "distinctTypes": 9.67,
+   "dropsPer30min": 10.23,
+   "buildToDropShare": 0.81,
+   "distinctTransitions": 23.5,
+   "trigramRepetition": 0.28,
+   "oddLengths": 0,
+   "longformResponses": 0,
+   "themeReturns": 31.17,
+   "crossAgentThemes": 0,
+   "deepestTransformation": 1
+  }
+ },
+ "runs": [
+  {
+   "seed": 23,
+   "minutes": 28.8,
+   "sections": 51,
+   "distinctTypes": 9,
+   "drops": 12,
+   "dropsPer30min": 12.5,
+   "buildToDropShare": 0.71,
+   "distinctTransitions": 19,
+   "trigramRepetition": 0.41,
+   "oddLengths": 0,
+   "recipes": {},
+   "strategies": {},
+   "longformResponses": 0,
+   "noiseRoles": {},
+   "themeStates": {
+    "theme": 12
+   },
+   "themeReturns": 34,
+   "crossAgentThemes": 0,
+   "deepestTransformation": 1
+  },
+  {
+   "seed": 99739281,
+   "minutes": 29.9,
+   "sections": 47,
+   "distinctTypes": 10,
+   "drops": 10,
+   "dropsPer30min": 10,
+   "buildToDropShare": 1,
+   "distinctTransitions": 26,
+   "trigramRepetition": 0.22,
+   "oddLengths": 0,
+   "recipes": {},
+   "strategies": {},
+   "longformResponses": 0,
+   "noiseRoles": {},
+   "themeStates": {
+    "theme": 13
+   },
+   "themeReturns": 31,
+   "crossAgentThemes": 0,
+   "deepestTransformation": 1
+  },
+  {
+   "seed": 5,
+   "minutes": 29.8,
+   "sections": 50,
+   "distinctTypes": 9,
+   "drops": 10,
+   "dropsPer30min": 10.1,
+   "buildToDropShare": 0.69,
+   "distinctTransitions": 23,
+   "trigramRepetition": 0.31,
+   "oddLengths": 0,
+   "recipes": {},
+   "strategies": {},
+   "longformResponses": 0,
+   "noiseRoles": {},
+   "themeStates": {
+    "theme": 13
+   },
+   "themeReturns": 30,
+   "crossAgentThemes": 0,
+   "deepestTransformation": 1
+  },
+  {
+   "seed": 777,
+   "minutes": 28.3,
+   "sections": 46,
+   "distinctTypes": 10,
+   "drops": 8,
+   "dropsPer30min": 8.5,
+   "buildToDropShare": 0.8,
+   "distinctTransitions": 24,
+   "trigramRepetition": 0.27,
+   "oddLengths": 0,
+   "recipes": {},
+   "strategies": {},
+   "longformResponses": 0,
+   "noiseRoles": {},
+   "themeStates": {
+    "theme": 13
+   },
+   "themeReturns": 31,
+   "crossAgentThemes": 0,
+   "deepestTransformation": 1
+  },
+  {
+   "seed": 4242,
+   "minutes": 29.3,
+   "sections": 54,
+   "distinctTypes": 10,
+   "drops": 10,
+   "dropsPer30min": 10.3,
+   "buildToDropShare": 0.75,
+   "distinctTransitions": 28,
+   "trigramRepetition": 0.19,
+   "oddLengths": 0,
+   "recipes": {},
+   "strategies": {},
+   "longformResponses": 0,
+   "noiseRoles": {},
+   "themeStates": {
+    "theme": 12
+   },
+   "themeReturns": 27,
+   "crossAgentThemes": 0,
+   "deepestTransformation": 1
+  },
+  {
+   "seed": 31337,
+   "minutes": 29.9,
+   "sections": 46,
+   "distinctTypes": 10,
+   "drops": 10,
+   "dropsPer30min": 10,
+   "buildToDropShare": 0.88,
+   "distinctTransitions": 21,
+   "trigramRepetition": 0.3,
+   "oddLengths": 0,
+   "recipes": {},
+   "strategies": {},
+   "longformResponses": 0,
+   "noiseRoles": {},
+   "themeStates": {
+    "theme": 15
+   },
+   "themeReturns": 34,
+   "crossAgentThemes": 0,
+   "deepestTransformation": 1
+  }
+ ]
+}

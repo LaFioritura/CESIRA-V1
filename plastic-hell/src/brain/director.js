@@ -77,6 +77,8 @@ export class Director {
       const [lo, hi] = SECTIONS[t].energy; const mid = (lo + hi) / 2;
       x *= 0.35 + Math.exp(-((mid - target) ** 2) / 0.06);
       if (recent.includes(t) && t !== 'DROP') x *= 0.55;
+      // ANTI-FORMULA: the drop is the strongest habit — every recent drop makes the next one less likely
+      if (t === 'DROP' || t === 'RELEASE' || t === 'BUILD') { const last6 = [...mem.lastSections(5).map((s) => s.type), ...[this.section, ...this.queue].filter(Boolean).map((s) => s.type)].slice(-6); const nd = last6.filter((y) => y === 'DROP' || y === 'RELEASE').length; if (nd) x *= Math.pow(t === 'DROP' ? 0.5 : t === 'BUILD' ? 0.6 : 0.7, nd); }
       if (t === 'BREAKDOWN') { const planned = [this.section, ...this.queue].filter(Boolean).filter((x) => x.type === 'BREAKDOWN').map((x) => x.start); const at = this.queue.length ? this.queue[this.queue.length - 1].start + this.queue[this.queue.length - 1].len : b.bar; const since = planned.length ? at - Math.max(...planned) : mem.barsSince('BREAKDOWN', at); x *= since < 64 ? 0.08 : since < 128 ? 0.5 + T_.breakdownLove * 0.5 : 1 + T_.breakdownLove * 0.6 + P.breakdownLove * 0.4; if (signals.has('plateau')) { x *= 3; reasons[t] = 'energy plateau detected'; } }
       if ((t === 'BUILD' || t === 'TENSION') && signals.has('lowLong')) { x *= 2.5; reasons[t] = 'energy has been low for too long'; }
       if (signals.has('stale') && ['TENSION', 'BREAKDOWN', 'BURST', 'DEVELOPMENT'].includes(t)) { x *= 1.8; reasons[t] = 'groove became predictable'; }
@@ -95,13 +97,17 @@ export class Director {
   }
 
   planSection(prev, startBar, rng) {
-    let { type, why } = this.chooseNextType(prev, rng);
+    const { type, why } = this.chooseNextType(prev, rng); const AF = this.brain.anti;
+    const mk = (r, start) => { const sec = this.makeSection(r.type, start, r.len || this.chooseLength(r.type, rng), r.why); if (r.anti) sec.anti = r.anti; if (r.noiseRole) sec.noiseRole = r.noiseRole; if (AF) AF.noteLength(sec.len); return sec; };
     // a good drop is a prepared drop
-    if ((type === 'DROP' || type === 'RELEASE') && !PREPARES_DROP.has(prev) && type === 'DROP') {
-      const len = rng.chance(0.5) ? 8 : 4;
-      return [this.makeSection('BUILD', startBar, len, 'drop needs preparation'), this.makeSection('DROP', startBar + len, this.chooseLength('DROP', rng), 'prepared release')];
+    if (type === 'DROP' && !PREPARES_DROP.has(prev) && why !== 'human override') {
+      const len = rng.chance(0.5) ? 8 : 4; const build = mk({ type: 'BUILD', why: 'drop needs preparation' }, startBar); if (AF) AF.note(prev, { type: 'BUILD' });
+      // ANTI-FORMULA: the director checks whether BUILD → DROP has become its habit
+      const r = AF ? AF.review('BUILD', { type: 'DROP', why: 'prepared release' }, startBar + len, rng) : { type: 'DROP', why: 'prepared release' };
+      return [build, mk(r, startBar + len)];
     }
-    return [this.makeSection(type, startBar, this.chooseLength(type, rng), why)];
+    const r = AF ? AF.review(prev, { type, why }, startBar, rng) : { type, why };
+    return [mk(r, startBar)];
   }
 
   makeSection(type, start, len, why) {

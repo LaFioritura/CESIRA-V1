@@ -18,6 +18,7 @@ import { Obsession } from './obsession.js';
 import { TensionEngine } from './tension.js';
 import { applyRelation, applyInterrupt, REL_MODES } from './relations.js';
 import { counterRiff } from './patterns.js';
+import { AntiFormula, STRATEGIES } from './antiformula.js';
 import { SOUNDS, SOUND_COUNT, pickSound, stepSound } from '../library/sounds.js';
 import { LIBRARY_COUNT } from '../library/index.js';
 
@@ -41,7 +42,7 @@ export class Brain {
     this.director = new Director(this);
     this.evaluator = new Evaluator();
     this.performer = new Performer(this); this.pendingAuto = [];
-    this.sources = new Sources(this); this.obsession = new Obsession(this); this.tension = new TensionEngine(this); this.rel = {}; this.relStats = {};
+    this.sources = new Sources(this); this.obsession = new Obsession(this); this.tension = new TensionEngine(this); this.anti = new AntiFormula(this); this.rel = {}; this.relStats = {};
     this.macros = { energy: 0.6, chaos: this.P.chaos, density: this.P.density, aggression: this.P.aggression, harmony: 0.45, evolution: 0.55, repetition: 0.5, contamination: 0.6, noise: this.P.noiseLove * 0.6 };
     this.sound = { ...this.P.sound, chaos: 0.15 };
     this.mixer = Object.fromEntries(AGENT_IDS.map((id) => [id, { vol: MIX.vol[id], pan: 0, mute: false, solo: false, dly: MIX.dly[id], rev: MIX.rev[id] }]));
@@ -230,6 +231,7 @@ export class Brain {
       const id = rng.pick(['bass', 'riff', 'acid', 'hat', 'snare']);
       if (this.canModify(id)) { const def = AGENT_DEFS.find((x) => x.id === id); const r = this.relationPick(id, def.relations, rng); if (r !== this.agents[id].relation) { this.agents[id].relation = r; this.say('relation', `${this.agents[id].name} now ${r.toUpperCase()}s ${id === 'bass' ? 'the kick' : id === 'riff' ? 'the drums' : 'the groove'}`); } }
     }
+    this.applyStrategy(sec, rng);
     this.assignRelations(sec, rng);
     this.chooseNoiseRole(sec, rng);
     const ret = this.obsession.scheduleReturn(sec, rng); if (ret) this.themeReturn(ret);
@@ -253,6 +255,7 @@ export class Brain {
     const M = MIX_MODES[this.mixMode] || MIX_MODES.pushed; const w = {};
     const recent = (this.noiseRoles || []).slice(-3);
     for (const [r, x] of Object.entries(W)) w[r] = x * (['atmos', 'minimal'].includes(r) ? 1 : (M.noise ?? 1) * (0.6 + this.macros.noise)) * (recent.filter((y) => y === r).length >= 2 ? 0.25 : 1);
+    if (this.anti && this.anti.forceNoise) { this.anti.forceNoise = false; for (const r of ['atmos', 'minimal']) delete w[r]; if (!Object.keys(w).length) return 'perc'; }
     return rng.weighted(w);
   }
   chooseNoiseRole(sec, rng) {
@@ -260,6 +263,28 @@ export class Brain {
     const role = sec.noiseRolePick || this.pickNoiseRole(sec, rng);
     a.role = role; (this.noiseRoles = this.noiseRoles || []).push(role); if (this.noiseRoles.length > 40) this.noiseRoles.shift();
     if (a.level > 0 || sec.noiseRole) { if (a.level === 0) a.level = 1; this.say('noise', `NOISE takes the role ${role.toUpperCase()} · ${{ perc: 'industrial percussion in the holes of the kick', counter: 'counter-rhythm where the riff is silent', texture: 'the riff turned into resonant noise', replace: 'noise replaces the hats and the snare', atmos: 'harmonic feedback textures', minimal: 'almost nothing — negative space' }[role]}`); }
+  }
+
+  // ANTI-FORMULA strategies decided while planning are carried out when the section begins
+  applyStrategy(sec, rng) {
+    const s = sec.anti; if (!s || this.mode === 'manual') return; const A = this.agents; const can = (id) => this.canModify(id); const d = this.director;
+    if (s === 'kickless') { if (can('kick')) A.kick.level = 0; if (can('bass')) A.bass.level = 2; d.schedule(sec.start + Math.max(4, Math.floor(sec.len / 2)), { action: 'restore', agent: 'kick', level: 2 }, 'the kick finally lands'); }
+    if (s === 'fierce') {
+      if (can('riff')) {
+        A.riff.level = 2; const th = this.intel.act.theme.riff && this.memory.getMotif(this.intel.act.theme.riff);
+        if (th) { const p = T.octave(th.pattern, 1); const m = this.memory.addMotif({ kind: 'riff', agent: 'riff', pattern: p, bar: this.bar, parent: th.id, transform: 'fierce breakdown', fitness: th.fitness }); A.riff.setPattern(p, m.id, this, 'fierce breakdown'); } else if (!A.riff.pattern) A.riff.ensurePattern(rng, this.contextForBar(), this);
+        this.setTimbre('riff', 'drive', clamp((A.riff.timbre.drive ?? 0.5) + 0.3));
+      }
+      if (can('atmos')) A.atmos.level = 0; if (sec.orch) sec.orch.fg = ['riff'];
+    }
+    if (s === 'minimal') { for (const id of ['acid', 'stab', 'lead', 'atmos', 'hat']) if (can(id) && !(sec.orch && sec.orch.fg[0] === id)) A[id].level = 0; sec.noiseRolePick = 'minimal'; }
+    if (s === 'subtract') {
+      const cand = ['hat', 'bass', 'snare', 'riff'].filter((id) => A[id].level > 0 && can(id));
+      if (cand.length) { const id = rng.pick(cand); const lvl = A[id].level; A[id].level = 0; sec.subtracted = id; d.schedule(sec.start + Math.max(4, Math.floor(sec.len / 2)), { action: 'restore', agent: id, level: lvl }, `${A[id].name} comes back`); this.say('anti', `Subtracting ${A[id].name} for half of the ${sec.type.toLowerCase()} instead of adding anything`); }
+    }
+    if (s === 'meterDrift') sec.drift = true;
+    if (s === 'unresolved' || s === 'collapse') sec.noImpact = true;
+    this.say('anti', `Anti-formula: ${STRATEGIES[s] || s}${sec.why ? ` — ${sec.why}` : ''}`);
   }
 
   relationPick(id, rels, rng) {
@@ -308,6 +333,7 @@ export class Brain {
     for (const id of AGENT_IDS) { const a = this.agents[id]; const fp = a.level + a.relation + (a.pattern ? fingerprint(a.pattern) : ''); if (fp === a._sfp) a.repeatCount++; else a.repeatCount = 0; a._sfp = fp; }
     this.evaluator.globalRepeat = this.staleBars;
     this.obsession.observe(byAgent);
+    this.anti.observeBar(byAgent, ctx);
     // VOID GUARD — the music must not disappear by accident: two bars without any melodic/harmonic voice → bring the pad and the stabs
     const melodic = ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos'].reduce((s, id) => s + (byAgent[id] || []).length, 0);
     this.voidBars = melodic === 0 && !ctx.flags.gap && sec.type !== 'INTRO' ? (this.voidBars || 0) + 1 : 0;
@@ -393,19 +419,37 @@ export class Brain {
   // THEME RETURNS (motif obsession): bring an important idea back, transformed
   themeReturn({ theme, how }) {
     const rng = this.rng; const A = this.agents; const src = this.memory.getMotif(theme.motifId); if (!src) return;
+    const th = this.obsession.theme(theme.motifId) || theme;
     const others = ['riff', 'lead', 'acid', 'bass', 'stab'].filter((x) => x !== theme.agent && A[x].enabled && this.canModify(x));
-    let agent = theme.agent; let p = src.pattern; let label = how;
+    let agent = theme.agent; let p = src.pattern; const label = how; let extra = null;
     if (how === 'handover' && others.length) { agent = rng.pick(others); p = adaptPattern(p, agent, rng); }
     else if (how === 'counter') { agent = rng.pick(['lead', 'stab'].filter((x) => A[x].enabled)) || 'lead'; p = counterRiff(adaptPattern(p, agent === 'stab' ? 'riff' : agent, rng), rng); }
     else if (how === 'octave') p = T.octave(p, rng.chance(0.5) ? 1 : -1);
+    else if (how === 'register') p = T.octave(T.octave(p, 1), 1); // an unexpected register: two octaves away
     else if (how === 'fragment') p = T.fragment(p);
+    else if (how === 'invert') p = T.invert(p);
+    else if (how === 'contract') p = T.contract(p);
+    else if (how === 'augment') p = T.augment(p);
+    else if (how === 'reharm') p = T.reharm(p, rng.pick([2, -2, 4]));
+    else if (how === 'rhythm') { const o = this.obsession.themes.filter((x) => !x.retired && x.motifId !== theme.motifId).map((x) => this.memory.getMotif(x.motifId)).filter(Boolean); const r = o.length ? rng.pick(o).pattern : T.displace(p, 3); p = T.rhythmOf(p, r); }
+    else if (how === 'function') { agent = theme.agent === 'bass' ? (A.riff.enabled ? 'riff' : 'lead') : 'bass'; p = adaptPattern(p, agent, rng); } // the riff becomes the bassline (or the reverse)
     else if (how === 'aggressive') { p = T.octave(T.varyPitch(p, rng, 1), 1); this.setTimbre(agent, 'drive', clamp((A[agent].timbre.drive ?? 0.5) + 0.25)); }
+    else if (how === 'distort') { th.distortion = clamp((th.distortion || 0) + 0.15); this.setTimbre(agent, 'drive', clamp((A[agent].timbre.drive ?? 0.5) + th.distortion)); if (this.canModify('noise') && A.noise.enabled) { A.noise.role = 'texture'; A.noise.level = Math.max(A.noise.level, 1); extra = 'noise doubles it as texture'; } }
     else if (how === 'timbre') this.choosePalette([agent], `theme ${theme.motifId} in a new colour`);
+    else if (how === 'farewell') p = T.fragment(T.octave(p, 1));
+    if (how === 'fragmentAcross' && others.length) { // the idea split across two agents: the first half here, the answer there
+      const b2 = rng.pick(others); const q = adaptPattern(T.displace(T.fragment(T.displace(p, 8)), 8), b2, rng); p = T.fragment(p);
+      if (this.canModify(b2)) { const m2 = this.memory.addMotif({ kind: A[b2].motifKind(), agent: b2, pattern: q, bar: this.bar, parent: src.id, origin: 'recall', transform: 'theme fragmentAcross', fitness: src.fitness }); A[b2].setPattern(q, m2.id, this, `theme ${theme.motifId} (second half)`); A[b2].level = Math.max(A[b2].level, 1); extra = `second half answered by ${A[b2].name}`; }
+    }
     if (!this.canModify(agent)) return;
-    const m = how === 'return' ? src : this.memory.addMotif({ kind: A[agent].motifKind(), agent, pattern: p, bar: this.bar, parent: src.id, origin: 'recall', transform: `theme ${how}`, fitness: src.fitness });
-    A[agent].setPattern(p, m.id, this, `theme ${theme.motifId} (${how})`); A[agent].level = how === 'fragment' ? 1 : 2;
-    this.obsession.recordVariation(this.obsession.theme(theme.motifId) || theme, m.id);
-    this.say('obsession', `Theme ${theme.name} returns — ${label}${agent !== theme.agent ? ` through ${A[agent].name}` : ''} → ${m.id}`);
+    // an evolution must keep a trace of where it came from (the counter-melody is complementary by design)
+    if (how !== 'counter' && how !== 'return' && similarity(src.pattern, p) < 0.2) { p = T.varyPitch(agent === theme.agent ? src.pattern : adaptPattern(src.pattern, agent, rng), rng, 1); if (similarity(src.pattern, p) < 0.2) p = agent === theme.agent ? T.octave(src.pattern, 1) : T.fragment(adaptPattern(src.pattern, agent, rng)); extra = (extra ? extra + ' · ' : '') + 'pulled back toward the original'; }
+    const m = how === 'return' ? src : this.memory.addMotif({ kind: A[agent].motifKind(), agent, pattern: p, bar: this.bar, parent: src.id, origin: src.origin === 'user' ? 'user-derived' : 'recall', transform: `theme ${how}`, fitness: src.fitness });
+    A[agent].setPattern(p, m.id, this, `theme ${theme.motifId} (${how})`); A[agent].level = how === 'fragment' || how === 'farewell' ? 1 : 2;
+    const sim = similarity(src.pattern, p);
+    this.obsession.recordVariation(th, m.id, { how, agent, sim, bar: this.bar });
+    this.say('obsession', `Theme ${theme.name} returns — ${label}${agent !== theme.agent ? ` through ${A[agent].name}` : ''} → ${m.id} · ${Math.round(sim * 100)}% of the original${extra ? ` · ${extra}` : ''}${th.state ? ` · ${th.state}` : ''}`);
+    if (how === 'farewell') this.obsession.retire(th, 'farewell statement');
   }
 
   // RHYTHMIC ARBITRATION — the band agrees on who speaks on each step.
@@ -442,6 +486,18 @@ export class Brain {
       if (!A[id].frozen && taken.size && yieldNow) byAgent[id] = byAgent[id].filter((n) => !taken.has(step(n)) || (id === 'stab' && SP.midArbitration !== 'strict' && step(n) % 4 !== 0)); // offbeat stabs may reinforce the riff
       for (const n of byAgent[id]) taken.add(step(n));
     }
+    // METER DRIFT: hats (and percussive noise) slide into a 3-step cycle that runs across the barline, more and more, then snap back
+    const sec = this.director.section;
+    if (sec && sec.drift && this.mode !== 'manual') {
+      const bis = ctx.barInSection; const prog = bis / sec.len;
+      if (bis < sec.len - 1) for (const id of ['hat', 'noise']) {
+        if (!byAgent[id] || !byAgent[id].length || A[id].frozen || !this.canModify(id)) continue;
+        const src = byAgent[id].filter((n) => n.n !== 49); const keep = byAgent[id].filter((n) => n.n === 49); if (!src.length) continue;
+        const drifted = []; for (let s = 0; s < 16; s++) if ((bis * 16 + s) % 3 === 0) { const o = src[drifted.length % src.length]; drifted.push({ ...o, s, l: Math.min(o.l || 1, 2) }); }
+        byAgent[id] = keep.concat(((bis * 7 + ctx.bar) % 10) / 10 < 0.25 + prog * 0.9 ? drifted : src);
+      }
+    }
+    if (sec && sec.noImpact && ctx.barInSection === 0) for (const id of ['fx', 'hat']) if (byAgent[id]) byAgent[id] = byAgent[id].filter((n) => !(n.s === 0 && (n.n === 72 || n.n === 49)));
     for (const id of Object.keys(byAgent)) if (A[id]) A[id].lastNotes = byAgent[id];
   }
 
@@ -870,7 +926,7 @@ export class Brain {
       bar: this.bar, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, key: this.key, prog: this.prog, homeProg: this.homeProg,
       macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, mode: this.mode, policy: this.policy, mix: this.mix,
       agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
-      memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
+      memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), anti: this.anti.serialize(), noiseRoles: this.noiseRoles, rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
       snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, recentLib: this.recentLib, structFp: this.structFp, cooldown: this.cooldown, forceFill: this.forceFill, freezeAll: this.freezeAll, gestures: this.gestures, forcedChord: this.forcedChord,
       undo: this.undoStack.slice(-20),
     };
@@ -880,7 +936,7 @@ export class Brain {
     b.rng.state = o.rng; b.renderRng.state = o.renderRng;
     Object.assign(b, { mixMode: o.mixMode || b.mixMode, bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, recentLib: o.recentLib || [], structFp: o.structFp || '', cooldown: o.cooldown || {}, forceFill: !!o.forceFill, freezeAll: !!o.freezeAll, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
     for (const id of AGENT_IDS) b.agents[id].restore(o.agents[id]);
-    b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
+    b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
     b.recent = b.memory.history.slice(-40); b.mixGain = {};
     b.say('brain', `Session restored at bar ${b.bar} · identity "${b.memory.identity.name}" · ${b.memory.motifs.size} motifs remembered`);
     for (const p of b.allParams()) b.pendingParams.push(p);
@@ -902,7 +958,7 @@ export class Brain {
       targetEnergy: this.intel.targetEnergy(this.bar), energy: this.evaluator.actualEnergy, tension: ctx ? ctx.tension : 0,
       dims: this.evaluator.dims, signals: this.evaluator.lastSignals, staleBars: this.staleBars, tolerance: this.repetitionTolerance(), hypnotic: this.isHypnotic(),
       macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain,
-      library: { parts: LIBRARY_COUNT, sounds: SOUND_COUNT }, dj: this.performer.state(), djLast: this.performer.last, themes: this.obsession.state(), sources: this.sources.stats, relations: Object.entries(this.rel || {}).map(([id, r]) => ({ id, mode: r.mode, target: r.target, changed: this.relStats[id] || 0, human: !!r.human })), tensionPlan: this.tension.plan ? { target: this.tension.plan.target, steps: this.tension.plan.steps } : null, tensionBoost: +this.tension.boost.toFixed(2),
+      library: { parts: LIBRARY_COUNT, sounds: SOUND_COUNT }, dj: this.performer.state(), djLast: this.performer.last, themes: this.obsession.state(), anti: this.anti.state(), noiseRole: this.agents.noise.role || null, sources: this.sources.stats, relations: Object.entries(this.rel || {}).map(([id, r]) => ({ id, mode: r.mode, target: r.target, changed: this.relStats[id] || 0, human: !!r.human })), tensionPlan: this.tension.plan ? { target: this.tension.plan.target, steps: this.tension.plan.steps } : null, tensionBoost: +this.tension.boost.toFixed(2),
       agents: AGENT_IDS.map((id) => { const a = this.agents[id]; const snd = a.preset && (SOUNDS[id] || []).find((x) => x.id === a.preset); return { id, name: a.name, preset: snd ? snd.name : null, presetCount: (SOUNDS[id] || []).length, lib: a.pattern && a.pattern.lib, enabled: a.enabled, locked: a.locked, frozen: a.frozen, level: a.level, style: a.style, relation: a.relation, motifId: a.motifId, intention: a.intention, pattern: a.pattern, timbre: a.timbre, energy: a.energy, repeat: a.repeatCount, touched: a.userTouch ? { policy: a.userTouch.policy, until: a.userTouch.until } : null, notes: a.lastNotes.map((n) => [+n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2)]) }; }),
       history: this.memory.sections.slice(-48).map((s) => ({ type: s.type, start: s.start, len: s.len, energy: s.energy, success: s.success, act: s.act, prog: s.prog, key: s.key })),
       log: this.recent.slice(-50), motifs, motifCount: this.memory.motifs.size, identity: this.memory.identity,
