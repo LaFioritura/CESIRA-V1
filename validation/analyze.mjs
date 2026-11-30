@@ -58,6 +58,22 @@ const perf = {
   decisions: tl.log.length, decisionKinds: tl.log.reduce((o, e) => { o[e.kind] = (o[e.kind] || 0) + 1; return o; }, {}), pageErrors: tl.pageErrors.length,
   recordedSeconds: tl.recording.seconds, recorderMode: tl.recording.mode, recorderWarnings: tl.recording.errors,
 };
-const res = { tag, audio, performance: perf, sections, motifs, interventions: tl.interventions || [] };
+// ---------------------------------------------------------------- v3: form, conflicts, noise, evolution, human material
+const kinds = (k) => tl.log.filter((e) => e.kind === k);
+const types = sections.map((x) => x.type); const trans = types.slice(1).map((t, i) => `${types[i]}>${t}`);
+const tri = types.slice(2).map((t, i) => `${types[i]}>${types[i + 1]}>${t}`); const seenTri = new Set(); let triRep = 0; for (const t of tri) { if (seenTri.has(t)) triRep++; seenTri.add(t); }
+const recipes = {}; for (const e of kinds('tension')) { const r = /· ([A-Z]+[A-Za-z]*):/.exec(e.msg); if (r) recipes[r[1]] = (recipes[r[1]] || 0) + 1; }
+const roles = {}; for (const e of kinds('noise')) { const r = /role ([A-Z]+)/.exec(e.msg); if (r) roles[r[1]] = (roles[r[1]] || 0) + 1; }
+const noiseByRolePolls = {}; for (const p of P) { const a = p.st.agents.find((x) => x.id === 'noise'); if (a && a.on && a.level > 0 && a.notes > 0) noiseByRolePolls[p.st.noiseRole || '?'] = (noiseByRolePolls[p.st.noiseRole || '?'] || 0) + 1; }
+const v3 = last.st.anti ? {
+  structure: { drops: types.filter((t) => t === 'DROP').length, buildToDrop: `${trans.filter((t) => t === 'BUILD>DROP').length}/${types.filter((t, i) => t === 'BUILD' && i < types.length - 1).length}`, distinctTransitions: new Set(trans).size, trigramRepetition: +(triRep / Math.max(1, tri.length)).toFixed(2), oddLengths: sections.filter((x) => ![4, 8, 16, 32].includes(x.len)).length, sectionLengths: sections.map((x) => x.len) },
+  antiFormula: { strategies: kinds('anti').map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })), recipes, longform: kinds('longform').map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })), finalMonotony: last.st.anti.monotony, finalMetrics: last.st.anti.metrics },
+  conflicts: { events: kinds('conflict').map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })), recent: last.st.conflicts && last.st.conflicts.recent },
+  noise: { rolesAnnounced: roles, activePollsByRole: noiseByRolePolls, activePct: activity.noise },
+  evolution: { themes: last.st.themes.map((t) => ({ name: t.name, agent: t.agent, state: t.state, returns: t.returns, plays: t.plays, human: t.human, agents: t.agents, identity: t.identity, history: t.history })), stateChanges: kinds('obsession').filter((e) => /is now/.test(e.msg)).map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })) },
+  human: last.st.human || null, snapshots: last.st.snapshots || [],
+} : null;
+const res = { tag, audio, performance: perf, sections, motifs, interventions: tl.interventions || [], v3 };
 fs.writeFileSync(`${dir}${tag}-analysis.json`, JSON.stringify(res, null, 1));
 console.log(JSON.stringify({ audio, performance: { ...perf, keyChanges: perf.keyChanges.length } }, null, 1));
+if (v3) console.log(JSON.stringify({ structure: v3.structure, recipes, strategies: v3.antiFormula.strategies.length, longform: v3.antiFormula.longform.length, conflicts: v3.conflicts.events.length, noiseRoles: roles, themes: v3.evolution.themes.map((t) => `${t.name}:${t.state}:${t.returns}r:${(t.agents || []).length}ag`) }));

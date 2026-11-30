@@ -4,6 +4,8 @@ import { wavFromInt16Chunks, wavFromAudioBuffer } from '../audio/wav.js';
 import { AGENT_IDS } from '../brain/agents.js';
 import { stepFrames, planToEvents } from '../brain/performance.js';
 import { StreamRecorder } from './recorder.js';
+// a reproducible session: ?seed=1234 in the URL starts the organism from that seed (validation renders)
+function urlSeed() { try { const v = new URLSearchParams(location.search).get('seed'); return v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) >>> 0 : null; } catch { return null; } }
 
 const LS_KEY = 'plastic-hell.session.v1';
 const LS_ID = 'plastic-hell.identity.v1';
@@ -43,7 +45,7 @@ export class Machine {
     const saved = restore ? safeLS(() => JSON.parse(localStorage.getItem(LS_KEY))) : null;
     const identity = safeLS(() => JSON.parse(localStorage.getItem(LS_ID)));
     if (saved && saved.brain) { this.s.daw = saved.daw ? { ...emptyDaw(), ...saved.daw } : emptyDaw(); }
-    this.worker.postMessage({ type: 'init', port: ch.port1, sampleRate: this.sr, restore: saved && saved.brain ? saved.brain : null, seed: Math.floor(Math.random() * 1e9), mix: { destroyer: 1 }, identity: saved ? null : identity }, [ch.port1]);
+    this.worker.postMessage({ type: 'init', port: ch.port1, sampleRate: this.sr, restore: saved && saved.brain ? saved.brain : null, seed: urlSeed() ?? Math.floor(Math.random() * 1e9), mix: { destroyer: 1 }, identity: saved ? null : identity }, [ch.port1]);
     ctx.onstatechange = () => this.set({ audio: ctx.state });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && this.s.playing && ctx.state !== 'running') ctx.resume().catch(() => {}); if (document.visibilityState === 'hidden') this.autosave(); });
     window.addEventListener('beforeunload', () => this.autosave());

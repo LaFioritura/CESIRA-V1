@@ -1,13 +1,16 @@
 // LIVE VALIDATION RUNNER — real application, real-time audio, streaming recorder, no mocks.
-// usage: node validation/run-live.mjs <test 1|2|3> <minutes> <outdir>
+// usage: node validation/run-live.mjs <test 1|2|3|A|B|C|mode:clean|mode:pushed|mode:destroyed> <minutes> <outdir> [seed]
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { spawn } from 'child_process';
 import fs from 'fs';
-const test = Number(process.argv[2] || 1); const minutes = Number(process.argv[3] || 5); const out = process.argv[4] || 'validation';
-const tag = { 1: 'test-01-french-destroyer', 2: 'test-02-endless-jam', 3: 'test-03-human-contamination' }[test];
+const testArg = String(process.argv[2] || '1'); const minutes = Number(process.argv[3] || 5); const out = process.argv[4] || 'validation'; const seedArg = process.argv[5];
+const mode = testArg.startsWith('mode:') ? testArg.slice(5) : null;
+const test = { 1: 1, 2: 2, 3: 3, A: 1, B: 2, C: 3 }[testArg] || (mode ? 4 : 1);
+const tag = { 1: 'test-01-french-destroyer', 2: 'test-02-endless-jam', 3: 'test-03-human-contamination', A: 'v3-test-A-french-destroyer', B: 'v3-test-B-autonomous-evolution', C: 'v3-test-C-human-co-composition' }[testArg] || `v3-mode-${mode}`;
 const root = new URL('../', import.meta.url).pathname;
-const server = spawn('node', ['node_modules/vite/bin/vite.js', '--config', 'plastic-hell/tests/vite.test.config.js', '--port', String(5180 + test), '--strictPort'], { cwd: root, stdio: 'pipe' });
+const port = 5180 + test + (mode ? ['clean', 'pushed', 'destroyed'].indexOf(mode) : 0);
+const server = spawn('node', ['node_modules/vite/bin/vite.js', '--config', 'plastic-hell/tests/vite.test.config.js', '--port', String(port), '--strictPort'], { cwd: root, stdio: 'pipe' });
 process.on('exit', () => { try { server.kill(); } catch {} });
 await new Promise((res) => { server.stdout.on('data', (d) => { if (String(d).includes('Local')) res(); }); setTimeout(res, 8000); });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -16,15 +19,16 @@ const page = await ctx.newPage(); const pageErrors = []; page.on('pageerror', (e
 const cdp = await ctx.newCDPSession(page); await cdp.send('Performance.enable');
 const metric = async (n) => (await cdp.send('Performance.getMetrics')).metrics.find((x) => x.name === n)?.value;
 const M = (fn, a) => page.evaluate(fn, a);
-await page.goto(`http://localhost:${5180 + test}/plastic-hell/`);
+await page.goto(`http://localhost:${port}/plastic-hell/${seedArg ? `?seed=${seedArg}` : ''}`);
 const t0 = Date.now(); await page.getByText('POWER ON').click();
 await page.waitForFunction(() => window.__plasticHell && window.__plasticHell.s.playing, null, { timeout: 20000 });
+if (mode) await M((v) => window.__plasticHell.act({ type: 'mixMode', value: v, auto: true }), mode);
 await M(() => window.__plasticHell.startRecording());
 const recStart = Date.now();
 const polls = []; const log = []; let lastN = -1; const interventions = [];
 const sec = () => +((Date.now() - recStart) / 1000).toFixed(1);
 async function poll() {
-  const s = await M(() => { const m = window.__plasticHell; const st = m.s.state; return { st: { seed: st.seed, bar: st.bar, bpm: st.bpm, key: st.key, chord: st.chord, prog: st.progText, personality: st.personality, mixMode: st.mixMode, mode: st.mode, section: st.section && { type: st.section.type, len: st.section.len, start: st.section.start, fg: st.section.fg }, energy: st.energy, target: st.targetEnergy, tension: st.tension, agents: st.agents.map((a) => ({ id: a.id, on: a.enabled, level: a.level, motif: a.motifId, lib: a.lib || null, preset: a.preset, notes: a.notes.length, frozen: a.frozen, touched: !!a.touched })), themes: st.themes, relations: st.relations, sources: st.sources, plan: st.tensionPlan, motifCount: st.motifCount, log: st.log }, meter: m.s.meter && { late: m.s.meter.late, played: m.s.meter.played, dropped: m.s.meter.dropped, maxLateMs: m.s.meter.maxLateMs, voices: m.s.meter.voices, rms: m.s.meter.rms, nan: m.s.meter.nan }, rec: m.s.recSeconds, audio: m.s.audio }; });
+  const s = await M(() => { const m = window.__plasticHell; const st = m.s.state; return { st: { seed: st.seed, bar: st.bar, bpm: st.bpm, key: st.key, chord: st.chord, prog: st.progText, personality: st.personality, mixMode: st.mixMode, mode: st.mode, section: st.section && { type: st.section.type, len: st.section.len, start: st.section.start, fg: st.section.fg }, energy: st.energy, target: st.targetEnergy, tension: st.tension, agents: st.agents.map((a) => ({ id: a.id, on: a.enabled, level: a.level, motif: a.motifId, lib: a.lib || null, preset: a.preset, notes: a.notes.length, frozen: a.frozen, touched: !!a.touched })), themes: st.themes, relations: st.relations, sources: st.sources, anti: st.anti, conflicts: st.conflicts, human: st.human, noiseRole: st.noiseRole, snapshots: st.snapshots, plan: st.tensionPlan, motifCount: st.motifCount, log: st.log }, meter: m.s.meter && { late: m.s.meter.late, played: m.s.meter.played, dropped: m.s.meter.dropped, maxLateMs: m.s.meter.maxLateMs, voices: m.s.meter.voices, rms: m.s.meter.rms, nan: m.s.meter.nan }, rec: m.s.recSeconds, audio: m.s.audio }; });
   const heap = (await metric('JSHeapUsedSize')) / 1e6;
   for (const e of s.st.log) if (e.n > lastN) { log.push({ t: sec(), ...e }); lastN = e.n; }
   delete s.st.log; polls.push({ t: sec(), heapMB: +heap.toFixed(1), ...s });
