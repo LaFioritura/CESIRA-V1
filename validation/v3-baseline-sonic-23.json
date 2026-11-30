@@ -1,0 +1,153 @@
+{
+ "seconds": 150,
+ "seed": 23,
+ "modes": {
+  "clean": {
+   "rmsDb": -16.2,
+   "peakDb": -1,
+   "crestDb": 15.3,
+   "clippedSamples": 0,
+   "dc": 0.00019,
+   "nans": 0,
+   "range10to90Db": 14.2,
+   "spectrum": {
+    "sub": 38.5,
+    "low": 17.2,
+    "lowmid": 23.9,
+    "mid": 9,
+    "high": 6.7,
+    "air": 4.8
+   },
+   "audibleAgentsPct": {
+    "kick": 74,
+    "snare": 55,
+    "hat": 60,
+    "bass": 67,
+    "acid": 0,
+    "riff": 23,
+    "stab": 35,
+    "noise": 9,
+    "atmos": 28,
+    "fx": 19,
+    "lead": 0
+   },
+   "avgLayers": 3.51,
+   "topMasking": [
+    [
+     "kick/bass",
+     31
+    ],
+    [
+     "snare/hat",
+     16
+    ],
+    [
+     "snare/bass",
+     16
+    ],
+    [
+     "snare/stab",
+     16
+    ]
+   ]
+  },
+  "pushed": {
+   "rmsDb": -13.3,
+   "peakDb": -0.9,
+   "crestDb": 12.4,
+   "clippedSamples": 0,
+   "dc": 0.00016,
+   "nans": 0,
+   "range10to90Db": 8.7,
+   "spectrum": {
+    "sub": 36.8,
+    "low": 16.8,
+    "lowmid": 22.3,
+    "mid": 10.8,
+    "high": 7.6,
+    "air": 5.7
+   },
+   "audibleAgentsPct": {
+    "kick": 75,
+    "snare": 55,
+    "hat": 61,
+    "bass": 67,
+    "acid": 0,
+    "riff": 47,
+    "stab": 51,
+    "noise": 11,
+    "atmos": 30,
+    "fx": 23,
+    "lead": 28
+   },
+   "avgLayers": 4.24,
+   "topMasking": [
+    [
+     "kick/bass",
+     33
+    ],
+    [
+     "snare/stab",
+     20
+    ],
+    [
+     "snare/riff",
+     19
+    ],
+    [
+     "snare/hat",
+     17
+    ]
+   ]
+  },
+  "destroyed": {
+   "rmsDb": -11.7,
+   "peakDb": -0.9,
+   "crestDb": 10.8,
+   "clippedSamples": 0,
+   "dc": 0.00004,
+   "nans": 0,
+   "range10to90Db": 6,
+   "spectrum": {
+    "sub": 33,
+    "low": 16.4,
+    "lowmid": 23.8,
+    "mid": 12.8,
+    "high": 8,
+    "air": 6
+   },
+   "audibleAgentsPct": {
+    "kick": 76,
+    "snare": 56,
+    "hat": 62,
+    "bass": 67,
+    "acid": 0,
+    "riff": 50,
+    "stab": 73,
+    "noise": 14,
+    "atmos": 31,
+    "fx": 28,
+    "lead": 28
+   },
+   "avgLayers": 4.57,
+   "topMasking": [
+    [
+     "kick/bass",
+     34
+    ],
+    [
+     "snare/stab",
+     31
+    ],
+    [
+     "snare/riff",
+     21
+    ],
+    [
+     "snare/hat",
+     19
+    ]
+   ]
+  }
+ }
+}

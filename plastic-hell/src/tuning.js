@@ -7,9 +7,9 @@
 // ---------------------------------------------------------------- AUDIO MIX (sent to the worklet as params)
 export const MIX = {
   // default channel faders
-  vol: { kick: 0.8, snare: 0.85, hat: 0.7, bass: 0.95, acid: 0.78, riff: 0.9, stab: 0.5, noise: 0.3, atmos: 0.4, fx: 0.3, lead: 0.64 },
+  vol: { kick: 0.8, snare: 0.85, hat: 0.7, bass: 0.95, acid: 0.82, riff: 0.9, stab: 0.95, noise: 0.42, atmos: 0.36, fx: 0.3, lead: 0.8 },
   // per-channel EQ: high-pass / low-pass corner in Hz (0 = off). Carves a lane for each agent.
-  hp: { kick: 28, snare: 120, hat: 0, bass: 38, acid: 110, riff: 230, stab: 320, noise: 380, atmos: 300, fx: 120, lead: 340 },
+  hp: { kick: 28, snare: 120, hat: 0, bass: 38, acid: 110, riff: 260, stab: 320, noise: 300, atmos: 450, fx: 120, lead: 340 },
   lp: { kick: 0, snare: 0, hat: 15500, bass: 9000, acid: 6500, riff: 9000, stab: 9000, noise: 7500, atmos: 5500, fx: 9000, lead: 10000 },
   // send multipliers (0.5 = engine default amount)
   dly: { kick: 0.5, snare: 0.08, hat: 0.4, bass: 0.5, acid: 0.5, riff: 0.45, stab: 0.4, noise: 0.5, atmos: 0.4, fx: 0.5, lead: 0.5 },
@@ -35,11 +35,16 @@ export const RIG = {
 };
 
 // ---------------------------------------------------------------- MIX BEHAVIOURS (context-sensitive, not fixed limits)
+// tone = the worklet's low-end intelligence + mid identity bus (see plastic-worklet.js): sub level (dB), generated bass harmonics,
+// low-band compressor threshold/ratio, parallel mid saturation mix/drive, formant amount, 290 Hz mud cut (dB). noise = noise role weight.
 // budget = max simultaneous non-drum layers by section energy, scaled by the DENSITY macro (×0.55 … ×1.45)
 export const MIX_MODES = {
-  clean: { label: 'CLEAN', budget: [[0.45, 2], [0.75, 3], [1.01, 3]], maxMid: 2, bgKeep: 0.5, avoidSnare: ['stab', 'riff'], midArbitration: 'strict', atmosSections: ['INTRO', 'BREAKDOWN', 'VALLEY'], masterDrive: 0.1, masterSat: 0.25, driveMul: 0.8, pressure: 0.45, crush: 0, distortion: 0.1, saturation: 0.2, gainDb: 0 },
-  pushed: { label: 'PUSHED', budget: [[0.45, 3], [0.75, 4], [1.01, 5]], maxMid: 3, bgKeep: 0.72, avoidSnare: ['stab'], midArbitration: 'soft', atmosSections: ['INTRO', 'BREAKDOWN', 'VALLEY', 'DEVELOPMENT'], masterDrive: 0.32, masterSat: 0.5, driveMul: 1.25, pressure: 0.62, crush: 0, distortion: 0.42, saturation: 0.5, gainDb: 2.5 },
-  destroyed: { label: 'DESTROYED', budget: [[0.45, 4], [0.75, 6], [1.01, 7]], maxMid: 4, bgKeep: 0.9, avoidSnare: [], midArbitration: 'off', atmosSections: ['INTRO', 'BREAKDOWN', 'VALLEY', 'DEVELOPMENT', 'TENSION', 'GROOVE'], masterDrive: 0.7, masterSat: 0.85, driveMul: 1.8, pressure: 0.8, crush: 0.1, distortion: 0.78, saturation: 0.8, gainDb: 5 },
+  clean: { label: 'CLEAN', budget: [[0.45, 2], [0.75, 3], [1.01, 3]], maxMid: 2, bgKeep: 0.5, avoidSnare: ['stab', 'riff'], midArbitration: 'strict', atmosSections: ['INTRO', 'BREAKDOWN', 'VALLEY'], masterDrive: 0.1, masterSat: 0.25, driveMul: 0.8, pressure: 0.45, crush: 0, distortion: 0.1, saturation: 0.2, gainDb: 0,
+    tone: { subGain: -1.5, bassHarm: 0.25, lowThr: 0.16, lowRatio: 3, midMix: 0.14, midDrive: 0.25, formant: 0.25, mud: -3 }, noise: 0.8 },
+  pushed: { label: 'PUSHED', budget: [[0.45, 3], [0.75, 4], [1.01, 5]], maxMid: 3, bgKeep: 0.72, avoidSnare: ['stab'], midArbitration: 'soft', atmosSections: ['INTRO', 'BREAKDOWN', 'VALLEY', 'DEVELOPMENT'], masterDrive: 0.32, masterSat: 0.5, driveMul: 1.25, pressure: 0.62, crush: 0, distortion: 0.42, saturation: 0.5, gainDb: 2.5,
+    tone: { subGain: -2.5, bassHarm: 0.5, lowThr: 0.13, lowRatio: 3.5, midMix: 0.34, midDrive: 0.5, formant: 0.45, mud: -2.5 }, noise: 1.15 },
+  destroyed: { label: 'DESTROYED', budget: [[0.45, 4], [0.75, 6], [1.01, 7]], maxMid: 4, bgKeep: 0.9, avoidSnare: [], midArbitration: 'off', atmosSections: ['INTRO', 'BREAKDOWN', 'VALLEY', 'DEVELOPMENT', 'TENSION', 'GROOVE'], masterDrive: 0.7, masterSat: 0.85, driveMul: 1.8, pressure: 0.8, crush: 0.1, distortion: 0.78, saturation: 0.8, gainDb: 5,
+    tone: { subGain: -3, bassHarm: 0.75, lowThr: 0.11, lowRatio: 4, midMix: 0.6, midDrive: 0.85, formant: 0.6, mud: -1.5 }, noise: 1.5 },
 };
 
 // ---------------------------------------------------------------- SNARE BEHAVIOUR (the snare must behave like a snare)

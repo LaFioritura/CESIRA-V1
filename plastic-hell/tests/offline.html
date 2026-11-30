@@ -10,6 +10,7 @@ import workletUrl from '../src/audio/plastic-worklet.js?url';
 function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
   for (let len = 2; len <= n; len <<= 1) { const ang = -2 * Math.PI / len; const wr = Math.cos(ang), wi = Math.sin(ang); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j]; const vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci; const vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr; } } } }
 
+const BANDS = [[20, 80, 'SUB'], [80, 250, 'LOW'], [250, 800, 'LOWMID'], [800, 3000, 'MID'], [3000, 8000, 'HIGH'], [8000, 20000, 'AIR']];
 window.renderOffline = async (opts) => {
   const { seconds = 60, seed = 7, mix = { destroyer: 1 }, sr = 48000, download = false, solo = null, macros = null, mixMode = null } = opts;
   const brain = new Brain({ seed, mix });
@@ -39,9 +40,9 @@ window.renderOffline = async (opts) => {
     // spectrum on 4096 window in the middle of the second
     const N = 4096; const re = new Float64Array(N), im = new Float64Array(N); const off = w + (win - N) / 2;
     for (let i = 0; i < N; i++) re[i] = (L[off + i] + R[off + i]) * 0.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
-    fft(re, im); const bands = [0, 0, 0, 0]; let cen = 0, tot = 0;
-    for (let k = 1; k < N / 2; k++) { const f = k * sr / N; const p = re[k] * re[k] + im[k] * im[k]; tot += p; cen += p * f; bands[f < 150 ? 0 : f < 600 ? 1 : f < 3000 ? 2 : 3] += p; }
-    secs.push({ rms: 10 * Math.log10(acc / (2 * win) + 1e-12), pk: +pk.toFixed(3), cen: Math.round(cen / (tot + 1e-12)), bands: bands.map((b) => +(b / (tot + 1e-12)).toFixed(3)) });
+    fft(re, im); const bands = [0, 0, 0, 0]; const b6 = [0, 0, 0, 0, 0, 0]; let cen = 0, tot = 0, t6 = 0;
+    for (let k = 1; k < N / 2; k++) { const f = k * sr / N; const p = re[k] * re[k] + im[k] * im[k]; tot += p; cen += p * f; bands[f < 150 ? 0 : f < 600 ? 1 : f < 3000 ? 2 : 3] += p; const bi = BANDS.findIndex(([a, b]) => f >= a && f < b); if (bi >= 0) { b6[bi] += p; t6 += p; } }
+    secs.push({ rms: 10 * Math.log10(acc / (2 * win) + 1e-12), pk: +pk.toFixed(3), cen: Math.round(cen / (tot + 1e-12)), bands: bands.map((b) => +(b / (tot + 1e-12)).toFixed(3)), b6: b6.map((b) => b / (t6 || 1)) });
   }
   let wavUrl = null;
   if (download) { const blob = wavFromAudioBuffer(buf); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `plastic-hell-${seed}.wav`; document.body.appendChild(a); a.click(); }
@@ -67,10 +68,9 @@ window.testVoices = async () => {
   return out;
 };
 // Mix analysis: full mix + every agent soloed, same seed → per-agent level, spectrum, layering and masking.
-const BANDS = [[20, 80, 'SUB'], [80, 250, 'LOW'], [250, 800, 'LOWMID'], [800, 3000, 'MID'], [3000, 8000, 'HIGH'], [8000, 20000, 'AIR']];
 const AGS = ['kick', 'snare', 'hat', 'bass', 'acid', 'riff', 'stab', 'noise', 'atmos', 'fx', 'lead'];
-async function renderBuf(seconds, seed, mix, solo) {
-  const sr = 48000; const brain = new Brain({ seed, mix }); const initParams = brain.allParams();
+async function renderBuf(seconds, seed, mix, solo, mixMode) {
+  const sr = 48000; const brain = new Brain({ seed, mix }); if (mixMode) brain.act({ type: 'mixMode', value: mixMode }); const initParams = brain.allParams();
   if (solo) { for (const p of initParams) if (p.key.endsWith('.vol') && p.key !== solo + '.vol') p.value = 0; brain.mixParams = () => Object.keys(brain.mixer).flatMap((id) => [{ key: id + '.vol', value: id === solo ? brain.mixer[id].vol : 0 }, { key: id + '.pan', value: brain.mixer[id].pan }]); }
   const r = renderBrain(brain, seconds, sr); const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
   await ctx.audioWorklet.addModule(workletUrl);
@@ -89,10 +89,10 @@ function profile(buf, win) {
   }
   return out;
 }
-window.analyzeMix = async ({ seconds = 120, seed = 23, mix = { destroyer: 1 } }) => {
+window.analyzeMix = async ({ seconds = 120, seed = 23, mix = { destroyer: 1 }, mixMode = null }) => {
   const win = 24000; const db = (x) => 20 * Math.log10(x + 1e-9);
-  const master = await renderBuf(seconds, seed, mix, null); const M = profile(master.buf, win);
-  const stems = {}; for (const a of AGS) stems[a] = profile((await renderBuf(seconds, seed, mix, a)).buf, win);
+  const master = await renderBuf(seconds, seed, mix, null, mixMode); const M = profile(master.buf, win);
+  const stems = {}; for (const a of AGS) stems[a] = profile((await renderBuf(seconds, seed, mix, a, mixMode)).buf, win);
   const nW = M.length; const res = { seconds, seed, mix, windows: nW, agents: {}, pairs: [], layers: [], master: {} };
   // per-agent stats
   for (const a of AGS) { const S = stems[a]; const act = S.filter((x, i) => x.rms > 0.003 && db(x.rms) > db(M[i].rms) - 24); const tot = BANDS.map((_, b) => S.reduce((s, x) => s + x.bands[b], 0)); const ts = tot.reduce((x, y) => x + y, 0) || 1;

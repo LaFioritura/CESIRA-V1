@@ -5,7 +5,7 @@ import { Rng, clamp } from './rng.js';
 import { MODES, buildProgression, chordAtBar, chordName, keyName, NOTE_NAMES, chordRootName } from './theory.js';
 import { blendPersonality, PERSONALITIES } from './personalities.js';
 import { MusicalMemory } from './memory.js';
-import { createAgents, AGENT_IDS, AGENT_INDEX, AGENT_DEFS, RENDER_ORDER } from './agents.js';
+import { createAgents, AGENT_IDS, AGENT_INDEX, AGENT_DEFS, RENDER_ORDER, NOISE_N } from './agents.js';
 import { Director, SECTIONS } from './director.js';
 import { GlobalIntelligence, roman } from './intelligence.js';
 import { Evaluator } from './evaluator.js';
@@ -21,6 +21,7 @@ import { counterRiff } from './patterns.js';
 import { SOUNDS, SOUND_COUNT, pickSound, stepSound } from '../library/sounds.js';
 import { LIBRARY_COUNT } from '../library/index.js';
 
+export const PERC_NOISE = new Set(['perc', 'counter', 'replace']); // noise roles that are percussion, not a melodic layer
 export const BRAIN_MACROS = ['energy', 'chaos', 'density', 'aggression', 'harmony', 'evolution', 'repetition', 'contamination', 'noise'];
 export const SOUND_MACROS = ['distortion', 'saturation', 'crush', 'filter', 'resonance', 'feedback', 'width', 'chaos', 'pressure', 'noise'];
 export const TIMBRE = Object.fromEntries(Object.entries(SOUNDS).map(([a, list]) => [a, { ...list[0].params }]));
@@ -95,7 +96,7 @@ export class Brain {
   }
   mixModeParams() {
     const M = MIX_MODES[this.mixMode] || MIX_MODES.pushed;
-    return [{ key: 'm.masterDrive', value: M.masterDrive }, { key: 'm.masterSat', value: M.masterSat }, { key: 'm.drivemul', value: M.driveMul }, { key: 'm.modegain', value: M.gainDb }];
+    return [{ key: 'm.masterDrive', value: M.masterDrive }, { key: 'm.masterSat', value: M.masterSat }, { key: 'm.drivemul', value: M.driveMul }, { key: 'm.modegain', value: M.gainDb }, ...Object.entries(M.tone || {}).map(([k, v]) => ({ key: `m.${k}`, value: v }))];
   }
   timbreKeys(id) { return Object.keys(TIMBRE[id] || {}); }
   // SOUND PALETTE — the brain picks named presets from the bank (and respects sounds the human chose)
@@ -191,6 +192,7 @@ export class Brain {
     if (t === 'DEVELOPMENT' && rng.chance(0.3)) this.choosePalette([rng.pick(['riff', 'stab', 'lead', 'acid', 'bass'])], 'timbral development');
     sec.prog = this.prog.id;
     // orchestration
+    sec.noiseRolePick = sec.noiseRole || this.pickNoiseRole(sec, rng);
     const orch = d.orchestrate(sec, rng); sec.orch = orch;
     const styles = d.styleChoices(sec, rng);
     const ctx = this.contextForBar();
@@ -229,6 +231,7 @@ export class Brain {
       if (this.canModify(id)) { const def = AGENT_DEFS.find((x) => x.id === id); const r = this.relationPick(id, def.relations, rng); if (r !== this.agents[id].relation) { this.agents[id].relation = r; this.say('relation', `${this.agents[id].name} now ${r.toUpperCase()}s ${id === 'bass' ? 'the kick' : id === 'riff' ? 'the drums' : 'the groove'}`); } }
     }
     this.assignRelations(sec, rng);
+    this.chooseNoiseRole(sec, rng);
     const ret = this.obsession.scheduleReturn(sec, rng); if (ret) this.themeReturn(ret);
     const contrast = prev && prev.orch ? AGENT_IDS.filter((id) => (prev.orch.levels[id] > 0) !== (orch.levels[id] > 0)).length / 6 : 0.5;
     this.evaluator.beginSection(clamp(contrast));
@@ -238,6 +241,25 @@ export class Brain {
     this.say('section', `${t} · ${sec.len} bars · ${SECTIONS[t].purpose} · lead: ${fgNames}${sec.why ? ` · why: ${sec.why}` : ''}`);
     if (respected.length) this.say('human', `Respecting your ${[...new Set(respected)].join(', ')}`);
     if (sec.pending.length) this.say('arrange', `Layering in ${sec.pending.map(([id]) => this.agents[id].name).join(' → ')} over the next ${sec.pending.length * 4} bars`);
+  }
+
+  // NOISE AS AN INSTRUMENT — each section the noise agent takes a compositional role (not decoration)
+  pickNoiseRole(sec, rng) {
+    const W = {
+      INTRO: { atmos: 1, perc: 0.5, texture: 0.3 }, GROOVE: { perc: 1.2, counter: 0.8, atmos: 0.4, texture: 0.4 }, DEVELOPMENT: { texture: 1, counter: 0.9, perc: 0.8, atmos: 0.5 },
+      BUILD: { perc: 1, counter: 0.6, texture: 0.5 }, TENSION: { texture: 1, replace: 0.6, counter: 0.8, atmos: 0.5 }, DROP: { perc: 1, counter: 0.7, replace: 0.35, texture: 0.45 },
+      BREAKDOWN: { atmos: 1, texture: 0.8, minimal: 0.6 }, RELEASE: { perc: 1, texture: 0.6, counter: 0.6 }, VALLEY: { minimal: 1, atmos: 0.8 }, BURST: { replace: 1, perc: 0.8 },
+    }[sec.type] || { atmos: 1 };
+    const M = MIX_MODES[this.mixMode] || MIX_MODES.pushed; const w = {};
+    const recent = (this.noiseRoles || []).slice(-3);
+    for (const [r, x] of Object.entries(W)) w[r] = x * (['atmos', 'minimal'].includes(r) ? 1 : (M.noise ?? 1) * (0.6 + this.macros.noise)) * (recent.filter((y) => y === r).length >= 2 ? 0.25 : 1);
+    return rng.weighted(w);
+  }
+  chooseNoiseRole(sec, rng) {
+    const a = this.agents.noise; if (!this.canModify('noise')) return;
+    const role = sec.noiseRolePick || this.pickNoiseRole(sec, rng);
+    a.role = role; (this.noiseRoles = this.noiseRoles || []).push(role); if (this.noiseRoles.length > 40) this.noiseRoles.shift();
+    if (a.level > 0 || sec.noiseRole) { if (a.level === 0) a.level = 1; this.say('noise', `NOISE takes the role ${role.toUpperCase()} · ${{ perc: 'industrial percussion in the holes of the kick', counter: 'counter-rhythm where the riff is silent', texture: 'the riff turned into resonant noise', replace: 'noise replaces the hats and the snare', atmos: 'harmonic feedback textures', minimal: 'almost nothing — negative space' }[role]}`); }
   }
 
   relationPick(id, rels, rng) {
@@ -391,6 +413,13 @@ export class Brain {
     if (this.mode === 'manual') return;
     const A = this.agents; const fg = this.director.section && this.director.section.orch ? this.director.section.orch.fg : [];
     const step = (n) => Math.floor(n.s + 1e-6); const SP = this.space();
+    // NOISE REPLACES THE DRUMS: the hat and snare rhythm survives, played by industrial noise (never on human-protected drums)
+    if (A.noise.role === 'replace' && A.noise.playing && !A.noise.frozen) {
+      const moved = []; const iron = (n, kind, v) => moved.push({ s: n.s, n: kind, v: clamp(n.v * v, 0.2, 1), l: n.l || 1 });
+      if (byAgent.hat && this.canModify('hat')) { byAgent.hat = byAgent.hat.filter((n) => { if (n.n === 49) return true; iron(n, NOISE_N.iron, n.n === 46 ? 0.9 : 0.7); return false; }); }
+      if (byAgent.snare && this.canModify('snare')) { byAgent.snare = byAgent.snare.filter((n) => { iron(n, NOISE_N.ironSnare, 1); return false; }); }
+      byAgent.noise = (byAgent.noise || []).concat(moved);
+    }
     // background agents thin out (deterministic: same bar → same choice)
     for (const id of ['acid', 'riff', 'stab', 'lead', 'noise']) {
       if (A[id].level !== 1 || A[id].frozen || !byAgent[id]) continue;
@@ -440,7 +469,7 @@ export class Brain {
       const a = A[id]; let g = 0;
       if (a.level === 1) g += a.kind === 'drum' ? E.drumBackground : E.background;
       if (a.level === 2 && fg[0] === id && ['riff', 'stab', 'lead', 'acid'].includes(id)) g += E.frontBoost;
-      if (id === 'noise') g += ['BURST', 'TENSION'].includes(t) ? E.noiseBurst : E.noise;
+      if (id === 'noise') g += ['BURST', 'TENSION'].includes(t) || ['perc', 'counter', 'texture', 'replace'].includes(a.role) ? E.noiseBurst + (a.role === 'replace' ? 1.5 : 0) : E.noise;
       if (id === 'fx') g += E.fx;
       if (id === 'atmos' && !room) g += E.atmosOutsideRoom;
       if (id === 'hat') g += (energy - 0.7) * E.hatEnergySlope;
@@ -464,7 +493,7 @@ export class Brain {
     const prio = (id) => (human(id) ? 100 : 0) + (fg.includes(id) ? 10 : 0) + (id === 'bass' ? 5 : 0) + (this.core && this.core.has(id) ? 4 : 0) + (this.P.focus[id] ?? 0.3) * 3 + (A[id].level === 2 ? 2 : 0);
     const cut = (ids, why) => { for (const id of ids) if (!human(id) && A[id].level > 0) { A[id].level = 0; this.say('space', `${A[id].name} steps out — ${why}`); } };
     if (!SP.atmosSections.includes(sec.type) && A.atmos.level > 0 && !fg.includes('atmos') && !human('atmos')) cut(['atmos'], 'no room for a pad here');
-    const on = LAYER.filter((id) => A[id].enabled && A[id].level > 0).sort((a, b) => prio(b) - prio(a));
+    const on = LAYER.filter((id) => A[id].enabled && A[id].level > 0 && !(id === 'noise' && PERC_NOISE.has(A.noise.role))).sort((a, b) => prio(b) - prio(a));
     if (on.length > budget) cut(on.slice(budget), `space budget ${budget} layers`);
     const mids = LAYER.filter((id) => ['riff', 'stab', 'lead'].includes(id) && A[id].enabled && A[id].level > 0).sort((a, b) => prio(b) - prio(a));
     if (mids.length > SP.maxMid) cut(mids.slice(SP.maxMid), 'too many voices in the mid band');

@@ -132,7 +132,7 @@ export class Director {
       if (!CORE.has(id)) p *= 0.55 + dens * 0.8;
       if (P.focus[id] !== undefined) p *= 0.45 + P.focus[id] * 0.6;
       if (id === 'acid') p *= 0.6 + T_.acidity * 0.8;
-      if (id === 'noise') p *= 0.4 + b.macros.noise * 1.2 + T_.noiseLove * 0.3;
+      if (id === 'noise') p = ['perc', 'counter', 'replace', 'texture'].includes(section.noiseRolePick) ? clamp(0.3 + 0.38 * (b.space().noise ?? 1) * (0.6 + b.macros.noise), 0, 0.92) : p * (0.4 + b.macros.noise * 1.2 + T_.noiseLove * 0.3);
       orch[id] = rng.chance(clamp(p, 0, 0.98)) ? 1 : 0;
     });
     orch.fx = 1;
@@ -162,7 +162,8 @@ export class Director {
     const budget = SP.budgetFor(section.energy);
     const LAYER = ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos', 'noise'];
     const prio = (id) => (fg.includes(id) ? 10 : 0) + (id === 'bass' ? 5 : 0) + (b.core && b.core.has(id) ? 4 : 0) + (P.focus[id] ?? 0.3) * 3 + rng.next() * 0.5;
-    let layers = LAYER.filter((id) => orch[id]).sort((a, b) => prio(b) - prio(a));
+    const percNoise = ['perc', 'counter', 'replace'].includes(section.noiseRolePick);
+    let layers = LAYER.filter((id) => orch[id] && !(id === 'noise' && percNoise)).sort((a, b) => prio(b) - prio(a));
     for (const id of layers.slice(budget)) orch[id] = 0;
     layers = layers.slice(0, budget);
     // at most SPACE.maxMid mid-band voices, only one in the foreground

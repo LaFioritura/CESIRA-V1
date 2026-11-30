@@ -314,7 +314,8 @@ class StabVoice extends Voice { // pluck chord voice
       this.p1 += dt; if (this.p1 >= 1) this.p1 -= 1; this.p2 += dt2; if (this.p2 >= 1) this.p2 -= 1;
       const wv = tp.wave ?? 0; const s = ((2 * this.p1 - 1 - blep(this.p1, dt)) + (2 * this.p2 - 1 - blep(this.p2, dt2))) * (1 - wv) + ((this.p1 < 0.5 ? 1 : -1) + (this.p2 < 0.5 ? 1 : -1)) * wv * 0.8;
       const gateOn = this.t < this.gate + SR * 0.03; const atkS = 48 + (tp.attack ?? 0) * SR * 0.08;
-      this.f.run(s * 0.45); const y = ((tp.ftype ?? 0) > 0.5 ? this.f.bp * 1.5 : this.f.lp) * this.amp * this.vel * (this.t < atkS ? this.t / atkS : 1);
+      this.f.run(s * 0.45); const y0 = ((tp.ftype ?? 0) > 0.5 ? this.f.bp * 1.5 : this.f.lp) * this.amp * this.vel * (this.t < atkS ? this.t / atkS : 1);
+      const y = tanh(y0 * (2.2 + tp.drive * 2)) * 0.72; // punch: the stab hits like a French chord stab, not a polite pluck
       L[i] += y * lg; R[i] += y * rg; this.amp *= gateOn ? ac : ac * 0.995; this.fenv *= fcC; this.t++;
       if (this.amp < 0.0006) { this.active = false; break; }
     }
@@ -324,7 +325,7 @@ class StabVoice extends Voice { // pluck chord voice
 
 class NoiseVoice extends Voice {
   init(ev) {
-    this.f = this.f || new SVF(); this.f2 = this.f2 || new SVF(); this.env = 1; this.kind = ev.n; this.hold = 0; this.held = 0; this.p1 = 0; this.p2 = 0;
+    this.f = this.f || new SVF(); this.f2 = this.f2 || new SVF(); this.env = 1; this.kind = ev.n; this.res3 = null; this.pf = null; this.ib = null; this.grains = null; this.comb = null; this.hold = 0; this.held = 0; this.p1 = 0; this.p2 = 0;
     this.fc = 800 + rinit() * 6000; this.f.set(this.fc, 0.6); this.f2.set(3000, 0.2);
     this.r1 = 150 + rinit() * 1800; this.r2 = this.r1 * (1.3 + rinit());
     this.durS = this.gate / SR; this.cr = 0;
@@ -357,13 +358,25 @@ class NoiseVoice extends Voice {
         const st = SR * 60 / (P.bpm || 120) / 4; const ph = (this.t % st) / st;
         if ((this.cr++ & 63) === 0) this.f.set(1500 + this.r1 * 3, 0.5);
         s = this.f.run(rnd()) * (ph < 0.45 ? 1 : 0) * Math.min(1, this.t / 64) * 1.3; this.env = this.t < this.gate ? 1 : 0;
+      } else if (this.kind === 69) { // INDUSTRIAL METAL: noise + click exciting three inharmonic resonators (struck sheet metal)
+        if (!this.res3) { const b = 260 + rinit() * 520 + (this.root ? 0 : 0); this.res3 = [new SVF(), new SVF(), new SVF()]; [1, 1.47, 2.09].forEach((r, j) => this.res3[j].set(b * r, 0.96)); this.c = decayCoef(0.05 + (tp.decay ?? 0.5) * 0.18 + rinit() * 0.05); }
+        const ex = (this.t < 48 ? 1 - this.t / 48 : 0) * 1.2 + rnd() * this.env * 0.35; let y = 0; for (const f of this.res3) { f.run(ex); y += f.bp * f.k * 3; }
+        s = tanh(y * 1.8) * this.env * 1.3 + (this.t < 24 ? rnd() * 0.5 : 0); this.env *= this.c;
+      } else if (this.kind === 70) { // PITCHED NOISE: a riff note turned into resonant, crushed noise (riff → texture)
+        if (!this.pf) { this.pf = [new SVF(), new SVF()]; const f0 = mtof(this.root || 60); this.pf[0].set(f0, 0.975); this.pf[1].set(f0 * 2, 0.96); this.hold = 0; this.held = 0; }
+        const len = Math.max(SR * 0.04, this.gate); const e = this.t < len ? Math.min(1, this.t / 40) * (1 - 0.5 * this.t / len) : 0;
+        if (this.held-- <= 0) { this.held = 1 + (tp.crush * 10) | 0; this.hold = rnd(); }
+        this.pf[0].run(this.hold); this.pf[1].run(this.hold); s = (this.pf[0].bp * this.pf[0].k + this.pf[1].bp * this.pf[1].k * 0.6) * 5 * e; this.env = this.t < len ? 1 : 0;
+      } else if (this.kind === 71) { // IRON SNARE: band-passed noise slap with a metallic body — replaces the snare when noise takes over the drums
+        if (!this.ib) { this.ib = new SVF(); this.ib.set(1700 + rinit() * 600, 0.55); this.ib2 = new SVF(); this.ib2.set(330, 0.9); this.c = decayCoef(0.09 + (tp.decay ?? 0.5) * 0.1); }
+        this.ib.run(rnd()); this.ib2.run(this.t < 30 ? 1 : 0); s = (this.ib.bp * 2.4 + this.ib2.bp * this.ib2.k * 2) * this.env; this.env *= this.c;
       } else { // sweep / whoosh rising over duration
         const p = clamp(tt / this.durS, 0, 1); if ((this.cr++ & 31) === 0) this.f.set(400 * Math.pow(2, p * 4.5), 0.55);
         s = this.f.run(rnd()) * Math.pow(p, 2) * 1.4; this.env = p < 1 ? 1 : 0;
       }
       const y = tanh(s * (1 + tp.drive * 3) * this.vel) * 0.55;
       L[i] += y * lg; R[i] += y * rg; this.t++;
-      if (this.env < 0.0007 || this.t > SR * 8) { this.active = false; this.grains = null; this.comb = null; this.cpos = undefined; break; }
+      if (this.env < 0.0007 || this.t > SR * 8) { this.active = false; this.grains = null; this.comb = null; this.cpos = undefined; this.res3 = null; this.pf = null; this.ib = null; break; }
     }
     this.delay = 0;
   }
@@ -488,6 +501,9 @@ class Reverb { // 8-line FDN, Hadamard feedback, damped
   clear() { for (const l of this.lines) { l.b.fill(0); l.lp = 0; } this.pre.fill(0); }
 }
 
+const MID_SEND = [0, 0, 0, 0, 0.8, 1, 0.75, 0.55, 0, 0, 0.6]; // parallel mid bus: acid riff stab noise lead
+// formant pairs (Hz) the mid bus morphs through: oh · ah · eh · ee · uh
+const VOWELS = [[520, 880], [760, 1180], [620, 1750], [420, 2250], [480, 1050]];
 const SC_AMT = [0, 0, 0.08, 0.8, 0.55, 0.6, 0.65, 0.35, 0.7, 0.25, 0.45];
 const DLY_SEND = [0, 0.06, 0.04, 0, 0.12, 0.14, 0.2, 0.2, 0.22, 0.3, 0.3];
 const REV_SEND = [0.02, 0.16, 0.06, 0, 0.07, 0.1, 0.22, 0.28, 0.45, 0.5, 0.25];
@@ -513,6 +529,9 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.bpm = 120; this.alive = true; this.nanResets = 0;
     this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), bend: new Float32Array(NCH).fill(1), chaosMod: 0, bpm: 120 };
     this.fx = { gate: 0, tape: null, gph: 0 };
+    // LOW-END INTELLIGENCE + MID IDENTITY state
+    this.lo = { bL1: 0, bL2: 0, bR1: 0, bR2: 0, hL1: 0, hL2: 0, hR1: 0, hR2: 0, m1: 0, m2: 0, s1: 0, s2: 0, env: 0, gr: 1 };
+    this.midHp = [new SVF(), new SVF()]; this.fm1 = [new SVF(), new SVF()]; this.fm2 = [new SVF(), new SVF()]; this.mud = [new SVF(), new SVF()]; this.fmtPh = 0;
     capInit();
     this.vol = new Float32Array(NCH); this.ds = new Float32Array(NCH); this.rs = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
     this.eqH = AG.map(() => [new SVF(), new SVF()]); this.eqL = AG.map(() => [new SVF(), new SVF()]); this.hpOn = new Uint8Array(NCH); this.lpOn = new Uint8Array(NCH); this.rvHp = 0; this.rvX = 0;
@@ -545,6 +564,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const VOL = [0.8, 0.75, 0.62, 0.66, 0.62, 0.66, 0.52, 0.45, 0.48, 0.55, 0.52];
     for (const [k, v] of Object.entries(D)) this.params.jump(k, v);
     AG.forEach((a, i) => { for (const [k, v] of Object.entries(T[a])) this.params.jump(`${a}.${k}`, v); this.params.jump(`${a}.vol`, VOL[i]); this.params.jump(`${a}.pan`, 0); this.params.jump(`${a}.acut`, 0); this.params.jump(`${a}.dsend`, 0.5); this.params.jump(`${a}.rsend`, 0.5); this.params.jump(`${a}.hp`, 0); this.params.jump(`${a}.lp`, 0); this.params.jump(`${a}.again`, 0); });
+    for (const [k, v] of Object.entries({ 'm.subGain': -1.5, 'm.bassHarm': 0.4, 'm.lowThr': 0.15, 'm.lowRatio': 3, 'm.midMix': 0.3, 'm.midDrive': 0.5, 'm.formant': 0.4, 'auto.formant': 0.5, 'm.mud': -2 })) this.params.jump(k, v);
     this.params.jump('m.masterDrive', 0.3); this.params.jump('m.masterSat', 0.5); this.params.jump('m.reverbHp', 380);
   }
 
@@ -670,21 +690,50 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const thr = Math.pow(10, (-8 - pressure * 9) / 20); const ratio = 1.4 + pressure * 3; const makeup = Math.pow(10, (pressure * 4.5) / 20);
     const cAtk = 1 - Math.exp(-1 / (0.004 * SR)), cRel = 1 - Math.exp(-1 / (0.12 * SR));
     const width = P.get('m.width') * 2; const noiseLvl = P.get('m.noise') * 0.0015 + P.get('auto.noise') * 0.006;
+    // low end: bass split (sub / top / generated harmonics), master low-band dynamics, sub kept mono
+    const aSub = Math.exp(-TAU * 115 / SR), aHarm = Math.exp(-TAU * 170 / SR), aLow = Math.exp(-TAU * 105 / SR);
+    const subG = Math.pow(10, P.get('m.subGain', -1.5) / 20), harm = P.get('m.bassHarm', 0.4);
+    const lowThr = P.get('m.lowThr', 0.15), lowRatio = P.get('m.lowRatio', 3), lAtk = 1 - Math.exp(-1 / (0.008 * SR)), lRelC = 1 - Math.exp(-1 / (0.16 * SR));
+    // mid identity: parallel band-limited saturation through a moving formant pair
+    const midMix = P.get('m.midMix', 0.3), mdg = 1 + P.get('m.midDrive', 0.5) * 9, mdn = 1 / Math.pow(mdg, 0.55), fAmt = P.get('m.formant', 0.4);
+    if (midMix > 0.005) {
+      this.fmtPh += N / SR * TAU * 0.06; const pos = clamp(P.get('auto.formant', 0.5) + Math.sin(this.fmtPh) * 0.12, 0, 0.999) * (VOWELS.length - 1);
+      const vi = Math.floor(pos), vf = pos - vi; const v0 = VOWELS[vi], v1 = VOWELS[Math.min(VOWELS.length - 1, vi + 1)];
+      const f1 = v0[0] + (v1[0] - v0[0]) * vf, f2 = v0[1] + (v1[1] - v0[1]) * vf;
+      for (let j = 0; j < 2; j++) { this.midHp[j].set(380, 0.1); this.fm1[j].set(f1, 0.82); this.fm2[j].set(f2, 0.8); }
+    }
+    const mudA = Math.pow(10, P.get('m.mud', -2) / 20) - 1; this.mud[0].set(290, 0.35); this.mud[1].set(290, 0.35);
+    const lo = this.lo;
     const master = P.get('m.master', 1.0) * Math.pow(10, (P.get('auto.level') + P.get('m.modegain', 0)) / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
     const st = this.stut; const tmp = this.tmp;
     let acc = 0, peak = 0;
     for (let c = 0; c < NCH; c++) { let m = 0; const L = this.bufL[c]; for (let i = 0; i < N; i += 8) { const v = Math.abs(L[i]); if (v > m) m = v; } this.chLevel[c] = Math.max(m * vol[c], this.chLevel[c] * 0.9); }
     for (let i = 0; i < N; i++) {
-      let L = 0, R = 0, dS = 0, rS = 0, dSR = 0; const sc = this.sc[i];
+      let L = 0, R = 0, dS = 0, rS = 0, dSR = 0, mL = 0, mR = 0; const sc = this.sc[i];
       for (let c = 0; c < NCH; c++) {
         let l = this.bufL[c][i], r = this.bufR[c][i];
         if (l === 0 && r === 0) continue;
         if (drv[c] > 0.01) { const g = 1 + drv[c] * 3.5; const nn = 1 / tanh(g * 0.6); l = tanh(l * g) * nn * 0.6; r = tanh(r * g) * nn * 0.6; }
         if (this.hpOn[c]) { const e = this.eqH[c]; e[0].run(l); l = e[0].hp; e[1].run(r); r = e[1].hp; }
         if (this.lpOn[c]) { const e = this.eqL[c]; l = e[0].run(l); r = e[1].run(r); }
-        const duck = 1 - sca[c] * sc; const gl = vol[c] * duck;
+        let duck = 1 - sca[c] * sc;
+        if (c === 3) { // BASS: frequency-dependent sidechain — the sub yields fully to the kick, the harmonics keep talking
+          lo.bL1 += (1 - aSub) * (l - lo.bL1); lo.bL2 += (1 - aSub) * (lo.bL1 - lo.bL2); lo.bR1 += (1 - aSub) * (r - lo.bR1); lo.bR2 += (1 - aSub) * (lo.bR1 - lo.bR2);
+          const sL = lo.bL2, sR = lo.bR2; const hL = tanh(sL * 4.5) * 0.45, hR = tanh(sR * 4.5) * 0.45;
+          lo.hL1 += (1 - aHarm) * (hL - lo.hL1); lo.hL2 += (1 - aHarm) * (lo.hL1 - lo.hL2); lo.hR1 += (1 - aHarm) * (hR - lo.hR1); lo.hR2 += (1 - aHarm) * (lo.hR1 - lo.hR2);
+          const dSub = 1 - Math.min(0.97, sca[c] * sc * 1.25), dTop = 1 - sca[c] * sc * 0.4;
+          l = sL * subG * dSub + (l - sL) * dTop + (hL - lo.hL2) * harm; r = sR * subG * dSub + (r - sR) * dTop + (hR - lo.hR2) * harm; duck = 1;
+        }
+        const gl = vol[c] * duck;
         l *= gl * pl[c] * 1.414; r *= gl * pr[c] * 1.414;
-        L += l; R += r; const dd = this.ds[c]; dS += l * dd; dSR += r * dd; rS += (l + r) * this.rs[c];
+        L += l; R += r; if (MID_SEND[c] > 0) { mL += l * MID_SEND[c]; mR += r * MID_SEND[c]; } const dd = this.ds[c]; dS += l * dd; dSR += r * dd; rS += (l + r) * this.rs[c];
+      }
+      if (midMix > 0.005 && (mL !== 0 || mR !== 0)) { // MID IDENTITY BUS
+        this.midHp[0].run(mL); this.midHp[1].run(mR); let xl = tanh(this.midHp[0].hp * mdg) * mdn, xr = tanh(this.midHp[1].hp * mdg) * mdn;
+        this.fm1[0].run(xl); this.fm2[0].run(xl); this.fm1[1].run(xr); this.fm2[1].run(xr);
+        xl = xl * (1 - fAmt) + (this.fm1[0].bp * this.fm1[0].k + this.fm2[0].bp * this.fm2[0].k * 0.85) * fAmt * 1.4;
+        xr = xr * (1 - fAmt) + (this.fm1[1].bp * this.fm1[1].k + this.fm2[1].bp * this.fm2[1].k * 0.85) * fAmt * 1.4;
+        L += xl * midMix; R += xr * midMix;
       }
       this.delay.run(dS * dlySend, dSR * dlySend, dTime, fb, tmp); L += tmp[0] * 0.7; R += tmp[1] * 0.7;
       this.rvHp = rvA * (this.rvHp + rS - this.rvX); this.rvX = rS;
@@ -693,6 +742,13 @@ class PlasticProcessor extends AudioWorkletProcessor {
       CAP.L[CAP.w] = L; CAP.R[CAP.w] = R; if (++CAP.w >= CAP.n) CAP.w = 0;
       // noise bed (pinkish)
       if (noiseLvl > 0.0005) { const w = rnd(); this.pinkB[0] = 0.997 * this.pinkB[0] + w * 0.029; this.pinkB[1] = 0.985 * this.pinkB[1] + w * 0.032; const pk = this.pinkB[0] + this.pinkB[1] + w * 0.02; L += pk * noiseLvl * 4; R += (pk * 0.8 + rnd() * 0.01) * noiseLvl * 4; }
+      // LOW-END INTELLIGENCE: compress only the low band (transients pass the 8 ms attack), keep the sub mono, cut the 290 Hz mud
+      { const md = (L + R) * 0.5, sd = (L - R) * 0.5;
+        lo.m1 += (1 - aLow) * (md - lo.m1); lo.m2 += (1 - aLow) * (lo.m1 - lo.m2); lo.s1 += (1 - aLow) * (sd - lo.s1); lo.s2 += (1 - aLow) * (lo.s1 - lo.s2);
+        const al = Math.abs(lo.m2); lo.env += (al - lo.env) * (al > lo.env ? lAtk : lRelC);
+        const g = lo.env > lowThr ? Math.pow(lowThr / lo.env, 1 - 1 / lowRatio) : 1; lo.gr = g;
+        L += lo.m2 * (g - 1) - lo.s2; R += lo.m2 * (g - 1) + lo.s2;
+        this.mud[0].run(L); L += mudA * this.mud[0].k * this.mud[0].bp; this.mud[1].run(R); R += mudA * this.mud[1].k * this.mud[1].bp; }
       // DJ filter
       this.djHL.run(this.djL.run(L)); L = this.djHL.hp; this.djHR.run(this.djR.run(R)); R = this.djHR.hp;
       // distortion → saturation (asymmetric tape) → crush
@@ -737,7 +793,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.blocks++;
     if ((this.blocks & 7) === 0) this.post({ type: 'tick', frame: end, wall: Date.now() });
     if ((this.blocks & 15) === 0) {
-      this.port.postMessage({ type: 'meter', frame: end, rms: Math.sqrt(this.meterAcc / Math.max(1, this.meterN)), peak: this.meterPeak, gr: this.limEnv > ceil ? ceil / this.limEnv : 1, comp: this.compEnv > thr ? Math.pow(this.compEnv / thr, 1 / ratio - 1) : 1, ch: Array.from(this.chLevel), voices: vc, late: this.late, played: this.played, dropped: this.dropped, maxLateMs: +(this.maxLate / SR * 1000).toFixed(1), lateLog: this.lateLog.slice(-12), pending: this.events.length, nan: this.nanResets });
+      this.port.postMessage({ type: 'meter', frame: end, rms: Math.sqrt(this.meterAcc / Math.max(1, this.meterN)), peak: this.meterPeak, gr: this.limEnv > ceil ? ceil / this.limEnv : 1, comp: this.compEnv > thr ? Math.pow(this.compEnv / thr, 1 / ratio - 1) : 1, ch: Array.from(this.chLevel), voices: vc, late: this.late, played: this.played, dropped: this.dropped, maxLateMs: +(this.maxLate / SR * 1000).toFixed(1), lateLog: this.lateLog.slice(-12), pending: this.events.length, nan: this.nanResets, lowGr: +this.lo.gr.toFixed(3) });
       this.meterAcc = 0; this.meterN = 0; this.meterPeak = 0;
     }
     return this.alive;
