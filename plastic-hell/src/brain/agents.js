@@ -36,7 +36,7 @@ export const AGENT_DEFS = [
 export const AGENT_IDS = AGENT_DEFS.map((a) => a.id);
 export const AGENT_INDEX = Object.fromEntries(AGENT_IDS.map((id, i) => [id, i]));
 export const DRUM = { kick: 36, perc: 37, snare: 38, clap: 39, closed: 42, open: 46, metal: 51, crash: 49 };
-export const NOISE_N = { burst: 60, crackle: 61, metal: 62, glitch: 63, sweep: 64 };
+export const NOISE_N = { burst: 60, crackle: 61, metal: 62, glitch: 63, sweep: 64, chop: 65, grains: 66, feedback: 67, gated: 68 };
 export const FX_N = { riser: 70, down: 71, impact: 72, reverse: 73, zap: 74 };
 
 export class Agent {
@@ -119,7 +119,7 @@ export class Agent {
 
   serialize() {
     const o = {};
-    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset']) o[k] = this[k];
+    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing']) o[k] = this[k];
     return o;
   }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
@@ -338,7 +338,10 @@ class StabAgent extends Agent {
     const riff = bus.riff && bus.riff.level === 2 ? new Set(bus.riff.onsets) : null;
     const notes = [];
     const seventh = ctx.chord.seventh || ctx.macros.harmony > 0.6;
-    const voicing = seventh ? [0, 2, 4, 6] : [0, 2, 4, 7];
+    if (!this.voicing || (ctx.barInSection === 0 && rng.chance(0.3))) this.voicing = rng.weighted({ triad: 1, seventh: 0.6 + ctx.macros.harmony, inv1: 0.7, inv2: 0.6, power: 0.5 + ctx.macros.aggression * 0.5, spread: 0.5, cluster: 0.2 + ctx.tension * 0.4 });
+    const VO = { triad: [0, 2, 4], seventh: [0, 2, 4, 6], inv1: [2, 4, 7], inv2: [4, 7, 9], power: [0, 4, 7], spread: [0, 4, 9, 13], cluster: [0, 1, 2, 4] };
+    let voicing = seventh && this.voicing === 'triad' ? VO.seventh : VO[this.voicing];
+    if (ctx.barInPhrase === ctx.phraseLen - 1 && rng.chance(0.5)) voicing = voicing.slice(-2); // fragment the chord at phrase ends
     this.pattern.lanes.n.forEach((c, s) => {
       if (!c) return;
       if (riff && this.relation === 'complement' && riff.has(s) && (s % 4 === 0 || riff.size < 8)) return;
@@ -403,7 +406,15 @@ class NoiseAgent extends Agent {
       notes.push(...this.cellsToNotes(L.crackle, NOISE_N.crackle, ctx, { probScale: ps * 0.35, velScale: 0.5 }));
       notes.push(...this.cellsToNotes(L.glitch, NOISE_N.glitch, ctx, { probScale: ps * ctx.macros.chaos * 0.8, velScale: 0.7 }));
     }
-    if (f.sectionEnd || (f.fill && ctx.rng.chance(0.3))) notes.push({ s: 8, n: NOISE_N.sweep, v: 0.35 + amount * 0.3, l: 8 });
+    // structural: chopped / reversed resampling of the machine's own sound at the end of a section
+    if (f.sectionEnd && rng.chance(0.55 + amount * 0.3)) notes.push({ s: 12, n: NOISE_N.chop, v: 0.75, l: 4, a: rng.chance(0.5) ? 1 : 0 });
+    else if (f.sectionEnd || (f.fill && rng.chance(0.3))) notes.push({ s: 8, n: NOISE_N.sweep, v: 0.35 + amount * 0.3, l: 8 });
+    // rhythmic: gated noise drives builds and tension
+    if (['BUILD', 'TENSION'].includes(ctx.section.type) && this.level > 0 && ctx.barInSection % 2 === 0) notes.push({ s: 0, n: NOISE_N.gated, v: 0.35 + amount * 0.3, l: 16 });
+    // harmonic: a feedback texture tuned to the chord root when a section starts or the harmony moves
+    const root = 48 + ((ctx.key.root + [0, 2, 3, 5, 7, 8, 10][((ctx.chord.deg % 7) + 7) % 7]) % 12);
+    if ((f.sectionStart && ['BREAKDOWN', 'TENSION', 'INTRO', 'DEVELOPMENT'].includes(ctx.section.type)) || (ctx.prevChord && ctx.prevChord.deg !== ctx.chord.deg && rng.chance(amount * 0.35))) notes.push({ s: 0, n: NOISE_N.feedback, v: 0.4, l: 16, root });
+    if (ctx.section.type === 'TENSION' && rng.chance(0.25 + amount * 0.3)) notes.push({ s: rng.pick([4, 8, 12]), n: NOISE_N.grains, v: 0.55, l: 4 });
     if (f.sectionStart && ctx.section.type !== 'BREAKDOWN') notes.push({ s: 0, n: NOISE_N.metal, v: 0.8, l: 4 });
     if (ctx.prevChord && ctx.prevChord.deg !== ctx.chord.deg && rng.chance(amount * 0.25)) notes.push({ s: 0, n: NOISE_N.glitch, v: 0.6, l: 1 });
     return f.gap ? notes.filter((n) => n.s < f.gap) : notes;

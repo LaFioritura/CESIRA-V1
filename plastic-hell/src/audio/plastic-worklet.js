@@ -13,8 +13,16 @@ function tanh(x) { if (x > 3) return 1; if (x < -3) return -1; const x2 = x * x;
 function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function decayCoef(sec) { return Math.exp(-1 / (Math.max(0.0005, sec) * SR)); }
-let seed = 22222;
+// Seeded, independent random streams (reproducible renders): noise signal / voice initialisation / modulation
+let seed = 22222, seedInit = 777, seedMod = 4242;
 function rnd() { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return ((seed >>> 0) / 4294967296) * 2 - 1; }
+function rinit() { seedInit ^= seedInit << 13; seedInit ^= seedInit >>> 17; seedInit ^= seedInit << 5; return (seedInit >>> 0) / 4294967296; }
+function rmod() { seedMod ^= seedMod << 13; seedMod ^= seedMod >>> 17; seedMod ^= seedMod << 5; return ((seedMod >>> 0) / 4294967296) * 2 - 1; }
+function setSeed(x) { x = (x >>> 0) || 1; seed = x ^ 0x9e3779b9 || 1; seedInit = (x * 2654435761) >>> 0 || 7; seedMod = (x ^ 0x85ebca6b) >>> 0 || 9; }
+// the machine's own recent sound (for chop / granular resampling by the NOISE engine)
+const CAP = { n: 0, L: null, R: null, w: 0 };
+function capInit() { CAP.n = Math.floor(SR * 4); CAP.L = new Float32Array(CAP.n); CAP.R = new Float32Array(CAP.n); CAP.w = 0; }
+function capRead(buf, pos) { const n = CAP.n; let i = Math.floor(pos); const f = pos - i; i = ((i % n) + n) % n; const j = (i + 1) % n; return buf[i] + (buf[j] - buf[i]) * f; }
 function blep(t, dt) {
   if (t < dt) { t /= dt; return t + t - t * t - 1; }
   if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; }
@@ -68,24 +76,28 @@ class Params {
 // ---------------------------------------------------------------- voices
 class Voice {
   constructor(ch) { this.ch = ch; this.active = false; this.age = 0; }
-  start(ev, delay) { this.active = true; this.delay = delay; this.t = 0; this.note = ev.n; this.vel = ev.v; this.gate = Math.max(1, ev.d | 0); this.acc = ev.a; this.slide = ev.sl; this.age = 0; this.rel = false; this.init(ev); }
+  start(ev, delay) { this.root = ev.r || 0; this.active = true; this.delay = delay; this.t = 0; this.note = ev.n; this.vel = ev.v; this.gate = Math.max(1, ev.d | 0); this.acc = ev.a; this.slide = ev.sl; this.age = 0; this.rel = false; this.init(ev); }
   init() {}
 }
 
-class KickVoice extends Voice {
-  init() { this.ph = 0; this.amp = 1; this.click = 1; this.f0 = 0; }
+class KickVoice extends Voice { // models: 0 → 808 (long, soft) · 0.5 → 909 (punch) · 1 → FRENCH (layered, saturated)
+  init() { this.ph = 0; this.ph2 = 0; this.amp = 1; this.hx = 0; this.hy = 0; }
   render(L, R, n, P) {
-    const tune = P.t[0].tune, dec = P.t[0].decay, drive = P.t[0].drive, clk = P.t[0].click;
-    const f0 = 38 + tune * 32; const ta = decayCoef(0.16 + dec * 0.55); const tp = 0.006 + (1 - clk) * 0.02;
-    const g = 1 + drive * 7; const norm = 1 / tanh(g * 0.8);
+    const tp = P.t[0]; const model = tp.model ?? 0.5; const m808 = model < 0.34, mFr = model > 0.66;
+    const tune = tp.tune ?? 0.45, dec = tp.decay ?? 0.4, drive = tp.drive ?? 0.3, clk = tp.click ?? 0.5, pitch = tp.pitch ?? 0.4;
+    const f0 = (m808 ? 33 : 40) + tune * 30; const sweep = f0 * (2 + pitch * 10);
+    const ta = decayCoef((m808 ? 0.32 : 0.13) + dec * (m808 ? 0.95 : 0.5)); const tpc = (m808 ? 0.026 : 0.007) + (1 - clk) * 0.012;
+    const g = 1 + drive * (mFr ? 11 : m808 ? 2.5 : 5); const norm = 1 / tanh(g * 0.8); const hold = SR * (m808 ? 0.012 : 0.008);
     for (let i = this.delay; i < n; i++) {
       const tt = this.t / SR;
-      const f = f0 + f0 * (2 + (P.t[0].pitch ?? 0.4) * 10) * Math.exp(-tt / tp) + f0 * 1.2 * Math.exp(-tt / 0.06);
+      const f = f0 + sweep * Math.exp(-tt / tpc) + f0 * 0.8 * Math.exp(-tt / 0.05);
       this.ph += f / SR; if (this.ph > 1) this.ph -= 1;
       let s = Math.sin(this.ph * TAU) * this.amp;
-      if (this.t < SR * 0.004) s += rnd() * this.click * clk * 0.6 * (1 - this.t / (SR * 0.004));
-      this.amp *= tt < 0.01 ? 1 : ta;
-      const y = tanh(s * g * this.vel) * norm * 0.78;
+      if (mFr) { this.ph2 += 2 * f / SR; if (this.ph2 > 1) this.ph2 -= 1; s += Math.sin(this.ph2 * TAU) * 0.28 * Math.exp(-tt / 0.07); }
+      if (this.t < SR * 0.0035) { const k = 1 - this.t / (SR * 0.0035); const nz = rnd(); this.hy = 0.6 * (this.hy + nz - this.hx); this.hx = nz; s += (this.hy * 0.8 + Math.sin(TAU * 3100 * tt) * 0.45) * clk * k * (m808 ? 0.4 : 1); }
+      if (this.t > hold) this.amp *= ta;
+      let y = tanh(s * g * this.vel) * norm * 0.8;
+      if (mFr) y = tanh(y * 1.5) * 0.85;
       L[i] += y; R[i] += y; this.t++;
       if (this.amp < 0.0005) { this.active = false; break; }
     }
@@ -95,7 +107,7 @@ class KickVoice extends Voice {
 
 class SnareVoice extends Voice {
   init() {
-    this.bp = new SVF(); this.hp = new SVF(); this.ph1 = 0; this.ph2 = 0; this.env = 1; this.nenv = 1; this.kind = this.note;
+    this.bp = new SVF(); this.hp = new SVF(); this.ph1 = 0; this.ph2 = 0; this.ph3 = 0; this.ph4 = 0; this.env = 1; this.nenv = 1; this.kind = this.note;
     this.f1 = 0; this.f2 = 0;
   }
   render(L, R, n, P) {
@@ -107,10 +119,13 @@ class SnareVoice extends Voice {
     }
     for (let i = this.delay; i < n; i++) {
       const tt = this.t / SR; let s = 0;
-      if (this.kind === 38) { // snare: two-tone body + noise
-        this.ph1 += 185 * tune * (1 + 0.5 * Math.exp(-tt / 0.01)) / SR; this.ph2 += 330 * tune / SR;
-        const body = (Math.sin(this.ph1 * TAU) * 0.7 + Math.sin(this.ph2 * TAU) * 0.35) * this.env;
-        const nz = this.bp.run(rnd()) * 1.6 + this.hp.run(rnd()) * 0.25;
+      if (this.kind === 38) { // snare: two pitched body oscillators + filtered noise (+ clap bursts & metal ring by LAYER)
+        this.ph1 += 182 * tune * (1 + 0.6 * Math.exp(-tt / 0.008)) / SR; this.ph2 += 182 * tune * 1.74 * (1 + 0.4 * Math.exp(-tt / 0.006)) / SR;
+        const tri = (p) => { const x = p % 1; return 4 * Math.abs(x - 0.5) - 1; };
+        const body = (tri(this.ph1) * 0.75 + Math.sin(this.ph2 * TAU) * 0.35) * this.env;
+        let nz = this.bp.run(rnd()) * 1.6 + this.hp.run(rnd()) * 0.3;
+        const layer = tp.layer ?? 0;
+        if (layer > 0.01) { const ms = tt * 1000; const burst = ms < 26 ? Math.exp(-(ms % 9) / 1.8) : 0; nz += this.bp.bp * burst * layer * 2.2; this.ph3 = (this.ph3 || 0) + 540 * tune / SR; this.ph4 = (this.ph4 || 0) + 805 * tune / SR; nz += Math.sin(this.ph3 * TAU) * Math.sin(this.ph4 * TAU) * Math.exp(-tt / 0.05) * layer * 0.7; }
         const snap = tp.snap ?? 0.5; s = body * (1.2 - snap * 0.7) + nz * this.nenv * (0.6 + snap * 1.3) + (this.t < SR * 0.003 ? rnd() * 0.8 * snap : 0); this.env *= this.bodyC; this.nenv *= this.noiseC;
       } else if (this.kind === 39) { // clap: 4 bursts then tail
         const ms = tt * 1000; let e;
@@ -179,7 +194,7 @@ class MoogLadder {
 }
 class BassVoice extends Voice { // MOOG: mono, legato, glide
   init(ev) {
-    if (!this.f) { this.f = new MoogLadder(); this.p1 = Math.random(); this.p2 = Math.random(); this.p3 = 0; this.amp = 0; this.fenv = 0; this.freq = mtof(ev.n); this.d1 = 0; this.d2 = 0; this.hp = 0; this.hx = 0; }
+    if (!this.f) { this.f = new MoogLadder(); this.p1 = rinit(); this.p2 = rinit(); this.p3 = 0; this.amp = 0; this.fenv = 0; this.freq = mtof(ev.n); this.d1 = 0; this.d2 = 0; this.hp = 0; this.hx = 0; }
     this.target = mtof(ev.n);
     if (!this.slide || !this.wasOn) { this.fenv = 1; this.fatk = 0; if (!this.wasOn) this.freq = this.target; }
     this.wasOn = true; this.cr = 0;
@@ -206,12 +221,18 @@ class BassVoice extends Voice { // MOOG: mono, legato, glide
       const saw2 = 2 * this.p2 - 1 - blep(this.p2, dt2);
       let sq2 = this.p2 < 0.5 ? 1 : -1; sq2 += blep(this.p2, dt2) - blep((this.p2 + 0.5) % 1, dt2);
       const o2 = saw2 * (1 - wv) + sq2 * wv;
+      const model = tp.model ?? 0;
       let o3 = this.p3 < 0.5 ? 1 : -1; o3 += blep(this.p3, dt1 * 0.5) - blep((this.p3 + 0.5) % 1, dt1 * 0.5);
-      const mix = (o1 * 0.55 + o2 * 0.45 + o3 * subL * 0.7) * 0.5;
+      let mix;
+      if (model > 0.33 && model <= 0.66) { // FM bass: 2-op, index follows the filter envelope
+        this.pm = (this.pm || 0) + f1 * (wv > 0.5 ? 2 : 1) / SR; if (this.pm >= 1) this.pm -= 1;
+        mix = (Math.sin(this.p1 * TAU + (0.6 + envAmt * 5) * (0.25 + this.fenv) * Math.sin(this.pm * TAU)) * 0.8 + o3 * subL * 0.55) * 0.6;
+      } else mix = (o1 * 0.55 + o2 * 0.45 + o3 * subL * 0.7) * 0.5;
       const gateOn = this.t < this.gate;
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? aAtk : aRel);
       this.fenv = gateOn ? sus + (this.fenv - sus) * fdec : this.fenv * fdec;
       let y = this.f.run(tanh(mix * drive)) * this.amp * this.vel * 1.35;
+      if (model > 0.66) y = Math.sin(y * (1.6 + (tp.drive ?? 0.4) * 3)) * 0.75; // saturated / folded bass
       this.hp = 0.9985 * (this.hp + y - this.hx); this.hx = y; y = this.hp; // DC/rumble guard
       L[i] += y; R[i] += y; this.t++;
       if (!gateOn && this.amp < 0.0004) { this.active = false; this.wasOn = false; break; }
@@ -252,7 +273,7 @@ class AcidVoice extends Voice { // 303-ish
 
 class RiffVoice extends Voice { // distorted 3-saw stereo synth
   init(ev) {
-    this.fl = this.fl || new SVF(); this.fr = this.fr || new SVF(); this.p = [Math.random(), Math.random(), Math.random(), Math.random()];
+    this.fl = this.fl || new SVF(); this.fr = this.fr || new SVF(); this.p = [rinit(), rinit(), rinit(), rinit()];
     this.amp = 0; this.fenv = 1; this.freq = mtof(ev.n); this.cr = 0;
   }
   render(L, R, n, P) {
@@ -282,7 +303,7 @@ class RiffVoice extends Voice { // distorted 3-saw stereo synth
 }
 
 class StabVoice extends Voice { // pluck chord voice
-  init(ev) { this.f = this.f || new SVF(); this.p1 = Math.random(); this.p2 = Math.random(); this.amp = 1; this.fenv = 1; this.freq = mtof(ev.n); this.cr = 0; this.pan = ((ev.n * 7) % 5 - 2) * 0.18; }
+  init(ev) { this.f = this.f || new SVF(); this.p1 = rinit(); this.p2 = rinit(); this.amp = 1; this.fenv = 1; this.freq = mtof(ev.n); this.cr = 0; this.pan = ((ev.n * 7) % 5 - 2) * 0.18; }
   render(L, R, n, P) {
     const tp = P.t[6]; const acut = P.ac[6];
     const fc = 250 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 5.8); const ac = decayCoef(0.08 + tp.decay * 0.5); const fcC = decayCoef(0.05 + tp.decay * 0.2);
@@ -304,33 +325,52 @@ class StabVoice extends Voice { // pluck chord voice
 class NoiseVoice extends Voice {
   init(ev) {
     this.f = this.f || new SVF(); this.f2 = this.f2 || new SVF(); this.env = 1; this.kind = ev.n; this.hold = 0; this.held = 0; this.p1 = 0; this.p2 = 0;
-    this.fc = 800 + Math.random() * 6000; this.f.set(this.fc, 0.6); this.f2.set(3000, 0.2);
-    this.r1 = 150 + Math.random() * 1800; this.r2 = this.r1 * (1.3 + Math.random());
+    this.fc = 800 + rinit() * 6000; this.f.set(this.fc, 0.6); this.f2.set(3000, 0.2);
+    this.r1 = 150 + rinit() * 1800; this.r2 = this.r1 * (1.3 + rinit());
     this.durS = this.gate / SR; this.cr = 0;
-    this.c = decayCoef(this.kind === 60 ? 0.05 + Math.random() * 0.1 : this.kind === 62 ? 0.25 : this.kind === 63 ? 0.04 : 0.08);
+    this.c = decayCoef(this.kind === 60 ? 0.05 + rinit() * 0.1 : this.kind === 62 ? 0.25 : this.kind === 63 ? 0.04 : 0.08);
   }
   render(L, R, n, P) {
     const tp = P.t[7]; const pan = (this.r1 % 7 - 3.5) / 6; const lg = Math.sqrt(0.5 - pan * 0.5), rg = Math.sqrt(0.5 + pan * 0.5);
     for (let i = this.delay; i < n; i++) {
       const tt = this.t / SR; let s = 0;
       if (this.kind === 60) { s = this.f.run(rnd()) * 1.5 * this.env; this.env *= this.c; }
-      else if (this.kind === 61) { if (Math.random() < 0.004 + tp.crush * 0.01) this.hold = rnd(); this.hold *= 0.96; s = this.f2.run(this.hold) * 2.5 * (tt < this.durS ? 1 : 0); this.env = tt < this.durS ? 1 : 0; }
+      else if (this.kind === 61) { if (rinit() < 0.004 + tp.crush * 0.01) this.hold = rnd(); this.hold *= 0.96; s = this.f2.run(this.hold) * 2.5 * (tt < this.durS ? 1 : 0); this.env = tt < this.durS ? 1 : 0; }
       else if (this.kind === 62) { this.p1 += this.r1 / SR; this.p2 += this.r2 / SR; s = Math.sin(this.p1 * TAU) * Math.sin(this.p2 * TAU) * this.env + this.f.run(rnd()) * this.env * 0.4; this.env *= this.c; }
-      else if (this.kind === 63) { if (this.held-- <= 0) { this.held = 8 + (tp.crush * 60) | 0; this.p1 += 0.07 + Math.random() * 0.3; this.hold = Math.sign(Math.sin(this.p1 * 40)) * 0.6; } s = this.hold * this.env; this.env *= this.c; }
-      else { // sweep / whoosh rising over duration
+      else if (this.kind === 63) { if (this.held-- <= 0) { this.held = 8 + (tp.crush * 60) | 0; this.p1 += 0.07 + rinit() * 0.3; this.hold = Math.sign(Math.sin(this.p1 * 40)) * 0.6; } s = this.hold * this.env; this.env *= this.c; }
+      else if (this.kind === 65) { // CHOP: replay a slice of the machine's own last beats (reverse on accent)
+        if (this.t === 0 || this.cpos === undefined) { const beat = SR * 60 / (P.bpm || 120); this.cpos = CAP.w - beat * (1 + Math.floor(rinit() * 3)) / 2; this.rev = !!this.acc; this.spd = rinit() < 0.25 ? 0.5 : 1; if (this.rev) this.cpos += SR * 0.25; }
+        const fade = Math.min(1, this.t / 96, (this.gate - this.t) / 96); const pos = this.cpos + (this.rev ? -1 : 1) * this.t * this.spd;
+        s = (capRead(CAP.L, pos) + capRead(CAP.R, pos)) * 0.5 * Math.max(0, fade) * 1.6; this.env = this.t < this.gate ? 1 : 0;
+      } else if (this.kind === 66) { // GRAINS: windowed grains of the recent mix, octave/fifth transpositions
+        if (!this.grains) { this.grains = []; this.nextG = 0; }
+        if (this.t >= this.nextG && this.t < this.gate) { this.grains.push({ pos: CAP.w - SR * (0.2 + rinit() * 1.8), len: SR * (0.03 + rinit() * 0.07), t: 0, sp: [0.5, 1, 1, 1.5, 2][Math.floor(rinit() * 5)] }); this.nextG = this.t + SR * (0.015 + rinit() * 0.03); }
+        s = 0; this.grains = this.grains.filter((g) => { const w = Math.sin(Math.PI * g.t / g.len); s += capRead(CAP.L, g.pos + g.t * g.sp) * w * 0.5; g.t++; return g.t < g.len; });
+        this.env = this.t < this.gate || this.grains.length ? 1 : 0; s *= 1.4;
+      } else if (this.kind === 67) { // FEEDBACK TEXTURE: noise exciting a tuned comb (pitched to the note) with saturated feedback
+        if (!this.comb) { this.comb = new Float32Array(Math.max(32, Math.floor(SR / mtof(this.root || 48)))); this.cw = 0; this.lpz = 0; }
+        const c = this.comb; const y = c[this.cw]; this.lpz += (y - this.lpz) * 0.45;
+        const ex = this.t < this.gate ? rnd() * 0.08 * (1 - this.t / this.gate * 0.6) : 0;
+        c[this.cw] = tanh(ex + this.lpz * 0.985); this.cw = (this.cw + 1) % c.length;
+        s = y * 1.2; this.env = this.t < this.gate + SR * 0.8 ? 1 : 0;
+      } else if (this.kind === 68) { // GATED NOISE: 16th-note rhythmic gate on band-passed noise
+        const st = SR * 60 / (P.bpm || 120) / 4; const ph = (this.t % st) / st;
+        if ((this.cr++ & 63) === 0) this.f.set(1500 + this.r1 * 3, 0.5);
+        s = this.f.run(rnd()) * (ph < 0.45 ? 1 : 0) * Math.min(1, this.t / 64) * 1.3; this.env = this.t < this.gate ? 1 : 0;
+      } else { // sweep / whoosh rising over duration
         const p = clamp(tt / this.durS, 0, 1); if ((this.cr++ & 31) === 0) this.f.set(400 * Math.pow(2, p * 4.5), 0.55);
         s = this.f.run(rnd()) * Math.pow(p, 2) * 1.4; this.env = p < 1 ? 1 : 0;
       }
       const y = tanh(s * (1 + tp.drive * 3) * this.vel) * 0.55;
       L[i] += y * lg; R[i] += y * rg; this.t++;
-      if (this.env < 0.0007 || this.t > SR * 6) { this.active = false; break; }
+      if (this.env < 0.0007 || this.t > SR * 8) { this.active = false; this.grains = null; this.comb = null; this.cpos = undefined; break; }
     }
     this.delay = 0;
   }
 }
 
 class PadVoice extends Voice {
-  init(ev) { this.f = this.f || new SVF(); this.p = [Math.random(), Math.random(), Math.random()]; this.amp = 0; this.freq = mtof(ev.n); this.cr = 0; this.lfo = Math.random(); this.pan = ((ev.n * 5) % 7 - 3) / 5; }
+  init(ev) { this.f = this.f || new SVF(); this.p = [rinit(), rinit(), rinit()]; this.amp = 0; this.freq = mtof(ev.n); this.cr = 0; this.lfo = rinit(); this.pan = ((ev.n * 5) % 7 - 3) / 5; }
   render(L, R, n, P) {
     const tp = P.t[8]; const acut = P.ac[8];
     const atk = 1 - Math.exp(-1 / ((this.acc ? 2.2 : 0.15 + (tp.attack ?? 0.4) * 1.6) * SR)), rel = 1 - Math.exp(-1 / ((0.3 + (tp.release ?? 0.6) * 2) * SR)); const wv = tp.wave ?? 0;
@@ -410,7 +450,7 @@ class LeadVoice extends Voice { // 2-op FM + saw, glide
   }
 }
 
-const TKEYS = ['tune', 'decay', 'drive', 'click', 'tone', 'cutoff', 'res', 'env', 'detune', 'crush', 'motion', 'size', 'fm', 'pitch', 'snap', 'wave', 'sub', 'glide', 'oct', 'attack', 'release', 'ftype'];
+const TKEYS = ['tune', 'decay', 'drive', 'click', 'tone', 'cutoff', 'res', 'env', 'detune', 'crush', 'motion', 'size', 'fm', 'pitch', 'snap', 'wave', 'sub', 'glide', 'oct', 'attack', 'release', 'ftype', 'model', 'layer'];
 const VOICE_CLASS = [KickVoice, SnareVoice, HatVoice, BassVoice, AcidVoice, RiffVoice, StabVoice, NoiseVoice, PadVoice, FxVoice, LeadVoice];
 const POLY = [2, 6, 8, 1, 1, 6, 12, 6, 8, 4, 3];
 
@@ -471,7 +511,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.rec = false; this.recBuf = null; this.recW = 0; this.recChunk = 16384;
     this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.maxLate = 0; this.played = 0; this.dropped = 0; this.lateLog = []; this.dropLate = Math.round(SR * 0.05); this.voiceCount = 0;
     this.bpm = 120; this.alive = true; this.nanResets = 0;
-    this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), chaosMod: 0 };
+    this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), chaosMod: 0, bpm: 120 };
+    capInit();
     this.vol = new Float32Array(NCH); this.ds = new Float32Array(NCH); this.rs = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
     this.eqH = AG.map(() => [new SVF(), new SVF()]); this.eqL = AG.map(() => [new SVF(), new SVF()]); this.hpOn = new Uint8Array(NCH); this.lpOn = new Uint8Array(NCH); this.rvHp = 0; this.rvX = 0;
     this.tkeys = AG.map((a) => TKEYS.map((k) => [k, `${a}.${k}`])); this.ckeys = AG.map((a) => ({ acut: `${a}.acut`, vol: `${a}.vol`, pan: `${a}.pan`, drive: `${a}.drive`, ds: `${a}.dsend`, rs: `${a}.rsend`, hp: `${a}.hp`, lp: `${a}.lp`, ag: `${a}.again` }));
@@ -484,6 +525,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       if (po.events) this.addEvents(po.events);
       if (po.autos) for (const a of po.autos) this.autos.push(a);
       if (po.bpm) this.bpm = po.bpm;
+      if (po.seed !== undefined) setSeed(po.seed);
       this.autos.sort((a, b) => a.f - b.f);
     }
   }
@@ -520,6 +562,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       case 'record': this.setRecord(m.on); break;
       case 'panic': this.panic(); break;
       case 'ping': this.post({ type: 'pong', frame: currentFrame }); break;
+      case 'seed': setSeed(m.value); break;
       default: break;
     }
   }
@@ -578,8 +621,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
       for (const [key, full] of this.tkeys[c]) { const x = P.p.get(full); if (x) t[key] = x.v; }
       this.P.ac[c] = P.get(this.ckeys[c].acut, 0);
     }
-    const chaos = P.get('m.chaos');
-    this.chaosRW = clamp(this.chaosRW * 0.995 + rnd() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos;
+    const chaos = P.get('m.chaos'); this.P.bpm = this.bpm;
+    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos;
     // render voices
     let vc = 0;
     for (let c = 0; c < NCH; c++) {
@@ -612,12 +655,12 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const lpF = fval < 0 ? 20000 * Math.pow(2, fval * 9) : 20000, hpF = fval > 0 ? 18 * Math.pow(2, fval * 9.3) : 18;
     const engage = Math.min(1, Math.abs(fval) * 4); const fres = res * 0.92 * engage;
     this.djL.set(lpF, fres); this.djR.set(lpF, fres); this.djHL.set(hpF, fres); this.djHR.set(hpF, fres);
-    const dist = clamp(P.get('m.distortion') * P.get('m.masterDrive', 0.3) * 2 + autoDrive * 0.4, 0, 1.2); const dg = 1 + dist * 6; const dnorm = 1 / Math.pow(dg, 0.75);
+    const dist = clamp(P.get('m.distortion') * P.get('m.masterDrive', 0.3) * 2 + autoDrive * 0.4, 0, 1.2); const dg = 1 + dist * 6; const dnorm = 1 / Math.pow(dg, 0.42);
     const sat = P.get('m.saturation') * P.get('m.masterSat', 0.5) * 2; const rvA = Math.exp(-2 * Math.PI * P.get('m.reverbHp', 380) / SR); const crush = P.get('m.crush'); const bits = Math.pow(2, 16 - crush * 11); const srRed = 1 + Math.floor(crush * crush * 14);
     const thr = Math.pow(10, (-8 - pressure * 9) / 20); const ratio = 1.4 + pressure * 3; const makeup = Math.pow(10, (pressure * 4.5) / 20);
     const cAtk = 1 - Math.exp(-1 / (0.004 * SR)), cRel = 1 - Math.exp(-1 / (0.12 * SR));
     const width = P.get('m.width') * 2; const noiseLvl = P.get('m.noise') * 0.0015 + P.get('auto.noise') * 0.006;
-    const master = P.get('m.master', 1.0) * Math.pow(10, P.get('auto.level') / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
+    const master = P.get('m.master', 1.0) * Math.pow(10, (P.get('auto.level') + P.get('m.modegain', 0)) / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
     const st = this.stut; const tmp = this.tmp;
     let acc = 0, peak = 0;
     for (let c = 0; c < NCH; c++) { let m = 0; const L = this.bufL[c]; for (let i = 0; i < N; i += 8) { const v = Math.abs(L[i]); if (v > m) m = v; } this.chLevel[c] = Math.max(m * vol[c], this.chLevel[c] * 0.9); }
@@ -636,6 +679,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
       this.delay.run(dS * dlySend, dSR * dlySend, dTime, fb, tmp); L += tmp[0] * 0.7; R += tmp[1] * 0.7;
       this.rvHp = rvA * (this.rvHp + rS - this.rvX); this.rvX = rS;
       this.rev.run(this.rvHp * 0.5 * revSend, revG, damp, tmp); L += tmp[0]; R += tmp[1];
+      // capture the machine's own sound for the NOISE engine's chop/grain resampling
+      CAP.L[CAP.w] = L; CAP.R[CAP.w] = R; if (++CAP.w >= CAP.n) CAP.w = 0;
       // noise bed (pinkish)
       if (noiseLvl > 0.0005) { const w = rnd(); this.pinkB[0] = 0.997 * this.pinkB[0] + w * 0.029; this.pinkB[1] = 0.985 * this.pinkB[1] + w * 0.032; const pk = this.pinkB[0] + this.pinkB[1] + w * 0.02; L += pk * noiseLvl * 4; R += (pk * 0.8 + rnd() * 0.01) * noiseLvl * 4; }
       // DJ filter

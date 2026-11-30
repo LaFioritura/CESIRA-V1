@@ -73,6 +73,7 @@ export class Brain {
     const id0 = IDENTITY[this.P.dominant] || IDENTITY.destroyer;
     this.core = new Set(id0.core);
     if (!this.userTouched || this.userTouched.mixMode === undefined) this.mixMode = id0.mixMode;
+    if (this.sound && (!this.userTouched || this.userTouched.mixMode === undefined)) this.applyModeSound();
     const on = new Set([...id0.core, ...id0.support]);
     const ut = this.userTouched || {}; for (const id of AGENT_IDS) if (ut[`en.${id}`] === undefined) this.agents[id].enabled = on.has(id);
   }
@@ -81,9 +82,14 @@ export class Brain {
     const M = MIX_MODES[this.mixMode] || MIX_MODES.pushed; const k = 0.55 + this.macros.density * 0.9;
     return { ...SPACE, ...M, budgetFor: (energy) => Math.max(1, Math.round(((M.budget.find(([e]) => energy < e) || [1, 4])[1]) * k)) };
   }
+  // a mix behaviour sets the destruction amounts (the human keeps the DISTORTION / SATURATION knobs)
+  applyModeSound() {
+    const M = MIX_MODES[this.mixMode] || MIX_MODES.pushed;
+    for (const k of ['distortion', 'saturation', 'pressure', 'crush']) { this.sound[k] = M[k]; if (this.pendingParams) this.pendingParams.push({ key: `m.${k}`, value: M[k] }); }
+  }
   mixModeParams() {
     const M = MIX_MODES[this.mixMode] || MIX_MODES.pushed;
-    return [{ key: 'm.masterDrive', value: M.masterDrive }, { key: 'm.masterSat', value: M.masterSat }, { key: 'm.drivemul', value: M.driveMul }];
+    return [{ key: 'm.masterDrive', value: M.masterDrive }, { key: 'm.masterSat', value: M.masterSat }, { key: 'm.drivemul', value: M.driveMul }, { key: 'm.modegain', value: M.gainDb }];
   }
   timbreKeys(id) { return Object.keys(TIMBRE[id] || {}); }
   // SOUND PALETTE — the brain picks named presets from the bank (and respects sounds the human chose)
@@ -679,8 +685,8 @@ export class Brain {
       case 'mix': { this.mixer[action.agent][action.prop] = action.value; out.params.push(...this.mixParams()); break; }
       case 'mixMode': {
         if (!MIX_MODES[action.value]) break; this.mixMode = action.value; this.userTouched.mixMode = this.bar;
-        const M = MIX_MODES[action.value]; this.sound.pressure = M.pressure; this.sound.crush = M.crush;
-        out.params.push(...this.mixModeParams(), { key: 'm.pressure', value: M.pressure }, { key: 'm.crush', value: M.crush });
+        const M = MIX_MODES[action.value]; this.applyModeSound(); this.pendingParams = this.pendingParams.filter((p) => !p.key.startsWith('m.'));
+        out.params.push(...this.mixModeParams(), ...['distortion', 'saturation', 'pressure', 'crush'].map((k) => ({ key: `m.${k}`, value: M[k] })));
         this.say('mix', `Mix behaviour → ${M.label}`); break;
       }
       case 'mode': { this.mode = action.value; this.say('brain', `Mode → ${action.value.toUpperCase()}`); break; }

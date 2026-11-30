@@ -11,9 +11,10 @@ function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) {
   for (let len = 2; len <= n; len <<= 1) { const ang = -2 * Math.PI / len; const wr = Math.cos(ang), wi = Math.sin(ang); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = re[i + j], ui = im[i + j]; const vr = re[i + j + len / 2] * cr - im[i + j + len / 2] * ci; const vi = re[i + j + len / 2] * ci + im[i + j + len / 2] * cr; re[i + j] = ur + vr; im[i + j] = ui + vi; re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi; const ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr; } } } }
 
 window.renderOffline = async (opts) => {
-  const { seconds = 60, seed = 7, mix = { destroyer: 1 }, sr = 48000, download = false, solo = null, macros = null } = opts;
+  const { seconds = 60, seed = 7, mix = { destroyer: 1 }, sr = 48000, download = false, solo = null, macros = null, mixMode = null } = opts;
   const brain = new Brain({ seed, mix });
   if (macros) Object.assign(brain.macros, macros);
+  if (mixMode) brain.act({ type: 'mixMode', value: mixMode });
   const initParams = brain.allParams();
   if (solo !== null) for (const p of initParams) if (p.key.endsWith('.vol') && p.key !== solo + '.vol') p.value = 0;
   if (solo !== null) { const keep = new Set([solo]); brain.mixParams = () => brain.agents ? Object.keys(brain.mixer).flatMap((id) => [{ key: id + '.vol', value: keep.has(id) ? brain.mixer[id].vol : 0 }, { key: id + '.pan', value: 0 }]) : []; }
@@ -23,7 +24,7 @@ window.renderOffline = async (opts) => {
   const frames = Math.ceil(seconds * sr);
   const ctx = new OfflineAudioContext(2, frames, sr);
   await ctx.audioWorklet.addModule(workletUrl);
-  const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events: r.events, autos: r.autos, params: initParams, bpm: r.plans[0].bpm } });
+  const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events: r.events, autos: r.autos, params: initParams, bpm: r.plans[0].bpm, seed } });
   let nans = 0; node.port.onmessage = (e) => { if (e.data.type === 'nan') nans++; };
   node.connect(ctx.destination);
   const t1 = performance.now();
@@ -31,7 +32,7 @@ window.renderOffline = async (opts) => {
   const tAudio = performance.now() - t1;
   const L = buf.getChannelData(0), R = buf.getChannelData(1);
   const win = sr; const secs = [];
-  let clip = 0, maxPeak = 0;
+  let clip = 0, maxPeak = 0; let dcL = 0; for (let i = 0; i < L.length; i += 7) dcL += L[i] + R[i];
   for (let w = 0; w + win <= L.length; w += win) {
     let acc = 0, pk = 0; for (let i = w; i < w + win; i++) { const a = L[i], b = R[i]; acc += a * a + b * b; const m = Math.max(Math.abs(a), Math.abs(b)); if (m > pk) pk = m; if (m > 0.995) clip++; }
     maxPeak = Math.max(maxPeak, pk);
@@ -44,7 +45,14 @@ window.renderOffline = async (opts) => {
   }
   let wavUrl = null;
   if (download) { const blob = wavFromAudioBuffer(buf); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `plastic-hell-${seed}.wav`; document.body.appendChild(a); a.click(); }
-  return { nans, tBrain, tAudio, secs, clip, maxPeak, plans: r.plans.map((p) => ({ bar: p.bar, t: +(p.f / sr).toFixed(1), section: p.section.type, bis: p.section.barInSection, chord: p.chord, notes: p.notes, log: p.log, bpm: p.bpm })), events: r.events.length, motifs: brain.memory.motifs.size };
+  return { dc: +(dcL / (2 * L.length / 7)).toFixed(5), nans, tBrain, tAudio, secs, clip, maxPeak, plans: r.plans.map((p) => ({ bar: p.bar, t: +(p.f / sr).toFixed(1), section: p.section.type, bis: p.section.barInSection, chord: p.chord, notes: p.notes, log: p.log, bpm: p.bpm })), events: r.events.length, motifs: brain.memory.motifs.size };
+};
+window.testEvents = async (list, params = [], seconds = 2) => {
+  const sr = 48000; const ctx = new OfflineAudioContext(2, sr * seconds, sr); await ctx.audioWorklet.addModule(workletUrl);
+  const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events: list, autos: [], params: [{ key: 'm.noise', value: 0 }, ...params], seed: 5 } });
+  node.connect(ctx.destination); const b = await ctx.startRendering(); const L = b.getChannelData(0); let pk = 0, acc = 0, nan = 0;
+  for (let i = 0; i < L.length; i++) { if (!Number.isFinite(L[i])) nan++; pk = Math.max(pk, Math.abs(L[i])); acc += L[i] * L[i]; }
+  return { pk: +pk.toFixed(3), rms: +(10 * Math.log10(acc / L.length + 1e-12)).toFixed(1), nan, hash: Array.from(L.slice(20000, 20010)).map((x) => x.toFixed(5)).join(',') };
 };
 window.testVoices = async () => {
   const sr = 48000; const out = {};

@@ -2,8 +2,10 @@
 // Every value is a voice parameter of the worklet (0..1). Tags as in parts.js (d i a p n).
 const A = {
   kick: [
-    ['909 PUNCH', 'dpa', { tune: 0.42, decay: 0.42, drive: 0.25, click: 0.55, pitch: 0.42 }],
-    ['808 LONG', 'dpa', { tune: 0.3, decay: 0.75, drive: 0.15, click: 0.25, pitch: 0.3 }],
+    ['FRENCH KICK', 'dn', { tune: 0.44, decay: 0.38, drive: 0.55, click: 0.7, pitch: 0.5, model: 0.9 }],
+    ['909 PUNCH', 'dpa', { tune: 0.42, decay: 0.42, drive: 0.25, click: 0.55, pitch: 0.42, model: 0.5 }],
+    ['808 LONG', 'dpa', { tune: 0.3, decay: 0.75, drive: 0.15, click: 0.25, pitch: 0.3, model: 0.1 }],
+    ['SLAMMER', 'dni', { tune: 0.5, decay: 0.3, drive: 0.8, click: 0.8, pitch: 0.6, model: 0.95 }],
     ['PLASTIC THUMP', 'dp', { tune: 0.45, decay: 0.38, drive: 0.4, click: 0.6, pitch: 0.4 }],
     ['RUBBER BOOT', 'dp', { tune: 0.35, decay: 0.5, drive: 0.4, click: 0.3, pitch: 0.3 }],
     ['CONCRETE', 'in', { tune: 0.5, decay: 0.3, drive: 0.85, click: 0.8, pitch: 0.55 }],
@@ -16,7 +18,9 @@ const A = {
     ['IRON GATE', 'i', { tune: 0.55, decay: 0.2, drive: 0.9, click: 1, pitch: 0.45 }],
   ],
   snare: [
-    ['DRY SNARE', 'dipan dry', { tune: 0.55, decay: 0.18, drive: 0.3, tone: 0.6, snap: 0.72 }],
+    ['FRENCH SNARE', 'dn dry', { tune: 0.55, decay: 0.22, drive: 0.5, tone: 0.6, snap: 0.75, layer: 0.35 }],
+    ['DRY SNARE', 'dipan dry', { tune: 0.55, decay: 0.18, drive: 0.3, tone: 0.6, snap: 0.72, layer: 0 }],
+    ['METAL SNARE', 'in dry', { tune: 0.62, decay: 0.2, drive: 0.45, tone: 0.7, snap: 0.8, layer: 0.6 }],
     ['TIGHT SNARE', 'dip dry', { tune: 0.62, decay: 0.12, drive: 0.35, tone: 0.68, snap: 0.8 }],
     ['WOOD SNARE', 'dpa dry', { tune: 0.45, decay: 0.16, drive: 0.25, tone: 0.45, snap: 0.6 }],
     ['FAT CLAP', 'dp', { tune: 0.5, decay: 0.5, drive: 0.4, tone: 0.5, snap: 0.6 }],
@@ -38,8 +42,12 @@ const A = {
     ['DIRTY', 'n', { tune: 0.45, decay: 0.4, drive: 0.7, tone: 0.35 }],
     ['808 METAL', 'dp', { tune: 0.5, decay: 0.4, drive: 0.15, tone: 0.15 }],
   ],
-  bass: [ // MOOG-style mono synth: cutoff, res, drive, decay (filter env), env (amount), wave (osc2 saw→square), sub, glide
-    ['MINI FAT', 'dpa', { cutoff: 0.32, res: 0.3, drive: 0.35, decay: 0.4, env: 0.55, wave: 0, sub: 0.6, glide: 0.25 }],
+  bass: [ // mono synth models: 0 MOOG · 0.5 FM · 0.9 SATURATED/FOLDED. cutoff, res, drive, decay, env, wave, sub, glide
+    ['FRENCH FOLD', 'dn', { cutoff: 0.42, res: 0.35, drive: 0.55, decay: 0.4, env: 0.6, wave: 0.1, sub: 0.45, glide: 0.2, model: 0.9 }],
+    ['MINI FAT', 'dpa', { cutoff: 0.32, res: 0.3, drive: 0.35, decay: 0.4, env: 0.55, wave: 0, sub: 0.6, glide: 0.25, model: 0 }],
+    ['FM PUNCH', 'dpi', { cutoff: 0.5, res: 0.2, drive: 0.4, decay: 0.3, env: 0.5, wave: 0, sub: 0.5, glide: 0.15, model: 0.5 }],
+    ['FM METAL', 'in', { cutoff: 0.6, res: 0.3, drive: 0.5, decay: 0.25, env: 0.8, wave: 1, sub: 0.4, glide: 0.1, model: 0.5 }],
+    ['FOLD GRIND', 'ni', { cutoff: 0.48, res: 0.45, drive: 0.8, decay: 0.35, env: 0.55, wave: 0.4, sub: 0.3, glide: 0.1, model: 0.95 }],
     ['ROUND BASS', 'dpa', { cutoff: 0.26, res: 0.2, drive: 0.25, decay: 0.5, env: 0.4, wave: 0.2, sub: 0.75, glide: 0.3 }],
     ['PLUCK MOOG', 'dp', { cutoff: 0.22, res: 0.35, drive: 0.3, decay: 0.22, env: 0.7, wave: 0, sub: 0.5, glide: 0.15 }],
     ['FRENCH GROWL', 'd', { cutoff: 0.38, res: 0.45, drive: 0.6, decay: 0.45, env: 0.6, wave: 0.15, sub: 0.45, glide: 0.2 }],
@@ -121,14 +129,16 @@ const A = {
 
 // deterministic variants: each archetype spawns II/III/IV with small, musical offsets
 const ROMAN = ['', ' II', ' III', ' IV'];
-function variants(agent, [name, tags, params]) {
+const MODEL_DEFAULTS = { kick: { model: 0.5 }, bass: { model: 0 }, snare: { layer: 0 } };
+function variants(agent, [name, tags, params0]) {
+  const params = { ...(MODEL_DEFAULTS[agent] || {}), ...params0 };
   const keys = Object.keys(params);
   const out = [];
   for (let v = 0; v < 4; v++) {
     const p = {};
     keys.forEach((k, i) => {
       const off = v === 0 ? 0 : (Math.sin((v * 7 + i * 13 + name.length) * 1.7) * 0.18);
-      p[k] = +Math.min(1, Math.max(0, params[k] + (k === 'ftype' ? 0 : off))).toFixed(3);
+      p[k] = +Math.min(1, Math.max(0, params[k] + (k === 'ftype' || k === 'model' ? 0 : off))).toFixed(3);
     });
     out.push({ id: `${agent}:${name}${ROMAN[v]}`, agent, name: name + ROMAN[v], pers: tags, params: p });
   }

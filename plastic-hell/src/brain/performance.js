@@ -14,7 +14,7 @@ export function planToEvents(plan, barStart, sr) {
     if (Math.abs(s - r) < 1e-6 && r % 2 === 1) s += swing; // swing odd 16ths
     // tiny agent-specific micro-timing (laid-back snare, pushed hats) — musical, deterministic
     const micro = n.ag === 1 ? 0.012 : n.ag === 2 ? -0.006 : 0;
-    events.push({ f: Math.round(barStart + (s + micro) * sf), c: n.ag, n: n.n, v: n.v, d: Math.max(32, Math.round((n.l || 1) * sf * 0.94)), a: n.a ? 1 : 0, sl: n.sl ? 1 : 0 });
+    events.push({ f: Math.round(barStart + (s + micro) * sf), c: n.ag, n: n.n, v: n.v, d: Math.max(32, Math.round((n.l || 1) * sf * 0.94)), a: n.a ? 1 : 0, sl: n.sl ? 1 : 0, ...(n.root ? { r: n.root } : {}) });
   }
   autos.push({ f: Math.round(barStart), key: 'bpm', to: plan.bpm, dur: 0 });
   for (const a of plan.auto) autos.push({ f: Math.round(barStart + a.s * sf), key: a.key, to: a.to, dur: Math.round((a.dur || 0) * sf) });

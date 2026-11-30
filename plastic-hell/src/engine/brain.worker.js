@@ -102,6 +102,7 @@ function handle(m) {
       sr = m.sampleRate; port = m.port;
       port.onmessage = (ev) => { if (ev.data.type === 'tick') { const d = ev.data; if (d.wall >= tickWall) { tickFrame = d.frame; tickWall = d.wall || Date.now(); } try { onTick(nowFrame()); } catch (err) { console.error('[brain tick]', err); post({ type: 'error', message: 'tick: ' + err.message, stack: String(err.stack) }); } } };
       brain = m.restore ? Brain.restore(m.restore) : new Brain({ seed: m.seed, mix: m.mix, identity: m.identity });
+      port.postMessage({ type: 'seed', value: brain.seed });
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'ready', state: brain.uiState() });
       break;
