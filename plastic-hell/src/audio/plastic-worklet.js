@@ -123,7 +123,7 @@ class SnareVoice extends Voice {
         this.ph1 += 182 * tune * (1 + 0.6 * Math.exp(-tt / 0.008)) / SR; this.ph2 += 182 * tune * 1.74 * (1 + 0.4 * Math.exp(-tt / 0.006)) / SR;
         const tri = (p) => { const x = p % 1; return 4 * Math.abs(x - 0.5) - 1; };
         const body = (tri(this.ph1) * 0.75 + Math.sin(this.ph2 * TAU) * 0.35) * this.env;
-        let nz = this.bp.run(rnd()) * 1.6 + this.hp.run(rnd()) * 0.3;
+        this.hp.run(rnd()); let nz = this.bp.run(rnd()) * 1.6 + this.hp.hp * 0.3; // the bright noise is the HIGH-pass output (run() returns the low-pass)
         const layer = tp.layer ?? 0;
         if (layer > 0.01) { const ms = tt * 1000; const burst = ms < 26 ? Math.exp(-(ms % 9) / 1.8) : 0; nz += this.bp.bp * burst * layer * 2.2; this.ph3 = (this.ph3 || 0) + 540 * tune / SR; this.ph4 = (this.ph4 || 0) + 805 * tune / SR; nz += Math.sin(this.ph3 * TAU) * Math.sin(this.ph4 * TAU) * Math.exp(-tt / 0.05) * layer * 0.7; }
         const snap = tp.snap ?? 0.5; s = body * (1.2 - snap * 0.7) + nz * this.nenv * (0.6 + snap * 1.3) + (this.t < SR * 0.003 ? rnd() * 0.8 * snap : 0); this.env *= this.bodyC; this.nenv *= this.noiseC;
@@ -253,17 +253,17 @@ class AcidVoice extends Voice { // 303-ish
     const base = 70 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 6.5);
     const envAmt = (0.5 + tp.env * 6) * (1 + accent * 0.8);
     const envC = decayCoef(accent ? 0.12 : 0.18 + (1 - tp.env) * 0.35);
-    const g = 1 + tp.drive * 8; const norm = 1 / tanh(g * 0.5);
+    const g = 1 + tp.drive * 8; const norm = 1 / tanh(g * 0.5); const mk = 1 + clamp(tp.res, 0, 1) * 0.8; // resonance make-up gain (the ladder loses body as resonance rises)
     const atk = 1 - Math.exp(-1 / (0.002 * SR)), rel = 1 - Math.exp(-1 / (0.012 * SR));
     for (let i = this.delay; i < n; i++) {
       this.freq += (this.target - this.freq) * glide;
-      if ((this.cr++ & 15) === 0) this.f.set(base * (1 + envAmt * this.fenv) * Math.pow(2, chaos), clamp(tp.res + accent * 0.1, 0, 0.97));
+      if ((this.cr++ & 15) === 0) this.f.set(base * Math.pow(this.freq / 110, 0.5) * (1 + envAmt * this.fenv) * Math.pow(2, chaos), clamp(tp.res + accent * 0.1, 0, 0.97)); // key tracking: high lines keep their bite
       const dt = this.freq / SR; this.p += dt; if (this.p >= 1) this.p -= 1;
       const saw = (2 * this.p - 1 - blep(this.p, dt)) * (1 - (tp.wave ?? 0)) + (this.p < 0.5 ? 0.9 : -0.9) * (tp.wave ?? 0);
       const gateOn = this.t < this.gate || (this.slide && this.t < this.gate + SR * 0.01);
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? atk : rel);
       const x = this.f.run(saw * 0.8) * this.amp * this.vel * (1 + accent * 0.35);
-      const y = this.hp.run(tanh(x * g) * norm * 0.7);
+      this.hp.run(tanh(x * g * mk) * norm * 0.95); const y = this.hp.hp; // DC guard: the HIGH-pass output (run() returns the low-pass)
       L[i] += y; R[i] += y; this.fenv *= envC; this.t++;
       if (!gateOn && this.amp < 0.0005) { this.active = false; this.wasOn = false; break; }
     }

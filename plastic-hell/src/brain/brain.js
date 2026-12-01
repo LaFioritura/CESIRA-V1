@@ -241,7 +241,7 @@ export class Brain {
     this.chooseNoiseRole(sec, rng);
     this.applyAcidFunction(sec);
     this.bassContext(sec, rng);
-    if (this.canModify('stab')) { const W = { DROP: { disco: 1, repeat: 0.4 }, GROOVE: { disco: 1, respond: 0.6 }, DEVELOPMENT: { respond: 1, punct: 0.5, disco: 0.4 }, RELEASE: { disco: 0.8, respond: 0.6 }, BREAKDOWN: { punct: 1, respond: 0.4 }, BUILD: { repeat: 1, disco: 0.5 }, TENSION: { punct: 0.6, repeat: 0.6 }, BURST: { repeat: 1 }, VALLEY: { punct: 1 }, INTRO: { punct: 1 } }[sec.type] || { disco: 1 };
+    if (this.canModify('stab')) { const W = { DROP: { disco: 1.4, repeat: 0.3 }, GROOVE: { disco: 1, respond: 0.5 }, DEVELOPMENT: { respond: 0.7, punct: 0.3, disco: 0.7 }, RELEASE: { disco: 1, respond: 0.5 }, BREAKDOWN: { punct: 1, respond: 0.5 }, BUILD: { repeat: 0.6, disco: 1 }, TENSION: { punct: 0.6, repeat: 0.6 }, BURST: { repeat: 1 }, VALLEY: { punct: 1 }, INTRO: { punct: 1 } }[sec.type] || { disco: 1 };
       const m = rng.weighted(W); this.agents.stab.mode = m; if (m === 'disco' && this.agents.stab.level > 0 && this.bar - (this.userTouched['snd.stab'] ?? -999) > 32) { const ph = sec.phrase * 16; this.pendingAuto.push({ s: 0, key: 'stab.acut', to: -0.25, dur: 0 }, { s: 0, key: 'stab.acut', to: 0.2, dur: ph }); } }
     const ret = this.obsession.scheduleReturn(sec, rng); if (ret) this.themeReturn(ret);
     const contrast = prev && prev.orch ? AGENT_IDS.filter((id) => (prev.orch.levels[id] > 0) !== (orch.levels[id] > 0)).length / 6 : 0.5;
@@ -602,7 +602,7 @@ export class Brain {
       const a = A[id]; let g = 0;
       if (a.level === 1) g += a.kind === 'drum' ? E.drumBackground : E.background;
       if (a.level === 2 && fg[0] === id && ['riff', 'stab', 'lead', 'acid'].includes(id)) g += E.frontBoost;
-      if (id === 'noise') g += ['BURST', 'TENSION'].includes(t) || ['perc', 'counter', 'texture', 'replace'].includes(a.role) ? E.noiseBurst + (a.role === 'replace' ? 1.5 : 0) : E.noise;
+      if (id === 'noise') g += ['BURST', 'TENSION'].includes(t) || ['perc', 'counter', 'texture', 'replace', 'contour', 'harmonic', 'feedback'].includes(a.role) ? E.noiseBurst + ({ replace: 1.5, texture: -2, contour: -2, harmonic: -1, feedback: -1 }[a.role] || 0) : E.noise;
       if (id === 'fx') g += E.fx;
       if (id === 'atmos' && !room) g += E.atmosOutsideRoom;
       if (id === 'hat') g += (energy - 0.7) * E.hatEnergySlope;
