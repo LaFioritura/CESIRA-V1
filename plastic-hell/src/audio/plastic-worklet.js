@@ -564,7 +564,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const VOL = [0.8, 0.75, 0.62, 0.66, 0.62, 0.66, 0.52, 0.45, 0.48, 0.55, 0.52];
     for (const [k, v] of Object.entries(D)) this.params.jump(k, v);
     AG.forEach((a, i) => { for (const [k, v] of Object.entries(T[a])) this.params.jump(`${a}.${k}`, v); this.params.jump(`${a}.vol`, VOL[i]); this.params.jump(`${a}.pan`, 0); this.params.jump(`${a}.acut`, 0); this.params.jump(`${a}.dsend`, 0.5); this.params.jump(`${a}.rsend`, 0.5); this.params.jump(`${a}.hp`, 0); this.params.jump(`${a}.lp`, 0); this.params.jump(`${a}.again`, 0); });
-    for (const [k, v] of Object.entries({ 'm.subGain': -1.5, 'm.bassHarm': 0.4, 'm.lowThr': 0.15, 'm.lowRatio': 3, 'm.midMix': 0.3, 'm.midDrive': 0.5, 'm.formant': 0.4, 'auto.formant': 0.5, 'm.mud': -2 })) this.params.jump(k, v);
+    for (const [k, v] of Object.entries({ 'm.subGain': -1.5, 'm.bassDuck': 1, 'm.bassHarm': 0.4, 'm.lowThr': 0.15, 'm.lowRatio': 3, 'm.midMix': 0.3, 'm.midDrive': 0.5, 'm.formant': 0.4, 'auto.formant': 0.5, 'm.mud': -2 })) this.params.jump(k, v);
     this.params.jump('m.masterDrive', 0.3); this.params.jump('m.masterSat', 0.5); this.params.jump('m.reverbHp', 380);
   }
 
@@ -692,7 +692,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const width = P.get('m.width') * 2; const noiseLvl = P.get('m.noise') * 0.0015 + P.get('auto.noise') * 0.006;
     // low end: bass split (sub / top / generated harmonics), master low-band dynamics, sub kept mono
     const aSub = Math.exp(-TAU * 115 / SR), aHarm = Math.exp(-TAU * 170 / SR), aLow = Math.exp(-TAU * 105 / SR);
-    const subG = Math.pow(10, P.get('m.subGain', -1.5) / 20), harm = P.get('m.bassHarm', 0.4), kTail = P.get('m.kickTail', 0);
+    const subG = Math.pow(10, P.get('m.subGain', -1.5) / 20), harm = P.get('m.bassHarm', 0.4), kTail = P.get('m.kickTail', 0), bDuck = P.get('m.bassDuck', 1);
     const lowThr = P.get('m.lowThr', 0.15), lowRatio = P.get('m.lowRatio', 3), lAtk = 1 - Math.exp(-1 / (0.008 * SR)), lRelC = 1 - Math.exp(-1 / (0.16 * SR));
     // mid identity: parallel band-limited saturation through a moving formant pair
     const midMix = P.get('m.midMix', 0.3), mdg = 1 + P.get('m.midDrive', 0.5) * 9, mdn = 1 / Math.pow(mdg, 0.55), fAmt = P.get('m.formant', 0.4);
@@ -722,7 +722,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
           lo.bL1 += (1 - aSub) * (l - lo.bL1); lo.bL2 += (1 - aSub) * (lo.bL1 - lo.bL2); lo.bR1 += (1 - aSub) * (r - lo.bR1); lo.bR2 += (1 - aSub) * (lo.bR1 - lo.bR2);
           const sL = lo.bL2, sR = lo.bR2; const hL = tanh(sL * 4.5) * 0.45, hR = tanh(sR * 4.5) * 0.45;
           lo.hL1 += (1 - aHarm) * (hL - lo.hL1); lo.hL2 += (1 - aHarm) * (lo.hL1 - lo.hL2); lo.hR1 += (1 - aHarm) * (hR - lo.hR1); lo.hR2 += (1 - aHarm) * (lo.hR1 - lo.hR2);
-          const dSub = 1 - Math.min(0.97, sca[c] * sc * 1.25), dTop = 1 - sca[c] * sc * 0.4;
+          const dSub = 1 - Math.min(0.97, sca[c] * sc * 1.25 * bDuck), dTop = 1 - Math.min(0.9, sca[c] * sc * 0.4 * bDuck);
           l = sL * subG * dSub + (l - sL) * dTop + (hL - lo.hL2) * harm; r = sR * subG * dSub + (r - sR) * dTop + (hR - lo.hR2) * harm; duck = 1;
         }
         const gl = vol[c] * duck;

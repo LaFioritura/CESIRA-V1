@@ -41,7 +41,7 @@ export const AGENT_INDEX = Object.fromEntries(AGENT_IDS.map((id, i) => [id, i]))
 export const DRUM = { kick: 36, perc: 37, snare: 38, clap: 39, closed: 42, open: 46, metal: 51, crash: 49 };
 export const NOISE_N = { burst: 60, crackle: 61, metal: 62, glitch: 63, sweep: 64, chop: 65, grains: 66, feedback: 67, gated: 68, iron: 69, pitched: 70, ironSnare: 71 };
 // what the NOISE agent is doing in this section (chosen by the brain, see Brain.chooseNoiseRole)
-export const NOISE_ROLES = ['perc', 'counter', 'texture', 'replace', 'atmos', 'minimal'];
+export const NOISE_ROLES = ['perc', 'counter', 'texture', 'replace', 'atmos', 'minimal', 'harmonic', 'feedback', 'contour'];
 export const FX_N = { riser: 70, down: 71, impact: 72, reverse: 73, zap: 74 };
 
 export class Agent {
@@ -68,9 +68,16 @@ export class Agent {
       const old = brain.memory.getMotif(this.motifId); const nu = brain.memory.getMotif(motifId);
       if (old && (old.origin === 'user' || old.origin === 'learned') && !(nu && nu.parent === old.id)) brain.say('human', `${this.name} moves on from your motif ${old.id} — it stays protected in memory and can return`);
     }
+    // RIFF ENGINE: while the main riff is held, its notes do not change (only a human, or the riff itself, may replace it)
+    if (brain && this.id === 'riff' && brain.riffHold && brain.riffHold.until > brain.bar && motifId !== brain.riffHold.motif && motifId !== this.motifId) {
+      const nu = brain.memory.getMotif(motifId);
+      if (!(nu && (nu.origin === 'user' || nu.origin === 'learned' || nu.origin === 'user-derived'))) { if (brain.noteRiffHold) brain.noteRiffHold(why); return false; }
+      brain.riffHold = null;
+    }
     this.pattern = clonePattern(pattern); this.motifId = motifId; this.response = null;
     if (brain && motifId) brain.memory.touch(motifId, brain.bar);
     if (why) this.intention = why;
+    return true;
   }
 
   ensurePattern(rng, ctx, brain, style) {
@@ -128,7 +135,7 @@ export class Agent {
 
   serialize() {
     const o = {};
-    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing', 'role', 'rolePat']) o[k] = this[k];
+    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing', 'role', 'rolePat', 'func', 'drift', 'artic', 'octShift', 'mode', 'env', 'secondary', 'mainHeld', 'contour']) o[k] = this[k];
     return o;
   }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
@@ -233,8 +240,9 @@ class BassAgent extends Agent {
     const lane = this.pattern.lanes.n;
     let cells = [];
     lane.forEach((c, s) => { if (c && (c.p ?? 1) >= rng.next()) cells.push({ s, c }); });
-    // relation to the kick — this is where TEST B lives
-    if (!this.frozen) {
+    // relation to the kick — this is where TEST B lives (FREE phrases: the bass ignores the kick and moves on its own)
+    const env = this.env || 'tight';
+    if (!this.frozen && env !== 'free') {
       if (this.relation === 'avoid') cells = cells.map((x) => (kickSet.has(x.s) ? (kickSet.has(x.s + 1) || lane[x.s + 1] ? null : { ...x, s: x.s + 1 }) : x)).filter(Boolean);
       else if (this.relation === 'follow') { for (const k of kick) if (!cells.some((x) => x.s === k)) cells.push({ s: k, c: { d: 0, o: 0, l: 1, v: 0.9 } }); cells = cells.filter((x) => kickSet.has(x.s) || x.s % 2 === 1); }
       else if (this.relation === 'syncopate') cells = cells.map((x) => (kickSet.has(x.s) && x.s % 2 === 0 ? { ...x, s: x.s + (rng.chance(0.5) ? 1 : 2) } : x)).filter((x) => x.s < 16);
@@ -249,6 +257,18 @@ class BassAgent extends Agent {
       const l = Math.min(x.c.l || 1, (next ? next.s : 16) - x.s);
       return { s: x.s, n, v: clamp((x.c.v ?? 0.85) * (0.85 + ctx.energy * 0.15), 0, 1), l: Math.max(0.5, l), sl: !!x.c.s };
     });
+    // KICK ↔ BASS ARTICULATION (context-sensitive, see Brain.bassContext)
+    if (!this.frozen) {
+      const kicks = kick.slice().sort((a, b) => a - b);
+      for (let i = 0; i < notes.length; i++) {
+        const x = notes[i]; const nextS = i + 1 < notes.length ? notes[i + 1].s : 16;
+        if (env === 'tight') { // speak after the kick's transient, stop before the next kick: the kick owns its attack
+          if (kickSet.has(x.s)) { x.s += 0.12; x.l = Math.max(0.4, x.l - 0.12); }
+          const nk = kicks.find((k) => k > x.s); if (nk !== undefined) x.l = Math.max(0.35, Math.min(x.l, nk - x.s - 0.08));
+        } else if (env === 'long') x.l = Math.max(x.l, nextS - x.s - 0.02); // breakdown: sustained, legato
+        else if (env === 'pump') x.l = x.s % 4 === 0 ? Math.min(x.l, 1) : Math.min(x.l, 0.5); // offbeats short and pumping
+      }
+    }
     // approach tone into the next chord
     if (!this.frozen && ctx.nextChord && ctx.nextChord.deg !== ctx.chord.deg && notes.length && ctx.macros.harmony > 0.3) {
       const last = notes[notes.length - 1];
@@ -264,35 +284,59 @@ class AcidAgent extends Agent {
   motifKind() { return 'acid'; }
   defaultStyle() { return 'acid'; }
   generate(rng, ctx) { return compose('acid', rng, ctx) || genAcid(rng, ctx.P); }
+  // ACID ENGINE — three musical functions, chosen per section by the brain (Brain.chooseAcidFunction):
+  //   GROOVE    hypnotic 16-step loop locked to the kick: accents on the off-steps, slides, resonance; barely mutates
+  //   RESPONSE  speaks in the riff's silences with the riff's own pitch classes, answers the bass, chromatic tension
+  //   BREAKDOWN long evolving phrases, faster mutation, drifting harmony, resonance journeys
+  // It lives an octave above the bass (MIDI 45–69) so it is not masked by it.
   render(ctx) {
     if (!this.playing || !this.pattern) return [];
-    const { rng } = ctx;
-    // acid tweaking: the sequence evolves by itself, one step at a time
-    if (!this.locked && !this.frozen && rng.chance(0.03 + ctx.macros.evolution * 0.12)) {
-      const lane = this.pattern.lanes.n; const s = rng.int(0, 15);
-      if (lane[s]) { if (rng.chance(0.5)) lane[s].a = !lane[s].a; else if (rng.chance(0.5)) lane[s].s = !lane[s].s; else lane[s].d += rng.pick([-1, 1, 2, -2, 7]); }
-      else if (rng.chance(0.4)) lane[s] = { d: rng.pick([0, 0, 2, 4, 6]), o: rng.chance(0.3) ? 1 : 0, c: 0, l: 1, v: 0.8, p: 1, a: rng.chance(0.3), s: false };
+    const { rng, bus } = ctx; const fn = this.func || 'groove'; const lane = this.pattern.lanes.n;
+    const kick = new Set((bus.kick && bus.kick.onsets) || []);
+    const mutRate = fn === 'breakdown' ? 0.35 : fn === 'response' ? 0.08 : 0.015 + ctx.macros.evolution * 0.03;
+    if (!this.locked && !this.frozen && rng.chance(mutRate)) {
+      const s = rng.int(0, 15);
+      if (lane[s]) { if (rng.chance(0.4)) lane[s].a = !lane[s].a; else if (rng.chance(0.5)) lane[s].s = !lane[s].s; else lane[s].d += rng.pick([-1, 1, 2, -2, 7]); }
+      else if (rng.chance(fn === 'breakdown' ? 0.6 : 0.3)) lane[s] = { d: rng.pick([0, 0, 2, 4, 6]), o: rng.chance(0.3) ? 1 : 0, c: 0, l: 1, v: 0.8, p: 1, a: rng.chance(0.3), s: false };
     }
-    const follow = this.relation === 'sequence' ? 'key' : 'chord';
-    const notes = [];
-    this.pattern.lanes.n.forEach((c, s) => {
-      if (!c) return;
-      let n = pitchFor(ctx, c, this.oct, follow);
-      if (this.relation === 'dissonant' && ctx.tension > 0.4 && rng.chance(0.15 + ctx.macros.harmony * 0.2)) n += rng.pick([1, 6, -1]);
-      n = fold(n, 36, 64);
-      notes.push({ s, n, v: c.a ? 1 : 0.7, l: c.l || 1, a: c.a ? 1 : 0, sl: c.s ? 1 : 0 });
-    });
-    const bass = ctx.bus.bass;
+    const notes = []; const lo = fn === 'breakdown' ? 40 : 45, hi = fn === 'breakdown' ? 72 : 69;
+    if (fn === 'response') {
+      // answer the riff: its pitch classes, in its holes; avoid the stabs; lean on the bass roots when the riff rests
+      const riffN = (bus.riff && bus.riff.notes) || []; const riffOn = new Set(riffN.map((n) => Math.floor(n.s))); const stabOn = new Set((bus.stab && bus.stab.onsets) || []);
+      const pcs = riffN.length ? riffN.map((n) => n.n) : (bus.bass && bus.bass.roots) || [];
+      let k = 0;
+      lane.forEach((c, s) => {
+        if (!c || riffOn.has(s) || stabOn.has(s)) return;
+        let n = pcs.length ? pcs[k++ % pcs.length] : pitchFor(ctx, c, this.oct, 'chord');
+        if (s % 4 === 3 && rng.chance(0.2 + ctx.tension * 0.4)) n += rng.pick([1, -1, 6]); // chromatic tension on the last 16th of a beat
+        notes.push({ s, n: fold(n, lo, hi), v: c.a ? 1 : 0.75, l: c.l || 1, a: c.a ? 1 : 0, sl: c.s ? 1 : 0 });
+      });
+    } else {
+      if (fn === 'breakdown' && ctx.barInSection % 4 === 0 && ctx.barInPhrase === 0) this.drift = clamp((this.drift || 0) + rng.pick([-1, 1, 2, -2]), -3, 3);
+      const follow = fn === 'breakdown' ? 'key' : this.relation === 'sequence' ? 'key' : 'chord';
+      lane.forEach((c, s) => {
+        if (!c) return;
+        let n = pitchFor(ctx, { ...c, d: c.d + (fn === 'breakdown' ? this.drift || 0 : 0) }, this.oct, follow);
+        if (this.relation === 'dissonant' && ctx.tension > 0.4 && rng.chance(0.15 + ctx.macros.harmony * 0.2)) n += rng.pick([1, 6, -1]);
+        // GROOVE: the accent lives on the off-steps between kicks, notes on the kick step stay soft
+        const acc = fn === 'groove' ? (c.a || s % 4 === 2) : c.a; let v = acc ? 1 : 0.7; if (fn === 'groove' && kick.has(s) && !c.a) v *= 0.72;
+        const next = lane[(s + 1) % 16]; const sl = c.s || (fn !== 'response' && next && next.d !== c.d && rng.chance(fn === 'breakdown' ? 0.35 : 0.18));
+        notes.push({ s, n: fold(n, lo, hi), v, l: c.l || 1, a: acc ? 1 : 0, sl: sl ? 1 : 0 });
+      });
+    }
     if (this.level === 1) return notes.filter((n) => n.a || n.s % 4 !== 0);
-    if (bass && bass.level === 2 && this.level === 2) return notes.filter((n) => !bass.onsets.includes(n.s) || n.a); // share the low-mid
     return ctx.flags.gap ? notes.filter((n) => n.s < ctx.flags.gap) : notes;
   }
   automation(ctx) {
-    // filter journeys across the phrase: the acid agent tweaks its own knobs
+    // the acid agent tweaks its own knobs: filter journeys per phrase, resonance swells in breakdowns
     if (ctx.barInPhrase !== 0 || this.frozen) return [];
+    const fn = this.func || 'groove'; const r = ctx.rng; const out = [];
     const base = 0.25 + ctx.energy * 0.4 + ctx.tension * 0.2;
-    const to = clamp(base + (ctx.rng.next() - 0.4) * 0.35, 0.1, 0.95);
-    return [{ s: 0, key: 'acid.acut', to: to - 0.4, dur: ctx.phraseLen * 16 }];
+    const to = clamp(base + (r.next() - 0.4) * (fn === 'breakdown' ? 0.7 : 0.35), 0.1, 0.95);
+    out.push({ s: 0, key: 'acid.acut', to: to - 0.4, dur: ctx.phraseLen * 16 });
+    if (fn === 'breakdown') out.push({ s: 0, key: 'acid.res', to: clamp(0.6 + r.next() * 0.35), dur: ctx.phraseLen * 8 }, { s: ctx.phraseLen * 8, key: 'acid.res', to: 0.55, dur: ctx.phraseLen * 8 });
+    if (fn === 'groove') out.push({ s: 0, key: 'acid.res', to: clamp(0.72 + ctx.tension * 0.2), dur: 16 });
+    return out;
   }
 }
 
@@ -306,8 +350,10 @@ class RiffAgent extends Agent {
     if (!this.playing || !this.pattern) return [];
     const { rng, flags: f, bus } = ctx;
     let pat = this.pattern;
+    // RIFF ENGINE: the main riff calls, the act's secondary riff answers on the fourth bar
+    if (this.secondary && this.mainHeld && !this.frozen && ctx.barInPhrase % 4 === 3 && this.secondary.lanes && this.secondary.lanes.n) pat = this.secondary;
     if (pat.len > 16) { const half = ctx.barInPhrase % (pat.len / 16); pat = { ...pat, lanes: { n: pat.lanes.n.slice(half * 16, half * 16 + 16) } }; }
-    else if (!this.frozen && ctx.barInPhrase % 4 === 3 && ctx.P.popness + ctx.macros.evolution > 0.7) {
+    else if (!this.frozen && !this.mainHeld && ctx.barInPhrase % 4 === 3 && ctx.P.popness + ctx.macros.evolution > 0.7) {
       // response bar: same rhythm, different ending
       if (!this.response) this.response = T.varyPitch(this.pattern, rng, 2);
       pat = this.response;
@@ -329,10 +375,12 @@ class RiffAgent extends Agent {
       // harmonic guard: key-locked riffs that clash with the chord on strong beats get bent to a chord tone,
       // unless the brain currently wants tension (good dissonance).
       if (pat.follow === 'key' && s % 4 === 0 && pitchRelation(ctx.key, ctx.chord, n) !== 'chord' && ctx.tension < 0.55 + ctx.macros.harmony * 0.3) n = nearestChordTone(ctx.key, ctx.chord, n);
-      n = fold(n, 50, 79);
-      let v = c.v ?? 0.85;
+      n = fold(n + (this.octShift || 0), 50, 84);
+      let v = c.v ?? 0.85; let l = c.l || 1; const art = this.artic || 'normal';
       if (this.relation === 'respond' && snare.has(s)) v = Math.min(1, v + 0.15);
-      for (let k = 0; k < r; k++) notes.push({ s: s + k / r, n, v: v * (1 - k * 0.1), l: (c.l || 1) / r, a: c.a ? 1 : 0 });
+      // articulation: the same notes, a different touch
+      if (art === 'staccato') l = Math.min(l, 0.45); else if (art === 'legato') { let nx = s + 1; while (nx < 16 && !pat.lanes.n[nx]) nx++; l = Math.max(l, (nx - s) * 0.95); } else if (art === 'accent') v = s % 4 === 0 || c.a ? 1 : v * 0.7;
+      for (let k = 0; k < r; k++) notes.push({ s: s + k / r, n, v: v * (1 - k * 0.1), l: l / r, a: c.a || art === 'accent' && s % 4 === 0 ? 1 : 0 });
     });
     return f.gap ? notes.filter((n) => n.s < f.gap) : notes;
   }
@@ -352,11 +400,19 @@ class StabAgent extends Agent {
     const VO = { triad: [0, 2, 4], seventh: [0, 2, 4, 6], inv1: [2, 4, 7], inv2: [4, 7, 9], power: [0, 4, 7], spread: [0, 4, 9, 13], cluster: [0, 1, 2, 4] };
     let voicing = seventh && this.voicing === 'triad' ? VO.seventh : VO[this.voicing];
     if (ctx.barInPhrase === ctx.phraseLen - 1 && rng.chance(0.5)) voicing = voicing.slice(-2); // fragment the chord at phrase ends
-    this.pattern.lanes.n.forEach((c, s) => {
-      if (!c) return;
-      if (riff && this.relation === 'complement' && riff.has(s) && (s % 4 === 0 || riff.size < 8)) return;
-      for (const t of voicing) notes.push({ s, n: degreeToMidi(ctx.key, ctx.chord.deg + c.d + t, this.oct + (c.o || 0)), v: (c.v ?? 0.85) * 0.8, l: c.l || 1 });
-    });
+    // STAB MODES (chosen per section by the brain): DISCO chops · PUNCT punctuation · RESPOND in the riff's gaps · REPEAT distorted repetitions
+    const mode = this.mode || 'disco'; const riffAll = bus.riff ? new Set(bus.riff.onsets) : new Set();
+    let cells = []; this.pattern.lanes.n.forEach((c, s) => { if (c) cells.push({ s, c }); });
+    if (mode === 'disco' && cells.length < 3) for (const s of [2, 6, 10, 14]) if (!cells.some((x) => x.s === s)) cells.push({ s, c: { d: 0, v: 0.8, l: 1 } });
+    if (mode === 'punct') cells = cells.slice(0, 1).concat(ctx.barInPhrase % 2 === 1 ? [{ s: 14, c: { d: 0, v: 0.9, l: 1 } }] : []);
+    if (mode === 'respond') cells = cells.filter((x) => !riffAll.has(x.s)).concat(riffAll.size && cells.every((x) => riffAll.has(x.s)) ? [{ s: 15, c: { d: 0, v: 0.8, l: 1 } }] : []);
+    cells.sort((a, b) => a.s - b.s);
+    for (const { s, c } of cells) {
+      if (riff && this.relation === 'complement' && mode !== 'respond' && riff.has(s) && (s % 4 === 0 || riff.size < 8)) continue;
+      const len = mode === 'disco' ? Math.min(c.l || 1, 0.55) : mode === 'punct' ? 0.5 : c.l || 1;
+      const reps = mode === 'repeat' && ctx.barInPhrase >= ctx.phraseLen - 2 ? 3 : 1;
+      for (let k = 0; k < reps; k++) for (const t of voicing) notes.push({ s: s + k / 3, n: degreeToMidi(ctx.key, ctx.chord.deg + c.d + t, this.oct + (c.o || 0)), v: (c.v ?? 0.85) * (mode === 'disco' ? 0.88 : 0.8) * (1 - k * 0.12), l: len / reps });
+    }
     if (this.relation === 'push' && rng.chance(0.4)) for (const t of voicing) notes.push({ s: 15, n: degreeToMidi(ctx.key, (ctx.nextChord || ctx.chord).deg + t, this.oct), v: 0.7, l: 1 });
     return ctx.flags.gap ? notes.filter((n) => n.s < ctx.flags.gap) : notes;
   }
@@ -432,6 +488,14 @@ class NoiseAgent extends Agent {
       const seen = new Set();
       for (const n of src) { const s = Math.floor(n.s); if (seen.has(s)) continue; seen.add(s); notes.push({ s: n.s, n: NOISE_N.pitched, v: clamp(n.v * 0.85, 0.3, 0.95), l: Math.max(0.5, n.l || 1), root: n.n + (rng.chance(0.3) ? 12 : 0) }); }
       if (!notes.length) for (const s of [2, 6, 10, 14]) notes.push({ s, n: NOISE_N.pitched, v: 0.6, l: 1, root: root + 12 });
+    } else if (role === 'harmonic') { // harmonic distortion: tuned feedback on the chord root, a crushed fifth above it
+      if (ctx.barInSection % 2 === 0 || (ctx.prevChord && ctx.prevChord.deg !== ctx.chord.deg)) notes.push({ s: 0, n: NOISE_N.feedback, v: 0.5, l: 8, root });
+      notes.push({ s: 8, n: NOISE_N.pitched, v: 0.55, l: 2, root: root + 19 }, { s: 12, n: NOISE_N.pitched, v: 0.45, l: 1, root: root + 12 });
+    } else if (role === 'feedback') { // controlled feedback: bursts thrown into a delay whose feedback the brain swells
+      for (const s of [6, 14]) notes.push({ s, n: NOISE_N.burst, v: 0.6, l: 1 });
+      if (ctx.barInPhrase === ctx.phraseLen - 1) notes.push({ s: 12, n: NOISE_N.grains, v: 0.5, l: 4 });
+    } else if (role === 'contour') { // the main theme's rhythm, played by industrial metal: the motif reinterpreted as noise
+      const steps = this.contour || [0, 3, 6, 10]; for (const c of steps) notes.push({ s: c.s ?? c, n: NOISE_N.iron, v: c.v ?? 0.7, l: 1 });
     } else if (role === 'replace') { // hats and snare handed over to noise: done by the brain's arbitration (see Brain.arbitrate)
       if (ctx.barInPhrase === ctx.phraseLen - 1) notes.push({ s: 12, n: NOISE_N.chop, v: 0.75, l: 4, a: 1 });
     } else if (role === 'minimal') { // a noisy passage suddenly reduced to almost nothing

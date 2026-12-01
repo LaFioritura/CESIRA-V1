@@ -137,7 +137,7 @@ export class Director {
       let p = pres[i];
       if (!CORE.has(id)) p *= 0.55 + dens * 0.8;
       if (P.focus[id] !== undefined) p *= 0.45 + P.focus[id] * 0.6;
-      if (id === 'acid') p *= 0.6 + T_.acidity * 0.8;
+      if (id === 'acid') p = section.acidFunc && section.acidFunc !== 'none' ? clamp(0.55 + (P.focus.acid ?? 0.4) * 0.35 + T_.acidity * 0.1, 0, 0.95) : p * 0.25; // purpose, not dice
       if (id === 'noise') p = ['perc', 'counter', 'replace', 'texture'].includes(section.noiseRolePick) ? clamp((0.3 + 0.38 * (b.space().noise ?? 1) * (0.6 + b.macros.noise)) * (P.focus.noise !== undefined ? 0.45 + P.focus.noise * 0.6 : 1), 0, 0.92) : p * (0.4 + b.macros.noise * 1.2 + T_.noiseLove * 0.3);
       orch[id] = rng.chance(clamp(p, 0, 0.98)) ? 1 : 0;
     });
@@ -167,7 +167,7 @@ export class Director {
     if (!SP.atmosSections.includes(section.type) && !fg.includes('atmos')) orch.atmos = 0;
     const budget = SP.budgetFor(section.energy);
     const LAYER = ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos', 'noise'];
-    const prio = (id) => (fg.includes(id) ? 10 : 0) + (id === 'bass' ? 5 : 0) + (b.core && b.core.has(id) ? 4 : 0) + (P.focus[id] ?? 0.3) * 3 + rng.next() * 0.5;
+    const prio = (id) => (fg.includes(id) ? 10 : 0) + (id === 'bass' ? 5 : 0) + (b.core && b.core.has(id) ? 4 : 0) + (id === 'acid' && section.acidFunc && section.acidFunc !== 'none' ? 3 : 0) + (P.focus[id] ?? 0.3) * 3 + rng.next() * 0.5;
     const percNoise = ['perc', 'counter', 'replace'].includes(section.noiseRolePick);
     let layers = LAYER.filter((id) => orch[id] && !(id === 'noise' && percNoise)).sort((a, b) => prio(b) - prio(a));
     for (const id of layers.slice(budget)) orch[id] = 0;
@@ -176,6 +176,8 @@ export class Director {
     const mids = layers.filter((id) => ['riff', 'stab', 'lead'].includes(id));
     for (const id of mids.slice(SP.maxMid)) orch[id] = 0;
     if (SP.midArbitration === 'strict') for (const id of mids.slice(0, SP.maxMid)) if (orch[id] === 2 && fg.indexOf(id) !== fg.findIndex((x) => ['riff', 'stab', 'lead'].includes(x))) orch[id] = 1;
+    // the LEAD does not compete with a leading riff: it enters only where the context makes room for it
+    if (orch.riff === 2 && orch.lead) { if (['BREAKDOWN', 'RELEASE', 'DEVELOPMENT', 'VALLEY'].includes(section.type)) orch.lead = 1; else orch.lead = 0; }
     // acid and bass never both lead the low end
     if (orch.acid === 2 && orch.bass === 2) orch[fg[0] === 'acid' ? 'bass' : 'acid'] = 1;
     return { levels: orch, fg };

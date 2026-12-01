@@ -183,6 +183,33 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   check('M human: the machine responded to it', b.humanLog[0].responses.length > 0, `${b.humanLog[0].responses.length} responses`);
 }
 
+// ---------------- v4 phase 1: sonic identity (checked on the actual notes / automation the brain emits)
+{
+  const acidBars = {}; const funcs = new Set(); let heldBars = 0, heldStable = 0, timbreMoves = 0, secondary = 0, answers = 0, tightOk = 0, tightN = 0, roles = new Set(), stabModes = new Set(), leadClash = 0;
+  for (const [seed, mix] of [[23, { destroyer: 1 }], [5, { destroyer: 1 }], [23, { acid: 1 }], [23, { pop: 1 }]]) {
+    const b = new Brain({ seed, mix }); const key = Object.keys(mix)[0]; acidBars[key] = acidBars[key] || [0, 0]; let prevFp = null;
+    for (let i = 0; i < 600; i++) {
+      const p = b.nextBar(); const A = b.agents; const sec = b.director.section;
+      acidBars[key][1]++; if (p.notes.some((n) => n.ag === 4)) { acidBars[key][0]++; funcs.add(A.acid.func); }
+      if (key !== 'destroyer') continue;
+      if (b.riffHold && b.riffHold.until > p.bar && A.riff.playing) { heldBars++; const fp = JSON.stringify(A.riff.pattern.lanes.n); if (fp === prevFp) heldStable++; prevFp = fp; } else prevFp = null;
+      timbreMoves += p.log.filter((e) => e.kind === 'riff' && /keeps/.test(e.msg)).length; secondary += p.log.filter((e) => /Secondary riff/.test(e.msg)).length; answers += p.log.filter((e) => /answers every fourth bar/.test(e.msg)).length;
+      if (A.bass.env === 'tight') { const kicks = p.notes.filter((n) => n.ag === 0).map((n) => n.s); for (const n of p.notes.filter((x) => x.ag === 3)) { tightN++; const nk = kicks.filter((k) => k > n.s).sort((x, y) => x - y)[0]; if (!kicks.includes(n.s) && (nk === undefined || n.s + n.l <= nk)) tightOk++; } }
+      for (const e of p.log) { const m = /role ([A-Z]+)/.exec(e.msg); if (e.kind === 'noise' && m) roles.add(m[1]); }
+      stabModes.add(A.stab.mode); if (sec.orch && sec.orch.levels.riff === 2 && sec.orch.levels.lead === 2 && !['BREAKDOWN', 'RELEASE', 'DEVELOPMENT', 'VALLEY'].includes(sec.type)) leadClash++;
+    }
+  }
+  const pct = (k) => acidBars[k][0] / acidBars[k][1];
+  check('N acid: three distinct musical functions are used', ['groove', 'response', 'breakdown'].every((f) => funcs.has(f)), [...funcs].join(', '));
+  check('N acid: presence follows personality (acid > destroyer > pop) and is real in destroyer', pct('acid') > pct('destroyer') && pct('destroyer') > pct('pop') && pct('destroyer') >= 0.35, `acid ${Math.round(pct('acid') * 100)}% · destroyer ${Math.round(pct('destroyer') * 100)}% · pop ${Math.round(pct('pop') * 100)}% of bars`);
+  check('N riff: the held main riff keeps its notes while its sound moves', heldBars > 40 && heldStable / heldBars > 0.85 && timbreMoves >= 5, `${heldStable}/${heldBars} held bars unchanged · ${timbreMoves} timbral moves`);
+  check('N riff: a secondary riff answers the main riff', secondary >= 1 && answers >= 1, `${secondary} secondary riffs · ${answers} sections with answers`);
+  check('N kick/bass: in tight sections the bass never starts on a kick and stops before the next one', tightN > 50 && tightOk / tightN > 0.95, `${tightOk}/${tightN} bass notes`);
+  check('N noise: new roles (harmonic / feedback / contour) appear', ['HARMONIC', 'FEEDBACK', 'CONTOUR'].filter((r) => roles.has(r)).length >= 2, [...roles].join(', '));
+  check('N stabs: several articulation modes', stabModes.size >= 3, [...stabModes].join(', '));
+  check('N lead: never leads against a leading riff outside breakdown/release/development/valley', leadClash === 0, `${leadClash} clashing bars`);
+}
+
 console.log(results.join('\n'));
 console.log(failed ? `\n${failed} FAILED` : '\nALL BRAIN ACCEPTANCE TESTS PASSED');
 process.exit(failed ? 1 : 0);

@@ -11,6 +11,8 @@ export const MIX = {
   // per-channel EQ: high-pass / low-pass corner in Hz (0 = off). Carves a lane for each agent.
   hp: { kick: 28, snare: 120, hat: 0, bass: 38, acid: 110, riff: 260, stab: 320, noise: 300, atmos: 450, fx: 120, lead: 340 },
   lp: { kick: 0, snare: 0, hat: 15500, bass: 9000, acid: 6500, riff: 9000, stab: 9000, noise: 7500, atmos: 5500, fx: 9000, lead: 10000 },
+  // stereo fingerprint: each agent has its own place (riff and stabs are stereo voices, the low end stays centred)
+  pan: { kick: 0, snare: 0, hat: 0.12, bass: 0, acid: 0.2, riff: 0, stab: 0, noise: -0.12, atmos: 0, fx: 0, lead: -0.24 },
   // send multipliers (0.5 = engine default amount)
   dly: { kick: 0.5, snare: 0.08, hat: 0.4, bass: 0.5, acid: 0.5, riff: 0.45, stab: 0.4, noise: 0.5, atmos: 0.4, fx: 0.5, lead: 0.5 },
   rev: { kick: 0.5, snare: 0.14, hat: 0.4, bass: 0.5, acid: 0.4, riff: 0.35, stab: 0.32, noise: 0.4, atmos: 0.3, fx: 0.45, lead: 0.4 },
@@ -103,4 +105,15 @@ export const MIXENG = {
   lowEndYield: -3, // acid under a leading bass (and vice versa: -1.5)
   rampSteps: 8, // gain moves glide over half a bar
   clamp: [-12, 3],
+};
+
+// ---------------------------------------------------------------- PERSONALITY SOUND PROFILES
+// Each personality bends the engine's tone (added to MIX_MODES[mode].tone) and the weight of its instruments (dB, added
+// by the mix engineer). The personality decides what the machine sounds like, not only what it plays.
+export const PERSONA_MIX = {
+  destroyer: { tone: { midMix: 0.05, formant: 0.05 }, gain: { riff: 1, stab: 0.5 } },
+  industrial: { tone: { bassHarm: 0.15, formant: 0.15, midDrive: 0.1, mud: -0.5 }, gain: { noise: 3, hat: -1.5, snare: 0.5, riff: -1, acid: -1 } },
+  acid: { tone: { midMix: -0.06 }, gain: { acid: 3, riff: -2, stab: -1.5 } },
+  pop: { tone: { midDrive: -0.2, formant: -0.15, subGain: 1 }, gain: { lead: 2.5, stab: 1, noise: -3, acid: -2 } },
+  noise: { tone: { midDrive: 0.2, bassHarm: 0.2 }, gain: { noise: 4, fx: 2, hat: -1 } },
 };
