@@ -1,0 +1,18 @@
+[120.6s] bar 61 BREAKDOWN heap 12.4MB late 0/1784
+[241.2s] bar 122 DEVELOPMENT heap 17.8MB late 0/4375
+done: v4p1-test-A-french-destroyer.wav 300.0 s (opfs), 60 polls, 142 decisions, 0 interventions, page errors 0
+MIX    destroyer-99739281-MIX.wav · avg -13.6 dB · peak -0.9 dBFS · clip 0
+kick   destroyer-99739281-kick.wav · avg -18.9 dB · peak -0.9 dBFS · clip 0
+snare  destroyer-99739281-snare.wav · avg -30.4 dB · peak -0.9 dBFS · clip 0
+hat    destroyer-99739281-hat.wav · avg -23.6 dB · peak -0.9 dBFS · clip 0
+bass   destroyer-99739281-bass.wav · avg -34.8 dB · peak -0.9 dBFS · clip 0
+acid   destroyer-99739281-acid.wav · avg -73.8 dB · peak -0.9 dBFS · clip 0
+riff   destroyer-99739281-riff.wav · avg -24.6 dB · peak -0.9 dBFS · clip 0
+stab   destroyer-99739281-stab.wav · avg -50.0 dB · peak -0.9 dBFS · clip 0
+noise  destroyer-99739281-noise.wav · avg -63.0 dB · peak -0.9 dBFS · clip 0
+atmos  destroyer-99739281-atmos.wav · avg -87.8 dB · peak -4.4 dBFS · clip 0
+fx     destroyer-99739281-fx.wav · avg -89.6 dB · peak -2.0 dBFS · clip 0
+lead   destroyer-99739281-lead.wav · avg -95.9 dB · peak -24.5 dBFS · clip 0
+clean      rms -14.9 · peak -0.9 · crest 14 · clip 0 · DC 0.00025 · range 7 dB · sub 26.3 low 11.5 lowmid 19 mid 24 high 12.8 air 6.4
+pushed     rms -12.2 · peak -0.9 · crest 11.3 · clip 0 · DC -0.00001 · range 5 dB · sub 21.4 low 15 lowmid 20.9 mid 24.8 high 13.5 air 4.4
+destroyed  rms -10.3 · peak -0.9 · crest 9.4 · clip 0 · DC 0.00028 · range 5.1 dB · sub 16.5 low 8.2 lowmid 16.6 mid 31.5 high 18.9 air 8.2

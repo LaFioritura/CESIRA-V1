@@ -1,0 +1,585 @@
+{
+ "tag": "v4p1-test-A-french-destroyer",
+ "audio": {
+  "file": "v4p1-test-A-french-destroyer.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 299.97,
+  "peakDbfs": -0.92,
+  "rmsDb": -12.48,
+  "crestDb": 11.56,
+  "dcOffset": {
+   "L": 0.000094,
+   "R": 0.000097
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 0,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -16.6,
+   "medianDb": -11.9,
+   "loudest10pctDb": -11,
+   "rangeDb": 5.6
+  },
+  "spectrumShare": {
+   "sub": 30.3,
+   "low": 15.1,
+   "lowmid": 17.1,
+   "mid": 16.8,
+   "high": 12.1,
+   "air": 8.5
+  },
+  "rmsPerMinute": [
+   -14.1,
+   -18.3,
+   -12.6,
+   -11.8,
+   -11.5
+  ]
+ },
+ "performance": {
+  "bars": 150,
+  "sections": 10,
+  "sectionTypes": [
+   "INTRO",
+   "GROOVE",
+   "BREAKDOWN",
+   "BUILD",
+   "TENSION",
+   "DEVELOPMENT",
+   "BURST",
+   "VALLEY"
+  ],
+  "keyChanges": [
+   {
+    "t": 5,
+    "key": "F DORIAN"
+   }
+  ],
+  "agentActivityPct": {
+   "kick": 85,
+   "snare": 73,
+   "hat": 83,
+   "bass": 77,
+   "acid": 35,
+   "riff": 82,
+   "stab": 57,
+   "noise": 47,
+   "atmos": 10,
+   "fx": 8,
+   "lead": 0
+  },
+  "avgMelodicLayers": 3.07,
+  "maxMelodicLayers": 6,
+  "scheduler": {
+   "eventsPlayed": 5934,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 15.4,
+   "heapEndMB": 9.5,
+   "heapMaxMB": 36.4,
+   "heapPerMinute": [
+    15.4,
+    24.4,
+    18.3,
+    18.9,
+    30.2
+   ]
+  },
+  "decisions": 142,
+  "decisionKinds": {
+   "sound": 1,
+   "brain": 1,
+   "part": 15,
+   "section": 10,
+   "arrange": 8,
+   "mix": 10,
+   "dj": 34,
+   "obsession": 2,
+   "hold": 5,
+   "motif": 5,
+   "riff": 10,
+   "noise": 6,
+   "bass": 8,
+   "harmony": 1,
+   "relation": 5,
+   "conflict": 9,
+   "acid": 6,
+   "tension": 4,
+   "anti": 1,
+   "evaluate": 1
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 299.9698866213152,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ },
+ "sections": [
+  {
+   "t": 5,
+   "bar": 0,
+   "type": "INTRO",
+   "len": 32,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 65.3,
+   "bar": 32,
+   "type": "GROOVE",
+   "len": 16,
+   "lead": [
+    "noise"
+   ]
+  },
+  {
+   "t": 95.5,
+   "bar": 48,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "noise"
+   ]
+  },
+  {
+   "t": 125.6,
+   "bar": 64,
+   "type": "BUILD",
+   "len": 8,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 145.7,
+   "bar": 72,
+   "type": "TENSION",
+   "len": 16,
+   "lead": [
+    "riff",
+    "atmos"
+   ]
+  },
+  {
+   "t": 175.9,
+   "bar": 88,
+   "type": "GROOVE",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 206.1,
+   "bar": 104,
+   "type": "DEVELOPMENT",
+   "len": 32,
+   "lead": [
+    "noise"
+   ]
+  },
+  {
+   "t": 271.4,
+   "bar": 136,
+   "type": "BUILD",
+   "len": 8,
+   "lead": [
+    "noise"
+   ]
+  },
+  {
+   "t": 286.5,
+   "bar": 144,
+   "type": "BURST",
+   "len": 4,
+   "lead": [
+    "acid",
+    "bass"
+   ]
+  },
+  {
+   "t": 291.5,
+   "bar": 148,
+   "type": "VALLEY",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  }
+ ],
+ "motifs": {
+  "themes": [
+   {
+    "id": "M6",
+    "name": "M6",
+    "agent": "riff",
+    "importance": 0.63,
+    "plays": 76,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 23,
+    "lastHeard": 152,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": "x.xx..xxx.xx..xxx.xx..xxx.xx..xx",
+     "intervals": [
+      4,
+      -4,
+      0,
+      2,
+      -2,
+      4,
+      -4,
+      0,
+      2,
+      -2,
+      4,
+      -4
+     ],
+     "articulation": 1.2,
+     "accents": 4
+    },
+    "history": [
+     {
+      "bar": 23,
+      "how": "born",
+      "agent": "riff",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "riff"
+    ]
+   },
+   {
+    "id": "M4",
+    "name": "“walk-down”",
+    "agent": "bass",
+    "importance": 0.58,
+    "plays": 17,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 96,
+    "lastHeard": 152,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": "x.x.x.x.x.x.x.x.",
+     "intervals": [
+      7,
+      -8,
+      7,
+      -8,
+      7,
+      -8,
+      7
+     ],
+     "articulation": 1,
+     "accents": 4
+    },
+    "history": [
+     {
+      "bar": 96,
+      "how": "born",
+      "agent": "bass",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "bass"
+    ]
+   }
+  ],
+  "themeEvents": [
+   {
+    "t": 45.2,
+    "bar": 23,
+    "msg": "Obsession: RIFF M6 becomes a theme (importance 0.60)"
+   },
+   {
+    "t": 191,
+    "bar": 96,
+    "msg": "Obsession: BASS M4 “walk-down” becomes a theme (importance 0.60)"
+   }
+  ],
+  "recalls": [
+   {
+    "t": 65.3,
+    "bar": 32,
+    "msg": "Theme of act I: RIFF M6"
+   },
+   {
+    "t": 65.3,
+    "bar": 32,
+    "msg": "Theme of act I: BASS M4"
+   },
+   {
+    "t": 65.3,
+    "bar": 32,
+    "msg": "BASS returns"
+   },
+   {
+    "t": 145.7,
+    "bar": 72,
+    "msg": "Release (strip): hats gone → melody gone → bass gone → a bar of silence → full groove returns"
+   },
+   {
+    "t": 206.1,
+    "bar": 104,
+    "msg": "DEVELOPMENT: theme M6 varied (varyPitch) → M18"
+   },
+   {
+    "t": 206.1,
+    "bar": 104,
+    "msg": "DEVELOPMENT: theme M4 varied (displace) → M19"
+   },
+   {
+    "t": 286.5,
+    "bar": 144,
+    "msg": "Release (sweep): high-pass sweep over the whole mix → cut → full groove returns"
+   }
+  ],
+  "motifsCreated": 20,
+  "sources": {
+   "library": 6,
+   "procedural": 7,
+   "developed": 0,
+   "human": 0
+  }
+ },
+ "interventions": [],
+ "v3": {
+  "structure": {
+   "drops": 0,
+   "buildToDrop": "0/2",
+   "distinctTransitions": 9,
+   "trigramRepetition": 0,
+   "oddLengths": 0,
+   "sectionLengths": [
+    32,
+    16,
+    16,
+    8,
+    16,
+    16,
+    32,
+    8,
+    4,
+    16
+   ]
+  },
+  "antiFormula": {
+   "strategies": [
+    {
+     "t": 145.7,
+     "bar": 72,
+     "msg": "Anti-formula: a drop without the kick — bass and riff carry it — NOISE broke the drop transition"
+    }
+   ],
+   "recipes": {
+    "STRIP": 1,
+    "SWEEP": 1
+   },
+   "longform": [],
+   "finalMonotony": 0.29,
+   "finalMetrics": {
+    "layerVar": 0.97,
+    "energyRange": 0.24,
+    "dominance": 0.38,
+    "dominant": "riff",
+    "harmonies": 1,
+    "sectionTypes": 4,
+    "noise": 0.75,
+    "silenceBars": 0,
+    "transitionDiversity": 1,
+    "dense": false
+   }
+  },
+  "conflicts": {
+   "events": [
+    {
+     "t": 125.6,
+     "bar": 64,
+     "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
+    },
+    {
+     "t": 140.7,
+     "bar": 71,
+     "msg": "NOISE interrupts the transition: the planned DROP becomes TENSION, and the noise keeps the drums"
+    },
+    {
+     "t": 140.7,
+     "bar": 71,
+     "msg": "NOISE VS ARRANGEMENT ends (7 bars): consequence: the arrangement changed course"
+    },
+    {
+     "t": 175.9,
+     "bar": 88,
+     "msg": "RIFF VS BASS begins — the bass supports the riff, then grows a competing rhythm of its own"
+    },
+    {
+     "t": 191,
+     "bar": 96,
+     "msg": "BASS stops supporting the RIFF and develops a competing rhythm (M17)"
+    },
+    {
+     "t": 206.1,
+     "bar": 104,
+     "msg": "RIFF VS BASS ends (16 bars): PRESERVED — M17 kept as material"
+    },
+    {
+     "t": 271.4,
+     "bar": 136,
+     "msg": "ACID VS HARMONY begins — the acid pulls against the key while the band holds the tonality"
+    },
+    {
+     "t": 286.5,
+     "bar": 144,
+     "msg": "Conflict AMPLIFIED: ACID pushed harder"
+    },
+    {
+     "t": 291.5,
+     "bar": 148,
+     "msg": "ACID VS HARMONY ends (12 bars): PRESERVED — left open"
+    }
+   ],
+   "recent": [
+    {
+     "kind": "noiseVsArrangement",
+     "bars": 7,
+     "outcome": "consequence: the arrangement changed course",
+     "events": [
+      "DROP → TENSION"
+     ]
+    },
+    {
+     "kind": "riffVsBass",
+     "bars": 16,
+     "outcome": "PRESERVED — M17 kept as material",
+     "events": [
+      "bass competes"
+     ]
+    },
+    {
+     "kind": "acidVsHarmony",
+     "bars": 12,
+     "outcome": "PRESERVED — left open",
+     "events": [
+      "amplified"
+     ]
+    }
+   ]
+  },
+  "noise": {
+   "rolesAnnounced": {
+    "ATMOS": 1,
+    "MINIMAL": 1,
+    "COUNTER": 1,
+    "REPLACE": 1,
+    "PERC": 1,
+    "FEEDBACK": 1
+   },
+   "activePollsByRole": {
+    "minimal": 2,
+    "counter": 4,
+    "replace": 6,
+    "perc": 13,
+    "feedback": 3
+   },
+   "activePct": 47
+  },
+  "evolution": {
+   "themes": [
+    {
+     "name": "M6",
+     "agent": "riff",
+     "state": "theme",
+     "returns": 0,
+     "plays": 76,
+     "human": false,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": "x.xx..xxx.xx..xxx.xx..xxx.xx..xx",
+      "intervals": [
+       4,
+       -4,
+       0,
+       2,
+       -2,
+       4,
+       -4,
+       0,
+       2,
+       -2,
+       4,
+       -4
+      ],
+      "articulation": 1.2,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 23,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      }
+     ]
+    },
+    {
+     "name": "“walk-down”",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 17,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x.x.x.x.x.x.x.x.",
+      "intervals": [
+       7,
+       -8,
+       7,
+       -8,
+       7,
+       -8,
+       7
+      ],
+      "articulation": 1,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 96,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": []
+  },
+  "human": {
+   "log": [],
+   "motifs": []
+  },
+  "snapshots": []
+ }
+}

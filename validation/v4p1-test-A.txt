@@ -1,0 +1,120 @@
+{
+ "audio": {
+  "file": "v4p1-test-A-french-destroyer.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 299.97,
+  "peakDbfs": -0.92,
+  "rmsDb": -12.48,
+  "crestDb": 11.56,
+  "dcOffset": {
+   "L": 0.000094,
+   "R": 0.000097
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 0,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -16.6,
+   "medianDb": -11.9,
+   "loudest10pctDb": -11,
+   "rangeDb": 5.6
+  },
+  "spectrumShare": {
+   "sub": 30.3,
+   "low": 15.1,
+   "lowmid": 17.1,
+   "mid": 16.8,
+   "high": 12.1,
+   "air": 8.5
+  },
+  "rmsPerMinute": [
+   -14.1,
+   -18.3,
+   -12.6,
+   -11.8,
+   -11.5
+  ]
+ },
+ "performance": {
+  "bars": 150,
+  "sections": 10,
+  "sectionTypes": [
+   "INTRO",
+   "GROOVE",
+   "BREAKDOWN",
+   "BUILD",
+   "TENSION",
+   "DEVELOPMENT",
+   "BURST",
+   "VALLEY"
+  ],
+  "keyChanges": 1,
+  "agentActivityPct": {
+   "kick": 85,
+   "snare": 73,
+   "hat": 83,
+   "bass": 77,
+   "acid": 35,
+   "riff": 82,
+   "stab": 57,
+   "noise": 47,
+   "atmos": 10,
+   "fx": 8,
+   "lead": 0
+  },
+  "avgMelodicLayers": 3.07,
+  "maxMelodicLayers": 6,
+  "scheduler": {
+   "eventsPlayed": 5934,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 15.4,
+   "heapEndMB": 9.5,
+   "heapMaxMB": 36.4,
+   "heapPerMinute": [
+    15.4,
+    24.4,
+    18.3,
+    18.9,
+    30.2
+   ]
+  },
+  "decisions": 142,
+  "decisionKinds": {
+   "sound": 1,
+   "brain": 1,
+   "part": 15,
+   "section": 10,
+   "arrange": 8,
+   "mix": 10,
+   "dj": 34,
+   "obsession": 2,
+   "hold": 5,
+   "motif": 5,
+   "riff": 10,
+   "noise": 6,
+   "bass": 8,
+   "harmony": 1,
+   "relation": 5,
+   "conflict": 9,
+   "acid": 6,
+   "tension": 4,
+   "anti": 1,
+   "evaluate": 1
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 299.9698866213152,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ }
+}
+{"structure":{"drops":0,"buildToDrop":"0/2","distinctTransitions":9,"trigramRepetition":0,"oddLengths":0,"sectionLengths":[32,16,16,8,16,16,32,8,4,16]},"recipes":{"STRIP":1,"SWEEP":1},"strategies":1,"longform":0,"conflicts":9,"noiseRoles":{"ATMOS":1,"MINIMAL":1,"COUNTER":1,"REPLACE":1,"PERC":1,"FEEDBACK":1},"themes":["M6:theme:0r:1ag","“walk-down”:theme:0r:1ag"]}

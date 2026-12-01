@@ -1,0 +1,57 @@
+{
+ "seconds": 150,
+ "seed": 23,
+ "modes": {
+  "clean": {
+   "rmsDb": -14.9,
+   "peakDb": -0.9,
+   "crestDb": 14,
+   "clippedSamples": 0,
+   "dc": 0.00025,
+   "nans": 0,
+   "range10to90Db": 7,
+   "spectrum": {
+    "sub": 26.3,
+    "low": 11.5,
+    "lowmid": 19,
+    "mid": 24,
+    "high": 12.8,
+    "air": 6.4
+   }
+  },
+  "pushed": {
+   "rmsDb": -12.2,
+   "peakDb": -0.9,
+   "crestDb": 11.3,
+   "clippedSamples": 0,
+   "dc": -0.00001,
+   "nans": 0,
+   "range10to90Db": 5,
+   "spectrum": {
+    "sub": 21.4,
+    "low": 15,
+    "lowmid": 20.9,
+    "mid": 24.8,
+    "high": 13.5,
+    "air": 4.4
+   }
+  },
+  "destroyed": {
+   "rmsDb": -10.3,
+   "peakDb": -0.9,
+   "crestDb": 9.4,
+   "clippedSamples": 0,
+   "dc": 0.00028,
+   "nans": 0,
+   "range10to90Db": 5.1,
+   "spectrum": {
+    "sub": 16.5,
+    "low": 8.2,
+    "lowmid": 16.6,
+    "mid": 31.5,
+    "high": 18.9,
+    "air": 8.2
+   }
+  }
+ }
+}
