@@ -299,7 +299,7 @@ class AcidAgent extends Agent {
       if (lane[s]) { if (rng.chance(0.4)) lane[s].a = !lane[s].a; else if (rng.chance(0.5)) lane[s].s = !lane[s].s; else lane[s].d += rng.pick([-1, 1, 2, -2, 7]); }
       else if (rng.chance(fn === 'breakdown' ? 0.6 : 0.3)) lane[s] = { d: rng.pick([0, 0, 2, 4, 6]), o: rng.chance(0.3) ? 1 : 0, c: 0, l: 1, v: 0.8, p: 1, a: rng.chance(0.3), s: false };
     }
-    const notes = []; const lo = fn === 'breakdown' ? 40 : 45, hi = fn === 'breakdown' ? 72 : 69;
+    const notes = []; const lo = fn === 'breakdown' ? 38 : 40, hi = fn === 'breakdown' ? 66 : 62; // between the bass (28–52) and the riff (50–84)
     if (fn === 'response') {
       // answer the riff: its pitch classes, in its holes; avoid the stabs; lean on the bass roots when the riff rests
       const riffN = (bus.riff && bus.riff.notes) || []; const riffOn = new Set(riffN.map((n) => Math.floor(n.s))); const stabOn = new Set((bus.stab && bus.stab.onsets) || []);
@@ -404,11 +404,15 @@ class StabAgent extends Agent {
     const mode = this.mode || 'disco'; const riffAll = bus.riff ? new Set(bus.riff.onsets) : new Set();
     let cells = []; this.pattern.lanes.n.forEach((c, s) => { if (c) cells.push({ s, c }); });
     if (mode === 'disco' && cells.length < 3) for (const s of [2, 6, 10, 14]) if (!cells.some((x) => x.s === s)) cells.push({ s, c: { d: 0, v: 0.8, l: 1 } });
-    if (mode === 'punct') cells = cells.slice(0, 1).concat(ctx.barInPhrase % 2 === 1 ? [{ s: 14, c: { d: 0, v: 0.9, l: 1 } }] : []);
+    if (mode === 'punct') cells = ctx.barInPhrase % 2 === 0 ? [{ s: 0, c: { ...(cells[0] ? cells[0].c : {}), d: cells[0] ? cells[0].c.d : 0, v: 0.95, l: 1 } }] : [{ s: 14, c: { d: 0, v: 0.9, l: 1 } }];
     if (mode === 'respond') cells = cells.filter((x) => !riffAll.has(x.s)).concat(riffAll.size && cells.every((x) => riffAll.has(x.s)) ? [{ s: 15, c: { d: 0, v: 0.8, l: 1 } }] : []);
     cells.sort((a, b) => a.s - b.s);
-    for (const { s, c } of cells) {
-      if (riff && this.relation === 'complement' && mode !== 'respond' && riff.has(s) && (s % 4 === 0 || riff.size < 8)) continue;
+    const used = new Set(cells.map((x) => x.s));
+    for (const cell of cells) {
+      let { s } = cell; const { c } = cell;
+      if (riff && this.relation === 'complement' && !['respond', 'disco', 'punct'].includes(mode) && riff.has(s) && (s % 4 === 0 || riff.size < 8)) { // answer the riff instead of disappearing
+        const alt = [s + 2, s + 1, s - 1].find((x) => x >= 0 && x < 16 && !riff.has(x) && !used.has(x)); if (alt === undefined) continue; used.add(alt); s = alt;
+      }
       const len = mode === 'disco' ? Math.min(c.l || 1, 0.55) : mode === 'punct' ? 0.5 : c.l || 1;
       const reps = mode === 'repeat' && ctx.barInPhrase >= ctx.phraseLen - 2 ? 3 : 1;
       for (let k = 0; k < reps; k++) for (const t of voicing) notes.push({ s: s + k / 3, n: degreeToMidi(ctx.key, ctx.chord.deg + c.d + t, this.oct + (c.o || 0)), v: (c.v ?? 0.85) * (mode === 'disco' ? 0.88 : 0.8) * (1 - k * 0.12), l: len / reps });

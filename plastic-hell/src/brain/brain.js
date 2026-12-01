@@ -543,7 +543,7 @@ export class Brain {
     }
     // background agents thin out (deterministic: same bar → same choice)
     for (const id of ['acid', 'riff', 'stab', 'lead', 'noise']) {
-      if (A[id].level !== 1 || A[id].frozen || !byAgent[id]) continue;
+      if (A[id].level !== 1 || A[id].frozen || !byAgent[id] || (id === 'stab' && ['disco', 'punct'].includes(A.stab.mode))) continue;
       byAgent[id] = byAgent[id].filter((n) => step(n) % 4 === 0 || ((step(n) * 7 + ctx.bar * 3) % 10) / 10 < SP.bgKeep);
     }
     // backbeat belongs to the snare
@@ -560,7 +560,7 @@ export class Brain {
       if (!byAgent[id]) continue;
       // strict: lower voices yield every collision · soft: only background voices yield · off: collisions are intentional
       const yieldNow = SP.midArbitration === 'strict' || (SP.midArbitration === 'soft' && A[id].level === 1);
-      if (!A[id].frozen && taken.size && yieldNow) byAgent[id] = byAgent[id].filter((n) => !taken.has(step(n)) || (id === 'stab' && SP.midArbitration !== 'strict' && step(n) % 4 !== 0)); // offbeat stabs may reinforce the riff
+      if (!A[id].frozen && taken.size && yieldNow && !(id === 'stab' && ['disco', 'punct'].includes(A.stab.mode))) byAgent[id] = byAgent[id].filter((n) => !taken.has(step(n)) || (id === 'stab' && SP.midArbitration !== 'strict' && step(n) % 4 !== 0)); // offbeat stabs may reinforce the riff
       for (const n of byAgent[id]) taken.add(step(n));
     }
     // METER DRIFT: hats (and percussive noise) slide into a 3-step cycle that runs across the barline, more and more, then snap back
