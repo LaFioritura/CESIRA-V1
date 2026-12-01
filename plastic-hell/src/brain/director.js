@@ -168,7 +168,7 @@ export class Director {
     const budget = SP.budgetFor(section.energy);
     const LAYER = ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos', 'noise'];
     const prio = (id) => (fg.includes(id) ? 10 : 0) + (id === 'bass' ? 5 : 0) + (b.core && b.core.has(id) ? 4 : 0) + (id === 'acid' && section.acidFunc && section.acidFunc !== 'none' ? 3 : 0) + (P.focus[id] ?? 0.3) * 3 + rng.next() * 0.5;
-    const percNoise = ['perc', 'counter', 'replace'].includes(section.noiseRolePick);
+    const percNoise = ['perc', 'counter', 'replace'].includes(section.noiseRolePick) && !(section.acidFunc && section.acidFunc !== 'none');
     let layers = LAYER.filter((id) => orch[id] && !(id === 'noise' && percNoise)).sort((a, b) => prio(b) - prio(a));
     for (const id of layers.slice(budget)) orch[id] = 0;
     layers = layers.slice(0, budget);

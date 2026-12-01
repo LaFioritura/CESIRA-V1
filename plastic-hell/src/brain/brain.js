@@ -600,7 +600,7 @@ export class Brain {
     const out = {};
     for (const id of AGENT_IDS) {
       const a = A[id]; let g = 0;
-      if (a.level === 1) g += a.kind === 'drum' ? E.drumBackground : E.background;
+      if (a.level === 1) g += a.kind === 'drum' ? E.drumBackground : id === 'stab' && ['disco', 'punct'].includes(a.mode) ? -2 : E.background; // stabs are punctuation: they must hit even from the background
       if (a.level === 2 && fg[0] === id && ['riff', 'stab', 'lead', 'acid'].includes(id)) g += E.frontBoost;
       if (id === 'noise') g += ['BURST', 'TENSION'].includes(t) || ['perc', 'counter', 'texture', 'replace', 'contour', 'harmonic', 'feedback'].includes(a.role) ? E.noiseBurst + ({ replace: 1.5, texture: -2, contour: -2, harmonic: -1, feedback: -1 }[a.role] || 0) : E.noise;
       if (id === 'fx') g += E.fx;
@@ -627,7 +627,8 @@ export class Brain {
     const prio = (id) => (human(id) ? 100 : 0) + (fg.includes(id) ? 10 : 0) + (id === 'bass' ? 5 : 0) + (this.core && this.core.has(id) ? 4 : 0) + (id === 'acid' && sec.acidFunc && sec.acidFunc !== 'none' ? 3 : 0) + (this.P.focus[id] ?? 0.3) * 3 + (A[id].level === 2 ? 2 : 0);
     const cut = (ids, why) => { for (const id of ids) if (!human(id) && A[id].level > 0) { A[id].level = 0; this.say('space', `${A[id].name} steps out — ${why}`); } };
     if (!SP.atmosSections.includes(sec.type) && A.atmos.level > 0 && !fg.includes('atmos') && !human('atmos')) cut(['atmos'], 'no room for a pad here');
-    const on = LAYER.filter((id) => A[id].enabled && A[id].level > 0 && !(id === 'noise' && PERC_NOISE.has(A.noise.role))).sort((a, b) => prio(b) - prio(a));
+    const acidBusy = A.acid.level > 0 && sec.acidFunc && sec.acidFunc !== 'none'; // percussive noise is free only while the acid is not also colouring the groove
+    const on = LAYER.filter((id) => A[id].enabled && A[id].level > 0 && !(id === 'noise' && PERC_NOISE.has(A.noise.role) && !acidBusy)).sort((a, b) => prio(b) - prio(a));
     if (on.length > budget) cut(on.slice(budget), `space budget ${budget} layers`);
     const mids = LAYER.filter((id) => ['riff', 'stab', 'lead'].includes(id) && A[id].enabled && A[id].level > 0).sort((a, b) => prio(b) - prio(a));
     if (mids.length > SP.maxMid) cut(mids.slice(SP.maxMid), 'too many voices in the mid band');
