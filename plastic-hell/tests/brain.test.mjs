@@ -1,4 +1,5 @@
 // Acceptance tests for the musical brain (pure JS, runs in Node): node plastic-hell/tests/brain.test.mjs
+import { pitchRelation } from '../src/brain/theory.js';
 import { Brain } from '../src/brain/brain.js';
 import { fingerprint, similarity, onsets } from '../src/brain/patterns.js';
 import { MODES } from '../src/brain/theory.js';
@@ -242,6 +243,41 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
 { // live-like statistics: obsession is an event, not a habit, and it appears in every long run
   let runs = 0, total = 0; for (const seed of [23, 5, 777]) { const b = new Brain({ seed }); let n = 0; for (let i = 0; i < 900; i++) { const p = b.nextBar(); n += p.log.filter((e) => /is now OBSESSED/.test(e.msg)).length; } if (n) runs++; total += n; }
   check('O obsession: occurs in every 30-minute run, a few times (not a habit)', runs === 3 && total / 3 <= 5, `${total} obsessions over 3 × 900 bars`);
+}
+
+// ---------------- v4 phase 3: AGENT AUTONOMY — intentions, negotiation, and their audible consequences (checked on notes)
+{
+  const r = { riffKeep: 0, riffKeepStable: 0, bassChange: 0, bassChangeReal: 0, acidTension: 0, acidChromatic: 0, interrupts: 0, interruptsReal: 0, stabAnswer: 0, stabAnswerReal: 0, decisions: new Set(), releaseRefusals: 0 };
+  for (const seed of [23, 5, 777]) {
+    const b = new Brain({ seed }); const plans = []; let watch = [];
+    for (let i = 0; i < 900; i++) {
+      const p = b.nextBar(); plans.push(p); const A = b.agents;
+      for (const e of p.log) {
+        if (e.kind !== 'negotiation') continue;
+        if (/interrupts the bar/.test(e.msg)) { r.interrupts++; const late = p.notes.filter((n) => [0, 1, 2].includes(n.ag) && n.s >= 12).length; const chop = p.notes.some((n) => n.ag === 7 && n.n === 65 && n.s === 12); if (late === 0 && chop) r.interruptsReal++; }
+        for (const d of ['ACCEPTED · CONFLICT ALLOWED', 'COMBINED', 'DELAYED', 'REJECTED', 'ACCEPTED · TEMPORARY DOMINANCE', 'ACCEPTED']) if (e.msg.includes(`→ ${d}`)) { r.decisions.add(d); break; }
+        if (/a release wants coherence/.test(e.msg) && /REJECTED|DELAYED/.test(e.msg)) r.releaseRefusals++;
+        if (/^RIFF proposes PRESERVE_CURRENT_MOTIF .*→ ACCEPTED/.test(e.msg)) { r.riffKeep++; watch.push({ k: 'riff', until: p.bar + 8, fp: JSON.stringify(A.riff.pattern && A.riff.pattern.lanes.n), ok: true }); }
+        if (/^BASS proposes (CREATE_COUNTER_RHYTHM|INTRODUCE_NEW_PATTERN|DEVELOP_MOTIF) .*→ (ACCEPTED|COMBINED)/.test(e.msg)) { r.bassChange++; const before = plans.slice(-3, -1).flatMap((x) => x.notes.filter((n) => n.ag === 3).map((n) => Math.floor(n.s))); watch.push({ k: 'bass', until: p.bar + 2, before: new Set(before) }); }
+        if (/^ACID proposes INCREASE_TENSION .*→ (ACCEPTED|COMBINED)/.test(e.msg)) { r.acidTension++; watch.push({ k: 'acid', until: p.bar + 8, out: 0 }); }
+        if (/^STABS proposes ANSWER_ANOTHER_AGENT .*→ (ACCEPTED|COMBINED)/.test(e.msg)) { r.stabAnswer++; watch.push({ k: 'stab', until: p.bar + 4, hits: 0, clash: 0 }); }
+      }
+      for (const w of watch) {
+        if (w.k === 'riff' && A.riff.pattern && JSON.stringify(A.riff.pattern.lanes.n) !== w.fp && !(A.riff.motifId && b.memory.getMotif(A.riff.motifId) && b.memory.getMotif(A.riff.motifId).origin === 'user')) w.ok = false;
+        if (w.k === 'acid') for (const n of p.notes.filter((x) => x.ag === 4)) if (pitchRelation(b.lastCtx.key, b.lastCtx.chord, n.n) === 'chromatic') w.out++;
+        if (w.k === 'stab') { const riffOn = new Set(p.notes.filter((x) => x.ag === 5).map((x) => Math.floor(x.s))); for (const n of p.notes.filter((x) => x.ag === 6)) { w.hits++; if (riffOn.has(Math.floor(n.s))) w.clash++; } }
+        if (w.k === 'bass' && p.bar === w.until) { const after = new Set(p.notes.filter((n) => n.ag === 3).map((n) => Math.floor(n.s))); if ([...after].some((s) => !w.before.has(s)) || [...w.before].some((s) => !after.has(s))) r.bassChangeReal++; }
+      }
+      for (const w of watch.filter((x) => x.until <= p.bar)) { if (w.k === 'riff') { r.riffKeepStable += w.ok ? 1 : 0; } if (w.k === 'acid' && w.out > 0) r.acidChromatic++; if (w.k === 'stab' && w.hits && w.clash / w.hits < 0.35) r.stabAnswerReal++; }
+      watch = watch.filter((x) => x.until > p.bar);
+    }
+  }
+  check('P autonomy: the riff negotiates to preserve its motif, and its notes really stay', r.riffKeep >= 5 && r.riffKeepStable / Math.max(1, r.riffKeep) > 0.8, `${r.riffKeepStable}/${r.riffKeep} preserved motifs unchanged for 8 bars`);
+  check('P autonomy: the bass independently changes its rhythm (onsets actually change)', r.bassChange >= 3 && r.bassChangeReal >= 2, `${r.bassChangeReal}/${r.bassChange} accepted bass moves changed its onsets`);
+  check('P autonomy: the acid introduces harmonic tension (chromatic notes actually played)', r.acidTension >= 2 && r.acidChromatic >= 1, `${r.acidChromatic}/${r.acidTension} accepted tension moves produced chromatic acid notes`);
+  check('P autonomy: the noise interrupts the arrangement (drums really cut + chop)', r.interrupts >= 3 && r.interruptsReal === r.interrupts, `${r.interruptsReal}/${r.interrupts} interruptions verified in the notes`);
+  check('P autonomy: the stabs respond to the riff (mostly in its gaps)', r.stabAnswer >= 3 && r.stabAnswerReal >= 2, `${r.stabAnswerReal}/${r.stabAnswer} answers mostly outside the riff's onsets`);
+  check('P autonomy: the director accepts, rejects, delays, combines / allows conflicts, and protects releases', ['ACCEPTED', 'REJECTED', 'DELAYED'].every((d) => r.decisions.has(d)) && (r.decisions.has('COMBINED') || r.decisions.has('ACCEPTED · CONFLICT ALLOWED')) && r.releaseRefusals > 0, `${[...r.decisions].join(', ')} · ${r.releaseRefusals} refusals to protect a release`);
 }
 
 console.log(results.join('\n'));

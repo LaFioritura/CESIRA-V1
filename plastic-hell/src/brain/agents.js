@@ -74,6 +74,11 @@ export class Agent {
       if (!(nu && (nu.origin === 'user' || nu.origin === 'learned' || nu.origin === 'user-derived'))) { if (brain.noteRiffHold) brain.noteRiffHold(why); return false; }
       brain.riffHold = null;
     }
+    // an agent that negotiated to PRESERVE its motif keeps it (only a human, or the agent itself through its own intentions, may change it)
+    if (brain && (this.keepUntil || 0) > brain.bar && motifId !== this.motifId && !(why && /intention|reasserting/.test(why))) {
+      const nu = brain.memory.getMotif(motifId); if (!(nu && (nu.origin === 'user' || nu.origin === 'learned' || nu.origin === 'user-derived'))) return false;
+      this.keepUntil = 0;
+    }
     this.pattern = clonePattern(pattern); this.motifId = motifId; this.response = null;
     if (brain && motifId) brain.memory.touch(motifId, brain.bar);
     if (why) this.intention = why;
@@ -135,7 +140,7 @@ export class Agent {
 
   serialize() {
     const o = {};
-    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing', 'role', 'rolePat', 'func', 'drift', 'artic', 'octShift', 'mode', 'env', 'secondary', 'mainHeld', 'contour']) o[k] = this[k];
+    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing', 'role', 'rolePat', 'func', 'drift', 'artic', 'octShift', 'mode', 'env', 'secondary', 'mainHeld', 'contour', 'keepUntil', 'tensionUntil']) o[k] = this[k];
     return o;
   }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
@@ -324,6 +329,8 @@ class AcidAgent extends Agent {
         notes.push({ s, n: fold(n, lo, hi), v, l: c.l || 1, a: acc ? 1 : 0, sl: sl ? 1 : 0 });
       });
     }
+    // negotiated HARMONIC TENSION: chromatic passing tones on the last 16th of each beat, tritones on the accents
+    if ((this.tensionUntil || 0) > ctx.bar && !this.frozen) for (const n of notes) { if (n.s % 4 === 3) n.n = fold(n.n + rng.pick([1, -1]), lo, hi); else if (n.a && rng.chance(0.5)) n.n = fold(n.n + 6, lo, hi); }
     if (this.level === 1) return notes.filter((n) => n.a || n.s % 4 !== 0);
     return ctx.flags.gap ? notes.filter((n) => n.s < ctx.flags.gap) : notes;
   }

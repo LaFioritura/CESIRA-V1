@@ -30,7 +30,7 @@ export class ConflictEngine {
       noiseVsArrangement: A.noise.enabled && sec.len >= 8 && ['GROOVE', 'DEVELOPMENT', 'BUILD'].includes(t) && since('noiseVsArrangement') > 80 ? 0.7 : 0,
       lostSync: ['TENSION', 'BURST', 'DEVELOPMENT'].includes(t) && since('lostSync') > 64 ? 0.4 + b.chaos() : 0,
     };
-    const cands = Object.entries(w).filter(([, x]) => x > 0); if (!cands.length || !rng.chance(0.35 + b.chaos() * 0.25)) return;
+    const cands = Object.entries(w).filter(([, x]) => x > 0); if (!cands.length || !rng.chance(0.2 + b.chaos() * 0.2)) return; // agents now propose most conflicts themselves (negotiation.js)
     const kind = rng.weighted(cands); this.start(kind, sec, rng);
   }
 
@@ -59,9 +59,9 @@ export class ConflictEngine {
     const total = mel.reduce((s, id) => s + byAgent[id].length, 0);
     for (const id of mel) this.dominance[id] = (this.dominance[id] || 0) * 0.94 + (total ? byAgent[id].length / total : 0) * 0.06;
     const dom = Object.entries(this.dominance).sort((x, y) => y[1] - x[1])[0];
-    if (dom && dom[1] > 0.5 && this.fgRun.bars > 40 && b.canModify(dom[0]) && ctx.barInPhrase === 0 && dom[0] !== 'bass') {
-      A[dom[0]].level = 1; b.execute({ action: 'rotateFocus', why: 'dominance' }); this.dominance[dom[0]] = 0.3; this.fgRun.bars = 0;
-      this.say(`${A[dom[0]].name} is dominating the arrangement (${Math.round(dom[1] * 100)}% of the melodic notes for ${this.fgRun.bars || 40}+ bars) — it is pushed back`);
+    if (dom && dom[1] > 0.5 && this.fgRun.bars > 40 && b.canModify(dom[0]) && ctx.barInPhrase === 0 && dom[0] !== 'bass' && !(b.negotiation && b.negotiation.mind[dom[0]] && b.negotiation.mind[dom[0]].dominantUntil > b.bar)) {
+      const bars = this.fgRun.bars; A[dom[0]].level = 1; b.execute({ action: 'rotateFocus', why: 'dominance' }); this.dominance[dom[0]] = 0.3; this.fgRun.bars = 0;
+      this.say(`${A[dom[0]].name} is dominating the arrangement (${Math.round(dom[1] * 100)}% of the melodic notes, in front for ${bars} bars) — it is pushed back`);
     }
     const c = this.active; if (!c || b.bar < c.nextAt) return;
     c.phase++;
