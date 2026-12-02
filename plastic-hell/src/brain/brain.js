@@ -523,7 +523,7 @@ export class Brain {
     // VOID GUARD — the music must not disappear by accident: two bars without any melodic/harmonic voice → bring the pad and the stabs
     const melodic = ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos'].reduce((s, id) => s + (byAgent[id] || []).length, 0);
     this.voidBars = melodic === 0 && !ctx.flags.gap && sec.type !== 'INTRO' ? (this.voidBars || 0) + 1 : 0;
-    if (this.voidBars >= 2 && this.mode !== 'manual') {
+    if (this.voidBars >= 2 && this.mode !== 'manual' && !(this.composer.plan && !this.composer.plan.open)) { // with a plan, space is decided by the plan, not filled by reflex
       for (const id of ['atmos', 'stab']) { const a = this.agents[id]; if (!a.enabled || a.frozen) continue; a.level = Math.max(a.level, id === 'atmos' ? 2 : 1); if (!a.pattern) a.ensurePattern(this.rng, this.contextForBar(), this); }
       this.say('evaluate', 'Void detected (no harmonic voice for 2 bars) — bringing in the pad and the stabs'); this.voidBars = 0;
     }

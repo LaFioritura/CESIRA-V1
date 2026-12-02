@@ -69,6 +69,9 @@ export class Composer {
     if (sec.anti === 'kickless') drums = drums.replace('k', '');
     if (protagonist === 'bass' && rng.chance(0.4)) A.kick.relation = 'sparse'; // a bass protagonist makes the kick selective
     if (t === 'BREAKDOWN' && rng.chance(0.3)) drums = 'h';
+    // ---- foundation: in this music a kick and a bassline are the floor, not an extra voice
+    const foundation = drums.includes('k') && en('bass') && protagonist !== 'bass' && (P.focus.bass ?? 0.5) >= 0.6 && !['BREAKDOWN', 'VALLEY'].includes(t) && sec.anti !== 'bassOut' && !sec.isolated;
+    if (foundation) { const i = supporters.indexOf('bass'); if (i >= 0) supporters.splice(i, 1); }
     // ---- noise policy: a strict budget, a reason, and a cooldown
     let noise = 'silent';
     if (protagonist === 'noise') noise = 'takeover';
@@ -85,16 +88,17 @@ export class Composer {
     // ---- allowed voices now, and the phrase timeline (entries with a reason, exits with a reason)
     const allowed = new Set([protagonist, ...supporters.slice(0, sec.len >= 16 ? Math.max(0, supporters.length - 1) : supporters.length), ...[...drums].map((c) => ({ k: 'kick', s: 'snare', h: 'hat' }[c]))]);
     if (noise !== 'silent') allowed.add('noise');
+    if (foundation) allowed.add('bass');
     const timeline = [];
     if (sec.len >= 16 && supporters.length > 0) { const late = supporters[supporters.length - 1]; if (!allowed.has(late)) timeline.push({ bar: sec.start + sec.phrase, add: late, why: 'the second phrase opens up' }); }
     if (sec.len >= 16 && next && ['BREAKDOWN', 'VALLEY', 'TENSION'].includes(next.type) && supporters.length) timeline.push({ bar: sec.start + sec.len - sec.phrase, remove: supporters[0], why: 'making room before the transition' });
     // ---- negative space inside the section
     const spaces = this.planSpaces(sec, t, transition, protagonist, rng);
-    const plan = { id: sec.id, type: t, start: sec.start, len: sec.len, purpose, density, protagonist, supporters, drums, noise, motif, transition, allowed, timeline, spaces, open: t === 'INTRO' && !prev, rests: {} };
+    const plan = { id: sec.id, type: t, start: sec.start, len: sec.len, purpose, density, protagonist, supporters, drums, noise, motif, transition, allowed, timeline, spaces, open: t === 'INTRO' && !prev, rests: {}, foundation };
     this.plan = plan; this.lastProtagonist = protagonist; this.plans.push(this.summary(plan)); if (this.plans.length > 60) this.plans.shift();
     this.apply(plan, sec, rng);
     const inactive = [...MEL, 'noise', 'atmos'].filter((id) => en(id) && !plan.allowed.has(id) && !timeline.some((x) => x.add === id));
-    b.say('plan', `${t}: ${purpose} · lead ${A[protagonist] ? A[protagonist].name : protagonist}${supporters.length ? ` · support ${supporters.map((id) => A[id].name).join(', ')}` : ''} · silent ${inactive.map((id) => A[id].name).join(', ') || '—'} · noise ${noise} · motif ${motif} · ${transition !== 'none' ? `exit ${transition}` : 'no transition gesture'}${spaces.length ? ` · space: ${spaces.map((s) => s.type).join(', ')}` : ''}`);
+    b.say('plan', `${t}: ${purpose} · lead ${A[protagonist] ? A[protagonist].name : protagonist}${foundation ? ' · floor KICK + BASS' : ''}${supporters.length ? ` · support ${supporters.map((id) => A[id].name).join(', ')}` : ''} · silent ${inactive.map((id) => A[id].name).join(', ') || '—'} · noise ${noise} · motif ${motif} · ${transition !== 'none' ? `exit ${transition}` : 'no transition gesture'}${spaces.length ? ` · space: ${spaces.map((s) => s.type).join(', ')}` : ''}`);
     return plan;
   }
 
@@ -136,7 +140,7 @@ export class Composer {
     // noise role from the plan (or silence)
     if (A.noise.enabled && !this.humanHeld('noise')) { if (plan.noise === 'silent') { A.noise.level = 0; } else { A.noise.role = { takeover: 'replace', perc: 'perc', texture: 'texture', atmos: 'atmos', counter: 'counter' }[plan.noise] || plan.noise; A.noise.level = plan.noise === 'takeover' ? 2 : 1; } }
     // motif behaviour: HOLD means the notes do not change (only a human may change them)
-    const holders = [plan.protagonist, ...plan.supporters].filter((id) => MEL.includes(id));
+    const holders = [plan.protagonist, ...plan.supporters, ...(plan.foundation ? ['bass'] : [])].filter((id) => MEL.includes(id));
     for (const id of holders) A[id].planHoldUntil = ['hold', 'micro', 'return', 'fragment'].includes(plan.motif) ? sec.start + sec.len : 0;
     if (plan.motif === 'develop' && MEL.includes(plan.protagonist)) b.director.schedule(sec.start + Math.min(sec.phrase, sec.len - 1), { action: 'develop', agent: plan.protagonist, why: 'plan: develop' }, `${A[plan.protagonist].name} develops its idea`);
     if (plan.motif === 'return') b.say('plan', `RETURN: ${A[plan.protagonist].name} comes back with its idea after a section of contrast`);
@@ -199,7 +203,7 @@ export class Composer {
     if (sp.type === 'isolated') only([sp.keep]);
   }
 
-  summary(p) { return { id: p.id, type: p.type, start: p.start, len: p.len, purpose: p.purpose, protagonist: p.protagonist, supporters: p.supporters, drums: p.drums, noise: p.noise, motif: p.motif, transition: p.transition, density: p.density, spaces: p.spaces.map((s) => ({ bar: s.bar, type: s.type, kind: s.kind })) }; }
+  summary(p) { return { id: p.id, type: p.type, start: p.start, len: p.len, purpose: p.purpose, protagonist: p.protagonist, supporters: p.supporters, foundation: !!p.foundation, drums: p.drums, noise: p.noise, motif: p.motif, transition: p.transition, density: p.density, spaces: p.spaces.map((s) => ({ bar: s.bar, type: s.type, kind: s.kind })) }; }
   state() { const p = this.plan; return p ? { ...this.summary(p), allowed: [...p.allowed], recentSpaces: this.spaceLog.slice(-5) } : null; }
   serialize() { const p = this.plan; return { plan: p ? { ...p, allowed: [...p.allowed] } : null, plans: this.plans, noiseCooldownUntil: this.noiseCooldownUntil, lastProtagonist: this.lastProtagonist, contrastFrom: this.contrastFrom, spaceLog: this.spaceLog }; }
   restore(o) { if (!o) return; Object.assign(this, o); if (o.plan) this.plan = { ...o.plan, allowed: new Set(o.plan.allowed) }; }
