@@ -73,6 +73,7 @@ const v3 = last.st.anti ? {
   evolution: { themes: last.st.themes.map((t) => ({ name: t.name, agent: t.agent, state: t.state, returns: t.returns, plays: t.plays, human: t.human, agents: t.agents, identity: t.identity, history: t.history })), stateChanges: kinds('obsession').filter((e) => /is now/.test(e.msg)).map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })) },
   obsession: { stateChanges: kinds('obsession').filter((e) => /is now|DORMANT|REBORN|let go/.test(e.msg)).map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })), orchestrations: kinds('obsession').filter((e) => /OBSESSION reorganises/.test(e.msg)).map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })) },
   negotiation: { events: kinds('negotiation').map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })), final: last.st.negotiation || null },
+  composition: { events: tl.log.filter((e) => ['anti', 'intro'].includes(e.kind) || /Micro → section|unresolved pause|Return after silence|alone — negative space/.test(e.msg)).map((e) => ({ t: e.t, bar: e.bar, kind: e.kind, msg: e.msg })), drops: sections.filter((x) => x.type === 'DROP').length },
   human: last.st.human || null, snapshots: last.st.snapshots || [],
 } : null;
 const res = { tag, audio, performance: perf, sections, motifs, interventions: tl.interventions || [], v3 };
