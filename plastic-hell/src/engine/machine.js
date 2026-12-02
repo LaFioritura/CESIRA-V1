@@ -154,7 +154,7 @@ export class Machine {
   captureUpdate(m) { const d = this.s.daw; const i = d.bars.length - 1; if (i >= 0) d.bars[i].notes = m.notes.map(compactNote); }
   captureAuto(key, value, pos) { const d = this.s.daw; (d.automation[key] = d.automation[key] || []).push({ at: d.length - 1 + pos.step / 16, v: value }); }
 
-  arm(on) { this.set({ daw: { ...this.s.daw, armed: on } }); this.toast(on ? 'DAW capture armed — the brain performance is being written to tracks' : 'DAW capture stopped'); }
+  arm(on) { this.set({ daw: { ...this.s.daw, armed: on } }); this.toast(on ? 'DAW capture armed — the brain performance is being written to tracks' : `DAW capture stopped (${this.s.daw.length} bars) — press ▶ PLAY DAW (or SPACE in the DAW tab) to hear it`); }
   dawUpdate(fn) { const d = structuredClone(this.s.daw); fn(d); this.set({ daw: d }); }
   clearDaw() { this.set({ daw: emptyDaw() }); }
 

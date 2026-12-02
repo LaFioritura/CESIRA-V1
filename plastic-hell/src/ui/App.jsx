@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Machine } from '../engine/machine.js';
 import { Btn, Zone, useMachine, usePlayhead, useIsMobile, Led } from './controls.jsx';
 import { DrumGrid, AgentGrid, ArrangementGrid, MutationGrid, HarmonicGrid } from './grids.jsx';
@@ -16,20 +16,23 @@ const MOBILE = [['grid', 'GRID', '▦'], ['brain', 'BRAIN', '◉'], ['macro', 'M
 export default function App() {
   const s = useMachine(machine);
   const mobile = useIsMobile(900);
-  const [tab, setTab] = useState('agents');
+  const [tab, setTab] = useState('agents'); const tabRef = useRef('agents'); tabRef.current = tab;
   const [rack, setRack] = useState('dj');
   const [view, setView] = useState('grid');
   const [selected, setSelected] = useState('riff');
   const [booting, setBooting] = useState(false);
   const pos = usePlayhead(machine, 30);
   const st = s.state;
+  // in the DAW tab, PLAY (and SPACE) plays the arrangement you captured; everywhere else it plays the brain
+  const dawPlays = tab === 'daw' && s.daw.length > 0;
+  const togglePlay = () => { const ms = machine.s; if (ms.playing) return machine.stop(); if (tabRef.current === 'daw' && ms.daw.length > 0 && ms.source === 'brain') return machine.playArrangement(0); return machine.play(); };
 
   useEffect(() => {
     const onKey = (e) => {
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
       const NK = 'ASDFGHJK'.indexOf(e.key); const st0 = machine.s.state;
       if (e.shiftKey && NK >= 0) { if (st0 && !e.repeat) machine.hit(5, degreeToMidi({ root: st0.keyRoot, mode: st0.keyMode }, NK, 4), 0.95, 2); return; }
-      if (e.code === 'Space') { e.preventDefault(); s.playing ? machine.stop() : machine.play(); }
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
       if (e.key === 's' || e.key === 'S') machine.act({ type: 'snapshot' });
       if (e.key === 'm' || e.key === 'M') machine.act({ type: 'mutate', target: 'all', mtype: 'chaos', intensity: 0.5 });
       if (e.key === 'f' || e.key === 'F') machine.act({ type: 'fill' });
@@ -74,7 +77,7 @@ export default function App() {
   );
   const gridTabs = <div className="tabs">{TABS.map(([id, l, c], i) => <Btn key={id} className="tab" size="sm" c={c} on={tab === id} onClick={() => setTab(id)}>{mobile ? l : `${i + 1}·${l}`}</Btn>)}</div>;
   const overlays = <>{s.toast && <div className="toast">{s.toast.msg}</div>}{s.busy && <div className="busy"><span className="pulse">{s.busy}</span></div>}</>;
-  const transport = <Btn size={mobile ? 'sm' : 'big'} c={s.playing ? '#ff2a4f' : '#c6ff00'} on={s.playing} onClick={() => (s.playing ? machine.stop() : machine.play())}>{s.playing ? '■ STOP' : '▶ PLAY'}</Btn>;
+  const transport = <Btn size={mobile ? 'sm' : 'big'} c={s.playing ? '#ff2a4f' : '#c6ff00'} on={s.playing} onClick={togglePlay}>{s.playing ? '■ STOP' : dawPlays ? '▶ PLAY DAW' : '▶ PLAY'}</Btn>;
   const lcd = (
     <div className="lcd head-lcd">
       <div className="row"><span className="lbl">BAR</span><span>{pos ? pos.bar : st.bar}</span><span className="lbl">STEP</span><span>{pos ? pos.step + 1 : '-'}</span></div>

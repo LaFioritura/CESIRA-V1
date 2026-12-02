@@ -7,7 +7,9 @@ export function Daw({ m, s, st }) {
   const [sub, setSub] = useState('timeline'); const [sel, setSel] = useState(null);
   return (
     <div className="daw2">
-      <div className="btn-row" style={{ marginBottom: 6 }}>{SUB.map(([id, l]) => <Btn key={id} size="xs" c="#b86bff" on={sub === id} onClick={() => setSub(id)}>{l}</Btn>)}{sel && <span className="muted">clip selected: {s.daw.tracks[sel.ti].id.toUpperCase()}</span>}</div>
+      <div className="btn-row" style={{ marginBottom: 6 }}>{SUB.map(([id, l]) => <Btn key={id} size="xs" c="#b86bff" on={sub === id} onClick={() => setSub(id)}>{l}</Btn>)}
+        {s.source === 'brain' ? <Btn size="xs" c="#c6ff00" disabled={!s.daw.length} onClick={() => m.playArrangement(0)} title="play what you captured (SPACE in this tab)">▶ PLAY DAW</Btn> : <Btn size="xs" c="#ff2bd6" on onClick={() => m.backToBrain()}>⟲ BRAIN</Btn>}
+        <span className="muted">now playing: {s.source === 'arrangement' ? 'DAW ARRANGEMENT' : 'THE BRAIN'}</span>{sel && <span className="muted">clip selected: {s.daw.tracks[sel.ti].id.toUpperCase()}</span>}</div>
       {sub === 'timeline' && <DawTimeline m={m} s={s} st={st} sel={sel} setSel={setSel} onEdit={() => setSub('roll')} />}
       {sub === 'roll' && <PianoRoll m={m} s={s} st={st} sel={sel} />}
       {sub === 'auto' && <AutomationEditor m={m} s={s} />}
