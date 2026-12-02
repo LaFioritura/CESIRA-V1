@@ -210,6 +210,40 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   check('N lead: never leads against a leading riff outside breakdown/release/development/valley', leadClash === 0, `${leadClash} clashing bars`);
 }
 
+// ---------------- v4 phase 2: OBSESSION acceptance — inspects actual notes and motif relationships, not labels
+{
+  const riff = () => { const n = new Array(16).fill(null); const put = (st, d, o, l, ac) => { n[st] = { d, o, c: 0, l, v: 0.95, p: 1, a: ac, s: false }; }; put(0, 0, 0, 2, true); put(3, 4, 0, 1, false); put(6, 0, 1, 1, true); put(10, 6, 0, 1, false); put(11, 4, 0, 1, false); put(14, 2, 0, 2, true); return { len: 16, lanes: { n }, follow: 'chord' }; };
+  const b = new Brain({ seed: 21 }); for (let i = 0; i < 24; i++) b.nextBar();
+  b.act({ type: 'pattern', agent: 'riff', pattern: riff() }); const hm = b.agents.riff.motifId; const hmMotif = b.memory.getMotif(hm);
+  const IDX = { kick: 0, snare: 1, hat: 2, bass: 3, acid: 4, riff: 5, stab: 6, noise: 7, atmos: 8, fx: 9, lead: 10 };
+  const secs = new Set(), adopters = new Set(); let obsessedBars = 0, influencePlayed = 0, rhythmBars = 0, sawFading = false, sawDormant = false, rebornPlayed = 0; let t = null; let afterDormant = false;
+  const themeOn = new Set(riff().lanes.n.map((c, i) => (c ? i : -1)).filter((i) => i >= 0));
+  for (let i = 0; i < 1500; i++) {
+    const p = b.nextBar(); t = b.obsession.themes.find((x) => x.motifId === hm) || t; if (!t) continue;
+    const fam = new Set([t.motifId, ...t.variations, ...(t.fam || [])]);
+    for (const [ag, k] of Object.entries(IDX)) { const a = b.agents[ag]; if (!a.motifId || !fam.has(a.motifId)) continue; if (!p.notes.some((n) => n.ag === k)) continue; secs.add(b.director.section.id); if (ag !== 'riff') adopters.add(ag); if (afterDormant) rebornPlayed++; }
+    if (t.state === 'obsessed') {
+      obsessedBars++;
+      for (const inf of t.influence.filter((x) => x.motif)) { const a = b.agents[inf.agent]; if (a && a.motifId === inf.motif && p.notes.some((n) => n.ag === IDX[inf.agent])) influencePlayed++; }
+      const bassOn = p.notes.filter((n) => n.ag === 3).map((n) => Math.floor(n.s)); if (bassOn.length >= 3 && bassOn.filter((s) => themeOn.has(s)).length / bassOn.length >= 0.7) rhythmBars++;
+    }
+    if (t.state === 'fading') sawFading = true; if (t.state === 'dormant') { sawDormant = true; afterDormant = true; }
+  }
+  check('O obsession: 1 a recognisable human motif is introduced', !!hmMotif && hmMotif.origin === 'user', `${hm} (${hmMotif && hmMotif.origin})`);
+  check('O obsession: 2 it becomes a theme', !!t, t ? `${t.name}` : 'never promoted');
+  check('O obsession: 3 its family is heard in many sections (actual notes)', secs.size >= 3, `${secs.size} sections`);
+  check('O obsession: 4 several other agents adopt it (actual notes from family motifs)', adopters.size >= 2, [...adopters].join(', '));
+  check('O obsession: 5 it reaches OBSESSED', obsessedBars > 0, `${obsessedBars} obsessed bars · ${t ? t.obsessions || 0 : 0} obsession(s)`);
+  check('O obsession: 6 the obsession changes other agents\' material (adopted motifs actually played)', influencePlayed >= 8, `${influencePlayed} agent-bars played adopted material · ${rhythmBars} bass bars on the theme's rhythm`);
+  check('O obsession: 7 it fades and goes dormant (kept, not erased)', sawFading && sawDormant && !!b.memory.getMotif(hm), `fading ${sawFading} · dormant ${sawDormant} · motif kept ${!!b.memory.getMotif(hm)}`);
+  const rebornVar = t ? (t.history || []).filter((h) => h.how === 'reborn').length : 0;
+  check('O obsession: 8 after sleeping it is reborn in a transformed form, and heard', !!t && (t.reborn || 0) > 0 && rebornVar > 0 && rebornPlayed > 0, `reborn ${t ? t.reborn || 0 : 0} · ${rebornPlayed} agent-bars of its family after sleeping`);
+}
+{ // live-like statistics: obsession is an event, not a habit, and it appears in every long run
+  let runs = 0, total = 0; for (const seed of [23, 5, 777]) { const b = new Brain({ seed }); let n = 0; for (let i = 0; i < 900; i++) { const p = b.nextBar(); n += p.log.filter((e) => /is now OBSESSED/.test(e.msg)).length; } if (n) runs++; total += n; }
+  check('O obsession: occurs in every 30-minute run, a few times (not a habit)', runs === 3 && total / 3 <= 5, `${total} obsessions over 3 × 900 bars`);
+}
+
 console.log(results.join('\n'));
 console.log(failed ? `\n${failed} FAILED` : '\nALL BRAIN ACCEPTANCE TESTS PASSED');
 process.exit(failed ? 1 : 0);

@@ -71,6 +71,7 @@ const v3 = last.st.anti ? {
   conflicts: { events: kinds('conflict').map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })), recent: last.st.conflicts && last.st.conflicts.recent },
   noise: { rolesAnnounced: roles, activePollsByRole: noiseByRolePolls, activePct: activity.noise },
   evolution: { themes: last.st.themes.map((t) => ({ name: t.name, agent: t.agent, state: t.state, returns: t.returns, plays: t.plays, human: t.human, agents: t.agents, identity: t.identity, history: t.history })), stateChanges: kinds('obsession').filter((e) => /is now/.test(e.msg)).map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })) },
+  obsession: { stateChanges: kinds('obsession').filter((e) => /is now|DORMANT|REBORN|let go/.test(e.msg)).map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })), orchestrations: kinds('obsession').filter((e) => /OBSESSION reorganises/.test(e.msg)).map((e) => ({ t: e.t, bar: e.bar, msg: e.msg })) },
   human: last.st.human || null, snapshots: last.st.snapshots || [],
 } : null;
 const res = { tag, audio, performance: perf, sections, motifs, interventions: tl.interventions || [], v3 };
