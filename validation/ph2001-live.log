@@ -1,5 +1,0 @@
-[120.6s] bar 61 VALLEY heap 32.5MB late 0/2546
-[241.8s] bar 123 DROP heap 32.8MB late 0/3837
-[363s] bar 184 GROOVE heap 17.4MB late 0/5470
-[483.6s] bar 245 DROP heap 27.7MB late 0/6911
-done: ph2001-p23-live.wav 600.2 s (opfs), 120 polls, 313 decisions, 0 interventions, page errors 0
