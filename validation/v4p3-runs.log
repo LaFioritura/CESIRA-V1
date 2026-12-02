@@ -1,0 +1,5 @@
+[120.5s] bar 61 DROP heap 22.4MB late 0/2565
+[241.1s] bar 122 DROP heap 12MB late 0/5092
+[361.7s] bar 184 BREAKDOWN heap 16.4MB late 0/7819
+[482.3s] bar 245 DEVELOPMENT heap 23.9MB late 0/10294
+done: v4p3-negotiation.wav 600.5 s (opfs), 120 polls, 412 decisions, 0 interventions, page errors 0

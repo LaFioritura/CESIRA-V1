@@ -1,0 +1,2304 @@
+{
+ "tag": "v4p3-negotiation",
+ "audio": {
+  "file": "v4p3-negotiation.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 600.52,
+  "peakDbfs": -0.9,
+  "rmsDb": -11.62,
+  "crestDb": 10.71,
+  "dcOffset": {
+   "L": 0.0000271,
+   "R": 0.0000245
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 0,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -14.7,
+   "medianDb": -11.4,
+   "loudest10pctDb": -9.6,
+   "rangeDb": 5.1
+  },
+  "spectrumShare": {
+   "sub": 21.7,
+   "low": 12.2,
+   "lowmid": 15.9,
+   "mid": 25.9,
+   "high": 16.2,
+   "air": 8.2
+  },
+  "rmsPerMinute": [
+   -13.2,
+   -11.2,
+   -11.6,
+   -13.5,
+   -11.3,
+   -12.1,
+   -12.8,
+   -11.9,
+   -11.4,
+   -11.7,
+   -12.8
+  ]
+ },
+ "performance": {
+  "bars": 303,
+  "sections": 19,
+  "sectionTypes": [
+   "INTRO",
+   "BUILD",
+   "TENSION",
+   "DROP",
+   "BREAKDOWN",
+   "DEVELOPMENT",
+   "GROOVE",
+   "VALLEY"
+  ],
+  "keyChanges": [
+   {
+    "t": 5,
+    "key": "A MINOR"
+   }
+  ],
+  "agentActivityPct": {
+   "kick": 90,
+   "snare": 83,
+   "hat": 94,
+   "bass": 87,
+   "acid": 54,
+   "riff": 63,
+   "stab": 76,
+   "noise": 51,
+   "atmos": 8,
+   "fx": 10,
+   "lead": 41
+  },
+  "avgMelodicLayers": 3.8,
+  "maxMelodicLayers": 5,
+  "scheduler": {
+   "eventsPlayed": 12786,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 16,
+   "heapEndMB": 17,
+   "heapMaxMB": 38.7,
+   "heapPerMinute": [
+    16,
+    31.5,
+    29.4,
+    23.1,
+    26.9,
+    27.3,
+    26.6,
+    9,
+    26.1,
+    30.4
+   ]
+  },
+  "decisions": 412,
+  "decisionKinds": {
+   "sound": 3,
+   "brain": 1,
+   "part": 15,
+   "relation": 15,
+   "section": 19,
+   "arrange": 7,
+   "mix": 19,
+   "dj": 94,
+   "negotiation": 100,
+   "motif": 16,
+   "riff": 13,
+   "conflict": 16,
+   "noise": 11,
+   "bass": 15,
+   "anti": 4,
+   "acid": 8,
+   "space": 5,
+   "evaluate": 3,
+   "hold": 8,
+   "obsession": 25,
+   "tension": 6,
+   "harmony": 3,
+   "act": 1,
+   "plan": 1,
+   "memory": 1,
+   "mutate": 1,
+   "longform": 2
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 600.5202721088435,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ },
+ "sections": [
+  {
+   "t": 5,
+   "bar": 0,
+   "type": "INTRO",
+   "len": 16,
+   "lead": [
+    "atmos"
+   ]
+  },
+  {
+   "t": 35.2,
+   "bar": 16,
+   "type": "BUILD",
+   "len": 8,
+   "lead": [
+    "noise"
+   ]
+  },
+  {
+   "t": 50.2,
+   "bar": 24,
+   "type": "TENSION",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 80.4,
+   "bar": 40,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "bass"
+   ]
+  },
+  {
+   "t": 110.5,
+   "bar": 56,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "riff",
+    "stab"
+   ]
+  },
+  {
+   "t": 145.7,
+   "bar": 72,
+   "type": "TENSION",
+   "len": 16,
+   "lead": [
+    "lead"
+   ]
+  },
+  {
+   "t": 175.8,
+   "bar": 88,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "atmos"
+   ]
+  },
+  {
+   "t": 206,
+   "bar": 104,
+   "type": "BUILD",
+   "len": 4,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 216,
+   "bar": 108,
+   "type": "DROP",
+   "len": 16,
+   "lead": [
+    "riff",
+    "noise"
+   ]
+  },
+  {
+   "t": 246.2,
+   "bar": 124,
+   "type": "DEVELOPMENT",
+   "len": 32,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 306.5,
+   "bar": 156,
+   "type": "TENSION",
+   "len": 16,
+   "lead": [
+    "atmos",
+    "riff"
+   ]
+  },
+  {
+   "t": 341.6,
+   "bar": 172,
+   "type": "BUILD",
+   "len": 8,
+   "lead": [
+    "noise"
+   ]
+  },
+  {
+   "t": 356.7,
+   "bar": 180,
+   "type": "BREAKDOWN",
+   "len": 16,
+   "lead": [
+    "atmos"
+   ]
+  },
+  {
+   "t": 386.8,
+   "bar": 196,
+   "type": "BUILD",
+   "len": 16,
+   "lead": [
+    "acid",
+    "noise"
+   ]
+  },
+  {
+   "t": 417,
+   "bar": 212,
+   "type": "TENSION",
+   "len": 32,
+   "lead": [
+    "lead",
+    "stab"
+   ]
+  },
+  {
+   "t": 482.3,
+   "bar": 244,
+   "type": "DEVELOPMENT",
+   "len": 32,
+   "lead": [
+    "lead",
+    "bass"
+   ]
+  },
+  {
+   "t": 547.7,
+   "bar": 276,
+   "type": "GROOVE",
+   "len": 6,
+   "lead": [
+    "stab"
+   ]
+  },
+  {
+   "t": 557.8,
+   "bar": 282,
+   "type": "TENSION",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  },
+  {
+   "t": 587.9,
+   "bar": 298,
+   "type": "VALLEY",
+   "len": 16,
+   "lead": [
+    "riff"
+   ]
+  }
+ ],
+ "motifs": {
+  "themes": [
+   {
+    "id": "M14",
+    "name": "“hypno-2”",
+    "agent": "riff",
+    "importance": 0.27,
+    "plays": 64,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 35,
+    "lastHeard": 203,
+    "state": "developing",
+    "human": false,
+    "identity": {
+     "rhythm": "x..x..x..x..x.x.",
+     "intervals": [
+      4,
+      -4,
+      4,
+      -4,
+      4
+     ],
+     "articulation": 1,
+     "accents": 2
+    },
+    "history": [
+     {
+      "bar": 35,
+      "how": "born",
+      "agent": "riff",
+      "sim": 1
+     },
+     {
+      "bar": 104,
+      "how": "re-entry",
+      "agent": "riff",
+      "note": "re-enters after 33 bars"
+     },
+     {
+      "bar": 104,
+      "how": "developing",
+      "agent": "riff",
+      "note": "heard in 4 sections, 1 agent(s), 1 re-entries, 0 transformations"
+     },
+     {
+      "bar": 180,
+      "how": "augment",
+      "agent": "riff",
+      "note": "38% of the original"
+     }
+    ],
+    "agents": [
+     "riff"
+    ],
+    "sections": 6,
+    "reentries": 1,
+    "transforms": 1,
+    "influence": [],
+    "obsessedAt": null,
+    "obsessions": 0,
+    "reborn": 0
+   },
+   {
+    "id": "M4",
+    "name": "“octave-8”",
+    "agent": "bass",
+    "importance": 0.6,
+    "plays": 127,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 51,
+    "lastHeard": 305,
+    "state": "developing",
+    "human": false,
+    "identity": {
+     "rhythm": "x.x.x.x.x.x.x.x.",
+     "intervals": [
+      7,
+      -7,
+      7,
+      -7,
+      7,
+      -7,
+      7
+     ],
+     "articulation": 1,
+     "accents": 4
+    },
+    "history": [
+     {
+      "bar": 51,
+      "how": "born",
+      "agent": "bass",
+      "sim": 1
+     },
+     {
+      "bar": 104,
+      "how": "re-entry",
+      "agent": "bass",
+      "note": "re-enters after 17 bars"
+     },
+     {
+      "bar": 104,
+      "how": "developing",
+      "agent": "bass",
+      "note": "heard in 4 sections, 1 agent(s), 1 re-entries, 0 transformations"
+     },
+     {
+      "bar": 196,
+      "how": "re-entry",
+      "agent": "bass",
+      "note": "re-enters after 18 bars"
+     },
+     {
+      "bar": 298,
+      "how": "invert",
+      "agent": "bass",
+      "note": "100% of the original"
+     }
+    ],
+    "agents": [
+     "bass"
+    ],
+    "sections": 10,
+    "reentries": 2,
+    "transforms": 0,
+    "influence": [],
+    "obsessedAt": null,
+    "obsessions": 0,
+    "reborn": 0
+   },
+   {
+    "id": "M7",
+    "name": "M7",
+    "agent": "stab",
+    "importance": 0.42,
+    "plays": 109,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 63,
+    "lastHeard": 199,
+    "state": "developing",
+    "human": false,
+    "identity": {
+     "rhythm": "......x.......x.",
+     "intervals": [
+      0
+     ],
+     "articulation": 1.5,
+     "accents": 1
+    },
+    "history": [
+     {
+      "bar": 63,
+      "how": "born",
+      "agent": "stab",
+      "sim": 1
+     },
+     {
+      "bar": 104,
+      "how": "re-entry",
+      "agent": "stab",
+      "note": "re-enters after 18 bars"
+     },
+     {
+      "bar": 104,
+      "how": "developing",
+      "agent": "stab",
+      "note": "heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+     }
+    ],
+    "agents": [
+     "stab"
+    ],
+    "sections": 9,
+    "reentries": 1,
+    "transforms": 0,
+    "influence": [],
+    "obsessedAt": null,
+    "obsessions": 0,
+    "reborn": 0
+   },
+   {
+    "id": "M5",
+    "name": "“bubbling”",
+    "agent": "acid",
+    "importance": 0.38,
+    "plays": 47,
+    "returns": 1,
+    "variations": 1,
+    "retired": false,
+    "born": 68,
+    "lastHeard": 244,
+    "state": "developing",
+    "human": false,
+    "identity": {
+     "rhythm": "xxxxxxxxxxxxxxxx",
+     "intervals": [
+      2,
+      -2,
+      4,
+      -4,
+      2,
+      -2,
+      6,
+      -6,
+      2,
+      -2,
+      4,
+      -4
+     ],
+     "articulation": 1,
+     "accents": 4
+    },
+    "history": [
+     {
+      "bar": 68,
+      "how": "born",
+      "agent": "acid",
+      "sim": 1
+     },
+     {
+      "bar": 104,
+      "how": "re-entry",
+      "agent": "acid",
+      "note": "re-enters after 17 bars"
+     },
+     {
+      "bar": 104,
+      "how": "developing",
+      "agent": "acid",
+      "note": "heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+     },
+     {
+      "bar": 156,
+      "how": "re-entry",
+      "agent": "acid",
+      "note": "re-enters after 49 bars"
+     },
+     {
+      "bar": 244,
+      "how": "reharm",
+      "agent": "acid",
+      "note": "55% of the original"
+     }
+    ],
+    "agents": [
+     "acid"
+    ],
+    "sections": 5,
+    "reentries": 2,
+    "transforms": 1,
+    "influence": [],
+    "obsessedAt": null,
+    "obsessions": 0,
+    "reborn": 0
+   },
+   {
+    "id": "M8",
+    "name": "“ref-answer”",
+    "agent": "lead",
+    "importance": 1,
+    "plays": 146,
+    "returns": 4,
+    "variations": 4,
+    "retired": false,
+    "born": 83,
+    "lastHeard": 297,
+    "state": "dormant",
+    "human": false,
+    "identity": {
+     "rhythm": "x...x.x.....x.x.x...x.x...x.x...",
+     "intervals": [
+      -2,
+      -2,
+      -1,
+      -2,
+      7,
+      2,
+      -2,
+      -2,
+      -2
+     ],
+     "articulation": 2.6,
+     "accents": 6
+    },
+    "history": [
+     {
+      "bar": 220,
+      "how": "handover",
+      "agent": "stab",
+      "note": "55% of the original"
+     },
+     {
+      "bar": 236,
+      "how": "handover",
+      "agent": "riff",
+      "note": "75% of the original"
+     },
+     {
+      "bar": 244,
+      "how": "turns its intervals into an acid line",
+      "agent": "acid"
+     },
+     {
+      "bar": 244,
+      "how": "punctuates fragments of its rhythm",
+      "agent": "stab"
+     },
+     {
+      "bar": 244,
+      "how": "adopts its rhythm",
+      "agent": "bass"
+     },
+     {
+      "bar": 244,
+      "how": "extracts its rhythmic contour",
+      "agent": "noise"
+     },
+     {
+      "bar": 254,
+      "how": "fading",
+      "agent": "lead",
+      "note": "it loses its dominance — one last statement, then it sleeps"
+     },
+     {
+      "bar": 255,
+      "how": "rhythm",
+      "agent": "lead",
+      "note": "31% of the original"
+     },
+     {
+      "bar": 276,
+      "how": "farewell",
+      "agent": "lead",
+      "note": "75% of the original"
+     },
+     {
+      "bar": 276,
+      "how": "dormant",
+      "agent": "lead",
+      "note": "farewell statement"
+     }
+    ],
+    "agents": [
+     "lead",
+     "acid",
+     "bass",
+     "stab",
+     "noise",
+     "riff"
+    ],
+    "sections": 8,
+    "reentries": 2,
+    "transforms": 4,
+    "influence": [
+     {
+      "bar": 204,
+      "agent": "stab",
+      "how": "punctuates fragments of its rhythm",
+      "motif": "M37"
+     },
+     {
+      "bar": 212,
+      "agent": "stab",
+      "how": "punctuates fragments of its rhythm",
+      "motif": "M38"
+     },
+     {
+      "bar": 212,
+      "agent": "acid",
+      "how": "turns its intervals into an acid line",
+      "motif": "M40"
+     },
+     {
+      "bar": 212,
+      "agent": "noise",
+      "how": "extracts its rhythmic contour",
+      "motif": null
+     },
+     {
+      "bar": 244,
+      "agent": "acid",
+      "how": "turns its intervals into an acid line",
+      "motif": "M48"
+     },
+     {
+      "bar": 244,
+      "agent": "stab",
+      "how": "punctuates fragments of its rhythm",
+      "motif": "M49"
+     },
+     {
+      "bar": 244,
+      "agent": "bass",
+      "how": "adopts its rhythm",
+      "motif": "M50"
+     },
+     {
+      "bar": 244,
+      "agent": "noise",
+      "how": "extracts its rhythmic contour",
+      "motif": null
+     }
+    ],
+    "obsessedAt": 196,
+    "obsessions": 1,
+    "reborn": 0
+   },
+   {
+    "id": "M43",
+    "name": "M43",
+    "agent": "bass",
+    "importance": 0.19,
+    "plays": 0,
+    "returns": 0,
+    "variations": 0,
+    "retired": false,
+    "born": 243,
+    "lastHeard": 243,
+    "state": "theme",
+    "human": false,
+    "identity": {
+     "rhythm": "x..x..x.x..x..x.",
+     "intervals": [
+      0,
+      7,
+      -7,
+      6,
+      -2
+     ],
+     "articulation": 2,
+     "accents": 0
+    },
+    "history": [
+     {
+      "bar": 243,
+      "how": "born",
+      "agent": "bass",
+      "sim": 1
+     }
+    ],
+    "agents": [
+     "bass"
+    ],
+    "sections": 1,
+    "reentries": 0,
+    "transforms": 0,
+    "influence": [],
+    "obsessedAt": null,
+    "obsessions": 0,
+    "reborn": 0
+   }
+  ],
+  "themeEvents": [
+   {
+    "t": 70.3,
+    "bar": 35,
+    "msg": "Obsession: RIFF M14 “hypno-2” becomes a theme (importance 0.20)"
+   },
+   {
+    "t": 100.5,
+    "bar": 51,
+    "msg": "Obsession: BASS M4 “octave-8” becomes a theme (importance 0.19)"
+   },
+   {
+    "t": 125.6,
+    "bar": 63,
+    "msg": "Obsession: STABS M7 becomes a theme (importance 0.17)"
+   },
+   {
+    "t": 135.6,
+    "bar": 68,
+    "msg": "Obsession: ACID M5 “bubbling” becomes a theme (importance 0.23)"
+   },
+   {
+    "t": 165.8,
+    "bar": 83,
+    "msg": "Obsession: LEAD M8 “ref-answer” becomes a theme (importance 0.22)"
+   },
+   {
+    "t": 206,
+    "bar": 104,
+    "msg": "Theme “hypno-2” is now DEVELOPING · heard in 4 sections, 1 agent(s), 1 re-entries, 0 transformations"
+   },
+   {
+    "t": 206,
+    "bar": 104,
+    "msg": "Theme “octave-8” is now DEVELOPING · heard in 4 sections, 1 agent(s), 1 re-entries, 0 transformations"
+   },
+   {
+    "t": 206,
+    "bar": 104,
+    "msg": "Theme M7 is now DEVELOPING · heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+   },
+   {
+    "t": 206,
+    "bar": 104,
+    "msg": "Theme “bubbling” is now DEVELOPING · heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+   },
+   {
+    "t": 261.2,
+    "bar": 132,
+    "msg": "Theme “ref-answer” is now DEVELOPING · heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+   },
+   {
+    "t": 356.7,
+    "bar": 180,
+    "msg": "Theme “hypno-2” returns — augment → M32 · 38% of the original · developing"
+   },
+   {
+    "t": 386.8,
+    "bar": 196,
+    "msg": "Theme “ref-answer” is now OBSESSED · importance 0.72 from recognition — the machine cannot let it go for ~106 bars"
+   },
+   {
+    "t": 401.9,
+    "bar": 204,
+    "msg": "OBSESSION reorganises the build around “ref-answer”: LEAD states it in front · BASS adopts its rhythm · ACID turns its intervals into an acid line · STABS punctuates fragments of its rhythm · RIFF abandon their material"
+   },
+   {
+    "t": 417,
+    "bar": 212,
+    "msg": "OBSESSION reorganises the tension around “ref-answer”: LEAD states it in front · STABS punctuates fragments of its rhythm · ACID turns its intervals into an acid line · NOISE extracts its contour · RIFF abandon their material"
+   },
+   {
+    "t": 437.1,
+    "bar": 220,
+    "msg": "Theme “ref-answer” returns — handover through STABS → M42 · 55% of the original · obsessed"
+   },
+   {
+    "t": 467.3,
+    "bar": 236,
+    "msg": "Theme “ref-answer” returns — handover through RIFF → M44 · 75% of the original · obsessed"
+   },
+   {
+    "t": 482.3,
+    "bar": 243,
+    "msg": "Obsession: BASS M43 becomes a theme (importance 0.18)"
+   },
+   {
+    "t": 482.3,
+    "bar": 244,
+    "msg": "Theme “bubbling” returns — reharm → M47 · 55% of the original · developing"
+   },
+   {
+    "t": 482.3,
+    "bar": 244,
+    "msg": "OBSESSION reorganises the development around “ref-answer”: LEAD states it in front · ACID turns its intervals into an acid line · STABS punctuates fragments of its rhythm · BASS adopts its rhythm · NOISE extracts its contour · RIFF, ATMOS abandon their material"
+   },
+   {
+    "t": 502.5,
+    "bar": 254,
+    "msg": "Theme “ref-answer” is now FADING · it loses its dominance — one last statement, then it sleeps"
+   },
+   {
+    "t": 502.5,
+    "bar": 255,
+    "msg": "Theme “ref-answer” returns — rhythm → M51 · 31% of the original · fading"
+   },
+   {
+    "t": 547.7,
+    "bar": 276,
+    "msg": "Theme “ref-answer” returns — farewell → M52 · 75% of the original · fading"
+   },
+   {
+    "t": 547.7,
+    "bar": 276,
+    "msg": "Theme “ref-answer” goes DORMANT (farewell statement) — kept in memory, it may return in another form"
+   },
+   {
+    "t": 547.7,
+    "bar": 276,
+    "msg": "The sleeping theme “ref-answer” is let go: ACID → M54, STABS → M55, LEAD → M56"
+   },
+   {
+    "t": 587.9,
+    "bar": 298,
+    "msg": "Theme “octave-8” returns — invert → M58 · 100% of the original · developing"
+   }
+  ],
+  "recalls": [
+   {
+    "t": 35.2,
+    "bar": 16,
+    "msg": "Theme of act I: RIFF M6"
+   },
+   {
+    "t": 35.2,
+    "bar": 16,
+    "msg": "Theme of act I: BASS M4"
+   },
+   {
+    "t": 110.5,
+    "bar": 56,
+    "msg": "Release (roll): snare roll + hat ratchets → harmony pulled to V → full groove returns"
+   },
+   {
+    "t": 216,
+    "bar": 108,
+    "msg": "RIFF theme M6 returns for the drop"
+   },
+   {
+    "t": 216,
+    "bar": 108,
+    "msg": "Release (sweep): high-pass sweep over the whole mix → cut → full groove returns"
+   },
+   {
+    "t": 246.2,
+    "bar": 124,
+    "msg": "DEVELOPMENT: theme M6 varied (varyPitch) → M22"
+   },
+   {
+    "t": 246.2,
+    "bar": 124,
+    "msg": "DEVELOPMENT: theme M4 varied (varyPitch) → M23"
+   },
+   {
+    "t": 341.6,
+    "bar": 172,
+    "msg": "Theme of act II: RIFF M6"
+   },
+   {
+    "t": 341.6,
+    "bar": 172,
+    "msg": "Theme of act II: BASS M29"
+   },
+   {
+    "t": 356.7,
+    "bar": 180,
+    "msg": "Theme “hypno-2” returns — augment → M32 · 38% of the original · developing"
+   },
+   {
+    "t": 386.8,
+    "bar": 196,
+    "msg": "Recalling lead M8 from 6.5 min ago → varyPitch, handed to ACID as M33"
+   },
+   {
+    "t": 417,
+    "bar": 212,
+    "msg": "Release (roll): snare roll + hat ratchets → harmony pulled to VII → full groove returns"
+   },
+   {
+    "t": 437.1,
+    "bar": 220,
+    "msg": "Theme “ref-answer” returns — handover through STABS → M42 · 55% of the original · obsessed"
+   },
+   {
+    "t": 467.3,
+    "bar": 236,
+    "msg": "Theme “ref-answer” returns — handover through RIFF → M44 · 75% of the original · obsessed"
+   },
+   {
+    "t": 482.3,
+    "bar": 244,
+    "msg": "DEVELOPMENT: theme M6 varied (displace) → M46"
+   },
+   {
+    "t": 482.3,
+    "bar": 244,
+    "msg": "Theme “bubbling” returns — reharm → M47 · 55% of the original · developing"
+   },
+   {
+    "t": 502.5,
+    "bar": 255,
+    "msg": "Theme “ref-answer” returns — rhythm → M51 · 31% of the original · fading"
+   },
+   {
+    "t": 547.7,
+    "bar": 276,
+    "msg": "Theme “ref-answer” returns — farewell → M52 · 75% of the original · fading"
+   },
+   {
+    "t": 587.9,
+    "bar": 298,
+    "msg": "Theme “octave-8” returns — invert → M58 · 100% of the original · developing"
+   }
+  ],
+  "motifsCreated": 58,
+  "sources": {
+   "library": 9,
+   "procedural": 8,
+   "developed": 2,
+   "human": 0
+  }
+ },
+ "interventions": [],
+ "v3": {
+  "structure": {
+   "drops": 2,
+   "buildToDrop": "2/5",
+   "distinctTransitions": 14,
+   "trigramRepetition": 0,
+   "oddLengths": 1,
+   "sectionLengths": [
+    16,
+    8,
+    16,
+    16,
+    16,
+    16,
+    16,
+    4,
+    16,
+    32,
+    16,
+    8,
+    16,
+    16,
+    32,
+    32,
+    6,
+    16,
+    16
+   ]
+  },
+  "antiFormula": {
+   "strategies": [
+    {
+     "t": 50.2,
+     "bar": 24,
+     "msg": "Anti-formula: the breakdown brings the most aggressive riff instead of a pad — NOISE broke the breakdown transition"
+    },
+    {
+     "t": 216,
+     "bar": 108,
+     "msg": "Anti-formula: noise takes over the percussion — noise takes the drums for this drop"
+    },
+    {
+     "t": 482.3,
+     "bar": 244,
+     "msg": "Anti-formula: the groove slowly loses its meter (3 against 4), then snaps back — energy target 0.44"
+    },
+    {
+     "t": 547.7,
+     "bar": 276,
+     "msg": "Anti-formula: an unconventional section length — energy target 0.55"
+    }
+   ],
+   "recipes": {
+    "ROLL": 2,
+    "SWEEP": 1
+   },
+   "longform": [
+    {
+     "t": 502.5,
+     "bar": 255,
+     "msg": "Long-form (monotony 0.34): reinterpreting theme “ref-answer” to change its function"
+    },
+    {
+     "t": 567.8,
+     "bar": 287,
+     "msg": "Long-form (monotony 0.54): energy has stayed flat — changing direction toward VALLEY"
+    }
+   ],
+   "finalMonotony": 0.54,
+   "finalMetrics": {
+    "layerVar": 0.48,
+    "energyRange": 0.22,
+    "dominance": 0.56,
+    "dominant": "lead",
+    "harmonies": 1,
+    "sectionTypes": 3,
+    "noise": 0.91,
+    "silenceBars": 0,
+    "transitionDiversity": 1,
+    "dense": true
+   }
+  },
+  "conflicts": {
+   "events": [
+    {
+     "t": 35.2,
+     "bar": 16,
+     "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
+    },
+    {
+     "t": 45.2,
+     "bar": 23,
+     "msg": "NOISE interrupts the transition: the planned BREAKDOWN becomes TENSION, and the noise keeps the drums"
+    },
+    {
+     "t": 45.2,
+     "bar": 23,
+     "msg": "NOISE VS ARRANGEMENT ends (7 bars): consequence: the arrangement changed course"
+    },
+    {
+     "t": 386.8,
+     "bar": 196,
+     "msg": "NOISE VS ARRANGEMENT begins — the noise interrupts a conventional transition and forces the arrangement elsewhere"
+    },
+    {
+     "t": 417,
+     "bar": 211,
+     "msg": "NOISE interrupts the transition: the planned DROP becomes TENSION, and the noise keeps the drums"
+    },
+    {
+     "t": 417,
+     "bar": 211,
+     "msg": "NOISE VS ARRANGEMENT ends (15 bars): consequence: the arrangement changed course"
+    },
+    {
+     "t": 417,
+     "bar": 212,
+     "msg": "RIFF VS BASS begins — the bass supports the riff, then grows a competing rhythm of its own"
+    },
+    {
+     "t": 437.1,
+     "bar": 220,
+     "msg": "BASS stops supporting the RIFF and develops a competing rhythm (M43)"
+    },
+    {
+     "t": 452.2,
+     "bar": 228,
+     "msg": "Conflict AMPLIFIED: BASS pushed harder"
+    },
+    {
+     "t": 452.2,
+     "bar": 228,
+     "msg": "RIFF VS BASS ends (16 bars): amplified, then released"
+    },
+    {
+     "t": 482.3,
+     "bar": 244,
+     "msg": "LOST SYNC begins — coordination slips for a moment — every voice displaced — then snaps back"
+    },
+    {
+     "t": 487.4,
+     "bar": 246,
+     "msg": "LOST SYNC ends (2 bars): coherence restored with an impact"
+    },
+    {
+     "t": 547.7,
+     "bar": 276,
+     "msg": "STABS VS RIFF begins — the stabs answer the riff, drift away, and become a new motif"
+    },
+    {
+     "t": 557.8,
+     "bar": 282,
+     "msg": "Conflict AMPLIFIED: STABS pushed harder"
+    },
+    {
+     "t": 572.8,
+     "bar": 290,
+     "msg": "STABS drift away from the RIFF (displaced by three steps)"
+    },
+    {
+     "t": 587.9,
+     "bar": 298,
+     "msg": "STABS VS RIFF ends (22 bars): PRESERVED — left open"
+    }
+   ],
+   "recent": [
+    {
+     "kind": "noiseVsArrangement",
+     "bars": 7,
+     "outcome": "consequence: the arrangement changed course",
+     "events": [
+      "BREAKDOWN → TENSION"
+     ]
+    },
+    {
+     "kind": "noiseVsArrangement",
+     "bars": 15,
+     "outcome": "consequence: the arrangement changed course",
+     "events": [
+      "DROP → TENSION"
+     ]
+    },
+    {
+     "kind": "riffVsBass",
+     "bars": 16,
+     "outcome": "amplified, then released",
+     "events": [
+      "bass competes",
+      "amplified"
+     ]
+    },
+    {
+     "kind": "lostSync",
+     "bars": 2,
+     "outcome": "coherence restored with an impact",
+     "events": []
+    },
+    {
+     "kind": "stabsVsRiff",
+     "bars": 22,
+     "outcome": "PRESERVED — left open",
+     "events": [
+      "amplified",
+      "stabs drift"
+     ]
+    }
+   ]
+  },
+  "noise": {
+   "rolesAnnounced": {
+    "COUNTER": 1,
+    "REPLACE": 3,
+    "PERC": 4,
+    "ATMOS": 1,
+    "TEXTURE": 1,
+    "CONTOUR": 1
+   },
+   "activePollsByRole": {
+    "perc": 18,
+    "counter": 3,
+    "replace": 6,
+    "feedback": 6,
+    "contour": 28
+   },
+   "activePct": 51
+  },
+  "evolution": {
+   "themes": [
+    {
+     "name": "“hypno-2”",
+     "agent": "riff",
+     "state": "developing",
+     "returns": 1,
+     "plays": 64,
+     "human": false,
+     "agents": [
+      "riff"
+     ],
+     "identity": {
+      "rhythm": "x..x..x..x..x.x.",
+      "intervals": [
+       4,
+       -4,
+       4,
+       -4,
+       4
+      ],
+      "articulation": 1,
+      "accents": 2
+     },
+     "history": [
+      {
+       "bar": 35,
+       "how": "born",
+       "agent": "riff",
+       "sim": 1
+      },
+      {
+       "bar": 104,
+       "how": "re-entry",
+       "agent": "riff",
+       "note": "re-enters after 33 bars"
+      },
+      {
+       "bar": 104,
+       "how": "developing",
+       "agent": "riff",
+       "note": "heard in 4 sections, 1 agent(s), 1 re-entries, 0 transformations"
+      },
+      {
+       "bar": 180,
+       "how": "augment",
+       "agent": "riff",
+       "note": "38% of the original"
+      }
+     ]
+    },
+    {
+     "name": "“octave-8”",
+     "agent": "bass",
+     "state": "developing",
+     "returns": 1,
+     "plays": 127,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x.x.x.x.x.x.x.x.",
+      "intervals": [
+       7,
+       -7,
+       7,
+       -7,
+       7,
+       -7,
+       7
+      ],
+      "articulation": 1,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 51,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      },
+      {
+       "bar": 104,
+       "how": "re-entry",
+       "agent": "bass",
+       "note": "re-enters after 17 bars"
+      },
+      {
+       "bar": 104,
+       "how": "developing",
+       "agent": "bass",
+       "note": "heard in 4 sections, 1 agent(s), 1 re-entries, 0 transformations"
+      },
+      {
+       "bar": 196,
+       "how": "re-entry",
+       "agent": "bass",
+       "note": "re-enters after 18 bars"
+      },
+      {
+       "bar": 298,
+       "how": "invert",
+       "agent": "bass",
+       "note": "100% of the original"
+      }
+     ]
+    },
+    {
+     "name": "M7",
+     "agent": "stab",
+     "state": "developing",
+     "returns": 0,
+     "plays": 109,
+     "human": false,
+     "agents": [
+      "stab"
+     ],
+     "identity": {
+      "rhythm": "......x.......x.",
+      "intervals": [
+       0
+      ],
+      "articulation": 1.5,
+      "accents": 1
+     },
+     "history": [
+      {
+       "bar": 63,
+       "how": "born",
+       "agent": "stab",
+       "sim": 1
+      },
+      {
+       "bar": 104,
+       "how": "re-entry",
+       "agent": "stab",
+       "note": "re-enters after 18 bars"
+      },
+      {
+       "bar": 104,
+       "how": "developing",
+       "agent": "stab",
+       "note": "heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+      }
+     ]
+    },
+    {
+     "name": "“bubbling”",
+     "agent": "acid",
+     "state": "developing",
+     "returns": 1,
+     "plays": 47,
+     "human": false,
+     "agents": [
+      "acid"
+     ],
+     "identity": {
+      "rhythm": "xxxxxxxxxxxxxxxx",
+      "intervals": [
+       2,
+       -2,
+       4,
+       -4,
+       2,
+       -2,
+       6,
+       -6,
+       2,
+       -2,
+       4,
+       -4
+      ],
+      "articulation": 1,
+      "accents": 4
+     },
+     "history": [
+      {
+       "bar": 68,
+       "how": "born",
+       "agent": "acid",
+       "sim": 1
+      },
+      {
+       "bar": 104,
+       "how": "re-entry",
+       "agent": "acid",
+       "note": "re-enters after 17 bars"
+      },
+      {
+       "bar": 104,
+       "how": "developing",
+       "agent": "acid",
+       "note": "heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+      },
+      {
+       "bar": 156,
+       "how": "re-entry",
+       "agent": "acid",
+       "note": "re-enters after 49 bars"
+      },
+      {
+       "bar": 244,
+       "how": "reharm",
+       "agent": "acid",
+       "note": "55% of the original"
+      }
+     ]
+    },
+    {
+     "name": "“ref-answer”",
+     "agent": "lead",
+     "state": "dormant",
+     "returns": 4,
+     "plays": 146,
+     "human": false,
+     "agents": [
+      "lead",
+      "acid",
+      "bass",
+      "stab",
+      "noise",
+      "riff"
+     ],
+     "identity": {
+      "rhythm": "x...x.x.....x.x.x...x.x...x.x...",
+      "intervals": [
+       -2,
+       -2,
+       -1,
+       -2,
+       7,
+       2,
+       -2,
+       -2,
+       -2
+      ],
+      "articulation": 2.6,
+      "accents": 6
+     },
+     "history": [
+      {
+       "bar": 220,
+       "how": "handover",
+       "agent": "stab",
+       "note": "55% of the original"
+      },
+      {
+       "bar": 236,
+       "how": "handover",
+       "agent": "riff",
+       "note": "75% of the original"
+      },
+      {
+       "bar": 244,
+       "how": "turns its intervals into an acid line",
+       "agent": "acid"
+      },
+      {
+       "bar": 244,
+       "how": "punctuates fragments of its rhythm",
+       "agent": "stab"
+      },
+      {
+       "bar": 244,
+       "how": "adopts its rhythm",
+       "agent": "bass"
+      },
+      {
+       "bar": 244,
+       "how": "extracts its rhythmic contour",
+       "agent": "noise"
+      },
+      {
+       "bar": 254,
+       "how": "fading",
+       "agent": "lead",
+       "note": "it loses its dominance — one last statement, then it sleeps"
+      },
+      {
+       "bar": 255,
+       "how": "rhythm",
+       "agent": "lead",
+       "note": "31% of the original"
+      },
+      {
+       "bar": 276,
+       "how": "farewell",
+       "agent": "lead",
+       "note": "75% of the original"
+      },
+      {
+       "bar": 276,
+       "how": "dormant",
+       "agent": "lead",
+       "note": "farewell statement"
+      }
+     ]
+    },
+    {
+     "name": "M43",
+     "agent": "bass",
+     "state": "theme",
+     "returns": 0,
+     "plays": 0,
+     "human": false,
+     "agents": [
+      "bass"
+     ],
+     "identity": {
+      "rhythm": "x..x..x.x..x..x.",
+      "intervals": [
+       0,
+       7,
+       -7,
+       6,
+       -2
+      ],
+      "articulation": 2,
+      "accents": 0
+     },
+     "history": [
+      {
+       "bar": 243,
+       "how": "born",
+       "agent": "bass",
+       "sim": 1
+      }
+     ]
+    }
+   ],
+   "stateChanges": [
+    {
+     "t": 206,
+     "bar": 104,
+     "msg": "Theme “hypno-2” is now DEVELOPING · heard in 4 sections, 1 agent(s), 1 re-entries, 0 transformations"
+    },
+    {
+     "t": 206,
+     "bar": 104,
+     "msg": "Theme “octave-8” is now DEVELOPING · heard in 4 sections, 1 agent(s), 1 re-entries, 0 transformations"
+    },
+    {
+     "t": 206,
+     "bar": 104,
+     "msg": "Theme M7 is now DEVELOPING · heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+    },
+    {
+     "t": 206,
+     "bar": 104,
+     "msg": "Theme “bubbling” is now DEVELOPING · heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+    },
+    {
+     "t": 261.2,
+     "bar": 132,
+     "msg": "Theme “ref-answer” is now DEVELOPING · heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+    },
+    {
+     "t": 386.8,
+     "bar": 196,
+     "msg": "Theme “ref-answer” is now OBSESSED · importance 0.72 from recognition — the machine cannot let it go for ~106 bars"
+    },
+    {
+     "t": 502.5,
+     "bar": 254,
+     "msg": "Theme “ref-answer” is now FADING · it loses its dominance — one last statement, then it sleeps"
+    }
+   ]
+  },
+  "obsession": {
+   "stateChanges": [
+    {
+     "t": 206,
+     "bar": 104,
+     "msg": "Theme “hypno-2” is now DEVELOPING · heard in 4 sections, 1 agent(s), 1 re-entries, 0 transformations"
+    },
+    {
+     "t": 206,
+     "bar": 104,
+     "msg": "Theme “octave-8” is now DEVELOPING · heard in 4 sections, 1 agent(s), 1 re-entries, 0 transformations"
+    },
+    {
+     "t": 206,
+     "bar": 104,
+     "msg": "Theme M7 is now DEVELOPING · heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+    },
+    {
+     "t": 206,
+     "bar": 104,
+     "msg": "Theme “bubbling” is now DEVELOPING · heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+    },
+    {
+     "t": 261.2,
+     "bar": 132,
+     "msg": "Theme “ref-answer” is now DEVELOPING · heard in 3 sections, 1 agent(s), 1 re-entries, 0 transformations"
+    },
+    {
+     "t": 386.8,
+     "bar": 196,
+     "msg": "Theme “ref-answer” is now OBSESSED · importance 0.72 from recognition — the machine cannot let it go for ~106 bars"
+    },
+    {
+     "t": 502.5,
+     "bar": 254,
+     "msg": "Theme “ref-answer” is now FADING · it loses its dominance — one last statement, then it sleeps"
+    },
+    {
+     "t": 547.7,
+     "bar": 276,
+     "msg": "Theme “ref-answer” goes DORMANT (farewell statement) — kept in memory, it may return in another form"
+    },
+    {
+     "t": 547.7,
+     "bar": 276,
+     "msg": "The sleeping theme “ref-answer” is let go: ACID → M54, STABS → M55, LEAD → M56"
+    }
+   ],
+   "orchestrations": [
+    {
+     "t": 401.9,
+     "bar": 204,
+     "msg": "OBSESSION reorganises the build around “ref-answer”: LEAD states it in front · BASS adopts its rhythm · ACID turns its intervals into an acid line · STABS punctuates fragments of its rhythm · RIFF abandon their material"
+    },
+    {
+     "t": 417,
+     "bar": 212,
+     "msg": "OBSESSION reorganises the tension around “ref-answer”: LEAD states it in front · STABS punctuates fragments of its rhythm · ACID turns its intervals into an acid line · NOISE extracts its contour · RIFF abandon their material"
+    },
+    {
+     "t": 482.3,
+     "bar": 244,
+     "msg": "OBSESSION reorganises the development around “ref-answer”: LEAD states it in front · ACID turns its intervals into an acid line · STABS punctuates fragments of its rhythm · BASS adopts its rhythm · NOISE extracts its contour · RIFF, ATMOS abandon their material"
+    }
+   ]
+  },
+  "negotiation": {
+   "events": [
+    {
+     "t": 20.1,
+     "bar": 8,
+     "msg": "NOISE proposes INTERRUPT_PATTERN 0.45 → ACCEPTED — the director takes the risk · the next bar is cut at step 12 by a noise chop"
+    },
+    {
+     "t": 20.1,
+     "bar": 8,
+     "msg": "NOISE interrupts the bar: drums cut from step 12 (5 hits removed), chop"
+    },
+    {
+     "t": 40.2,
+     "bar": 20,
+     "msg": "BASS proposes CREATE_COUNTER_RHYTHM (RIFF) 0.41 → ACCEPTED — tension is wanted · counter-rhythm M11 against RIFF"
+    },
+    {
+     "t": 65.3,
+     "bar": 32,
+     "msg": "RIFF proposes PRESERVE_CURRENT_MOTIF 0.61 → ACCEPTED · M14 is kept for 16 bars"
+    },
+    {
+     "t": 65.3,
+     "bar": 32,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (RIFF) 0.54 → DELAYED"
+    },
+    {
+     "t": 65.3,
+     "bar": 32,
+     "msg": "BASS proposes CREATE_COUNTER_RHYTHM (RIFF) 0.41 → REJECTED — tension is wanted, it just did that"
+    },
+    {
+     "t": 65.3,
+     "bar": 32,
+     "msg": "NOISE proposes INTERRUPT_PATTERN 0.45 → REJECTED — tension is wanted, an interruption loses its force if repeated"
+    },
+    {
+     "t": 95.4,
+     "bar": 48,
+     "msg": "RIFF proposes PRESERVE_CURRENT_MOTIF 0.64 → ACCEPTED — its motif is a theme · M14 is kept for 16 bars"
+    },
+    {
+     "t": 95.4,
+     "bar": 48,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (RIFF) 0.54 → COMBINED — it waited, RIFF preserve current motif + STABS answers · answers RIFF in its gaps"
+    },
+    {
+     "t": 95.4,
+     "bar": 48,
+     "msg": "NOISE proposes DEVELOP_MOTIF 0.6 → DELAYED"
+    },
+    {
+     "t": 125.6,
+     "bar": 64,
+     "msg": "NOISE proposes DEVELOP_MOTIF 0.6 → ACCEPTED — it waited · M10 → M16"
+    },
+    {
+     "t": 125.6,
+     "bar": 64,
+     "msg": "RIFF proposes PRESERVE_CURRENT_MOTIF 0.53 → ACCEPTED — its motif is a theme · M14 is kept for 16 bars"
+    },
+    {
+     "t": 125.6,
+     "bar": 64,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (RIFF) 0.54 → DELAYED"
+    },
+    {
+     "t": 125.6,
+     "bar": 64,
+     "msg": "BASS proposes PRESERVE_CURRENT_MOTIF 0.38 → DELAYED — its motif is a theme"
+    },
+    {
+     "t": 125.6,
+     "bar": 64,
+     "msg": "ACID proposes PRESERVE_CURRENT_MOTIF 0.5 → DELAYED"
+    },
+    {
+     "t": 160.8,
+     "bar": 80,
+     "msg": "ACID proposes PRESERVE_CURRENT_MOTIF 0.5 → ACCEPTED — its motif is a theme, it waited · M5 is kept for 16 bars"
+    },
+    {
+     "t": 160.8,
+     "bar": 80,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (RIFF) 0.54 → ACCEPTED — it waited · answers RIFF in its gaps"
+    },
+    {
+     "t": 160.8,
+     "bar": 80,
+     "msg": "BASS proposes PRESERVE_CURRENT_MOTIF 0.38 → REJECTED — its motif is a theme, it waited"
+    },
+    {
+     "t": 160.8,
+     "bar": 80,
+     "msg": "RIFF proposes PRESERVE_CURRENT_MOTIF 0.47 → DELAYED — its motif is a theme"
+    },
+    {
+     "t": 160.8,
+     "bar": 80,
+     "msg": "NOISE proposes INTERRUPT_PATTERN 0.45 → REJECTED — tension is wanted, an interruption loses its force if repeated"
+    },
+    {
+     "t": 190.9,
+     "bar": 96,
+     "msg": "RIFF proposes PRESERVE_CURRENT_MOTIF 0.47 → ACCEPTED — its motif is a theme, it waited · M14 is kept for 16 bars"
+    },
+    {
+     "t": 190.9,
+     "bar": 96,
+     "msg": "LEAD proposes ANSWER_ANOTHER_AGENT (ATMOS) 0.51 → DELAYED"
+    },
+    {
+     "t": 190.9,
+     "bar": 96,
+     "msg": "NOISE proposes INTERRUPT_PATTERN 0.45 → REJECTED — an interruption loses its force if repeated"
+    },
+    {
+     "t": 231.1,
+     "bar": 116,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (RIFF) 0.54 → DELAYED"
+    },
+    {
+     "t": 231.1,
+     "bar": 116,
+     "msg": "HATS proposes PRESERVE_CURRENT_MOTIF 0.45 → DELAYED"
+    },
+    {
+     "t": 231.1,
+     "bar": 116,
+     "msg": "NOISE proposes CREATE_COUNTER_RHYTHM (HATS) 0.32 → REJECTED — a release wants coherence"
+    },
+    {
+     "t": 261.2,
+     "bar": 132,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (RIFF) 0.54 → ACCEPTED — it waited · answers RIFF in its gaps"
+    },
+    {
+     "t": 261.2,
+     "bar": 132,
+     "msg": "RIFF proposes PRESERVE_CURRENT_MOTIF 0.66 → ACCEPTED · M22 is kept for 16 bars"
+    },
+    {
+     "t": 261.2,
+     "bar": 132,
+     "msg": "NOISE proposes INCREASE_TENSION 0.49 → DELAYED — tension is wanted"
+    },
+    {
+     "t": 261.2,
+     "bar": 132,
+     "msg": "HATS proposes PRESERVE_CURRENT_MOTIF 0.45 → REJECTED — it waited"
+    },
+    {
+     "t": 261.2,
+     "bar": 132,
+     "msg": "BASS proposes CREATE_COUNTER_RHYTHM (RIFF) 0.41 → DELAYED — tension is wanted"
+    },
+    {
+     "t": 261.2,
+     "bar": 132,
+     "msg": "LEAD proposes INTRODUCE_NEW_PATTERN 0.62 → REJECTED — no room"
+    },
+    {
+     "t": 276.3,
+     "bar": 140,
+     "msg": "NOISE proposes INCREASE_TENSION 0.49 → ACCEPTED — tension is wanted, it waited · noise feedback swells"
+    },
+    {
+     "t": 276.3,
+     "bar": 140,
+     "msg": "LEAD proposes DEVELOP_MOTIF 0.77 → ACCEPTED · M8 → M25"
+    },
+    {
+     "t": 276.3,
+     "bar": 140,
+     "msg": "BASS proposes CREATE_COUNTER_RHYTHM (RIFF) 0.41 → REJECTED — tension is wanted, it waited"
+    },
+    {
+     "t": 276.3,
+     "bar": 140,
+     "msg": "STABS proposes INTRODUCE_NEW_PATTERN 0.56 → DELAYED"
+    },
+    {
+     "t": 276.3,
+     "bar": 140,
+     "msg": "HATS proposes PRESERVE_CURRENT_MOTIF 0.4 → DELAYED"
+    },
+    {
+     "t": 291.4,
+     "bar": 148,
+     "msg": "NOISE proposes CREATE_COUNTER_RHYTHM (HATS) 0.68 → ACCEPTED — tension is wanted · competes with HATS"
+    },
+    {
+     "t": 291.4,
+     "bar": 148,
+     "msg": "STABS proposes INTRODUCE_NEW_PATTERN 0.56 → ACCEPTED — it waited · new motif M27"
+    },
+    {
+     "t": 291.4,
+     "bar": 148,
+     "msg": "BASS proposes CREATE_COUNTER_RHYTHM (RIFF) 0.41 → DELAYED — tension is wanted"
+    },
+    {
+     "t": 291.4,
+     "bar": 148,
+     "msg": "HATS proposes PRESERVE_CURRENT_MOTIF 0.4 → REJECTED — it waited"
+    },
+    {
+     "t": 291.4,
+     "bar": 148,
+     "msg": "RIFF proposes PRESERVE_CURRENT_MOTIF 0.55 → DELAYED"
+    },
+    {
+     "t": 326.5,
+     "bar": 164,
+     "msg": "BASS proposes CREATE_COUNTER_RHYTHM (RIFF) 0.41 → ACCEPTED — tension is wanted, it waited · counter-rhythm M29 against RIFF"
+    },
+    {
+     "t": 326.5,
+     "bar": 164,
+     "msg": "RIFF proposes PRESERVE_CURRENT_MOTIF 0.55 → ACCEPTED · CONFLICT ALLOWED — it waited · M6 is kept for 16 bars"
+    },
+    {
+     "t": 326.5,
+     "bar": 164,
+     "msg": "ACID proposes CREATE_COUNTER_RHYTHM (BASS) 0.52 → DELAYED — tension is wanted"
+    },
+    {
+     "t": 326.5,
+     "bar": 164,
+     "msg": "STABS proposes PRESERVE_CURRENT_MOTIF 0.47 → DELAYED — its motif is a theme"
+    },
+    {
+     "t": 326.5,
+     "bar": 164,
+     "msg": "NOISE proposes INTERRUPT_PATTERN 0.45 → DELAYED — tension is wanted"
+    },
+    {
+     "t": 346.7,
+     "bar": 176,
+     "msg": "ACID proposes CREATE_COUNTER_RHYTHM (BASS) 0.52 → ACCEPTED — tension is wanted, it waited · counter-line M31 in BASS's gaps"
+    },
+    {
+     "t": 346.7,
+     "bar": 176,
+     "msg": "BASS proposes PRESERVE_CURRENT_MOTIF 0.63 → ACCEPTED · CONFLICT ALLOWED — its motif is a theme · M29 is kept for 8 bars"
+    },
+    {
+     "t": 346.7,
+     "bar": 176,
+     "msg": "STABS proposes PRESERVE_CURRENT_MOTIF 0.47 → REJECTED — its motif is a theme, it waited"
+    },
+    {
+     "t": 346.7,
+     "bar": 176,
+     "msg": "NOISE proposes INTERRUPT_PATTERN 0.45 → REJECTED — tension is wanted, it waited"
+    },
+    {
+     "t": 371.8,
+     "bar": 188,
+     "msg": "RIFF proposes PRESERVE_CURRENT_MOTIF 0.8 → ACCEPTED — its motif is a theme · M32 is kept for 16 bars"
+    },
+    {
+     "t": 371.8,
+     "bar": 188,
+     "msg": "STABS proposes PRESERVE_CURRENT_MOTIF 0.32 → DELAYED — its motif is a theme"
+    },
+    {
+     "t": 371.8,
+     "bar": 188,
+     "msg": "NOISE proposes INTERRUPT_PATTERN 0.45 → DELAYED"
+    },
+    {
+     "t": 371.8,
+     "bar": 188,
+     "msg": "HATS proposes PRESERVE_CURRENT_MOTIF 0.44 → DELAYED"
+    },
+    {
+     "t": 401.9,
+     "bar": 204,
+     "msg": "NOISE proposes INTERRUPT_PATTERN 0.45 → ACCEPTED — tension is wanted, it waited · the next bar is cut at step 12 by a noise chop"
+    },
+    {
+     "t": 401.9,
+     "bar": 204,
+     "msg": "BASS proposes PRESERVE_CURRENT_MOTIF 0.54 → ACCEPTED — its motif is a theme · M35 is kept for 16 bars"
+    },
+    {
+     "t": 401.9,
+     "bar": 204,
+     "msg": "RIFF proposes REINTERPRET_THEME (LEAD) 0.55 → DELAYED — the obsession invites it"
+    },
+    {
+     "t": 401.9,
+     "bar": 204,
+     "msg": "STABS proposes PRESERVE_CURRENT_MOTIF 0.32 → REJECTED — its motif is a theme, it waited"
+    },
+    {
+     "t": 401.9,
+     "bar": 204,
+     "msg": "HATS proposes PRESERVE_CURRENT_MOTIF 0.44 → REJECTED — it waited"
+    },
+    {
+     "t": 401.9,
+     "bar": 204,
+     "msg": "LEAD proposes ANSWER_ANOTHER_AGENT (ACID) 0.51 → DELAYED"
+    },
+    {
+     "t": 401.9,
+     "bar": 204,
+     "msg": "ACID proposes ANSWER_ANOTHER_AGENT (LEAD) 0.42 → DELAYED"
+    },
+    {
+     "t": 401.9,
+     "bar": 204,
+     "msg": "NOISE interrupts the bar: drums cut from step 12 (4 hits removed), chop"
+    },
+    {
+     "t": 437.1,
+     "bar": 220,
+     "msg": "NOISE proposes INTRODUCE_NEW_PATTERN 1.44 → ACCEPTED · new motif M41"
+    },
+    {
+     "t": 437.1,
+     "bar": 220,
+     "msg": "RIFF proposes REINTERPRET_THEME (LEAD) 0.55 → ACCEPTED — the obsession invites it, it waited · takes up “ref-answer”"
+    },
+    {
+     "t": 437.1,
+     "bar": 220,
+     "msg": "BASS proposes PRESERVE_CURRENT_MOTIF 0.6 → DELAYED — its motif is a theme"
+    },
+    {
+     "t": 437.1,
+     "bar": 220,
+     "msg": "LEAD proposes ANSWER_ANOTHER_AGENT (ACID) 0.51 → REJECTED — it waited"
+    },
+    {
+     "t": 437.1,
+     "bar": 220,
+     "msg": "ACID proposes ANSWER_ANOTHER_AGENT (LEAD) 0.42 → REJECTED — it waited"
+    },
+    {
+     "t": 437.1,
+     "bar": 220,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (LEAD) 0.54 → DELAYED"
+    },
+    {
+     "t": 452.2,
+     "bar": 228,
+     "msg": "BASS proposes PRESERVE_CURRENT_MOTIF 0.6 → ACCEPTED — it waited · M43 is kept for 16 bars"
+    },
+    {
+     "t": 452.2,
+     "bar": 228,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (LEAD) 0.54 → ACCEPTED — it waited · answers LEAD in its gaps"
+    },
+    {
+     "t": 452.2,
+     "bar": 228,
+     "msg": "LEAD proposes ANSWER_ANOTHER_AGENT (BASS) 0.51 → DELAYED"
+    },
+    {
+     "t": 452.2,
+     "bar": 228,
+     "msg": "NOISE proposes INCREASE_TENSION 0.32 → DELAYED — tension is wanted"
+    },
+    {
+     "t": 452.2,
+     "bar": 228,
+     "msg": "RIFF proposes REINTERPRET_THEME (LEAD) 0.55 → REJECTED — it just did that, the obsession invites it"
+    },
+    {
+     "t": 467.3,
+     "bar": 236,
+     "msg": "LEAD proposes ANSWER_ANOTHER_AGENT (BASS) 0.51 → ACCEPTED — it waited · answers BASS in its gaps"
+    },
+    {
+     "t": 467.3,
+     "bar": 236,
+     "msg": "RIFF proposes REINTERPRET_THEME (LEAD) 0.55 → ACCEPTED — the obsession invites it · takes up “ref-answer”"
+    },
+    {
+     "t": 467.3,
+     "bar": 236,
+     "msg": "NOISE proposes INCREASE_TENSION 0.32 → REJECTED — tension is wanted, it waited"
+    },
+    {
+     "t": 467.3,
+     "bar": 236,
+     "msg": "ACID proposes INCREASE_TENSION 0.36 → DELAYED — tension is wanted, the director takes the risk"
+    },
+    {
+     "t": 467.3,
+     "bar": 236,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (BASS) 0.54 → REJECTED — it just did that"
+    },
+    {
+     "t": 497.4,
+     "bar": 252,
+     "msg": "STABS proposes PRESERVE_CURRENT_MOTIF 0.52 → ACCEPTED — its motif is a theme · M49 is kept for 16 bars"
+    },
+    {
+     "t": 497.4,
+     "bar": 252,
+     "msg": "ACID proposes INCREASE_TENSION 0.36 → ACCEPTED — tension is wanted, it waited · chromatic passing tones and tritones for 16 bars"
+    },
+    {
+     "t": 497.4,
+     "bar": 252,
+     "msg": "HATS proposes PRESERVE_CURRENT_MOTIF 0.6 → DELAYED"
+    },
+    {
+     "t": 497.4,
+     "bar": 252,
+     "msg": "LEAD proposes DEVELOP_MOTIF 0.55 → DELAYED"
+    },
+    {
+     "t": 497.4,
+     "bar": 252,
+     "msg": "NOISE proposes ANSWER_ANOTHER_AGENT (SNARE) 0.42 → DELAYED"
+    },
+    {
+     "t": 512.5,
+     "bar": 260,
+     "msg": "ACID proposes PRESERVE_CURRENT_MOTIF 0.64 → ACCEPTED — its motif is a theme · M48 is kept for 16 bars"
+    },
+    {
+     "t": 512.5,
+     "bar": 260,
+     "msg": "HATS proposes PRESERVE_CURRENT_MOTIF 0.6 → ACCEPTED — it waited · M3 is kept for 16 bars"
+    },
+    {
+     "t": 512.5,
+     "bar": 260,
+     "msg": "BASS proposes PRESERVE_CURRENT_MOTIF 0.6 → DELAYED — its motif is a theme"
+    },
+    {
+     "t": 512.5,
+     "bar": 260,
+     "msg": "LEAD proposes DEVELOP_MOTIF 0.55 → REJECTED — it waited"
+    },
+    {
+     "t": 512.5,
+     "bar": 260,
+     "msg": "NOISE proposes ANSWER_ANOTHER_AGENT (SNARE) 0.42 → REJECTED — it waited"
+    },
+    {
+     "t": 512.5,
+     "bar": 260,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (LEAD) 0.54 → DELAYED"
+    },
+    {
+     "t": 527.6,
+     "bar": 268,
+     "msg": "BASS proposes PRESERVE_CURRENT_MOTIF 0.6 → ACCEPTED — its motif is a theme, it waited · M50 is kept for 16 bars"
+    },
+    {
+     "t": 527.6,
+     "bar": 268,
+     "msg": "NOISE proposes CREATE_COUNTER_RHYTHM (HATS) 0.68 → ACCEPTED — tension is wanted · competes with HATS"
+    },
+    {
+     "t": 527.6,
+     "bar": 268,
+     "msg": "ACID proposes INCREASE_TENSION 0.61 → DELAYED — tension is wanted"
+    },
+    {
+     "t": 527.6,
+     "bar": 268,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (LEAD) 0.54 → REJECTED — it waited"
+    },
+    {
+     "t": 527.6,
+     "bar": 268,
+     "msg": "LEAD proposes ANSWER_ANOTHER_AGENT (BASS) 0.51 → DELAYED"
+    },
+    {
+     "t": 572.8,
+     "bar": 290,
+     "msg": "RIFF proposes PRESERVE_CURRENT_MOTIF 0.75 → ACCEPTED · M6 is kept for 16 bars"
+    },
+    {
+     "t": 572.8,
+     "bar": 290,
+     "msg": "STABS proposes ANSWER_ANOTHER_AGENT (RIFF) 0.54 → DELAYED"
+    },
+    {
+     "t": 572.8,
+     "bar": 290,
+     "msg": "BASS proposes PRESERVE_CURRENT_MOTIF 0.35 → DELAYED — its motif is a theme"
+    },
+    {
+     "t": 572.8,
+     "bar": 290,
+     "msg": "ACID proposes ANSWER_ANOTHER_AGENT (RIFF) 0.42 → DELAYED"
+    },
+    {
+     "t": 572.8,
+     "bar": 290,
+     "msg": "NOISE proposes INTERRUPT_PATTERN 0.45 → REJECTED — tension is wanted, an interruption loses its force if repeated"
+    }
+   ],
+   "final": {
+    "stats": {
+     "accept": 36,
+     "reject": 39,
+     "delay": 39,
+     "conflict": 2,
+     "combine": 1,
+     "dominate": 0
+    },
+    "recent": [
+     {
+      "bar": 290,
+      "agent": "riff",
+      "intent": "PRESERVE_CURRENT_MOTIF",
+      "target": null,
+      "score": 0.75,
+      "value": 0.75,
+      "decision": "ACCEPTED",
+      "why": [],
+      "effect": "M6 is kept for 16 bars"
+     },
+     {
+      "bar": 290,
+      "agent": "stab",
+      "intent": "ANSWER_ANOTHER_AGENT",
+      "target": "riff",
+      "score": 0.54,
+      "value": 0.54,
+      "decision": "DELAYED",
+      "why": [],
+      "effect": ""
+     },
+     {
+      "bar": 290,
+      "agent": "bass",
+      "intent": "PRESERVE_CURRENT_MOTIF",
+      "target": null,
+      "score": 0.35,
+      "value": 0.5,
+      "decision": "DELAYED",
+      "why": [
+       "its motif is a theme"
+      ],
+      "effect": ""
+     },
+     {
+      "bar": 290,
+      "agent": "acid",
+      "intent": "ANSWER_ANOTHER_AGENT",
+      "target": "riff",
+      "score": 0.42,
+      "value": 0.42,
+      "decision": "DELAYED",
+      "why": [],
+      "effect": ""
+     },
+     {
+      "bar": 290,
+      "agent": "hat",
+      "intent": "PRESERVE_CURRENT_MOTIF",
+      "target": null,
+      "score": 0.31,
+      "value": 0.31,
+      "decision": "REJECTED",
+      "why": [],
+      "effect": ""
+     },
+     {
+      "bar": 290,
+      "agent": "noise",
+      "intent": "INTERRUPT_PATTERN",
+      "target": null,
+      "score": 0.45,
+      "value": 0.25,
+      "decision": "REJECTED",
+      "why": [
+       "tension is wanted",
+       "an interruption loses its force if repeated"
+      ],
+      "effect": ""
+     }
+    ],
+    "minds": {
+     "riff": {
+      "intention": "PRESERVE_CURRENT_MOTIF",
+      "boredom": 0.28,
+      "frustration": 0
+     },
+     "bass": {
+      "intention": "PRESERVE_CURRENT_MOTIF",
+      "boredom": 0.08,
+      "frustration": 0.07
+     },
+     "acid": {
+      "intention": "ANSWER_ANOTHER_AGENT",
+      "boredom": 0.23,
+      "frustration": 0.71
+     },
+     "stab": {
+      "intention": "ANSWER_ANOTHER_AGENT",
+      "boredom": 0.39,
+      "frustration": 0
+     },
+     "lead": {
+      "intention": "ANSWER_ANOTHER_AGENT",
+      "boredom": 0,
+      "frustration": 0
+     },
+     "noise": {
+      "intention": "INTERRUPT_PATTERN",
+      "boredom": 1,
+      "frustration": 0
+     },
+     "hat": {
+      "intention": "PRESERVE_CURRENT_MOTIF",
+      "boredom": 0.73,
+      "frustration": 0
+     }
+    }
+   }
+  },
+  "human": {
+   "log": [],
+   "motifs": []
+  },
+  "snapshots": []
+ }
+}
