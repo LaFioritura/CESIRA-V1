@@ -17,6 +17,7 @@ export function Conductor({ st, className = '' }) {
         <div className="mid" style={{ color: SECTION_COLORS[sec.type] }}>{sec.type} <span style={{ fontSize: 17 }}>{bis}/{sec.len} · ACT {st.act && st.act.roman}</span></div>
         <div className="row"><span className="lbl">PURPOSE</span><span>{sec.purpose}</span></div>
         <div className="row"><span className="lbl">LEAD</span><span>{(sec.fg || []).map((x) => x.toUpperCase()).join(' + ') || '—'}</span></div>
+        {st.song && <div className="row"><span className="lbl">SONG</span><span>{st.song.n} · {st.song.part}{st.song.feel && st.song.feel !== 'straight' ? ` · ${st.song.feel === 'half' ? 'TEMPO DISTESO' : st.song.feel === 'stop' ? 'TEMPO INTERROTTO' : 'FINALE'}` : ''} · {st.song.partGenre || st.song.genre}</span></div>}
         {st.plan && <div className="row"><span className="lbl">PLAN</span><span>{st.plan.protagonist.toUpperCase()}{st.plan.supporters.length ? ` + ${st.plan.supporters.join(', ')}` : ' alone'} · noise {st.plan.noise} · {st.plan.motif}{st.plan.transition !== 'none' ? ` · exit ${st.plan.transition}` : ''}</span></div>}
       </div>
       <div className="lcd">
@@ -65,6 +66,11 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row">
         {[['clean', 'CLEAN', '#5ad1ff'], ['pushed', 'PUSHED', '#ffb300'], ['destroyed', 'DESTROYED', '#ff2a4f']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.mixMode === id} onClick={() => m.act({ type: 'mixMode', value: id })}>{l}</Btn>)}
       </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>FORM</div>
+      <div className="btn-row">
+        {[['song', 'SONG', '#c6ff00'], ['flow', 'FLOW', '#00e5ff']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={(st.form || 'flow') === id} onClick={() => m.act({ type: 'form', value: id })}>{l}</Btn>)}
+      </div>
+      {st.song && <div className="help">SONG {st.song.n} · {st.song.genre} · {st.song.bpm} BPM · <b>{st.song.part}</b>{st.song.feel && st.song.feel !== 'straight' ? ` (${st.song.feel === 'half' ? 'tempo disteso' : st.song.feel === 'stop' ? 'tempo interrotto' : 'finale'})` : ''}{st.song.partGenre && st.song.partGenre !== st.song.genre ? ` · ${st.song.partGenre}` : ''}<br />{st.song.parts.map((p, i) => i === st.song.at ? `[${p}]` : p).join(' → ')}</div>}
       <div className="zone-title" style={{ marginTop: 10 }}>DRUM NOISE</div>
       <div className="btn-row">
         {[[false, 'CLEAN KIT', '#5ad1ff'], [true, 'NOISE ON', '#ff7a1a']].map(([v, l, c]) => <Btn key={l} size="sm" c={c} on={!!st.drumNoise === v} onClick={() => m.act({ type: 'drumNoise', value: v })}>{l}</Btn>)}

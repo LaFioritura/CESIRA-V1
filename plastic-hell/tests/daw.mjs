@@ -11,7 +11,10 @@ const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, ac
 let fails = 0; const ok = (c, msg) => { console.log(c ? 'PASS' : 'FAIL', msg); if (!c) fails++; };
 const M = (fn, arg) => page.evaluate(fn, arg);
 await page.goto('http://localhost:5188/plastic-hell/'); await page.getByText('POWER ON').click(); await page.waitForTimeout(2500);
-await M(() => window.__plasticHell.arm(true)); await page.waitForTimeout(12000); await M(() => window.__plasticHell.arm(false));
+await M(() => window.__plasticHell.arm(true)); await page.waitForTimeout(12000);
+// a song intro can be sparse (2 instruments): keep capturing until at least 3 tracks have material (max ~40 s more)
+for (let i = 0; i < 40 && (await M(() => window.__plasticHell.s.daw.tracks.filter((t) => t.clips.length).length)) < 3; i++) await page.waitForTimeout(1000);
+await M(() => window.__plasticHell.arm(false));
 const len = await M(() => window.__plasticHell.s.daw.length); ok(len >= 4, `captured ${len} bars`);
 await page.keyboard.press('6'); await page.waitForTimeout(300);
 console.log('clips in DOM', await page.locator('.clip').count(), 'tracks with clips', await M(() => window.__plasticHell.s.daw.tracks.filter((t) => t.clips.length).length));

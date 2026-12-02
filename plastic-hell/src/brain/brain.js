@@ -22,6 +22,7 @@ import { AntiFormula, STRATEGIES } from './antiformula.js';
 import { ConflictEngine } from './conflicts.js';
 import { Negotiation } from './negotiation.js';
 import { Composer } from './composer.js';
+import { SongForm } from './song.js';
 import { SOUNDS, SOUND_COUNT, pickSound, stepSound } from '../library/sounds.js';
 import { LIBRARY_COUNT } from '../library/index.js';
 
@@ -38,6 +39,8 @@ export class Brain {
     this.mix = opts.mix || { destroyer: 1 };
     this.P = blendPersonality(this.mix);
     this.mode = opts.mode || 'autonomous';
+    this.form = opts.form === 'song' ? 'song' : 'flow'; // FORM: 'song' = songs in phases (verse / chorus / bridge, feels, genres) · 'flow' = continuous club form
+    this.song = new SongForm(this);
     this.drumNoise = !!opts.drumNoise; // DRUM NOISE option: noise percussion, noisy drum kits and the master noise bed (off by default)
     this.policy = opts.policy || 'persistent';
     this.memory = new MusicalMemory();
@@ -172,13 +175,13 @@ export class Brain {
     if (this.mode === 'manual' && prev && !d.forced) { prev.len += prev.phrase; return false; }
     if (this.pendingSnapshot) { this.applySnapshot(this.pendingSnapshot); this.pendingSnapshot = null; }
     // new act?
-    if (this.intel.actOver(this.bar) && prev && prev.type !== 'BUILD') {
+    if (this.form !== 'song' && this.intel.actOver(this.bar) && prev && prev.type !== 'BUILD') {
       this.say('act', this.intel.startAct(rng, this.bar)); d.replan(rng);
       this.choosePalette(rng.shuffle(['bass', 'riff', 'stab', 'lead', 'acid', 'atmos', 'kick', 'snare', 'hat']).slice(0, rng.int(2, 4)), `act ${roman(this.intel.act.n)}`);
       // a new act is the moment to dig into the past: an old idea will come back, transformed, through another agent
       if (this.bar > 150 && rng.chance(0.8)) { const at = this.bar + rng.pick([8, 16, 24]); d.schedule(at, { action: 'recall' }, 'an old idea returns'); this.say('plan', `Digging into memory: an old motif will return around bar ${at}`); }
     }
-    if (d.forced && d.queue.length) { d.queue = []; }
+    if (d.forced && d.queue.length) { d.clearQueue(); }
     d.ensureQueue(rng);
     const sec = d.queue.shift(); sec.start = this.bar;
     // a drop 'after a bar of silence' decided at the boundary had no bar to be silent in: it is an ordinary drop (honest label)
@@ -198,6 +201,7 @@ export class Brain {
     else if (t === 'DEVELOPMENT' && rng.chance(0.25 + this.macros.evolution * 0.3)) { this.prog = buildProgression(rng, this.key, this.P, this.macros.harmony, this.prog.id); this.say('harmony', `Harmonic development → ${this.prog.id}`); }
     if (prev === null || prev === undefined) this.homeProg = this.prog;
     if (t === 'DEVELOPMENT' && rng.chance(0.3)) this.choosePalette([rng.pick(['riff', 'stab', 'lead', 'acid', 'bass'])], 'timbral development');
+    if (this.form === 'song') this.song.setup(sec, prev, rng); // SONG FORM: harmony, tempo, genre and ideas of this part
     sec.prog = this.prog.id;
     // orchestration
     sec.noiseRolePick = sec.noiseRole || this.pickNoiseRole(sec, rng);
@@ -267,6 +271,7 @@ export class Brain {
     }
     // THE COMPOSITION DIRECTOR has the last word: it plans the section and its orchestration from everything decided above
     this.composer.planSection(sec, prev, rng);
+    if (this.form === 'song') this.song.afterPlan(sec);
     const contrast = prev && prev.orch ? AGENT_IDS.filter((id) => (prev.orch.levels[id] > 0) !== (orch.levels[id] > 0)).length / 6 : 0.5;
     this.evaluator.beginSection(clamp(contrast));
     d.strategy = { INTRO: 'establishing rhythmic identity', GROOVE: 'locking the groove', DEVELOPMENT: 'developing material', BUILD: 'building pressure', TENSION: 'reducing predictability', DROP: 'releasing tension', BREAKDOWN: 'exposing harmony', RELEASE: 'restoring force with variations', VALLEY: 'breathing', BURST: 'controlled destruction' }[t];
@@ -477,7 +482,7 @@ export class Brain {
   cutSection(nextType) {
     const d = this.director; const sec = d.section;
     const bis = this.bar - sec.start; sec.len = Math.max(bis + 1, bis + (sec.phrase - (bis % sec.phrase)) % sec.phrase || bis + 1);
-    d.forced = nextType; d.queue = []; d.ensureQueue(this.rng);
+    d.forced = nextType; d.clearQueue(); d.ensureQueue(this.rng);
   }
 
   // ------------------------------------------------------------ the bar
@@ -572,6 +577,7 @@ export class Brain {
     this.applyRelations(byAgent, ctx);
     this.arbitrate(byAgent, ctx);
     this.composer.gate(byAgent, ctx);
+    if (this.form === 'song') this.song.feel(byAgent, ctx); // SONG FORM: half time, stop time, the end of the song
     this.lastBarNotes = byAgent;
     return byAgent;
   }
@@ -722,6 +728,7 @@ export class Brain {
       if (a.level === 2 && fg[0] === id && ['riff', 'stab', 'lead', 'acid'].includes(id)) g += E.frontBoost;
       if (id === 'noise') g += ['BURST', 'TENSION'].includes(t) || ['perc', 'counter', 'texture', 'replace', 'contour', 'harmonic', 'feedback'].includes(a.role) ? E.noiseBurst + ({ replace: 1.5, texture: -2, contour: -2, harmonic: -1, feedback: -1 }[a.role] || 0) : E.noise;
       if (id === 'fx') g += E.fx;
+      if (!this.drumNoise) g += { snare: -3, hat: -3.5, fx: -2.5 }[id] || 0; // CLEAN KIT: the noise-made drums sit under the kick and the bass
       if (id === 'atmos' && !room) g += a.carpet ? E.atmosOutsideRoom / 2 : E.atmosOutsideRoom; // a planned carpet is meant to be heard, softly
       if (id === 'bass' && fg[0] === 'bass') g += 1.5; // the bass in front is really in front
       if (id === 'hat') g += (energy - 0.7) * E.hatEnergySlope;
@@ -900,10 +907,10 @@ export class Brain {
         if (victim) { this.agents[victim].level = 1; this.say('evaluate', `${s.band === 'mid' ? 'Mid band' : 'Low end'} crowded (${s.agents.map((x) => this.agents[x].name).join('/')}). ${this.agents[victim].name} pushed to background`); }
       } else if (s.kind === 'clash' && cd('clash', 16)) {
         if (this.canModify('riff') && this.agents.riff.pattern && this.agents.riff.pattern.follow === 'key') { this.agents.riff.pattern.follow = 'chord'; this.say('evaluate', 'Accidental dissonance: riff now follows chord roots'); }
-      } else if (s.kind === 'plateau' && cd('plateau', 48)) {
+      } else if (s.kind === 'plateau' && this.form !== 'song' && cd('plateau', 48)) {
         const q = this.director.queue;
         if (q[0] && q[0].type !== 'BREAKDOWN' && this.director.section.type !== 'BREAKDOWN' && this.memory.barsSince('BREAKDOWN', this.bar) > 96) { const len = rng.pick([8, 16]); q.splice(0, q.length, this.director.makeSection('BREAKDOWN', q[0].start, len, 'energy plateau')); this.director.ensureQueue(rng); this.say('evaluate', `Energy plateau detected. Preparing a ${len}-bar breakdown`); }
-      } else if (s.kind === 'lowLong' && cd('lowLong', 48)) {
+      } else if (s.kind === 'lowLong' && this.form !== 'song' && cd('lowLong', 48)) {
         const q = this.director.queue;
         if (q[0] && !['BUILD', 'TENSION'].includes(q[0].type)) { q.splice(0, q.length, this.director.makeSection('BUILD', q[0].start, 8, 'low energy for too long')); this.director.ensureQueue(rng); this.say('evaluate', 'Low energy for too long. Next: an 8-bar build'); }
       } else if (s.kind === 'dense' && cd('dense', 16)) {
@@ -1046,7 +1053,7 @@ export class Brain {
       case 'section': {
         const t = action.sectionType;
         if (action.when === 'now') { this.director.forced = t; this.director.section.len = this.bar - this.director.section.start; this.say('human', `Section forced NOW → ${t}`); }
-        else { this.director.forced = t; this.director.queue = []; this.director.queue.push(...this.director.planSection(this.director.section.type, this.director.section.start + this.director.section.len, rng)); this.director.ensureQueue(rng); this.say('human', `Next section forced → ${t}`); }
+        else { this.director.forced = t; this.director.clearQueue(); this.director.queue.push(...this.director.planSection(this.director.section.type, this.director.section.start + this.director.section.len, rng)); this.director.ensureQueue(rng); this.say('human', `Next section forced → ${t}`); }
         break;
       }
       case 'extend': { this.director.section.len += action.bars || 8; this.say('human', `Section extended by ${action.bars || 8} bars`); let s = this.director.section.start + this.director.section.len; for (const q of this.director.queue) { q.start = s; s += q.len; } break; }
@@ -1066,7 +1073,8 @@ export class Brain {
         out.params.push(...this.mixModeParams(), ...['distortion', 'saturation', 'pressure', 'crush'].map((k) => ({ key: `m.${k}`, value: M[k] })));
         this.say('mix', `Mix behaviour → ${M.label}`); break;
       }
-      case 'drumNoise': { this.drumNoise = !!action.value; this.say('human', `DRUM NOISE → ${this.drumNoise ? 'ON: noise percussion and noisy kits allowed' : 'OFF: clean drum kit, no noise in the drums'}`); if (!this.drumNoise && this.composer.plan && ['perc', 'counter'].includes(this.composer.plan.noise) && this.P.dominant !== 'noise') { this.composer.plan.noise = 'silent'; this.composer.plan.allowed.delete('noise'); if (!this.composer.humanHeld('noise')) this.agents.noise.level = 0; } break; }
+      case 'form': { const f = action.value === 'song' ? 'song' : 'flow'; if (f !== this.form) { this.form = f; this.director.replan(rng); this.say('human', f === 'song' ? 'FORM → SONG: the machine now writes songs — verses, choruses, bridges, half time and stops, genre changes' : 'FORM → FLOW: continuous club form'); } break; }
+      case 'drumNoise': { this.drumNoise = !!action.value; out.params.push({ key: 'm.cleanKit', value: this.drumNoise ? 0 : 1 }); this.say('human', `DRUM NOISE → ${this.drumNoise ? 'ON: noise percussion and noisy kits allowed' : 'OFF: clean drum kit, no noise in the drums'}`); if (!this.drumNoise && this.composer.plan && ['perc', 'counter'].includes(this.composer.plan.noise) && this.P.dominant !== 'noise') { this.composer.plan.noise = 'silent'; this.composer.plan.allowed.delete('noise'); if (!this.composer.humanHeld('noise')) this.agents.noise.level = 0; } break; }
       case 'mode': { this.mode = action.value; this.say('brain', `Mode → ${action.value.toUpperCase()}`); break; }
       case 'policy': { this.policy = action.value; this.say('brain', `Interventions now ${action.value.toUpperCase()}`); break; }
       case 'personality': {
@@ -1154,7 +1162,7 @@ export class Brain {
     for (const k of SOUND_MACROS) out.push({ key: `m.${k}`, value: this.sound[k] ?? 0 });
     for (const id of AGENT_IDS) for (const [k, v] of Object.entries(this.agents[id].timbre)) out.push({ key: `${id}.${k}`, value: v });
     out.push(...this.mixParams());
-    out.push(...this.mixModeParams(), { key: 'm.reverbHp', value: MIX.reverbHp });
+    out.push(...this.mixModeParams(), { key: 'm.reverbHp', value: MIX.reverbHp }, { key: 'm.cleanKit', value: this.drumNoise ? 0 : 1 });
     return out;
   }
   progText() { return this.prog.chords.map((c) => chordName(this.key, c)).join('–'); }
@@ -1165,7 +1173,7 @@ export class Brain {
       bar: this.bar, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, key: this.key, prog: this.prog, homeProg: this.homeProg,
       macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, drumNoise: this.drumNoise, mode: this.mode, policy: this.policy, mix: this.mix,
       agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
-      memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), anti: this.anti.serialize(), conflicts: this.conflicts.serialize(), composer: this.composer.serialize(), negotiation: this.negotiation.serialize(), interruptNext: this.interruptNext || null, acidFuncs: this.acidFuncs || [], lastReturn: this.lastReturn || null, unstableUntil: this.unstableUntil || 0, forceGap: this.forceGap || null, forceImpact: !!this.forceImpact, lastObsessionMoves: this.lastObsessionMoves || [], bassEnvLast: this.bassEnvLast || null, riffHold: this.riffHold || null, riffMoves: this.riffMoves || [], lastHoldNote: this.lastHoldNote ?? null, humanLog: this.humanLog || [], humanCount: this.humanCount || 0, autoSnapN: this.autoSnapN || 0, noiseRoles: this.noiseRoles, rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
+      memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), anti: this.anti.serialize(), conflicts: this.conflicts.serialize(), composer: this.composer.serialize(), form: this.form, song: this.song.serialize(), negotiation: this.negotiation.serialize(), interruptNext: this.interruptNext || null, acidFuncs: this.acidFuncs || [], lastReturn: this.lastReturn || null, unstableUntil: this.unstableUntil || 0, forceGap: this.forceGap || null, forceImpact: !!this.forceImpact, lastObsessionMoves: this.lastObsessionMoves || [], bassEnvLast: this.bassEnvLast || null, riffHold: this.riffHold || null, riffMoves: this.riffMoves || [], lastHoldNote: this.lastHoldNote ?? null, humanLog: this.humanLog || [], humanCount: this.humanCount || 0, autoSnapN: this.autoSnapN || 0, noiseRoles: this.noiseRoles, rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
       snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, recentLib: this.recentLib, structFp: this.structFp, cooldown: this.cooldown, forceFill: this.forceFill, freezeAll: this.freezeAll, gestures: this.gestures, forcedChord: this.forcedChord,
       undo: this.undoStack.slice(-20),
     };
@@ -1175,7 +1183,7 @@ export class Brain {
     b.rng.state = o.rng; b.renderRng.state = o.renderRng;
     Object.assign(b, { drumNoise: !!o.drumNoise, mixMode: o.mixMode || b.mixMode, bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, recentLib: o.recentLib || [], structFp: o.structFp || '', cooldown: o.cooldown || {}, forceFill: !!o.forceFill, freezeAll: !!o.freezeAll, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
     for (const id of AGENT_IDS) b.agents[id].restore(o.agents[id]);
-    b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.conflicts.restore(o.conflicts); b.composer.restore(o.composer); b.negotiation.restore(o.negotiation); b.interruptNext = o.interruptNext || null; b.acidFuncs = o.acidFuncs || []; b.lastReturn = o.lastReturn || null; b.unstableUntil = o.unstableUntil || 0; b.forceGap = o.forceGap || null; b.forceImpact = !!o.forceImpact; b.lastObsessionMoves = o.lastObsessionMoves || []; b.bassEnvLast = o.bassEnvLast || null; b.riffHold = o.riffHold || null; b.riffMoves = o.riffMoves || []; b.lastHoldNote = o.lastHoldNote ?? null; b.humanLog = o.humanLog || []; b.humanCount = o.humanCount || 0; b.autoSnapN = o.autoSnapN || 0; b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
+    b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.conflicts.restore(o.conflicts); b.composer.restore(o.composer); b.form = o.form === 'song' ? 'song' : 'flow'; b.song.restore(o.song); b.negotiation.restore(o.negotiation); b.interruptNext = o.interruptNext || null; b.acidFuncs = o.acidFuncs || []; b.lastReturn = o.lastReturn || null; b.unstableUntil = o.unstableUntil || 0; b.forceGap = o.forceGap || null; b.forceImpact = !!o.forceImpact; b.lastObsessionMoves = o.lastObsessionMoves || []; b.bassEnvLast = o.bassEnvLast || null; b.riffHold = o.riffHold || null; b.riffMoves = o.riffMoves || []; b.lastHoldNote = o.lastHoldNote ?? null; b.humanLog = o.humanLog || []; b.humanCount = o.humanCount || 0; b.autoSnapN = o.autoSnapN || 0; b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
     b.recent = b.memory.history.slice(-40); b.mixGain = {};
     b.say('brain', `Session restored at bar ${b.bar} · identity "${b.memory.identity.name}" · ${b.memory.motifs.size} motifs remembered`);
     for (const p of b.allParams()) b.pendingParams.push(p);
@@ -1187,7 +1195,7 @@ export class Brain {
     const d = this.director; const sec = d.section; const ctx = this.lastCtx;
     const motifs = [...this.memory.motifs.values()].slice(-40).map((m) => ({ id: m.id, kind: m.kind, agent: m.agent, born: m.born, uses: m.uses, fitness: +m.fitness.toFixed(2), origin: m.origin, parent: m.parent, transform: m.transform, protected: m.protected }));
     return {
-      seed: this.seed, bar: this.bar - 1, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, mode: this.mode, policy: this.policy, mix: this.mix, personality: this.P.name, mixMode: this.mixMode, drumNoise: !!this.drumNoise, core: this.core ? [...this.core] : [], pcolor: this.P.color,
+      seed: this.seed, bar: this.bar - 1, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, mode: this.mode, policy: this.policy, mix: this.mix, personality: this.P.name, mixMode: this.mixMode, drumNoise: !!this.drumNoise, form: this.form, song: this.form === 'song' ? this.song.state() : null, core: this.core ? [...this.core] : [], pcolor: this.P.color,
       key: keyName(this.key), keyRoot: this.key.root, keyMode: this.key.mode, root: NOTE_NAMES[this.key.root], chord: ctx ? chordName(this.key, ctx.chord) : '', chordDeg: ctx ? ctx.chord.deg : 0,
       prog: this.prog.id, progText: this.progText(), progDegs: this.prog.chords.map((c) => c.deg), progBarsPer: this.prog.barsPer, forcedChord: this.forcedChord,
       section: sec ? { id: sec.id, type: sec.type, start: sec.start, len: sec.len, energy: sec.energy, fg: sec.orch ? sec.orch.fg : [], why: sec.why, purpose: SECTIONS[sec.type].purpose, phrase: sec.phrase } : null,

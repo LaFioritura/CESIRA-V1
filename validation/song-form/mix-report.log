@@ -1,0 +1,14 @@
+MIX REPORT clean-kit — destroyer seed 23, 120s
+master {"rmsDb":-11.3,"crestDb":7,"bands":{"SUB":32,"LOW":19,"LOWMID":17,"MID":17,"HIGH":12,"AIR":3},"avgLayers":4.69,"maxLayers":6,"pctOver5":29}
+masking (overlap %) kick/bass 40, snare/riff 40, snare/hat 33, riff/atmos 18, snare/bass 14, snare/acid 14, bass/riff 14, snare/fx 12, kick/riff 11, riff/fx 11
+kick   active  87% rms -11.2 {"SUB":66,"LOW":23,"LOWMID":10,"MID":1,"HIGH":0,"AIR":0}
+snare  active  79% rms -13.5 {"SUB":0,"LOW":10,"LOWMID":12,"MID":36,"HIGH":36,"AIR":6}
+hat    active  76% rms -15.2 {"SUB":0,"LOW":0,"LOWMID":0,"MID":2,"HIGH":45,"AIR":53}
+bass   active  78% rms -16.2 {"SUB":23,"LOW":67,"LOWMID":7,"MID":3,"HIGH":0,"AIR":0}
+acid   active  27% rms -11.8 {"SUB":0,"LOW":1,"LOWMID":3,"MID":43,"HIGH":52,"AIR":2}
+riff   active 100% rms -12.4 {"SUB":0,"LOW":3,"LOWMID":53,"MID":41,"HIGH":3,"AIR":0}
+stab   active   0% rms null {"SUB":0,"LOW":0,"LOWMID":0,"MID":0,"HIGH":0,"AIR":0}
+noise  active   0% rms null {"SUB":0,"LOW":0,"LOWMID":0,"MID":0,"HIGH":0,"AIR":0}
+atmos  active  21% rms -31 {"SUB":0,"LOW":4,"LOWMID":80,"MID":16,"HIGH":0,"AIR":0}
+fx     active  19% rms -18.5 {"SUB":1,"LOW":7,"LOWMID":11,"MID":35,"HIGH":42,"AIR":4}
+lead   active   0% rms null {"SUB":0,"LOW":0,"LOWMID":0,"MID":0,"HIGH":0,"AIR":0}

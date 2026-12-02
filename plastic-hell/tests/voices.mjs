@@ -8,5 +8,8 @@ await new Promise((res) => { server.stdout.on('data', (d) => { if (String(d).inc
 const browser = await chromium.launch(); const page = await browser.newPage();
 page.on('console', (m) => console.log('PAGE', m.text())); page.on('pageerror', (e) => console.error('PAGEERR', e.message));
 await page.goto('http://localhost:5199/plastic-hell/tests/offline.html'); await page.waitForFunction(() => window.testVoices);
-console.log(JSON.stringify(await page.evaluate(() => window.testVoices())));
-await browser.close(); server.kill(); process.exit(0);
+const res = await page.evaluate(() => window.testVoices()); console.log(JSON.stringify(res));
+const names = ['kick', 'snare', 'hat', 'bass', 'acid', 'riff', 'stab', 'noise', 'atmos', 'fx', 'lead'];
+const dead = Object.entries(res).filter(([, v]) => !(v.pk > 0.01) || !Number.isFinite(v.rms)).map(([c]) => names[c]);
+console.log(dead.length ? `FAIL silent or broken voices: ${dead.join(', ')}` : 'ALL VOICES SOUND (11/11 channels)');
+await browser.close(); server.kill(); process.exit(dead.length ? 1 : 0);

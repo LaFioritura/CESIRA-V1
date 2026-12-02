@@ -1,6 +1,7 @@
 // Acceptance tests for the musical brain (pure JS, runs in Node): node plastic-hell/tests/brain.test.mjs
 import { pitchRelation } from '../src/brain/theory.js';
 import { Brain } from '../src/brain/brain.js';
+import { AGENT_IDS } from '../src/brain/agents.js';
 import { fingerprint, similarity, onsets } from '../src/brain/patterns.js';
 import { MODES } from '../src/brain/theory.js';
 
@@ -354,6 +355,39 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   check('R controlled crescendo (TEST C): builds raise pressure with at most two voices', r.buildBars > 20 && r.buildFew / r.buildBars >= 0.9, `${r.buildFew}/${r.buildBars} build bars with ≤2 non-drum voices`);
   check('R contrast (TEST D): a dense passage, then a genuinely sparse one, then a return', r.contrasts >= 4, `${r.contrasts} dense → sparse → return sequences over 4 × 600 bars`);
   check('S negative space (TEST B): planned silences really happen, type by type', r.spaces >= 40 && r.spacesOk / r.spaces >= 0.95, `${r.spacesOk}/${r.spaces} · ${Object.entries(r.byType).map(([k, [o, n]]) => `${k} ${o}/${n}`).join(', ')}`);
+}
+
+// ---------------------------------------------------------------- TEST T — SONG FORM (phases, not a continuous flow; checked on notes)
+{
+  const r = { songs: 0, partsOk: 0, partsN: 0, hookN: 0, hookOk: 0, halfN: 0, halfOk: 0, stopN: 0, stopOk: 0, ansN: 0, ansOk: 0, genreBridges: 0, bridges: 0, endN: 0, endOk: 0, bpms: new Set(), genres: new Set(), feels: new Set(), verseN: 0, verseOk: 0 };
+  for (const seed of [23, 5, 777, 4242]) {
+    const b = new Brain({ seed, form: 'song' }); let last = null; const seen = {};
+    for (let i = 0; i < 900; i++) {
+      const p = b.nextBar(); const sec = b.director.section; const S = b.song.of(sec) || b.song.song; const bis = p.section.barInSection;
+      if (sec.id !== last) {
+        last = sec.id; r.partsN++; if (sec.part && S && S.parts[sec.partIdx] && S.parts[sec.partIdx].part === sec.part) r.partsOk++;
+        if (sec.partIdx === 0) { r.songs++; r.bpms.add(S.bpm); r.genres.add(S.genre); }
+        if (sec.part === 'BRIDGE') { r.bridges++; if (sec.genre !== S.genre) r.genreBridges++; }
+        if (sec.feel) r.feels.add(sec.feel);
+      }
+      const k = sec.songN + ':' + sec.part;
+      if (bis === 1 && ['CHORUS', 'VERSE'].includes(sec.part) && S.motifs[sec.part]) { const m = S.motifs[sec.part]; if (seen[k]) { const ok = b.agents[m.agent].motifId === m.motifId && p.notes.some((n) => n.ag === AGENT_IDS.indexOf(m.agent)); if (sec.part === 'CHORUS') { r.hookN++; if (ok) r.hookOk++; } else { r.verseN++; if (ok) r.verseOk++; } } seen[k] = true; }
+      if (sec.feel === 'half' && b.mode !== 'manual') { const kick = p.notes.filter((n) => n.ag === 0), sn = p.notes.filter((n) => n.ag === 1); if (kick.length || sn.length) { r.halfN++; if (kick.every((n) => n.s < 1 || (n.s >= 10 && n.s < 11)) && sn.every((n) => n.s === 8)) r.halfOk++; } }
+      if (sec.feel === 'stop' && bis < sec.len - 1) { const H = new Set(sec.stopHits); const kick = p.notes.filter((n) => n.ag === 0); if (bis % 2 === 0) { if (kick.length) { r.stopN++; if (kick.every((n) => H.has(Math.floor(n.s)))) r.stopOk++; } } else { r.ansN++; if (!kick.length && !p.notes.some((n) => n.ag === 1)) r.ansOk++; } }
+      if (sec.songEnd && bis === sec.len - 1) { r.endN++; if (p.notes.filter((n) => n.ag !== 8 && n.ag !== 9).every((n) => n.s < 1)) r.endOk++; }
+    }
+  }
+  check('T song: the machine plays SONGS, part after part, in the planned order', r.songs >= 8 && r.partsOk / r.partsN > 0.95, `${r.songs} songs · ${r.partsOk}/${r.partsN} sections are the planned part`);
+  check('T song: the chorus hook comes back every time (same motif, played)', r.hookN >= 8 && r.hookOk / r.hookN >= 0.9, `${r.hookOk}/${r.hookN} repeated choruses with their hook`);
+  check('T song: the verse idea comes back in the next verse', r.verseN >= 5 && r.verseOk / r.verseN >= 0.8, `${r.verseOk}/${r.verseN} repeated verses with their idea`);
+  check('T song: TEMPO DISTESO — half-time bars really have kick on 1 and the "and" of 2, snare on 3', r.halfN >= 16 && r.halfOk / r.halfN >= 0.95, `${r.halfOk}/${r.halfN} half-time bars`);
+  check('T song: TEMPO INTERROTTO — stop-time hits only on the planned hits, the answer bars without drums', r.stopN >= 4 && r.stopOk / r.stopN >= 0.95 && r.ansOk / Math.max(1, r.ansN) >= 0.95, `${r.stopOk}/${r.stopN} hit bars · ${r.ansOk}/${r.ansN} answer bars`);
+  check('T song: GENRE CHANGES — between songs and in bridges', r.genres.size >= 3 && r.genreBridges >= 2 && r.bpms.size >= 3, `genres ${[...r.genres].join(', ')} · ${r.genreBridges}/${r.bridges} bridges change genre · ${r.bpms.size} tempos`);
+  check('T song: every song really ends (last bar: one downbeat, then nothing)', r.endN >= 6 && r.endOk === r.endN, `${r.endOk}/${r.endN}`);
+  // recovery mid-song
+  const b = new Brain({ seed: 31, form: 'song' }); run(b, 150); const json = JSON.parse(JSON.stringify(b.serialize()));
+  const a1 = run(b, 60).map((p) => JSON.stringify(p.notes) + p.section.type); const r2 = Brain.restore(json); const a2 = run(r2, 60).map((p) => JSON.stringify(p.notes) + p.section.type);
+  check('T song: a saved song session continues identically', a1.every((x, i) => x === a2[i]) && r2.form === 'song', `${a1.filter((x, i) => x === a2[i]).length}/60 bars identical`);
 }
 
 console.log(results.join('\n'));

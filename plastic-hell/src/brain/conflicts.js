@@ -87,7 +87,7 @@ export class ConflictEngine {
       } else this.decide(sec, rng, true);
     } else if (c.kind === 'noiseVsArrangement') { // last bar of the section: the noise breaks the transition and redirects the next section
       const next = b.director.queue[0];
-      if (next) {
+      if (next && b.form !== 'song') { // in SONG form the song's parts are not redirected
         const alt = { DROP: 'TENSION', BUILD: 'BREAKDOWN', GROOVE: 'DEVELOPMENT', DEVELOPMENT: 'BURST', BREAKDOWN: 'TENSION', TENSION: 'VALLEY', RELEASE: 'BREAKDOWN', VALLEY: 'BURST' }[next.type] || 'TENSION';
         const was = next.type; next.type = alt; next.why = `NOISE broke the ${was.toLowerCase()} transition`; next.noiseRole = 'replace';
         ctx.flags.gap = 8; c.events.push(`${was} → ${alt}`); this.say(`NOISE interrupts the transition: the planned ${was} becomes ${alt}, and the noise keeps the drums`);

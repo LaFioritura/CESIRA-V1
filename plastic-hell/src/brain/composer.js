@@ -10,6 +10,7 @@
 //   PERFORMANCE decision    → agents / performer (how the allowed material is played)
 //   SOUND decision          → timbres, mixer, worklet (what it sounds like)
 import { clamp } from './rng.js';
+import { degreeToMidi } from './theory.js';
 import { genBassLine } from './patterns.js';
 
 const MEL = ['riff', 'bass', 'acid', 'stab', 'lead'];
@@ -56,7 +57,7 @@ export class Composer {
     else if (obs && MEL.includes(obs.agent) && en(obs.agent)) protagonist = obs.agent;
     else {
       const w = {};
-      for (const id of [...MEL, 'noise']) { if (!en(id)) continue; let x = (P.focus[id] ?? 0.3) + 0.05; if (id === 'lead' && (P.focus.lead ?? 0) < 0.9) x *= 0.35; if (id === 'noise') x *= this.noiseAllowed(t) ? (dom === 'noise' || b.drumNoise ? 0.3 : 0.1) : 0; if (id === 'bass' && BASS_LEADS.includes(t) && (P.focus.bass ?? 0.5) >= 0.5) x *= 3; if (id === this.lastProtagonist && motif !== 'contrast') x *= 3.5; if (id === this.lastProtagonist && motif === 'contrast') x = 0; if (x > 0) w[id] = x; }
+      for (const id of [...MEL, 'noise']) { if (!en(id)) continue; let x = (P.focus[id] ?? 0.3) + 0.05; if (id === 'lead' && (P.focus.lead ?? 0) < 0.9) x *= 0.35; if (id === 'noise') x *= this.noiseAllowed(t) && !(b.form === 'song' && !b.drumNoise && dom !== 'noise') ? (dom === 'noise' || b.drumNoise ? 0.3 : 0.1) : 0; if (id === 'bass' && BASS_LEADS.includes(t) && (P.focus.bass ?? 0.5) >= 0.5) x *= 3; if (id === this.lastProtagonist && motif !== 'contrast') x *= 3.5; if (id === this.lastProtagonist && motif === 'contrast') x = 0; if (x > 0) w[id] = x; }
       protagonist = Object.keys(w).length ? rng.weighted(w) : 'riff';
     }
     if (motif === 'contrast') this.contrastFrom = this.lastProtagonist || protagonist; else if (motif === 'return') this.contrastFrom = null;
@@ -81,6 +82,7 @@ export class Composer {
     if (protagonist === 'noise') noise = 'takeover';
     else if (this.noiseAllowed(t) && rng.chance((b.drumNoise ? NOISE_BUDGET_ON : NOISE_BUDGET)[dom] ?? 0.2)) noise = { GROOVE: 'perc', DROP: 'perc', DEVELOPMENT: 'texture', BREAKDOWN: 'atmos', VALLEY: 'atmos', TENSION: 'counter', BUILD: 'perc', RELEASE: 'perc', BURST: 'perc' }[t] || 'silent';
     if (['perc', 'counter'].includes(noise) && !b.drumNoise && dom !== 'noise') noise = 'silent'; // no noise in the drum kit unless asked
+    if (b.form === 'song' && !b.drumNoise && dom !== 'noise' && noise !== 'takeover') noise = 'silent'; // songs: no noise colour unless asked
     if (noise !== 'silent') this.noiseCooldownUntil = sec.start + sec.len + (dom === 'noise' ? 16 : dom === 'industrial' ? 32 : 64 + Math.round(rng.next() * 64));
     // ---- transition strategy into the next section
     let transition = 'none';
@@ -229,7 +231,17 @@ export class Composer {
     if (sp.type === 'rhythmicSubtraction') cut(['hat', 'snare']);
     if (['tailOnly', 'barSilence', 'totalSilence'].includes(sp.type)) only([]);
     const fxKeep = ctx.flags.impactForced ? ['fx'] : []; // a return after silence keeps its impact even inside an instrument space
-    if (sp.type === 'bassOnly') only(['bass', ...fxKeep]);
+    if (sp.type === 'bassOnly') {
+      /* "bass alone" when the bass has no line in this bar (no foundation in a BREAKDOWN) was dead air:
+         the bass then holds the chord root, long and soft, so the space is heard as written */
+      const bass = this.brain.agents.bass;
+      if (!(byAgent.bass || []).length && bass && bass.enabled && this.brain.canModify('bass')) {
+        const r = degreeToMidi(ctx.key, ctx.chord.deg, bass.oct);
+        byAgent.bass = [{ s: 0, n: r, v: 0.72, l: 7 }, { s: 8, n: r, v: 0.62, l: 6 }];
+        if (this.plan && this.plan.allowed) this.plan.allowed.add('bass'); /* the space itself gives the bass its role */
+      }
+      only(['bass', ...fxKeep]);
+    }
     if (sp.type === 'isolated') only([sp.keep, ...fxKeep]);
   }
 

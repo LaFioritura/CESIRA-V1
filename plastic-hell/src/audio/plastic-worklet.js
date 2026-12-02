@@ -123,10 +123,11 @@ class SnareVoice extends Voice {
         this.ph1 += 182 * tune * (1 + 0.6 * Math.exp(-tt / 0.008)) / SR; this.ph2 += 182 * tune * 1.74 * (1 + 0.4 * Math.exp(-tt / 0.006)) / SR;
         const tri = (p) => { const x = p % 1; return 4 * Math.abs(x - 0.5) - 1; };
         const body = (tri(this.ph1) * 0.75 + Math.sin(this.ph2 * TAU) * 0.35) * this.env;
-        this.hp.run(rnd()); let nz = this.bp.run(rnd()) * 1.6 + this.hp.hp * 0.3; // the bright noise is the HIGH-pass output (run() returns the low-pass)
+        const ck = P.cleanKit || 0; // CLEAN KIT: less hiss, more body
+        this.hp.run(rnd()); let nz = this.bp.run(rnd()) * 1.6 + this.hp.hp * (0.3 - ck * 0.18); // the bright noise is the HIGH-pass output (run() returns the low-pass)
         const layer = tp.layer ?? 0;
         if (layer > 0.01) { const ms = tt * 1000; const burst = ms < 26 ? Math.exp(-(ms % 9) / 1.8) : 0; nz += this.bp.bp * burst * layer * 2.2; this.ph3 = (this.ph3 || 0) + 540 * tune / SR; this.ph4 = (this.ph4 || 0) + 805 * tune / SR; nz += Math.sin(this.ph3 * TAU) * Math.sin(this.ph4 * TAU) * Math.exp(-tt / 0.05) * layer * 0.7; }
-        const snap = tp.snap ?? 0.5; s = body * (1.2 - snap * 0.7) + nz * this.nenv * (0.6 + snap * 1.3) + (this.t < SR * 0.003 ? rnd() * 0.8 * snap : 0); this.env *= this.bodyC; this.nenv *= this.noiseC;
+        const snap = tp.snap ?? 0.5; s = body * (1.2 - snap * 0.7 + ck * 0.3) + nz * this.nenv * (0.6 + snap * 1.3) * (1 - ck * 0.42) + (this.t < SR * 0.003 ? rnd() * 0.8 * snap * (1 - ck * 0.5) : 0); this.env *= this.bodyC; this.nenv *= this.noiseC;
       } else if (this.kind === 39) { // clap: 4 bursts then tail
         const ms = tt * 1000; let e;
         if (ms < 33) { const k = ms % 11; e = Math.exp(-k / 2.2) * 1.1; } else { e = this.nenv; this.nenv *= this.noiseC; }
@@ -152,11 +153,11 @@ class HatVoice extends Voice { // closed 42 · open 46 · ride/tin 51 · crash 4
     if (!this.set) {
       const base = (ride ? 310 : crash ? 260 : 205) * (0.75 + tp.tune * 0.6);
       this.inc = HAT_RATIOS.map((r) => base * r / SR);
-      const bpf = crash ? 6000 : ride ? 6500 : 8500; const hpf = crash ? 2600 : ride ? 3500 : 4800;
+      const ckH = P.cleanKit || 0; const bpf = (crash ? 6000 : ride ? 6500 : 8500) * (1 - ckH * 0.16); const hpf = crash ? 2600 : ride ? 3500 : 4800;
       this.bp.set(bpf, 0.12); this.hp.set(hpf, 0.1); this.bpR.set(bpf * 1.07, 0.12); this.hpR.set(hpf, 0.1);
       const d = this.note === 42 ? 0.035 + tp.decay * 0.08 : this.note === 46 ? 0.22 + tp.decay * 0.45 : ride ? 0.5 + tp.decay * 0.6 : 0.9 + tp.decay * 1.2;
       this.c = decayCoef(d); this.set = true;
-      this.mixN = crash ? 0.75 : Math.min(0.85, 0.35 + tp.tone * 0.6); this.pan = ride ? 0.35 : this.note === 46 ? -0.15 : crash ? 0 : 0.12;
+      this.mixN = (crash ? 0.75 : Math.min(0.85, 0.35 + tp.tone * 0.6)) * (1 - ckH * 0.45); /* clean kit: more metal, less hiss */ this.pan = ride ? 0.35 : this.note === 46 ? -0.15 : crash ? 0 : 0.12;
       this.gain = crash ? 0.9 : ride ? 0.55 : this.note === 46 ? 0.85 : 1;
     }
     const g = 1 + tp.drive * 3; const lg = Math.sqrt(0.5 - this.pan * 0.5), rg = Math.sqrt(0.5 + this.pan * 0.5);
@@ -537,7 +538,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.rec = false; this.recBuf = null; this.recW = 0; this.recChunk = 16384;
     this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.maxLate = 0; this.played = 0; this.dropped = 0; this.lateLog = []; this.dropLate = Math.round(SR * 0.05); this.voiceCount = 0;
     this.bpm = 120; this.alive = true; this.nanResets = 0;
-    this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), bend: new Float32Array(NCH).fill(1), chaosMod: 0, bpm: 120 };
+    this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), bend: new Float32Array(NCH).fill(1), chaosMod: 0, bpm: 120, cleanKit: 0 };
     this.fx = { gate: 0, tape: null, gph: 0, silent: 0, sg: 1 };
     // LOW-END INTELLIGENCE + MID IDENTITY state
     this.lo = { bL1: 0, bL2: 0, bR1: 0, bR2: 0, hL1: 0, hL2: 0, hR1: 0, hR2: 0, m1: 0, m2: 0, s1: 0, s2: 0, env: 0, gr: 1 };
@@ -663,12 +664,12 @@ class PlasticProcessor extends AudioWorkletProcessor {
       this.P.ac[c] = P.get(this.ckeys[c].acut, 0); this.P.bend[c] = Math.pow(2, P.get(AG[c] + '.bend', 0) / 12);
     }
     const chaos = P.get('m.chaos'); this.P.bpm = this.bpm;
-    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos;
+    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); // voices read a plain snapshot (no .get inside a voice)
     // render voices
     let vc = 0;
     for (let c = 0; c < NCH; c++) {
       const L = this.bufL[c], R = this.bufR[c]; L.fill(0); R.fill(0);
-      for (const v of this.pools[c]) if (v.active) { v.render(L, R, N, this.P); vc++; }
+      for (const v of this.pools[c]) if (v.active) { try { v.render(L, R, N, this.P); } catch (err) { v.active = false; if (!this.voiceErr) { this.voiceErr = true; this.port.postMessage({ type: 'voiceError', ch: c, message: String(err && err.message) }); } } vc++; } // one broken voice must never kill the engine
     }
     this.voiceCount = vc;
     // sidechain envelope from kick triggers

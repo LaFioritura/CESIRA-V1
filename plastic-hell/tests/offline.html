@@ -12,8 +12,8 @@ function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) {
 
 const BANDS = [[20, 80, 'SUB'], [80, 250, 'LOW'], [250, 800, 'LOWMID'], [800, 3000, 'MID'], [3000, 8000, 'HIGH'], [8000, 20000, 'AIR']];
 window.renderOffline = async (opts) => {
-  const { seconds = 60, seed = 7, mix = { destroyer: 1 }, sr = 48000, download = false, solo = null, macros = null, mixMode = null } = opts;
-  const brain = new Brain({ seed, mix });
+  const { seconds = 60, seed = 7, mix = { destroyer: 1 }, sr = 48000, download = false, solo = null, macros = null, mixMode = null, form = 'flow' } = opts;
+  const brain = new Brain({ seed, mix, form });
   if (macros) Object.assign(brain.macros, macros);
   if (mixMode) brain.act({ type: 'mixMode', value: mixMode });
   const initParams = brain.allParams();
@@ -26,7 +26,7 @@ window.renderOffline = async (opts) => {
   const ctx = new OfflineAudioContext(2, frames, sr);
   await ctx.audioWorklet.addModule(workletUrl);
   const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events: r.events, autos: r.autos, params: initParams, bpm: r.plans[0].bpm, seed } });
-  let nans = 0; node.port.onmessage = (e) => { if (e.data.type === 'nan') nans++; };
+  let nans = 0; node.port.onmessage = (e) => { if (e.data.type === 'nan') nans++; if (e.data.type === 'voiceError') console.error('VOICE ERROR ch' + e.data.ch + ': ' + e.data.message); }; node.onprocessorerror = (e) => console.error('PROCESSOR ERROR', e && e.message);
   node.connect(ctx.destination);
   const t1 = performance.now();
   const buf = await ctx.startRendering();

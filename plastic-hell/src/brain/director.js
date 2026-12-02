@@ -131,15 +131,18 @@ export class Director {
   }
 
   ensureQueue(rng) {
-    if (!this.section && !this.queue.length) this.queue.push(this.makeSection('INTRO', this.brain.bar, this.chooseLength('INTRO', rng), 'the organism wakes up'));
+    const song = this.brain.form === 'song' && this.brain.song; // SONG FORM: the next sections are the parts of a song
+    if (!song && !this.section && !this.queue.length) this.queue.push(this.makeSection('INTRO', this.brain.bar, this.chooseLength('INTRO', rng), 'the organism wakes up'));
     while (this.queue.length < 2) {
       const last = this.queue.length ? this.queue[this.queue.length - 1] : this.section;
       const start = last ? last.start + last.len : this.brain.bar;
+      if (song && !this.forced) { this.queue.push(song.nextSection(rng, start, (t, s, l, w) => this.makeSection(t, s, l, w))); continue; }
       this.queue.push(...this.planSection(last ? last.type : 'INTRO', start, rng));
     }
   }
 
-  replan(rng) { this.queue = []; this.ensureQueue(rng); }
+  clearQueue() { if (this.brain.song) this.brain.song.rewind(this.queue); this.queue = []; }
+  replan(rng) { this.clearQueue(); this.ensureQueue(rng); }
 
   // ---------------- orchestration
   orchestrate(section, rng) {
