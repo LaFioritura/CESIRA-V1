@@ -84,7 +84,7 @@ export class Performer {
     } else this.values['auto.delay'] = 0.12;
     if (lastBar && rng.chance(0.4)) { auto.push({ s: 12, key: 'auto.reverb', to: 0.85, dur: 0 }, { s: 15.9, key: 'auto.reverb', to: 0.12, dur: 16 }); this.values['auto.reverb'] = 0.85; this.say('DJ: reverb throw into the next section'); }
     else this.values['auto.reverb'] = t === 'BREAKDOWN' ? 0.6 : 0.12;
-    if (lastBar && next && ['DROP', 'RELEASE'].includes(next.type) && moog && rng.chance(0.55)) {
+    if (lastBar && next && ['DROP', 'RELEASE'].includes(next.type) && next.entry !== 'abrupt' && moog && rng.chance(0.55)) {
       auto.push({ s: 0, key: 'bass.again', to: -60, dur: 2 }); b.mixGain.bass = -60; this.say('DJ: bass kill — one bar of air before the drop');
     }
     if (t === 'BUILD' || t === 'BREAKDOWN') this.values['auto.filter'] = this.values['auto.filter'] ?? 0;
@@ -97,7 +97,7 @@ export class Performer {
     if (t === 'BUILD' && lastBar) { auto.push({ s: 8, key: 'fx.stutter', to: 2, dur: 0 }, { s: 12, key: 'fx.stutter', to: 1, dur: 0 }, { s: 15.95, key: 'fx.stutter', to: 0, dur: 0 }); this.say('DJ: stutter roll into the drop'); }
     if (t === 'TENSION' && bis % 2 === 1 && rng.chance(0.6 * wild)) { auto.push({ s: 0, key: 'fx.gate', to: 0.85, dur: 0 }, { s: 15.95, key: 'fx.gate', to: 0, dur: 0 }); this.say('DJ: rhythmic gate on the whole mix'); }
     if (lastBar && next && ['BREAKDOWN', 'VALLEY'].includes(next.type) && rng.chance(0.35 * wild)) { auto.push({ s: 12, key: 'fx.tapestop', to: 1, dur: 4 }); this.say('DJ: tape stop into the breakdown'); }
-    if (lastBar && next && ['DROP', 'RELEASE'].includes(next.type) && moog && rng.chance(0.4)) { auto.push({ s: 8, key: 'bass.bend', to: -12, dur: 8 }); auto.push({ s: 15.9, key: 'bass.bend', to: 0, dur: 0 }); this.say('DJ: pitch dive on the bass'); }
+    if (lastBar && next && ['DROP', 'RELEASE'].includes(next.type) && next.entry !== 'abrupt' && moog && rng.chance(0.4)) { auto.push({ s: 8, key: 'bass.bend', to: -12, dur: 8 }); auto.push({ s: 15.9, key: 'bass.bend', to: 0, dur: 0 }); this.say('DJ: pitch dive on the bass'); }
     if (t === 'TENSION' && bis === 0 && A.riff.playing && rng.chance(0.4)) { auto.push({ s: 0, key: 'riff.bend', to: -1, dur: 32 }); this.brain.director.schedule(b.bar + Math.max(1, len - 1), { action: 'djAuto', key: 'riff.bend', to: 0, dur: 8 }, 'riff back in tune'); this.say('DJ: detuning the riff (menace)'); }
     if (bis === 0 && (t === 'BUILD' || t === 'TENSION')) { auto.push({ s: 0, key: 'auto.drive', to: 0.25, dur: 0 }, { s: 0, key: 'auto.drive', to: 0.25 + 0.4 * wild, dur: len * 16 }); this.say('DJ: distortion swelling with the tension'); }
     if (bis === 0 && t === 'DROP') { auto.push({ s: 0, key: 'auto.drive', to: 0.45 * wild, dur: 0 }, { s: 0, key: 'auto.drive', to: 0.15, dur: 64 }); }

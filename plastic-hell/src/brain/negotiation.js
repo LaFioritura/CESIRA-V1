@@ -112,6 +112,7 @@ export class Negotiation {
       }
       this.stats[decision.startsWith('ACCEPTED') ? 'accept' : decision === 'DELAYED' ? 'delay' : decision === 'COMBINED' ? 'accept' : 'reject']++;
       const effect = decision.startsWith('ACCEPTED') || decision === 'COMBINED' ? this.execute(p, decision, sec, ctx) : '';
+      if (effect && b.anti) { const k = { CREATE_COUNTER_RHYTHM: 'counter', INCREASE_TENSION: 'tension', INTERRUPT_PATTERN: 'interrupt' }[p.intent]; if (k) b.anti.seed(k, p.agent); }
       const h = { bar: b.bar, agent: p.agent, intent: p.intent, target: p.target, score: p.score, value: p.value, decision, why: p.why, effect };
       this.history.push(h); if (this.history.length > 300) this.history.shift();
       this.mind[p.agent].intention = p.intent;

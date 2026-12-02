@@ -1,0 +1,323 @@
+{
+ "summary": {
+  "bars": 900,
+  "seeds": [
+   23,
+   99739281,
+   5,
+   777,
+   4242,
+   31337
+  ],
+  "avg": {
+   "sections": 50.17,
+   "distinctTypes": 9.5,
+   "dropsPer30min": 8.45,
+   "buildToDropShare": 0.56,
+   "distinctTransitions": 29,
+   "trigramRepetition": 0.14,
+   "oddLengths": 2.67,
+   "longformResponses": 6.17,
+   "themeReturns": 27.83,
+   "crossAgentThemes": 2.83,
+   "deepestTransformation": 1
+  }
+ },
+ "runs": [
+  {
+   "seed": 23,
+   "minutes": 29,
+   "sections": 52,
+   "distinctTypes": 9,
+   "drops": 8,
+   "dropsPer30min": 8.3,
+   "buildToDropShare": 0.6,
+   "distinctTransitions": 26,
+   "trigramRepetition": 0.18,
+   "oddLengths": 1,
+   "recipes": {
+    "ROLL": 1,
+    "COLD": 2,
+    "STRIP": 1,
+    "NOISEWALL": 1,
+    "CLASSIC": 2,
+    "RISER": 1,
+    "SWEEP": 1
+   },
+   "strategies": {
+    "pause": 3,
+    "minimal": 2,
+    "displace": 3,
+    "unstable": 4,
+    "oldReturn": 2,
+    "collapse": 2,
+    "isolate": 2
+   },
+   "longformResponses": 9,
+   "noiseRoles": {
+    "COUNTER": 4,
+    "MINIMAL": 2,
+    "REPLACE": 3,
+    "TEXTURE": 4,
+    "FEEDBACK": 1,
+    "PERC": 5,
+    "CONTOUR": 1,
+    "HARMONIC": 1
+   },
+   "themeStates": {
+    "developing": 6,
+    "dormant": 1,
+    "theme": 1
+   },
+   "themeReturns": 23,
+   "crossAgentThemes": 4,
+   "deepestTransformation": 1
+  },
+  {
+   "seed": 99739281,
+   "minutes": 29.8,
+   "sections": 42,
+   "distinctTypes": 9,
+   "drops": 7,
+   "dropsPer30min": 7.1,
+   "buildToDropShare": 0.5,
+   "distinctTransitions": 31,
+   "trigramRepetition": 0.03,
+   "oddLengths": 3,
+   "recipes": {
+    "RISER": 2,
+    "ROLL": 1,
+    "CLASSIC": 1,
+    "COLD": 2,
+    "NOISEWALL": 1
+   },
+   "strategies": {
+    "unstable": 1,
+    "collapse": 1,
+    "oldReturn": 1,
+    "oddLength": 2,
+    "displace": 3,
+    "pause": 1,
+    "meterDrift": 1
+   },
+   "longformResponses": 4,
+   "noiseRoles": {
+    "PERC": 2,
+    "TEXTURE": 5,
+    "COUNTER": 5,
+    "FEEDBACK": 2,
+    "REPLACE": 2,
+    "ATMOS": 1,
+    "CONTOUR": 1
+   },
+   "themeStates": {
+    "developing": 7,
+    "dormant": 1,
+    "theme": 2
+   },
+   "themeReturns": 27,
+   "crossAgentThemes": 4,
+   "deepestTransformation": 1
+  },
+  {
+   "seed": 5,
+   "minutes": 29.6,
+   "sections": 52,
+   "distinctTypes": 10,
+   "drops": 9,
+   "dropsPer30min": 9.1,
+   "buildToDropShare": 0.5,
+   "distinctTransitions": 27,
+   "trigramRepetition": 0.18,
+   "oddLengths": 6,
+   "recipes": {
+    "RISER": 3,
+    "SWEEP": 2,
+    "CLASSIC": 3,
+    "STRIP": 3,
+    "NOISEWALL": 1,
+    "ROLL": 1
+   },
+   "strategies": {
+    "pause": 4,
+    "falseDrop": 1,
+    "displace": 1,
+    "oddLength": 4,
+    "oldReturn": 1,
+    "kickless": 1,
+    "unresolved": 1
+   },
+   "longformResponses": 8,
+   "noiseRoles": {
+    "FEEDBACK": 1,
+    "REPLACE": 7,
+    "PERC": 10,
+    "TEXTURE": 5,
+    "COUNTER": 5,
+    "HARMONIC": 4,
+    "MINIMAL": 1,
+    "ATMOS": 2
+   },
+   "themeStates": {
+    "developing": 5,
+    "obsessed": 1
+   },
+   "themeReturns": 25,
+   "crossAgentThemes": 2,
+   "deepestTransformation": 1
+  },
+  {
+   "seed": 777,
+   "minutes": 28.2,
+   "sections": 52,
+   "distinctTypes": 10,
+   "drops": 8,
+   "dropsPer30min": 8.5,
+   "buildToDropShare": 0.63,
+   "distinctTransitions": 31,
+   "trigramRepetition": 0.16,
+   "oddLengths": 2,
+   "recipes": {
+    "SWEEP": 3,
+    "ROLL": 2,
+    "RISER": 3,
+    "CLASSIC": 1,
+    "NOISEWALL": 1,
+    "STRIP": 2
+   },
+   "strategies": {
+    "unstable": 2,
+    "pause": 4,
+    "minimal": 2,
+    "meterDrift": 1,
+    "oldReturn": 1,
+    "displace": 1,
+    "subtract": 1,
+    "kickless": 1,
+    "oddLength": 1,
+    "collapse": 1
+   },
+   "longformResponses": 3,
+   "noiseRoles": {
+    "ATMOS": 3,
+    "PERC": 9,
+    "HARMONIC": 1,
+    "COUNTER": 4,
+    "MINIMAL": 1,
+    "FEEDBACK": 1,
+    "TEXTURE": 6,
+    "REPLACE": 2
+   },
+   "themeStates": {
+    "dormant": 1,
+    "developing": 8,
+    "theme": 2
+   },
+   "themeReturns": 35,
+   "crossAgentThemes": 2,
+   "deepestTransformation": 1
+  },
+  {
+   "seed": 4242,
+   "minutes": 29.1,
+   "sections": 51,
+   "distinctTypes": 9,
+   "drops": 7,
+   "dropsPer30min": 7.2,
+   "buildToDropShare": 0.5,
+   "distinctTransitions": 31,
+   "trigramRepetition": 0.08,
+   "oddLengths": 3,
+   "recipes": {
+    "STRIP": 3,
+    "NOISEWALL": 1,
+    "COLD": 2,
+    "SWEEP": 1,
+    "CLASSIC": 1,
+    "ROLL": 1,
+    "RISER": 1
+   },
+   "strategies": {
+    "meterDrift": 2,
+    "pause": 2,
+    "oddLength": 2,
+    "unstable": 3,
+    "displace": 2,
+    "isolate": 1,
+    "subtract": 1,
+    "fierce": 1,
+    "unresolved": 1,
+    "oldReturn": 1
+   },
+   "longformResponses": 6,
+   "noiseRoles": {
+    "CONTOUR": 2,
+    "PERC": 8,
+    "TEXTURE": 6,
+    "HARMONIC": 1,
+    "COUNTER": 4,
+    "ATMOS": 1,
+    "REPLACE": 3
+   },
+   "themeStates": {
+    "dormant": 1,
+    "developing": 4,
+    "obsessed": 1
+   },
+   "themeReturns": 24,
+   "crossAgentThemes": 2,
+   "deepestTransformation": 1
+  },
+  {
+   "seed": 31337,
+   "minutes": 28.6,
+   "sections": 52,
+   "distinctTypes": 10,
+   "drops": 10,
+   "dropsPer30min": 10.5,
+   "buildToDropShare": 0.6,
+   "distinctTransitions": 28,
+   "trigramRepetition": 0.22,
+   "oddLengths": 1,
+   "recipes": {
+    "COLD": 2,
+    "SWEEP": 2,
+    "CLASSIC": 2,
+    "NOISEWALL": 2,
+    "ROLL": 2
+   },
+   "strategies": {
+    "falseDrop": 1,
+    "bassOut": 1,
+    "pause": 1,
+    "displace": 3,
+    "oddLength": 1,
+    "unresolved": 1,
+    "fierce": 1,
+    "minimal": 1,
+    "kickless": 1,
+    "collapse": 1,
+    "meterDrift": 1,
+    "subtract": 1
+   },
+   "longformResponses": 7,
+   "noiseRoles": {
+    "PERC": 7,
+    "TEXTURE": 5,
+    "REPLACE": 5,
+    "CONTOUR": 1,
+    "COUNTER": 4,
+    "ATMOS": 3,
+    "FEEDBACK": 3
+   },
+   "themeStates": {
+    "dormant": 2,
+    "developing": 5,
+    "theme": 1
+   },
+   "themeReturns": 33,
+   "crossAgentThemes": 3,
+   "deepestTransformation": 1
+  }
+ ]
+}

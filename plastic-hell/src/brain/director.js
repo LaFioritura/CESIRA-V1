@@ -98,10 +98,23 @@ export class Director {
 
   planSection(prev, startBar, rng) {
     const { type, why } = this.chooseNextType(prev, rng); const AF = this.brain.anti;
-    const mk = (r, start) => { const sec = this.makeSection(r.type, start, r.len || this.chooseLength(r.type, rng), r.why); if (r.anti) sec.anti = r.anti; if (r.noiseRole) sec.noiseRole = r.noiseRole; if (AF) AF.noteLength(sec.len); return sec; };
+    const mk = (r, start) => { const sec = this.makeSection(r.type, start, r.len || this.chooseLength(r.type, rng), r.why); if (r.anti) sec.anti = r.anti; if (r.noiseRole) sec.noiseRole = r.noiseRole; if (r.fgHint) sec.fgHint = r.fgHint; if (AF) AF.noteLength(sec.len); return sec; };
     // a good drop is a prepared drop
+    // heading toward a BUILD from a section that does not prepare anything = heading toward a drop: choose HOW to enter it
+    if (type === 'BUILD' && !PREPARES_DROP.has(prev) && why !== 'human override' && AF) {
+      const entry = AF.pickDropEntry(prev, rng);
+      if (entry === 'abrupt' || entry === 'afterSilence') { const d = mk({ type: 'DROP', why: entry === 'abrupt' ? 'an abrupt drop, no preparation' : 'a drop after a bar of silence' }, startBar); d.entry = entry; AF.note(prev, { type: 'DROP' }); return [d]; }
+      if (entry === 'incompleteBuild') { const build = mk({ type: 'BUILD', why: 'a build that will be cut short', len: 2 }, startBar); build.entry = 'incomplete'; AF.note(prev, { type: 'BUILD' }); const d = mk({ type: 'DROP', why: 'the drop arrives early' }, startBar + 2); d.entry = 'early'; AF.note('BUILD', { type: 'DROP' }); return [build, d]; }
+      if (entry === 'falseDrop') { const len = rng.chance(0.5) ? 8 : 4; const build = mk({ type: 'BUILD', why: 'a build toward a false drop' }, startBar); const fake = mk({ type: 'VALLEY', why: 'false drop — the expected impact never comes', len: 4 }, startBar + build.len); fake.anti = 'falseDrop'; fake.entry = 'false'; const d = mk({ type: 'DROP', why: 'the real drop, after the false one' }, startBar + build.len + 4); d.entry = 'afterFalse'; AF.note(prev, { type: 'BUILD' }); return [build, fake, d]; }
+      // prepared: a normal BUILD; what follows it is still reviewed by the anti-formula layer
+    }
     if (type === 'DROP' && !PREPARES_DROP.has(prev) && why !== 'human override') {
-      const len = rng.chance(0.5) ? 8 : 4; const build = mk({ type: 'BUILD', why: 'drop needs preparation' }, startBar); if (AF) AF.note(prev, { type: 'BUILD' });
+      // the drop is not forced to be prepared any more: the director chooses HOW to enter it (prepared is one option)
+      const entry = AF ? AF.pickDropEntry(prev, rng) : 'prepared';
+      if (entry === 'abrupt' || entry === 'afterSilence') { const d = mk({ type: 'DROP', why: entry === 'abrupt' ? 'an abrupt drop, no preparation' : 'a drop after a bar of silence' }, startBar); d.entry = entry; if (AF) AF.note(prev, { type: 'DROP' }); return [d]; }
+      if (entry === 'incompleteBuild') { const build = mk({ type: 'BUILD', why: 'a build that will be cut short', len: 2 }, startBar); build.entry = 'incomplete'; if (AF) AF.note(prev, { type: 'BUILD' }); const d = mk({ type: 'DROP', why: 'the drop arrives early' }, startBar + 2); d.entry = 'early'; return [build, d]; }
+      const len = rng.chance(0.5) ? 8 : 4; const build = mk({ type: 'BUILD', why: entry === 'falseDrop' ? 'a build toward a false drop' : 'drop needs preparation' }, startBar); if (AF) AF.note(prev, { type: 'BUILD' });
+      if (entry === 'falseDrop') { const fake = mk({ type: 'VALLEY', why: 'false drop — the expected impact never comes', len: 4 }, startBar + len); fake.anti = 'falseDrop'; fake.entry = 'false'; const d = mk({ type: 'DROP', why: 'the real drop, after the false one' }, startBar + len + 4); d.entry = 'afterFalse'; return [build, fake, d]; }
       // ANTI-FORMULA: the director checks whether BUILD → DROP has become its habit
       const r = AF ? AF.review('BUILD', { type: 'DROP', why: 'prepared release' }, startBar + len, rng) : { type: 'DROP', why: 'prepared release' };
       return [build, mk(r, startBar + len)];
@@ -178,6 +191,8 @@ export class Director {
     if (SP.midArbitration === 'strict') for (const id of mids.slice(0, SP.maxMid)) if (orch[id] === 2 && fg.indexOf(id) !== fg.findIndex((x) => ['riff', 'stab', 'lead'].includes(x))) orch[id] = 1;
     // the LEAD does not compete with a leading riff: it enters only where the context makes room for it
     if (orch.riff === 2 && orch.lead) { if (['BREAKDOWN', 'RELEASE', 'DEVELOPMENT', 'VALLEY'].includes(section.type)) orch.lead = 1; else orch.lead = 0; }
+    // a micro event that grew into this section puts its agent in front
+    if (section.fgHint && b.agents[section.fgHint] && b.agents[section.fgHint].enabled) { orch[section.fgHint] = 2; fg.unshift(section.fgHint); fg.splice(2); }
     // acid and bass never both lead the low end
     if (orch.acid === 2 && orch.bass === 2) orch[fg[0] === 'acid' ? 'bass' : 'acid'] = 1;
     return { levels: orch, fg };
@@ -209,11 +224,13 @@ export class Director {
     if (t === 'BUILD') { f.snareRoll = Math.max(0.01, progress + 1 / len); if (barInSection === 0) f.riser = len; if (progress >= 0.75) f.tensionFragment = true; if (last && rng.chance(0.5)) f.kickRoll = 2; }
     if (t === 'TENSION' && barInSection === len - 4) f.riser = 4;
     if (t === 'TENSION' && progress > 0.6) f.tensionFragment = rng.chance(0.5);
-    if (f.sectionStart && ['DROP', 'RELEASE', 'BURST'].includes(t)) f.impact = true;
+    if (f.sectionStart && ['DROP', 'RELEASE', 'BURST'].includes(t) && section.entry !== 'abrupt') f.impact = true;
     if (f.sectionStart && (t === 'BREAKDOWN' || t === 'VALLEY') && b.evaluator.actualEnergy > 0.55) f.downlifter = true;
     if (last && next && next.type !== 'BUILD') f.reverse = rng.chance(0.6);
     // contrasting silence before a release
     const T_ = b.memory.identity.tendencies;
+    if (last && next && next.entry === 'afterSilence') { f.gap = 1; f.fill = false; f.bigFill = false; f.reverse = false; return f; }
+    if (last && next && (next.entry === 'abrupt' || next.entry === 'early')) { f.fill = false; f.bigFill = false; f.reverse = false; return f; }
     if (last && next && ['DROP', 'RELEASE', 'BURST'].includes(next.type) && rng.chance(0.45 + T_.interruptions * 0.4 + b.P.abruptness * 0.2)) f.gap = rng.pick([12, 12, 14, 8]);
     if (b.mode === 'chaos' && rng.chance(0.06)) f.gap = rng.pick([10, 12, 14]);
     return f;

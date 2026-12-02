@@ -280,6 +280,46 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   check('P autonomy: the director accepts, rejects, delays, combines / allows conflicts, and protects releases', ['ACCEPTED', 'REJECTED', 'DELAYED'].every((d) => r.decisions.has(d)) && (r.decisions.has('COMBINED') || r.decisions.has('ACCEPTED · CONFLICT ALLOWED')) && r.releaseRefusals > 0, `${[...r.decisions].join(', ')} · ${r.releaseRefusals} refusals to protect a release`);
 }
 
+// ---------------- v4 phase 4: COMPOSITIONAL INTELLIGENCE — drop entries, negative space, micro→section, openings (checked on notes)
+{
+  const r = { drops: 0, afterBuild: 0, entries: new Set(), silenceOk: 0, silenceN: 0, abruptOk: 0, abruptN: 0, isoBars: 0, isoOk: 0, pauseN: 0, pauseOk: 0, grown: 0, grownFg: 0, unstableN: 0, unstableChanges: 0 };
+  for (const seed of [23, 5, 777, 4242, 31337, 99739281]) {
+    const b = new Brain({ seed }); const plans = []; let last = null, prev = null; let pauseAt = null;
+    for (let i = 0; i < 900; i++) {
+      const p = b.nextBar(); plans.push(p); const s = b.director.section;
+      if (s.id !== last) {
+        if (s.type === 'DROP') { r.drops++; if (prev === 'BUILD') r.afterBuild++; if (s.entry) r.entries.add(s.entry); else r.entries.add('prepared');
+          const before = plans[plans.length - 2];
+          if (s.entry === 'afterSilence' && before) { r.silenceN++; if (before.notes.filter((n) => n.ag !== 9).every((n) => n.s < 1)) r.silenceOk++; }
+          if (s.entry === 'abrupt') { r.abruptN++; const prep = plans.slice(-9, -1).some((x) => x.log.some((e) => /Preparing the/.test(e.msg))); const imp = p.notes.some((n) => n.ag === 9 && n.n === 72 && n.s === 0); if (!prep && !imp) r.abruptOk++; } }
+        if (s.fgHint) { r.grown++; if (s.orch && s.orch.fg[0] === s.fgHint) r.grownFg++; }
+        last = s.id; prev = s.type;
+      }
+      if (s.isolated && p.section.barInSection > 0) { r.isoBars++; const who = new Set(p.notes.filter((n) => n.ag !== 9).map((n) => n.ag)); if (who.size <= 1) r.isoOk++; }
+      if (pauseAt !== null && p.bar === pauseAt + 1) { r.pauseN++; const quiet = plans[plans.length - 2].notes.filter((n) => n.ag !== 9).every((n) => n.s < 2); const impact = p.notes.some((n) => (n.ag === 9 && n.n === 72 && n.s === 0) || (n.ag === 2 && n.n === 49 && n.s === 0)); if (quiet && impact) r.pauseOk++; pauseAt = null; }
+      if (p.log.some((e) => /An unresolved pause/.test(e.msg))) pauseAt = p.bar;
+      if ((b.unstableUntil || 0) > p.bar && plans.length > 1) { r.unstableN++; if (plans[plans.length - 2].chord !== p.chord) r.unstableChanges++; }
+    }
+  }
+  check('Q drops: entered in several ways, BUILD is no longer mandatory', r.entries.size >= 4 && r.afterBuild / r.drops < 0.75, `${[...r.entries].join(', ')} · ${r.afterBuild}/${r.drops} drops after a BUILD`);
+  check('Q drops: "after silence" really has a silent bar before it', r.silenceN >= 1 && r.silenceOk === r.silenceN, `${r.silenceOk}/${r.silenceN}`);
+  check('Q drops: an abrupt drop really comes with no preparation and no impact', r.abruptN >= 1 && r.abruptOk === r.abruptN, `${r.abruptOk}/${r.abruptN}`);
+  check('Q negative space: isolated sections really contain one voice', r.isoBars >= 8 && r.isoOk / r.isoBars >= 0.8, `${r.isoOk}/${r.isoBars} bars with a single voice`);
+  check('Q negative space: a pause is nearly silent, then the music returns with an impact', r.pauseN >= 2 && r.pauseOk / r.pauseN >= 0.75, `${r.pauseOk}/${r.pauseN}`);
+  check('Q multi-timescale: micro events grow into section decisions (counter-rhythm → that agent leads)', r.grown >= 2 && r.grownFg / r.grown >= 0.7, `${r.grownFg}/${r.grown} grown sections led by the agent that started it`);
+  check('Q harmony: temporary loss of stability changes the chord almost every bar', r.unstableN >= 6 && r.unstableChanges / r.unstableN >= 0.6, `${r.unstableChanges}/${r.unstableN} unstable bars with a new chord`);
+}
+{
+  const kinds = new Set(); let ok = 0, n = 0;
+  for (const [seed, mix] of [[1, { destroyer: 1 }], [2, { destroyer: 1 }], [3, { destroyer: 1 }], [4, { destroyer: 1 }], [6, { industrial: 1 }], [7, { acid: 1 }], [8, { pop: 1 }], [9, { noise: 1 }], [10, { acid: 1 }], [11, { noise: 1 }], [13, { industrial: 1 }], [14, { destroyer: 1 }]]) {
+    const b = new Brain({ seed, mix }); const ps = []; for (let i = 0; i < 4; i++) ps.push(b.nextBar()); const o = b.director.section.opening; kinds.add(o);
+    const ags = new Set(ps.flatMap((p) => p.notes.filter((x) => x.ag !== 9).map((x) => x.ag))); const mel = [...ags].filter((a) => [3, 4, 5, 6, 10, 8].includes(a));
+    const expect = { riffFirst: () => mel.every((a) => a === 5) && ags.has(5), fragment: () => mel.every((a) => a === 5), memoryFragment: () => mel.every((a) => a === 5), acidSolo: () => mel.every((a) => a === 4) && ags.has(4), percOnly: () => mel.length === 0, kickBass: () => ags.has(0) && ags.has(3) && !ags.has(5), noiseLed: () => ags.has(7) && !ags.has(5), fullAbrupt: () => ags.size >= 5, minimal: () => true }[o];
+    n++; if (expect && expect()) ok++;
+  }
+  check('Q openings: several opening strategies, each one audible as described in its first bars', kinds.size >= 5 && ok / n >= 0.8, `${[...kinds].join(', ')} · ${ok}/${n} openings sound as announced`);
+}
+
 console.log(results.join('\n'));
 console.log(failed ? `\n${failed} FAILED` : '\nALL BRAIN ACCEPTANCE TESTS PASSED');
 process.exit(failed ? 1 : 0);

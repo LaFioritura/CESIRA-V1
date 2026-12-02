@@ -74,6 +74,7 @@ export function mutateAgent(brain, id, type, I, rng) {
   }
   const m = brain.memory.addMotif({ kind: a.motifKind(), agent: id, pattern: p, bar: brain.bar, parent: a.motifId, transform: `${type}:${label}`, fitness: 0.45 });
   a.setPattern(p, m.id, brain, `mutated (${type}) → ${m.id}`);
+  if (brain.anti && ['kick', 'snare', 'hat'].includes(a.id)) brain.anti.seed('mutation', a.id);
   return { label: `${a.name}: ${label} → ${m.id}`, pattern: true };
 }
 

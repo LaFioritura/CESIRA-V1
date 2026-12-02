@@ -14,7 +14,7 @@ export class TensionEngine {
     this.boost = Math.max(0, this.boost - 0.05);
     if (b.mode === 'manual' || b.freezeAll) return;
     // ---- start a preparation plan when a release is coming. HOW it is prepared is chosen by the anti-formula director
-    if (!this.plan && next && ['DROP', 'RELEASE', 'BURST'].includes(next.type) && left <= (sec.len >= 8 ? 8 : 4) && left >= 2) {
+    if (!this.plan && next && ['DROP', 'RELEASE', 'BURST'].includes(next.type) && !['abrupt', 'afterSilence', 'early'].includes(next.entry) && sec.entry !== 'false' && left <= (sec.len >= 8 ? 8 : 4) && left >= 2) {
       const recipe = b.anti ? b.anti.pickRecipe(next.type, rng) : 'classic';
       this.plan = { start: b.bar, len: left, target: next.type, steps: [], hat: A.hat.level, recipe, saved: {} };
       b.say('tension', `Preparing the ${next.type.toLowerCase()} over ${left} bars · ${recipe.toUpperCase()}: ${RECIPE_TEXT[recipe]}`);
