@@ -1,0 +1,148 @@
+{
+ "audio": {
+  "file": "v4p2-obsession.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 900.02,
+  "peakDbfs": -0.91,
+  "rmsDb": -11.42,
+  "crestDb": 10.52,
+  "dcOffset": {
+   "L": 0.0000216,
+   "R": 0.0000194
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 0,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -15.5,
+   "medianDb": -11.6,
+   "loudest10pctDb": -9.4,
+   "rangeDb": 6.1
+  },
+  "spectrumShare": {
+   "sub": 23,
+   "low": 13.4,
+   "lowmid": 13,
+   "mid": 28.2,
+   "high": 14.8,
+   "air": 7.4
+  },
+  "rmsPerMinute": [
+   -14,
+   -14.2,
+   -9.6,
+   -11,
+   -11.7,
+   -12.9,
+   -12.4,
+   -11.9,
+   -10.4,
+   -12.1,
+   -14.1,
+   -9.7,
+   -11.1,
+   -10,
+   -13,
+   -10.7
+  ]
+ },
+ "performance": {
+  "bars": 463,
+  "sections": 27,
+  "sectionTypes": [
+   "INTRO",
+   "BUILD",
+   "BREAKDOWN",
+   "DROP",
+   "DEVELOPMENT",
+   "VALLEY",
+   "GROOVE",
+   "RELEASE",
+   "TENSION"
+  ],
+  "keyChanges": 3,
+  "agentActivityPct": {
+   "kick": 92,
+   "snare": 85,
+   "hat": 85,
+   "bass": 91,
+   "acid": 74,
+   "riff": 78,
+   "stab": 71,
+   "noise": 43,
+   "atmos": 4,
+   "fx": 9,
+   "lead": 26
+  },
+  "avgMelodicLayers": 3.87,
+  "maxMelodicLayers": 5,
+  "scheduler": {
+   "eventsPlayed": 24197,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 13.4,
+   "heapEndMB": 30.2,
+   "heapMaxMB": 38.3,
+   "heapPerMinute": [
+    13.4,
+    20.8,
+    26.1,
+    27.7,
+    24.7,
+    8.6,
+    23.5,
+    33,
+    34,
+    33.3,
+    25.8,
+    21.1,
+    26.7,
+    24.3,
+    21
+   ]
+  },
+  "decisions": 440,
+  "decisionKinds": {
+   "sound": 3,
+   "brain": 1,
+   "part": 18,
+   "relation": 14,
+   "acid": 15,
+   "section": 27,
+   "arrange": 14,
+   "mix": 27,
+   "dj": 115,
+   "obsession": 48,
+   "space": 7,
+   "motif": 26,
+   "riff": 23,
+   "conflict": 10,
+   "noise": 11,
+   "bass": 19,
+   "evaluate": 8,
+   "harmony": 5,
+   "hold": 10,
+   "tension": 18,
+   "anti": 5,
+   "longform": 6,
+   "act": 2,
+   "memory": 3,
+   "mutate": 4,
+   "plan": 1
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 900.0199546485261,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ }
+}
+{"structure":{"drops":4,"buildToDrop":"3/5","distinctTransitions":19,"trigramRepetition":0.04,"oddLengths":1,"sectionLengths":[32,8,16,16,32,16,8,16,32,16,16,32,16,16,32,16,16,8,16,16,24,8,16,16,8,16,16]},"recipes":{"RISER":2,"STRIP":1,"ROLL":2,"CLASSIC":1,"NOISEWALL":1,"COLD":1,"SWEEP":1},"strategies":5,"longform":6,"conflicts":10,"noiseRoles":{"PERC":4,"TEXTURE":1,"HARMONIC":1,"ATMOS":2,"REPLACE":1,"CONTOUR":1,"COUNTER":1},"themes":["“classic-2”:developing:5r:6ag","“hypno-octave”:dormant:1r:6ag","“sustain”:developing:2r:1ag","M7:theme:2r:1ag","M15:developing:1r:1ag","“dark-acid”:developing:2r:1ag","“classic-2”:developing:1r:2ag","“anticipation”:developing:1r:2ag","“dark-acid”:theme:0r:1ag","“rave”:theme:0r:1ag"]}

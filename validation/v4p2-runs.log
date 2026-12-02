@@ -1,0 +1,8 @@
+[120.5s] bar 61 BUILD heap 7.3MB late 0/2191
+[241.2s] bar 122 BUILD heap 11.7MB late 0/5790
+[361.8s] bar 184 BREAKDOWN heap 10.5MB late 0/9806
+[482.4s] bar 247 TENSION heap 21.6MB late 0/13939
+[603s] bar 310 BREAKDOWN heap 25.4MB late 0/16824
+[723.6s] bar 373 RELEASE heap 9.4MB late 0/19908
+[844.2s] bar 436 RELEASE heap 26.8MB late 0/23100
+done: v4p2-obsession.wav 900.0 s (opfs), 180 polls, 440 decisions, 0 interventions, page errors 0
