@@ -1,0 +1,9 @@
+rendered 180s: brain 55ms, audio 15.8s (11.42x realtime)
+events 2305, motifs 15, maxPeak 0.896, clipSeconds 0, silentSeconds 1
+rms dB min/avg/max -120.0 -12.3 -9.2
+sections: 0s INTRO | 15.7s BUILD | 47.2s DROP | 110.2s VALLEY | 173.1s TENSION
+[120.6s] bar 61 VALLEY heap 24.9MB late 0/1799
+[241.8s] bar 123 VALLEY heap 29.9MB late 0/3191
+[362.5s] bar 184 TENSION heap 12MB late 0/4666
+[483.1s] bar 244 DROP heap 10.5MB late 0/6334
+done: ph2001-p23-live.wav 600.1 s (opfs), 120 polls, 343 decisions, 0 interventions, page errors 0

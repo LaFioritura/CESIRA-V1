@@ -1,0 +1,139 @@
+{
+ "audio": {
+  "file": "ph2001-p23-live.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 600.12,
+  "peakDbfs": -0.95,
+  "rmsDb": -11.25,
+  "crestDb": 10.3,
+  "dcOffset": {
+   "L": 0.0000605,
+   "R": 0.0000593
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 1,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -14.1,
+   "medianDb": -11.5,
+   "loudest10pctDb": -9.7,
+   "rangeDb": 4.4
+  },
+  "spectrumShare": {
+   "sub": 30,
+   "low": 10.1,
+   "lowmid": 12.8,
+   "mid": 19.3,
+   "high": 12.6,
+   "air": 14.8
+  },
+  "rmsPerMinute": [
+   -11.9,
+   -10.2,
+   -15.5,
+   -11.3,
+   -11.7,
+   -11.4,
+   -10.9,
+   -14.9,
+   -10.1,
+   -11.8,
+   -10.4
+  ]
+ },
+ "performance": {
+  "bars": 301,
+  "sections": 18,
+  "sectionTypes": [
+   "INTRO",
+   "BUILD",
+   "DROP",
+   "VALLEY",
+   "TENSION",
+   "BURST",
+   "DEVELOPMENT",
+   "BREAKDOWN"
+  ],
+  "keyChanges": 2,
+  "agentActivityPct": {
+   "kick": 78,
+   "snare": 68,
+   "hat": 89,
+   "bass": 77,
+   "acid": 52,
+   "riff": 48,
+   "stab": 20,
+   "noise": 7,
+   "atmos": 0,
+   "fx": 5,
+   "lead": 0
+  },
+  "avgMelodicLayers": 2.03,
+  "maxMelodicLayers": 4,
+  "scheduler": {
+   "eventsPlayed": 7924,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 12,
+   "heapEndMB": 32.7,
+   "heapMaxMB": 39.6,
+   "heapPerMinute": [
+    12,
+    12.8,
+    30.2,
+    18,
+    9.5,
+    24.4,
+    34.6,
+    30.5,
+    21,
+    19.8
+   ]
+  },
+  "decisions": 343,
+  "decisionKinds": {
+   "sound": 3,
+   "brain": 1,
+   "part": 16,
+   "intro": 2,
+   "plan": 31,
+   "section": 19,
+   "arrange": 5,
+   "mix": 19,
+   "dj": 55,
+   "mutate": 3,
+   "negotiation": 53,
+   "anti": 10,
+   "motif": 11,
+   "riff": 20,
+   "relation": 9,
+   "noise": 7,
+   "acid": 8,
+   "bass": 13,
+   "tension": 8,
+   "obsession": 9,
+   "conflict": 11,
+   "space": 11,
+   "hold": 10,
+   "longform": 1,
+   "act": 1,
+   "memory": 1,
+   "harmony": 5,
+   "evaluate": 1
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 600.1197278911565,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ }
+}
+{"structure":{"drops":5,"buildToDrop":"2/3","distinctTransitions":14,"trigramRepetition":0,"oddLengths":0,"sectionLengths":[8,16,32,32,8,16,8,16,16,16,16,16,16,16,4,32,32,32]},"recipes":{"SWEEP":1,"RISER":1,"COLD":1,"ROLL":1},"strategies":10,"longform":1,"conflicts":11,"noiseRoles":{"PERC":3,"COUNTER":1,"FEEDBACK":1,"CONTOUR":2},"themes":["“fifth-pump”:developing:0r:1ag","“pump-16”:developing:0r:1ag","“classic-2”:developing:1r:1ag","M7:developing:0r:1ag"]}
