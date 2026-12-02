@@ -55,6 +55,13 @@ export function genHat(rng, style, energy, density) {
   } else if (style === 'sixteen') {
     for (let s = 0; s < 16; s++) cH[s] = { v: 0.3 + accents[s % 4] * 0.55, p: s % 2 ? 0.75 + density * 0.25 : 1, r: 1 };
     if (rng.chance(0.6)) oH[rng.pick([2, 6, 10, 14])] = { v: 0.7, p: 1, r: 1 };
+  } else if (style === 'house') { // classic house: open hat on every offbeat, light closed 16ths around it, accent on the "a"
+    [2, 6, 10, 14].forEach((s) => { oH[s] = { v: 0.8, p: 1, r: 1 }; });
+    for (let s = 0; s < 16; s++) if (!oH[s]) cH[s] = { v: s % 4 === 0 ? 0.42 : s % 4 === 3 ? 0.6 : 0.3, p: s % 4 === 1 ? 0.55 + density * 0.4 : 1, r: 1 };
+  } else if (style === 'garage') { // 2-step / garage shuffle: offbeat hats, skipping 16ths, an open hat at the end of the bar
+    [2, 6, 10].forEach((s) => { cH[s] = { v: 0.85, p: 1, r: 1 }; });
+    [3, 7, 11, 15].forEach((s) => { cH[s] = { v: 0.4, p: 0.8, r: 1 }; });
+    oH[14] = { v: 0.75, p: 1, r: 1 }; if (rng.chance(0.5)) cH[9] = { v: 0.35, p: 0.7, r: 1 };
   } else if (style === 'swing') {
     for (let s = 0; s < 16; s += 2) cH[s] = { v: s % 4 === 0 ? 0.8 : 0.55, p: 1, r: 1 };
     for (let s = 3; s < 16; s += 4) if (rng.chance(0.5)) cH[s] = { v: 0.35, p: 0.6, r: 1 };
@@ -333,12 +340,21 @@ export function genHook(rng, P, style) {
 export function genBassLine(rng, P, style, avoid) {
   const st = style || rng.weighted(P.bassStyles);
   const lane = emptyLane(STEPS);
-  const put = (s, d, o, l = 1, v = 0.85) => { if (!(avoid && avoid[s] && st !== 'sustained' && st !== 'syncop')) lane[s] = { d, o, c: 0, l, v, p: 1, a: false, s: false }; };
+  const put = (s, d, o, l = 1, v = 0.85) => { if (!(avoid && avoid[s] && !['sustained', 'syncop', 'slap', 'reverse'].includes(st))) lane[s] = { d, o, c: 0, l, v, p: 1, a: false, s: false }; };
   if (st === 'octave') for (let s = 0; s < 16; s += 2) put(s + (rng.chance(0.3) ? 0 : 0), 0, (s / 2) % 2, 1, s % 4 === 0 ? 0.9 : 0.8);
   else if (st === 'offbeat') { [2, 6, 10, 14].forEach((s) => put(s, 0, 0, 2)); if (rng.chance(0.5)) put(15, rng.pick([4, 6]), 0, 1, 0.7); }
   else if (st === 'rolling') { for (let s = 0; s < 16; s++) if (s % 4 !== 0) put(s, 0, s % 4 === 3 ? 1 : 0, 1, s % 2 ? 0.78 : 0.85); }
   else if (st === 'syncop') { [[0, 0, 0], [3, 0, 0], [6, 0, 1], [8, 0, 0], [11, 6, 0], [14, 4, 0]].forEach(([s, d, o]) => put(s, d, o, 2)); }
-  else if (st === 'sustained') { put(0, 0, 0, 6, 0.9); put(8, 0, 0, 5); put(14, rng.pick([4, 6]), 0, 2, 0.75); }
+  else if (st === 'slap') { // house / funk slap: thumb on the root, octave pops, ghost notes in between
+    const v2 = rng.int(0, 2);
+    const rows = [[[0, 0, 0, 1, 0.95], [2, 0, 0, 0.5, 0.42], [3, 0, 1, 0.5, 0.92], [6, 0, 0, 1, 0.85], [7, 0, 1, 0.5, 0.82], [10, 4, 0, 1, 0.85], [11, 4, 1, 0.5, 0.9], [14, 0, 1, 0.5, 0.88]],
+      [[0, 0, 0, 1.5, 0.95], [3, 0, 1, 0.5, 0.9], [5, 0, 0, 0.5, 0.45], [6, 6, 0, 1, 0.85], [8, 0, 0, 1, 0.9], [11, 0, 1, 0.5, 0.92], [13, 0, 0, 0.5, 0.45], [14, 4, 1, 0.5, 0.85]],
+      [[1, 0, 0, 0.5, 0.45], [2, 0, 0, 1, 0.92], [3, 0, 1, 0.5, 0.88], [7, 0, 1, 0.5, 0.9], [9, 0, 0, 0.5, 0.45], [10, 0, 0, 1, 0.9], [11, 0, 1, 0.5, 0.88], [15, 6, 1, 0.5, 0.8]]][v2];
+    rows.forEach(([s, d, o, l, v]) => put(s, d, o, l, v));
+  } else if (st === 'reverse') { // reverse bass: every note swells on the offbeat and cuts into the next kick
+    const deg = rng.chance(0.4) ? [0, 0, 0, rng.pick([4, 6, 3])] : [0, 0, 0, 0];
+    [2, 6, 10, 14].forEach((s, i) => put(s, deg[i], i === 3 && rng.chance(0.3) ? 1 : 0, 2, 0.9));
+  } else if (st === 'sustained') { put(0, 0, 0, 6, 0.9); put(8, 0, 0, 5); put(14, rng.pick([4, 6]), 0, 2, 0.75); }
   else { [1, 3, 5, 7, 9, 11, 13, 15].forEach((s) => put(s, 0, s % 8 === 7 ? 1 : 0, 1, 0.8)); } // pump
   if (!lane.some(Boolean)) lane[2] = { d: 0, o: 0, c: 0, l: 2, v: 0.85, p: 1, a: false, s: false };
   return { len: STEPS, lanes: { n: lane }, style: st, follow: 'chord' };

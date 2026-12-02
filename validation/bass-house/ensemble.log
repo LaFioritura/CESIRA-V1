@@ -1,0 +1,10 @@
+MEAN {"avgActive":4.41,"maxActive":7,"avgMelodic":2,"pctEmpty":1.8,"pctSparse":15.61,"pctNoise":6.27,"pctFx":3.25,"pctFgCollision":21.92,"motifReplPer100":8.26,"midSectionReplPer100":1.45,"sectionContrast":1.94}
+23 destroyer  {"avgActive":4.5,"maxActive":7,"avgMelodic":2.06,"pctEmpty":1.7,"pctSparse":16.7,"pctNoise":2.7,"pctFx":3.7,"pctFgCollision":23.3,"motifReplPer100":8.5,"midSectionReplPer100":1.3,"sectionContrast":2.03}
+5 destroyer  {"avgActive":4.56,"maxActive":6,"avgMelodic":2.08,"pctEmpty":3.2,"pctSparse":12.7,"pctNoise":2.7,"pctFx":3,"pctFgCollision":18.5,"motifReplPer100":9.8,"midSectionReplPer100":1.3,"sectionContrast":1.95}
+777 destroyer  {"avgActive":4.29,"maxActive":7,"avgMelodic":1.9,"pctEmpty":1.8,"pctSparse":14.3,"pctNoise":2.5,"pctFx":2.5,"pctFgCollision":21.2,"motifReplPer100":6.5,"midSectionReplPer100":1.3,"sectionContrast":1.93}
+4242 destroyer  {"avgActive":4.52,"maxActive":7,"avgMelodic":2.12,"pctEmpty":2.3,"pctSparse":15.7,"pctNoise":8.5,"pctFx":2.7,"pctFgCollision":26.2,"motifReplPer100":7.7,"midSectionReplPer100":1.5,"sectionContrast":2.38}
+31 industrial {"avgActive":4.16,"maxActive":7,"avgMelodic":1.86,"pctEmpty":0.8,"pctSparse":19.5,"pctNoise":7.2,"pctFx":2.2,"pctFgCollision":19.7,"motifReplPer100":4.3,"midSectionReplPer100":1.2,"sectionContrast":1.59}
+32 acid       {"avgActive":4.02,"maxActive":7,"avgMelodic":1.76,"pctEmpty":1.8,"pctSparse":21.8,"pctNoise":0.7,"pctFx":3.2,"pctFgCollision":27.5,"motifReplPer100":10.2,"midSectionReplPer100":2.3,"sectionContrast":1.78}
+33 pop        {"avgActive":4.3,"maxActive":7,"avgMelodic":1.97,"pctEmpty":0.8,"pctSparse":13,"pctNoise":0.2,"pctFx":3.7,"pctFgCollision":6.2,"motifReplPer100":8.8,"midSectionReplPer100":1.2,"sectionContrast":1.37}
+34 noise      {"avgActive":4.96,"maxActive":8,"avgMelodic":2.23,"pctEmpty":2,"pctSparse":11.2,"pctNoise":25.7,"pctFx":5,"pctFgCollision":32.8,"motifReplPer100":10.3,"midSectionReplPer100":1.5,"sectionContrast":2.53}
+decisions/100 bars (seed 23): {"dj":16.7,"negotiation":16.5,"plan":13.2,"bass":7.7,"section":6.2,"mix":6.2,"riff":5.3,"obsession":5.2,"motif":4.3,"part":3.5,"tension":3.3,"acid":3}

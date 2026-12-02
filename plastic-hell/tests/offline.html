@@ -62,6 +62,14 @@ window.testWindows = async (list, params = [], autos = [], seconds = 2, windows 
   node.connect(ctx.destination); const b = await ctx.startRendering(); const L = b.getChannelData(0), R = b.getChannelData(1);
   return windows.map(([a, z]) => { let acc = 0, pk = 0; const i0 = Math.floor(a * sr), i1 = Math.floor(z * sr); for (let i = i0; i < i1; i++) { acc += L[i] * L[i] + R[i] * R[i]; pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); } return { from: a, to: z, rmsDb: +(10 * Math.log10(acc / (2 * (i1 - i0)) + 1e-20)).toFixed(1), peak: pk }; });
 };
+// render a hand-written event list to a downloaded WAV (demos: e.g. the bass articulations)
+window.renderEventsWav = async (list, params = [], seconds = 4, name = 'demo') => {
+  const sr = 48000; const ctx = new OfflineAudioContext(2, sr * seconds, sr); await ctx.audioWorklet.addModule(workletUrl);
+  const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events: list, autos: [], params: [{ key: 'm.noise', value: 0 }, ...params], seed: 5 } });
+  node.connect(ctx.destination); const buf = await ctx.startRendering();
+  const blob = wavFromAudioBuffer(buf); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.wav'; document.body.appendChild(a); a.click();
+  const L = buf.getChannelData(0); let pk = 0; for (let i = 0; i < L.length; i++) pk = Math.max(pk, Math.abs(L[i])); return { pk };
+};
 window.testVoices = async () => {
   const sr = 48000; const out = {};
   for (let c = 0; c < 11; c++) {

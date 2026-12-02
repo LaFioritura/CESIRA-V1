@@ -76,7 +76,7 @@ class Params {
 // ---------------------------------------------------------------- voices
 class Voice {
   constructor(ch) { this.ch = ch; this.active = false; this.age = 0; }
-  start(ev, delay) { this.root = ev.r || 0; this.active = true; this.delay = delay; this.t = 0; this.note = ev.n; this.vel = ev.v; this.gate = Math.max(1, ev.d | 0); this.acc = ev.a; this.slide = ev.sl; this.age = 0; this.rel = false; this.init(ev); }
+  start(ev, delay) { this.root = ev.r || 0; this.active = true; this.delay = delay; this.t = 0; this.note = ev.n; this.vel = ev.v; this.gate = Math.max(1, ev.d | 0); this.acc = ev.a; this.slide = ev.sl; this.x = ev.x | 0; this.age = 0; this.rel = false; this.init(ev); }
   init() {}
 }
 
@@ -197,14 +197,17 @@ class BassVoice extends Voice { // MOOG: mono, legato, glide
     if (!this.f) { this.f = new MoogLadder(); this.p1 = rinit(); this.p2 = rinit(); this.p3 = 0; this.amp = 0; this.fenv = 0; this.freq = mtof(ev.n); this.d1 = 0; this.d2 = 0; this.hp = 0; this.hx = 0; }
     this.target = mtof(ev.n);
     if (!this.slide || !this.wasOn) { this.fenv = 1; this.fatk = 0; if (!this.wasOn) this.freq = this.target; }
-    this.wasOn = true; this.cr = 0;
+    if (this.x === 2) { this.fenv = 0; this.amp = 0; } // REVERSE starts from silence
+    this.pop = this.x === 1 ? 1 : 0; this.slapEnv = 1; this.wasOn = true; this.cr = 0;
   }
   render(L, R, n, P) {
     const tp = P.t[3]; const acut = P.ac[3]; const chaos = P.chaosMod;
     const wv = tp.wave ?? 0, subL = tp.sub ?? 0.55, envAmt = tp.env ?? 0.55, sus = 0.12;
     const glide = this.slide ? 1 - Math.exp(-1 / ((0.02 + (tp.glide ?? 0.3) * 0.15) * SR)) : 1 - Math.exp(-1 / (0.002 * SR));
     const base = 38 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 8.2);
-    const fdec = decayCoef(0.04 + (tp.decay ?? 0.45) * 0.9); const acc = this.vel > 0.95 ? 1.35 : 1;
+    const X = this.x; // articulation: 0 normal · 1 SLAP · 2 REVERSE
+    const fdec = X === 1 ? decayCoef(0.035 + (tp.decay ?? 0.45) * 0.12) : decayCoef(0.04 + (tp.decay ?? 0.45) * 0.9); const acc = this.vel > 0.95 ? 1.35 : X === 1 ? 1.25 : 1;
+    const popC = decayCoef(0.012), slapC = decayCoef(0.16); const revLen = Math.max(1, this.gate);
     const drive = 1 + (tp.drive ?? 0.4) * 2.5;
     const aAtk = 1 - Math.exp(-1 / (0.0025 * SR)), aRel = 1 - Math.exp(-1 / (0.03 * SR));
     for (let i = this.delay; i < n; i++) {
@@ -212,7 +215,7 @@ class BassVoice extends Voice { // MOOG: mono, legato, glide
       if ((this.cr++ & 15) === 0) {
         this.d1 = clamp(this.d1 * 0.995 + rnd() * 0.0006, -0.004, 0.004); this.d2 = clamp(this.d2 * 0.995 + rnd() * 0.0006, -0.004, 0.004); // analog drift
         const key = Math.pow(this.freq / 110, 0.45);
-        const e = this.fenv * acc; this.f.set(base * key * Math.pow(2, envAmt * 5.5 * e + chaos * 0.6), tp.res ?? 0.35);
+        const e = X === 2 ? Math.pow(Math.min(1, this.t / revLen), 2.2) * 0.9 : this.fenv * acc; this.f.set(base * key * Math.pow(2, (X === 1 ? envAmt * 5.5 + 1.2 : envAmt * 5.5) * e + chaos * 0.6), tp.res ?? 0.35);
       }
       const bnd = P.bend[3]; const f1 = this.freq * (1 + this.d1) * bnd, f2 = this.freq * 1.0035 * (1 + this.d2) * bnd;
       const dt1 = f1 / SR, dt2 = f2 / SR;
@@ -229,9 +232,16 @@ class BassVoice extends Voice { // MOOG: mono, legato, glide
         mix = (Math.sin(this.p1 * TAU + (0.6 + envAmt * 5) * (0.25 + this.fenv) * Math.sin(this.pm * TAU)) * 0.8 + o3 * subL * 0.55) * 0.6;
       } else mix = (o1 * 0.55 + o2 * 0.45 + o3 * subL * 0.7) * 0.5;
       const gateOn = this.t < this.gate;
-      this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? aAtk : aRel);
+      if (X === 2) { // REVERSE: amplitude swells over the whole note (like a reversed sample), then a 4 ms cut
+        const ph = Math.min(1, this.t / revLen); const tgt = gateOn ? ph * ph * (3 - 2 * ph) * 0.95 + 0.05 * ph : 0;
+        this.amp += (tgt - this.amp) * (gateOn ? 0.02 : 0.006);
+      } else this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? (X === 1 ? 0.25 : aAtk) : aRel);
       this.fenv = gateOn ? sus + (this.fenv - sus) * fdec : this.fenv * fdec;
       let y = this.f.run(tanh(mix * drive)) * this.amp * this.vel * 1.35;
+      if (X === 1) { // SLAP: thumb body decays to a lower sustain, and a bright string "pop" bypasses the filter
+        y *= 0.5 + 0.7 * this.slapEnv; this.slapEnv *= slapC;
+        if (this.pop > 0.001) { y += (o1 * 0.6 + o2 * 0.4) * this.pop * this.vel * 0.42; this.pop *= popC; }
+      }
       if (model > 0.66) y = Math.sin(y * (1.6 + (tp.drive ?? 0.4) * 3)) * 0.75; // saturated / folded bass
       this.hp = 0.9985 * (this.hp + y - this.hx); this.hx = y; y = this.hp; // DC/rumble guard
       L[i] += y; R[i] += y; this.t++;

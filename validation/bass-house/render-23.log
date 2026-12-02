@@ -1,0 +1,4 @@
+rendered 240s: brain 57ms, audio 24.6s (9.76x realtime)
+events 3617, motifs 27, maxPeak 0.894, clipSeconds 0, silentSeconds 0
+rms dB min/avg/max -35.1 -12.0 -9.0
+sections: 0s INTRO | 15.7s BUILD | 47.2s DROP | 110.2s BREAKDOWN | 141.6s RELEASE | 173.1s DEVELOPMENT | 204.6s BUILD | 220.3s DEVELOPMENT

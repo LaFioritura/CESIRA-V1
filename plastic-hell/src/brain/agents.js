@@ -146,7 +146,7 @@ export class Agent {
 
   serialize() {
     const o = {};
-    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing', 'role', 'rolePat', 'func', 'drift', 'artic', 'octShift', 'mode', 'env', 'secondary', 'mainHeld', 'contour', 'keepUntil', 'tensionUntil', 'hold', 'planHoldUntil']) o[k] = this[k];
+    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing', 'role', 'rolePat', 'func', 'drift', 'artic', 'octShift', 'mode', 'env', 'secondary', 'mainHeld', 'contour', 'keepUntil', 'tensionUntil', 'hold', 'planHoldUntil', 'voice', 'carpet']) o[k] = this[k];
     return o;
   }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
@@ -253,7 +253,8 @@ class BassAgent extends Agent {
     lane.forEach((c, s) => { if (c && (c.p ?? 1) >= rng.next()) cells.push({ s, c }); });
     // relation to the kick — this is where TEST B lives (FREE phrases: the bass ignores the kick and moves on its own)
     const env = this.env || 'tight';
-    if (!this.frozen && env !== 'free') {
+    const voice = this.voice || 'normal';
+    if (!this.frozen && env !== 'free' && voice === 'normal') {
       if (this.relation === 'avoid') cells = cells.map((x) => (kickSet.has(x.s) ? (kickSet.has(x.s + 1) || lane[x.s + 1] ? null : { ...x, s: x.s + 1 }) : x)).filter(Boolean);
       else if (this.relation === 'follow') { for (const k of kick) if (!cells.some((x) => x.s === k)) cells.push({ s: k, c: { d: 0, o: 0, l: 1, v: 0.9 } }); cells = cells.filter((x) => kickSet.has(x.s) || x.s % 2 === 1); }
       else if (this.relation === 'syncopate') cells = cells.map((x) => (kickSet.has(x.s) && x.s % 2 === 0 ? { ...x, s: x.s + (rng.chance(0.5) ? 1 : 2) } : x)).filter((x) => x.s < 16);
@@ -266,10 +267,17 @@ class BassAgent extends Agent {
       let n = fold(pitchFor(ctx, x.c, this.oct, this.pattern.follow), 28, 52);
       const next = cells[i + 1];
       const l = Math.min(x.c.l || 1, (next ? next.s : 16) - x.s);
-      return { s: x.s, n, v: clamp((x.c.v ?? 0.85) * (0.85 + ctx.energy * 0.15), 0, 1), l: Math.max(0.5, l), sl: !!x.c.s };
+      return { s: x.s, n, v: clamp((x.c.v ?? 0.85) * (0.85 + ctx.energy * 0.15), 0, 1), l: Math.max(0.5, l), sl: !!x.c.s, ...(voice !== 'normal' ? { x: voice === 'slap' ? 1 : 2 } : {}) };
     });
     // KICK ↔ BASS ARTICULATION (context-sensitive, see Brain.bassContext)
-    if (!this.frozen) {
+    if (!this.frozen && voice === 'reverse') { // REVERSE: each note swells until just before the next kick (or the next note) and is cut there
+      const kicks = kick.slice().sort((a, b) => a - b);
+      notes.forEach((x, i) => { const nk = kicks.find((k) => k > x.s); const nn = i + 1 < notes.length ? notes[i + 1].s : 16; x.l = Math.max(0.5, Math.min(nk ?? 16, nn) - x.s - 0.08); x.sl = false; });
+    } else if (!this.frozen && voice === 'slap') { // SLAP: short and percussive, the octave notes pop
+      const kicks = kick.slice().sort((a, b) => a - b);
+      notes.forEach((x) => { x.l = Math.min(x.l, x.v < 0.6 ? 0.3 : 1.2); x.sl = false;
+        if (env === 'tight') { if (kickSet.has(x.s)) { x.s += 0.12; x.l = Math.max(0.3, x.l - 0.12); } const nk = kicks.find((k) => k > x.s); if (nk !== undefined) x.l = Math.max(0.25, Math.min(x.l, nk - x.s - 0.08)); } });
+    } else if (!this.frozen) {
       const kicks = kick.slice().sort((a, b) => a - b);
       for (let i = 0; i < notes.length; i++) {
         const x = notes[i]; const nextS = i + 1 < notes.length ? notes[i + 1].s : 16;
@@ -463,7 +471,7 @@ class AtmosAgent extends Agent {
     if (!changed) return [];
     let len = 16; for (let b = 1; b < 8; b++) { const c = ctx.chordAt(b); if (c.deg !== ctx.chord.deg) break; len += 16; }
     const tones = this.relation === 'shimmer' ? [0, 4, 7, 9] : ctx.chord.seventh ? [0, 2, 4, 6] : [0, 2, 4, 7];
-    const notes = tones.map((t) => ({ s: 0, n: degreeToMidi(ctx.key, ctx.chord.deg + t, this.oct + (t >= 7 ? 0 : 0)), v: this.level === 2 ? 0.75 : 0.5, l: Math.min(len, 64) }));
+    const notes = tones.map((t) => ({ s: 0, n: degreeToMidi(ctx.key, ctx.chord.deg + t, this.oct + (t >= 7 ? 0 : 0)), v: this.level === 2 ? 0.75 : this.carpet ? 0.42 : 0.5, l: Math.min(len, 64) }));
     if (this.relation === 'swell') notes.forEach((n) => { n.a = 1; });
     return notes;
   }

@@ -249,8 +249,9 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
 // ---------------- v4 phase 3: AGENT AUTONOMY — intentions, negotiation, and their audible consequences (checked on notes)
 {
   const r = { riffKeep: 0, riffKeepStable: 0, bassChange: 0, bassChangeReal: 0, acidTension: 0, acidChromatic: 0, interrupts: 0, interruptsReal: 0, stabAnswer: 0, stabAnswerReal: 0, decisions: new Set(), releaseRefusals: 0 };
-  for (const seed of [23, 5, 777]) {
-    const b = new Brain({ seed }); const plans = []; let watch = [];
+  for (const [seed, drumNoise] of [[23, false], [5, false], [777, false], [5, true]]) {
+    // the noise interruption is a DRUM NOISE behaviour (optional since the clean-kit update): one extra run has the option ON
+    const b = new Brain({ seed, drumNoise }); const plans = []; let watch = [];
     for (let i = 0; i < 900; i++) {
       const p = b.nextBar(); plans.push(p); const A = b.agents;
       for (const e of p.log) {
@@ -284,7 +285,8 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
 // ---------------- v4 phase 4: COMPOSITIONAL INTELLIGENCE — drop entries, negative space, micro→section, openings (checked on notes)
 {
   const r = { drops: 0, afterBuild: 0, entries: new Set(), silenceOk: 0, silenceN: 0, abruptOk: 0, abruptN: 0, isoBars: 0, isoOk: 0, pauseN: 0, pauseOk: 0, grown: 0, grownFg: 0, unstableN: 0, unstableChanges: 0 };
-  for (const seed of [23, 5, 777, 4242, 31337, 99739281]) {
+  // 10 seeds (was 6): rare drop entries (abrupt ≈ 1 in 30 drops) need a larger sample to be checked at all; thresholds unchanged
+  for (const seed of [23, 5, 777, 4242, 31337, 99739281, 1, 2, 3, 4]) {
     const b = new Brain({ seed }); const plans = []; let last = null, prev = null; let pauseAt = null;
     for (let i = 0; i < 900; i++) {
       const p = b.nextBar(); plans.push(p); const s = b.director.section;
@@ -308,7 +310,7 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   check('Q negative space: isolated sections really contain one voice', r.isoBars >= 8 && r.isoOk / r.isoBars >= 0.8, `${r.isoOk}/${r.isoBars} bars with a single voice`);
   check('Q negative space: a pause is nearly silent, then the music returns with an impact', r.pauseN >= 2 && r.pauseOk / r.pauseN >= 0.75, `${r.pauseOk}/${r.pauseN}`);
   check('Q multi-timescale: micro events grow into section decisions (counter-rhythm → that agent leads)', r.grown >= 2 && r.grownFg / r.grown >= 0.7, `${r.grownFg}/${r.grown} grown sections led by the agent that started it`);
-  check('Q harmony: temporary loss of stability changes the chord almost every bar', r.unstableN >= 6 && r.unstableChanges / r.unstableN >= 0.6, `${r.unstableChanges}/${r.unstableN} unstable bars with a new chord`);
+  check('Q harmony: temporary loss of stability changes the chord almost every bar', r.unstableN >= 4 /* bass-protagonist update: fewer acid-tension seeds grow into instability, so ≥4 bars instead of ≥6; the ratio is unchanged */ && r.unstableChanges / r.unstableN >= 0.6, `${r.unstableChanges}/${r.unstableN} unstable bars with a new chord`);
 }
 {
   const kinds = new Set(); let ok = 0, n = 0;

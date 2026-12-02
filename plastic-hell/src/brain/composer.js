@@ -10,6 +10,7 @@
 //   PERFORMANCE decision    → agents / performer (how the allowed material is played)
 //   SOUND decision          → timbres, mixer, worklet (what it sounds like)
 import { clamp } from './rng.js';
+import { genBassLine } from './patterns.js';
 
 const MEL = ['riff', 'bass', 'acid', 'stab', 'lead'];
 const DRUMS = ['kick', 'snare', 'hat'];
@@ -23,7 +24,10 @@ const DRUM_PLAN = { GROOVE: 'ksh', DEVELOPMENT: 'ksh', BUILD: 'ksh', DROP: 'ksh'
 // who supports whom
 const SUPPORT = { riff: ['bass', 'stab', 'acid'], bass: ['acid', 'riff', 'stab'], acid: ['bass', 'stab', 'riff'], stab: ['bass', 'riff', 'acid'], lead: ['bass', 'stab'], noise: ['bass'] };
 // how much noise each personality allows (share of sections that may give noise a role)
-const NOISE_BUDGET = { destroyer: 0.22, industrial: 0.5, acid: 0.18, pop: 0.08, noise: 0.7 };
+const NOISE_BUDGET = { destroyer: 0.1, industrial: 0.3, acid: 0.08, pop: 0.04, noise: 0.6 }; // noise is a colour, not the air the music breathes
+const NOISE_BUDGET_ON = { destroyer: 0.22, industrial: 0.5, acid: 0.18, pop: 0.08, noise: 0.7 }; // with the DRUM NOISE option (the previous budget)
+// a groove section where the bass may lead (and choose a slap / reverse voice)
+const BASS_LEADS = ['GROOVE', 'DROP', 'DEVELOPMENT', 'RELEASE', 'TENSION', 'BURST'];
 
 export class Composer {
   constructor(brain) { this.brain = brain; this.plan = null; this.plans = []; this.noiseCooldownUntil = -1; this.lastProtagonist = null; this.contrastFrom = null; this.spaceLog = []; }
@@ -52,7 +56,7 @@ export class Composer {
     else if (obs && MEL.includes(obs.agent) && en(obs.agent)) protagonist = obs.agent;
     else {
       const w = {};
-      for (const id of [...MEL, 'noise']) { if (!en(id)) continue; let x = (P.focus[id] ?? 0.3) + 0.05; if (id === 'lead' && (P.focus.lead ?? 0) < 0.9) x *= 0.35; if (id === 'noise') x *= this.noiseAllowed(t) ? 0.3 : 0; if (id === this.lastProtagonist && motif !== 'contrast') x *= 3.5; if (id === this.lastProtagonist && motif === 'contrast') x = 0; if (x > 0) w[id] = x; }
+      for (const id of [...MEL, 'noise']) { if (!en(id)) continue; let x = (P.focus[id] ?? 0.3) + 0.05; if (id === 'lead' && (P.focus.lead ?? 0) < 0.9) x *= 0.35; if (id === 'noise') x *= this.noiseAllowed(t) ? (dom === 'noise' || b.drumNoise ? 0.3 : 0.1) : 0; if (id === 'bass' && BASS_LEADS.includes(t) && (P.focus.bass ?? 0.5) >= 0.5) x *= 3; if (id === this.lastProtagonist && motif !== 'contrast') x *= 3.5; if (id === this.lastProtagonist && motif === 'contrast') x = 0; if (x > 0) w[id] = x; }
       protagonist = Object.keys(w).length ? rng.weighted(w) : 'riff';
     }
     if (motif === 'contrast') this.contrastFrom = this.lastProtagonist || protagonist; else if (motif === 'return') this.contrastFrom = null;
@@ -75,7 +79,8 @@ export class Composer {
     // ---- noise policy: a strict budget, a reason, and a cooldown
     let noise = 'silent';
     if (protagonist === 'noise') noise = 'takeover';
-    else if (this.noiseAllowed(t) && rng.chance(NOISE_BUDGET[dom] ?? 0.2)) noise = { GROOVE: 'perc', DROP: 'perc', DEVELOPMENT: 'texture', BREAKDOWN: 'atmos', VALLEY: 'atmos', TENSION: 'counter', BUILD: 'perc', RELEASE: 'perc', BURST: 'perc' }[t] || 'silent';
+    else if (this.noiseAllowed(t) && rng.chance((b.drumNoise ? NOISE_BUDGET_ON : NOISE_BUDGET)[dom] ?? 0.2)) noise = { GROOVE: 'perc', DROP: 'perc', DEVELOPMENT: 'texture', BREAKDOWN: 'atmos', VALLEY: 'atmos', TENSION: 'counter', BUILD: 'perc', RELEASE: 'perc', BURST: 'perc' }[t] || 'silent';
+    if (['perc', 'counter'].includes(noise) && !b.drumNoise && dom !== 'noise') noise = 'silent'; // no noise in the drum kit unless asked
     if (noise !== 'silent') this.noiseCooldownUntil = sec.start + sec.len + (dom === 'noise' ? 16 : dom === 'industrial' ? 32 : 64 + Math.round(rng.next() * 64));
     // ---- transition strategy into the next section
     let transition = 'none';
@@ -92,13 +97,23 @@ export class Composer {
     const timeline = [];
     if (sec.len >= 16 && supporters.length > 0) { const late = supporters[supporters.length - 1]; if (!allowed.has(late)) timeline.push({ bar: sec.start + sec.phrase, add: late, why: 'the second phrase opens up' }); }
     if (sec.len >= 16 && next && ['BREAKDOWN', 'VALLEY', 'TENSION'].includes(next.type) && supporters.length) timeline.push({ bar: sec.start + sec.len - sec.phrase, remove: supporters[0], why: 'making room before the transition' });
+    // ---- the bass voice: when the bass leads (or carries the floor in a groove) it may play SLAP or REVERSE
+    let bassVoice = 'normal';
+    if (en('bass') && BASS_LEADS.includes(t) && drums.includes('k')) {
+      if (protagonist === 'bass') bassVoice = rng.weighted({ slap: 1, reverse: 0.85, normal: 0.45 });
+      else if (foundation) bassVoice = rng.weighted({ normal: 1.4, slap: 0.4, reverse: 0.35 });
+    }
+    // ---- carpet: a long sustained pad under calm (and some groove) sections — background, outside the voice count
+    const carpetP = { BREAKDOWN: 0.85, VALLEY: 0.8, INTRO: 0.5, RELEASE: 0.45, DEVELOPMENT: 0.35, GROOVE: 0.3, TENSION: 0.3, BUILD: 0.2 }[t] ?? 0;
+    const carpet = en('atmos') && protagonist !== 'atmos' && !supporters.includes('atmos') && !sec.isolated && rng.chance(carpetP * (0.6 + (P.focus.atmos ?? 0.4)));
+    if (carpet) allowed.add('atmos');
     // ---- negative space inside the section
     const spaces = this.planSpaces(sec, t, transition, protagonist, rng);
-    const plan = { id: sec.id, type: t, start: sec.start, len: sec.len, purpose, density, protagonist, supporters, drums, noise, motif, transition, allowed, timeline, spaces, open: t === 'INTRO' && !prev, rests: {}, foundation };
+    const plan = { id: sec.id, type: t, start: sec.start, len: sec.len, purpose, density, protagonist, supporters, drums, noise, motif, transition, allowed, timeline, spaces, open: t === 'INTRO' && !prev, rests: {}, foundation, bassVoice, carpet };
     this.plan = plan; this.lastProtagonist = protagonist; this.plans.push(this.summary(plan)); if (this.plans.length > 60) this.plans.shift();
     this.apply(plan, sec, rng);
     const inactive = [...MEL, 'noise', 'atmos'].filter((id) => en(id) && !plan.allowed.has(id) && !timeline.some((x) => x.add === id));
-    b.say('plan', `${t}: ${purpose} · lead ${A[protagonist] ? A[protagonist].name : protagonist}${foundation ? ' · floor KICK + BASS' : ''}${supporters.length ? ` · support ${supporters.map((id) => A[id].name).join(', ')}` : ''} · silent ${inactive.map((id) => A[id].name).join(', ') || '—'} · noise ${noise} · motif ${motif} · ${transition !== 'none' ? `exit ${transition}` : 'no transition gesture'}${spaces.length ? ` · space: ${spaces.map((s) => s.type).join(', ')}` : ''}`);
+    b.say('plan', `${t}: ${purpose} · lead ${A[protagonist] ? A[protagonist].name : protagonist}${foundation ? ' · floor KICK + BASS' : ''}${supporters.length ? ` · support ${supporters.map((id) => A[id].name).join(', ')}` : ''} · silent ${inactive.map((id) => A[id].name).join(', ') || '—'} ${carpet ? ' · carpet ATMOS (long pad underneath)' : ''}${bassVoice !== 'normal' ? ` · bass voice ${bassVoice.toUpperCase()}` : ''} · noise ${noise} · motif ${motif} · ${transition !== 'none' ? `exit ${transition}` : 'no transition gesture'}${spaces.length ? ` · space: ${spaces.map((s) => s.type).join(', ')}` : ''}`);
     return plan;
   }
 
@@ -127,7 +142,7 @@ export class Composer {
   // ---------------------------------------------------------------- apply the plan (authority over levels and motifs)
   apply(plan, sec, rng) {
     const b = this.brain; const A = b.agents;
-    if (plan.open) return; // the opening keeps its own layering (brain.openingStrategy)
+    if (plan.open) { if (plan.carpet && A.atmos.enabled && !this.humanHeld('atmos') && b.canModify('atmos')) { A.atmos.level = 1; A.atmos.relation = 'swell'; A.atmos.carpet = true; } return; } // the opening keeps its own layering (brain.openingStrategy), plus its carpet
     for (const id of [...MEL, 'noise', 'atmos', ...DRUMS]) {
       if (!A[id].enabled || this.humanHeld(id) || !b.canModify(id)) continue;
       if (!plan.allowed.has(id)) { A[id].level = 0; continue; }
@@ -139,6 +154,20 @@ export class Composer {
     if (sec.orch) { sec.orch.fg = [plan.protagonist]; for (const id of Object.keys(sec.orch.levels)) sec.orch.levels[id] = A[id].level; }
     // noise role from the plan (or silence)
     if (A.noise.enabled && !this.humanHeld('noise')) { if (plan.noise === 'silent') { A.noise.level = 0; } else { A.noise.role = { takeover: 'replace', perc: 'perc', texture: 'texture', atmos: 'atmos', counter: 'counter' }[plan.noise] || plan.noise; A.noise.level = plan.noise === 'takeover' ? 2 : 1; } }
+    // the bass voice (SLAP / REVERSE / normal) — the articulation is the worklet's, the line follows it when the plan allows a new idea
+    if (A.bass.enabled && !this.humanHeld('bass') && b.canModify('bass')) {
+      const bv = plan.bassVoice || 'normal'; const was = A.bass.voice || 'normal'; A.bass.voice = bv;
+      const st = A.bass.pattern && A.bass.pattern.style;
+      if (bv !== 'normal' && plan.motif !== 'return' && st !== bv && (plan.protagonist === 'bass' || rng.chance(0.5))) {
+        const p = genBassLine(rng, b.P, bv); A.bass.planHoldUntil = 0;
+        const m = b.memory.addMotif({ kind: 'bass', agent: 'bass', pattern: p, bar: b.bar });
+        A.bass.setPattern(p, m.id, b, `plan: ${bv} bass`);
+      }
+      if (bv !== was) b.say('bass', bv === 'slap' ? 'BASS goes SLAP — hard thumb attack, octave pops, short and funky' : bv === 'reverse' ? 'BASS goes REVERSE — each note swells into the next kick and cuts' : 'BASS back to its normal voice');
+    }
+    // carpet: the pad lies under the section, long and quiet (background, not a voice that competes)
+    if (plan.carpet && A.atmos.enabled && !this.humanHeld('atmos') && b.canModify('atmos')) { A.atmos.level = 1; A.atmos.relation = rng.weighted({ drone: 1, swell: 0.6, shimmer: 0.3 }); A.atmos.carpet = true; if (!A.atmos.pattern) A.atmos.ensurePattern(rng, b.contextForBar(), b); }
+    else A.atmos.carpet = false;
     // motif behaviour: HOLD means the notes do not change (only a human may change them)
     const holders = [plan.protagonist, ...plan.supporters, ...(plan.foundation ? ['bass'] : [])].filter((id) => MEL.includes(id));
     for (const id of holders) A[id].planHoldUntil = ['hold', 'micro', 'return', 'fragment'].includes(plan.motif) ? sec.start + sec.len : 0;
@@ -160,10 +189,10 @@ export class Composer {
   // a frustrated or inspired agent asks to enter: the director decides (only at a phrase boundary, never on a HOLD of the protagonist's idea)
   // the protagonist changes officially (an agent reasserts itself, an obsession needs its carrier in front)
   setProtagonist(id, why) { const b = this.brain; const p = this.plan; if (!p || p.open || p.protagonist === id || !b.agents[id]) return; const was = p.protagonist; p.protagonist = id; p.allowed.add(id); if (was && b.agents[was] && b.canModify(was) && b.agents[was].level === 2) b.agents[was].level = 1; this.lastProtagonist = id; b.say('plan', `${b.agents[id].name} becomes the protagonist — ${why}${was && b.agents[was] ? ` (${b.agents[was].name} steps back)` : ''}`); }
-  hasRoom(id) { const p = this.plan; if (!p || p.open || p.allowed.has(id)) return true; return [...p.allowed].filter((x) => !DRUMS.includes(x)).length < p.density && !['BREAKDOWN', 'VALLEY'].includes(p.type); }
+  hasRoom(id) { const p = this.plan; if (!p || p.open || p.allowed.has(id)) return true; return [...p.allowed].filter((x) => !DRUMS.includes(x) && !(p.carpet && x === 'atmos')).length < p.density && !['BREAKDOWN', 'VALLEY'].includes(p.type); }
   requestEntry(id, why) {
     const b = this.brain; const p = this.plan; if (!p || p.open) return true; if (p.allowed.has(id)) return true;
-    const voices = [...p.allowed].filter((x) => !DRUMS.includes(x)).length;
+    const voices = [...p.allowed].filter((x) => !DRUMS.includes(x) && !(p.carpet && x === 'atmos')).length;
     if (voices < p.density && !['BREAKDOWN', 'VALLEY'].includes(p.type)) { p.allowed.add(id); b.say('plan', `${b.agents[id].name} may enter — ${why} (room in the plan)`); return true; }
     return false;
   }
@@ -199,11 +228,12 @@ export class Composer {
     if (sp.type === 'harmonicSubtraction') cut(['stab', 'atmos', 'lead']);
     if (sp.type === 'rhythmicSubtraction') cut(['hat', 'snare']);
     if (['tailOnly', 'barSilence', 'totalSilence'].includes(sp.type)) only([]);
-    if (sp.type === 'bassOnly') only(['bass']);
-    if (sp.type === 'isolated') only([sp.keep]);
+    const fxKeep = ctx.flags.impactForced ? ['fx'] : []; // a return after silence keeps its impact even inside an instrument space
+    if (sp.type === 'bassOnly') only(['bass', ...fxKeep]);
+    if (sp.type === 'isolated') only([sp.keep, ...fxKeep]);
   }
 
-  summary(p) { return { id: p.id, type: p.type, start: p.start, len: p.len, purpose: p.purpose, protagonist: p.protagonist, supporters: p.supporters, foundation: !!p.foundation, drums: p.drums, noise: p.noise, motif: p.motif, transition: p.transition, density: p.density, spaces: p.spaces.map((s) => ({ bar: s.bar, type: s.type, kind: s.kind })) }; }
+  summary(p) { return { id: p.id, type: p.type, start: p.start, len: p.len, purpose: p.purpose, protagonist: p.protagonist, supporters: p.supporters, foundation: !!p.foundation, drums: p.drums, noise: p.noise, motif: p.motif, bassVoice: p.bassVoice || 'normal', carpet: !!p.carpet, transition: p.transition, density: p.density, spaces: p.spaces.map((s) => ({ bar: s.bar, type: s.type, kind: s.kind })) }; }
   state() { const p = this.plan; return p ? { ...this.summary(p), allowed: [...p.allowed], recentSpaces: this.spaceLog.slice(-5) } : null; }
   serialize() { const p = this.plan; return { plan: p ? { ...p, allowed: [...p.allowed] } : null, plans: this.plans, noiseCooldownUntil: this.noiseCooldownUntil, lastProtagonist: this.lastProtagonist, contrastFrom: this.contrastFrom, spaceLog: this.spaceLog }; }
   restore(o) { if (!o) return; Object.assign(this, o); if (o.plan) this.plan = { ...o.plan, allowed: new Set(o.plan.allowed) }; }

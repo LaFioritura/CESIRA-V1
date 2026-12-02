@@ -229,7 +229,7 @@ export class Director {
     if (last && next && next.type !== 'BUILD') f.reverse = rng.chance(0.6);
     // contrasting silence before a release
     const T_ = b.memory.identity.tendencies;
-    if (last && next && next.entry === 'afterSilence') { f.gap = 1; f.fill = false; f.bigFill = false; f.reverse = false; return f; }
+    if (last && next && next.entry === 'afterSilence') { this.silencePrepFor = next.id; f.gap = 1; f.fill = false; f.bigFill = false; f.reverse = false; return f; }
     if (last && next && (next.entry === 'abrupt' || next.entry === 'early')) { f.fill = false; f.bigFill = false; f.reverse = false; return f; }
     if (last && next && ['DROP', 'RELEASE', 'BURST'].includes(next.type) && rng.chance(0.45 + T_.interruptions * 0.4 + b.P.abruptness * 0.2)) f.gap = rng.pick([12, 12, 14, 8]);
     if (b.mode === 'chaos' && rng.chance(0.06)) f.gap = rng.pick([10, 12, 14]);
@@ -246,9 +246,11 @@ export class Director {
         else if (t === 'BREAKDOWN') { out.push({ s: 0, key: 'auto.filter', to: -0.3 - rng.next() * 0.2, dur: 32 }); }
         else out.push({ s: 0, key: 'auto.filter', to: 0, dur: 0 });
       }
-      out.push({ s: 0, key: 'auto.reverb', to: t === 'BREAKDOWN' ? 0.6 : t === 'INTRO' ? 0.4 : t === 'BUILD' ? 0.35 : 0.12, dur: t === 'DROP' ? 0 : 16 });
+      out.push({ s: 0, key: 'auto.reverb', to: t === 'BREAKDOWN' ? 0.48 : t === 'INTRO' ? 0.32 : t === 'BUILD' ? 0.26 : 0.1, dur: t === 'DROP' ? 0 : 16 });
       out.push({ s: 0, key: 'auto.drive', to: { DROP: 0.35, BURST: 0.6, TENSION: 0.25, RELEASE: 0.3, BUILD: 0.15 }[t] ?? 0, dur: t === 'BUILD' ? len * 16 : 0 });
-      out.push({ s: 0, key: 'auto.noise', to: { BUILD: 0.35, TENSION: 0.3, BURST: 0.5, BREAKDOWN: 0.15 }[t] ?? 0.04, dur: t === 'BUILD' ? len * 16 : 8 });
+      // the master noise bed used to fog every atmosphere: now only the noise personality (or the DRUM NOISE option) gets it, and only as a build/burst lift
+      const fog = (b.P.dominant === 'noise' || b.drumNoise) ? ({ BUILD: 0.35, TENSION: 0.3, BURST: 0.5, BREAKDOWN: 0.15 }[t] ?? 0.04) : ({ BUILD: 0.06, BURST: 0.08 }[t] ?? 0);
+      out.push({ s: 0, key: 'auto.noise', to: fog, dur: t === 'BUILD' ? len * 16 : 8 });
       // dynamic narrative: quiet sections are really quieter, releases hit harder
       const lvl = { BREAKDOWN: -5.5, INTRO: -3.5, VALLEY: -2.5, GROOVE: -1.2, DEVELOPMENT: -1, TENSION: -0.8, BUILD: -3, DROP: 0.6, RELEASE: 0.2, BURST: 0.8 }[t] ?? -1;
       out.push({ s: 0, key: 'auto.level', to: lvl, dur: t === 'BUILD' ? 0 : t === 'INTRO' || t === 'BREAKDOWN' ? 16 : 0 });
@@ -266,7 +268,7 @@ export class Director {
   // ---------------- scheduled actions (announced in advance, then executed)
   schedule(bar, action, msg) { this.scheduled.push({ bar, ...action, msg }); this.scheduled.sort((a, b) => a.bar - b.bar); if (this.scheduled.length > 24) this.scheduled.length = 24; }
 
-  serialize() { return { section: this.section, queue: this.queue, scheduled: this.scheduled, forced: this.forced, sectionCount: this.sectionCount, focus: this.focus, strategy: this.strategy }; }
+  serialize() { return { section: this.section, queue: this.queue, scheduled: this.scheduled, forced: this.forced, sectionCount: this.sectionCount, focus: this.focus, strategy: this.strategy, silencePrepFor: this.silencePrepFor ?? null }; }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
 }
 export { T };

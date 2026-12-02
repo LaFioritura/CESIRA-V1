@@ -41,6 +41,8 @@ const A = {
     ['TICK', 'ip', { tune: 0.7, decay: 0.15, drive: 0.2, tone: 0.5 }],
     ['DIRTY', 'n', { tune: 0.45, decay: 0.4, drive: 0.7, tone: 0.35 }],
     ['808 METAL', 'dp', { tune: 0.5, decay: 0.4, drive: 0.15, tone: 0.15 }],
+    ['DEEP HOUSE HAT', 'dp', { tune: 0.5, decay: 0.28, drive: 0.03, tone: 0.5 }],
+    ['GARAGE TICK', 'pa', { tune: 0.65, decay: 0.2, drive: 0.02, tone: 0.7 }],
   ],
   bass: [ // mono synth models: 0 MOOG · 0.5 FM · 0.9 SATURATED/FOLDED. cutoff, res, drive, decay, env, wave, sub, glide
     ['FRENCH FOLD', 'dn', { cutoff: 0.42, res: 0.35, drive: 0.55, decay: 0.4, env: 0.6, wave: 0.1, sub: 0.45, glide: 0.2, model: 0.9 }],
@@ -59,6 +61,9 @@ const A = {
     ['DISCO OCTAVE', 'p', { cutoff: 0.36, res: 0.3, drive: 0.25, decay: 0.28, env: 0.45, wave: 0.3, sub: 0.4, glide: 0.15 }],
     ['LEAD BRASS', 'dp', { cutoff: 0.45, res: 0.25, drive: 0.45, decay: 0.5, env: 0.5, wave: 0.4, sub: 0.2, glide: 0.4 }],
     ['ACID MOOG', 'a', { cutoff: 0.16, res: 0.85, drive: 0.5, decay: 0.25, env: 0.95, wave: 0, sub: 0.3, glide: 0.55 }],
+    ['HOUSE SLAP', 'dp', { cutoff: 0.34, res: 0.3, drive: 0.4, decay: 0.2, env: 0.78, wave: 0.6, sub: 0.5, glide: 0.1, model: 0 }],
+    ['RUBBER FUNK', 'pd', { cutoff: 0.3, res: 0.38, drive: 0.3, decay: 0.24, env: 0.7, wave: 0.85, sub: 0.55, glide: 0.12, model: 0 }],
+    ['REVERSE SUB', 'da', { cutoff: 0.3, res: 0.4, drive: 0.35, decay: 0.6, env: 0.5, wave: 0.2, sub: 0.8, glide: 0.1, model: 0 }],
   ],
   acid: [
     ['CLASSIC 303', 'a', { cutoff: 0.4, res: 0.75, drive: 0.5, env: 0.6, wave: 0 }],
@@ -108,6 +113,10 @@ const A = {
     ['TAPE STRINGS', 'dp', { cutoff: 0.45, res: 0.15, drive: 0.2, motion: 0.4, wave: 0.1, attack: 0.3, release: 0.5 }],
     ['NOISE CLOUD', 'n', { cutoff: 0.6, res: 0.6, drive: 0.5, motion: 0.9, wave: 0.8, attack: 0.6, release: 0.9 }],
     ['DEEP SPACE', 'a', { cutoff: 0.3, res: 0.5, drive: 0.1, motion: 0.8, wave: 0.2, attack: 0.9, release: 1 }],
+    ['WARM CARPET', 'dpa', { cutoff: 0.35, res: 0.15, drive: 0.1, motion: 0.35, wave: 0.05, attack: 0.65, release: 0.85 }],
+    ['HOUSE STRINGS', 'dp', { cutoff: 0.5, res: 0.2, drive: 0.15, motion: 0.45, wave: 0.15, attack: 0.45, release: 0.7 }],
+    ['VELVET CHOIR', 'pa', { cutoff: 0.42, res: 0.3, drive: 0.05, motion: 0.6, wave: 0.5, attack: 0.7, release: 0.9 }],
+    ['LONG HORIZON', 'da', { cutoff: 0.3, res: 0.25, drive: 0.12, motion: 0.25, wave: 0.3, attack: 0.95, release: 1 }],
   ],
   fx: [
     ['CLEAN SWEEP', 'dp', { cutoff: 0.7, res: 0.4, drive: 0.3, size: 0.6 }],
@@ -149,9 +158,11 @@ export const SOUNDS = Object.fromEntries(Object.entries(A).map(([agent, list]) =
 export const SOUND_COUNT = Object.values(SOUNDS).reduce((s, a) => s + a.length, 0);
 const LETTER = { destroyer: 'd', industrial: 'i', acid: 'a', pop: 'p', noise: 'n' };
 
-export function pickSound(agent, rng, mix = {}, avoid = null) {
+// clean = no noisy drum kits: crushed / metal / concrete drum sounds (tag n or i without a clean tag) are left out unless DRUM NOISE is on
+const DRUMS_ = ['kick', 'snare', 'hat'];
+export function pickSound(agent, rng, mix = {}, avoid = null, clean = false) {
   const pool = SOUNDS[agent] || []; if (!pool.length) return null;
-  const w = pool.map((s, i) => { let a = 0.1; if (agent === 'snare' && !s.pers.includes('dry')) return [i, 0.0001]; for (const [id, x] of Object.entries(mix)) if (x > 0 && s.pers.includes(LETTER[id])) a += x; if (s.id === avoid) a *= 0.05; if (!s.name.match(/ I[IV]+$/)) a *= 1.6; return [i, a]; });
+  const w = pool.map((s, i) => { let a = 0.1; if (agent === 'snare' && !s.pers.includes('dry')) return [i, 0.0001]; for (const [id, x] of Object.entries(mix)) if (x > 0 && s.pers.includes(LETTER[id])) a += x; if (s.id === avoid) a *= 0.05; if (!s.name.match(/ I[IV]+$/)) a *= 1.6; if (clean && DRUMS_.includes(agent) && /[ni]/.test(s.pers.replace('dry', '')) && !/[dpa]/.test(s.pers.replace('dry', ''))) a *= 0.01; if (clean && DRUMS_.includes(agent) && ((s.params.drive ?? 0) > 0.8 || (s.params.crush ?? 0) > 0.3)) a *= 0.05; return [i, a]; });
   return pool[rng.weighted(w)];
 }
 export function stepSound(agent, currentId, dir) {
