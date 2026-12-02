@@ -1,0 +1,141 @@
+{
+ "audio": {
+  "file": "v4p4-composition.wav",
+  "format": "PCM",
+  "riffValid": true,
+  "headerMatchesFile": true,
+  "sampleRate": 44100,
+  "channels": 2,
+  "bits": 16,
+  "durationSec": 720.11,
+  "peakDbfs": -0.92,
+  "rmsDb": -11.27,
+  "crestDb": 10.36,
+  "dcOffset": {
+   "L": 0.0000172,
+   "R": 0.0000161
+  },
+  "clippedSamples": 0,
+  "silentSeconds": 0,
+  "dropoutsOver50ms": 0,
+  "dynamics": {
+   "quietest10pctDb": -15.7,
+   "medianDb": -11.3,
+   "loudest10pctDb": -9.6,
+   "rangeDb": 6.1
+  },
+  "spectrumShare": {
+   "sub": 26.1,
+   "low": 13.8,
+   "lowmid": 13.6,
+   "mid": 26.7,
+   "high": 12.4,
+   "air": 7.4
+  },
+  "rmsPerMinute": [
+   -12.6,
+   -10.9,
+   -12,
+   -10.1,
+   -12.3,
+   -12.2,
+   -10.3,
+   -13.8,
+   -13.6,
+   -12.2,
+   -11.5,
+   -10.1,
+   -9.7
+  ]
+ },
+ "performance": {
+  "bars": 361,
+  "sections": 21,
+  "sectionTypes": [
+   "INTRO",
+   "GROOVE",
+   "DEVELOPMENT",
+   "DROP",
+   "BREAKDOWN",
+   "BUILD",
+   "RELEASE",
+   "TENSION",
+   "BURST"
+  ],
+  "keyChanges": 2,
+  "agentActivityPct": {
+   "kick": 82,
+   "snare": 75,
+   "hat": 81,
+   "bass": 78,
+   "acid": 75,
+   "riff": 84,
+   "stab": 74,
+   "noise": 61,
+   "atmos": 6,
+   "fx": 10,
+   "lead": 10
+  },
+  "avgMelodicLayers": 3.88,
+  "maxMelodicLayers": 6,
+  "scheduler": {
+   "eventsPlayed": 17700,
+   "lateEvents": 0,
+   "droppedEvents": 0,
+   "maxLateMs": 0,
+   "nanResets": 0
+  },
+  "memory": {
+   "heapStartMB": 11.1,
+   "heapEndMB": 14.8,
+   "heapMaxMB": 41.6,
+   "heapPerMinute": [
+    11.1,
+    24.7,
+    14.3,
+    26.9,
+    25.2,
+    10.7,
+    27,
+    9.8,
+    9.9,
+    14.4,
+    13.5,
+    17
+   ]
+  },
+  "decisions": 466,
+  "decisionKinds": {
+   "sound": 2,
+   "brain": 1,
+   "part": 18,
+   "intro": 2,
+   "section": 22,
+   "arrange": 12,
+   "mix": 22,
+   "dj": 103,
+   "hold": 10,
+   "negotiation": 122,
+   "motif": 19,
+   "riff": 27,
+   "anti": 16,
+   "noise": 13,
+   "bass": 15,
+   "obsession": 13,
+   "acid": 13,
+   "space": 3,
+   "evaluate": 2,
+   "relation": 9,
+   "tension": 10,
+   "harmony": 3,
+   "conflict": 7,
+   "act": 1,
+   "longform": 1
+  },
+  "pageErrors": 0,
+  "recordedSeconds": 720.1088435374149,
+  "recorderMode": "opfs",
+  "recorderWarnings": 0
+ }
+}
+{"structure":{"drops":4,"buildToDrop":"2/3","distinctTransitions":17,"trigramRepetition":0.05,"oddLengths":1,"sectionLengths":[8,16,16,16,16,8,16,32,16,16,16,32,8,16,10,8,16,8,32,32,32]},"recipes":{"RISER":2,"STRIP":1,"NOISEWALL":1,"CLASSIC":1},"strategies":16,"longform":1,"conflicts":7,"noiseRoles":{"ATMOS":1,"COUNTER":5,"HARMONIC":1,"CONTOUR":2,"TEXTURE":1,"PERC":2,"REPLACE":1},"themes":["M6:developing:0r:1ag","M4:developing:0r:1ag","“phrygian-acid”:developing:0r:1ag","“house-push”:developing:1r:1ag","M8:developing:2r:2ag"]}

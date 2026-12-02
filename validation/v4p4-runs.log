@@ -1,0 +1,13 @@
+[120.6s] bar 61 BREAKDOWN heap 35.1MB late 0/2437
+[241.8s] bar 123 RELEASE heap 9.7MB late 0/5196
+[362.4s] bar 183 DROP heap 9.5MB late 0/8352
+[483s] bar 244 BURST heap 21.1MB late 0/11317
+[603.6s] bar 305 TENSION heap 20.4MB late 0/14346
+done: v4p4-composition.wav 720.1 s (opfs), 144 polls, 466 decisions, 0 interventions, page errors 0
+opening-destroyer-2-kick-and-bass-straight-away.wav · Opening: kick and bass, straight away · 8 bars · then HATS → RIFF → SNARE → STABS · peak -1.0 dBFS
+opening-destroyer-3-the-riff-alone-immediately.wav · Opening: the riff alone, immediately · 8 bars · then KICK → BASS → HATS → SNARE → STABS · peak -0.9 dBFS
+opening-destroyer-1-percussion-only.wav · Opening: percussion only · 16 bars · then BASS → RIFF · peak -1.0 dBFS
+opening-industrial-6-minimal-developing-slowly.wav · Opening: minimal, developing slowly · peak -1.0 dBFS
+opening-acid-7-minimal-developing-slowly.wav · Opening: minimal, developing slowly · peak -1.0 dBFS
+opening-destroyer-4-a-fragment-of-the-riff.wav · Opening: a fragment of the riff · 8 bars · then KICK → BASS → HATS → SNARE · peak -1.0 dBFS
+opening-destroyer-14-percussion-only.wav · Opening: percussion only · 16 bars · then BASS → RIFF → ACID · peak -1.0 dBFS
