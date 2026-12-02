@@ -1,0 +1,8 @@
+rendered 180s: brain 73ms, audio 19.9s (9.04x realtime)
+events 3759, motifs 19, maxPeak 0.899, clipSeconds 0, silentSeconds 0
+rms dB min/avg/max -26.6 -12.7 -8.9
+sections: 0s INTRO | 15.7s BUILD | 47.2s DROP | 110.2s BREAKDOWN | 141.6s BUILD | 173.1s BURST
+rendered 180s: brain 42ms, audio 14.1s (12.79x realtime)
+events 3019, motifs 18, maxPeak 0.896, clipSeconds 0, silentSeconds 0
+rms dB min/avg/max -21.1 -11.6 -9.3
+sections: 0s INTRO | 15.7s BUILD | 47.2s DROP | 110.2s VALLEY | 173.1s TENSION
