@@ -55,6 +55,13 @@ window.testEvents = async (list, params = [], seconds = 2) => {
   for (let i = 0; i < L.length; i++) { if (!Number.isFinite(L[i])) nan++; pk = Math.max(pk, Math.abs(L[i])); acc += L[i] * L[i]; }
   return { pk: +pk.toFixed(3), rms: +(10 * Math.log10(acc / L.length + 1e-12)).toFixed(1), nan, hash: Array.from(L.slice(20000, 20010)).map((x) => x.toFixed(5)).join(',') };
 };
+// RMS per time window of a hand-written scenario (events + automation) through the real worklet — used by the silence test
+window.testWindows = async (list, params = [], autos = [], seconds = 2, windows = []) => {
+  const sr = 48000; const ctx = new OfflineAudioContext(2, sr * seconds, sr); await ctx.audioWorklet.addModule(workletUrl);
+  const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events: list, autos, params: [{ key: 'm.noise', value: 0 }, ...params], seed: 5 } });
+  node.connect(ctx.destination); const b = await ctx.startRendering(); const L = b.getChannelData(0), R = b.getChannelData(1);
+  return windows.map(([a, z]) => { let acc = 0, pk = 0; const i0 = Math.floor(a * sr), i1 = Math.floor(z * sr); for (let i = i0; i < i1; i++) { acc += L[i] * L[i] + R[i] * R[i]; pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); } return { from: a, to: z, rmsDb: +(10 * Math.log10(acc / (2 * (i1 - i0)) + 1e-20)).toFixed(1), peak: pk }; });
+};
 window.testVoices = async () => {
   const sr = 48000; const out = {};
   for (let c = 0; c < 11; c++) {

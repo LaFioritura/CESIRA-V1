@@ -76,28 +76,30 @@ export class Performer {
       if (g === 'hats') this.ramp(auto, 'hat.decay', rng.chance(0.5) ? 0.68 : 0.18, phrase, 'DJ: riding the hi-hat decay');
       if (g === 'dip' && b.bar - (b.userTouched['m.filter'] ?? -999) > 16) { auto.push({ s: 0, key: 'auto.filter', to: -0.35, dur: 16 }, { s: 0, key: 'auto.filter', to: 0, dur: 32 }); this.values['auto.filter'] = -0.35; this.say('DJ: low-pass dip on the master, then back'); }
     }
-    // ---- throws & kills around the end of phrases / sections
+    // ---- throws & kills around the end of phrases / sections — RESTRAINT: at most one gesture per section, where the plan wants it
     const lastBar = bis === len - 1; const phraseEnd = bis % phrase === phrase - 1;
-    if (phraseEnd && rng.chance(lastBar ? 0.7 : 0.3)) {
+    const plan = b.composer && b.composer.plan && !b.composer.plan.open ? b.composer.plan : null; const tr = plan ? plan.transition : 'free';
+    if (bis === 0) this.gestureSec = { id: sec.id, n: 0 }; const canGesture = () => !plan || ((this.gestureSec || {}).n || 0) < (t === 'BURST' ? 2 : 1); const used = () => { if (this.gestureSec) this.gestureSec.n++; };
+    if (phraseEnd && canGesture() && (lastBar ? ['tail', 'silence', 'prepared', 'free'].includes(tr) && rng.chance(0.7) : rng.chance(plan ? 0.08 : 0.3))) { used();
       auto.push({ s: 12, key: 'auto.delay', to: 0.95, dur: 0 }, { s: 15.5, key: 'auto.delay', to: 0.12, dur: 8 }); this.values['auto.delay'] = 0.95;
       this.say('DJ: delay throw on the last beat');
     } else this.values['auto.delay'] = 0.12;
-    if (lastBar && rng.chance(0.4)) { auto.push({ s: 12, key: 'auto.reverb', to: 0.85, dur: 0 }, { s: 15.9, key: 'auto.reverb', to: 0.12, dur: 16 }); this.values['auto.reverb'] = 0.85; this.say('DJ: reverb throw into the next section'); }
+    if (lastBar && (tr === 'tail' || tr === 'free') && rng.chance(0.4)) { auto.push({ s: 12, key: 'auto.reverb', to: 0.85, dur: 0 }, { s: 15.9, key: 'auto.reverb', to: 0.12, dur: 16 }); this.values['auto.reverb'] = 0.85; this.say('DJ: reverb throw into the next section'); }
     else this.values['auto.reverb'] = t === 'BREAKDOWN' ? 0.6 : 0.12;
-    if (lastBar && next && ['DROP', 'RELEASE'].includes(next.type) && next.entry !== 'abrupt' && moog && rng.chance(0.55)) {
+    if (lastBar && next && ['DROP', 'RELEASE'].includes(next.type) && next.entry !== 'abrupt' && (tr === 'prepared' || tr === 'free') && moog && rng.chance(0.55)) {
       auto.push({ s: 0, key: 'bass.again', to: -60, dur: 2 }); b.mixGain.bass = -60; this.say('DJ: bass kill — one bar of air before the drop');
     }
     if (t === 'BUILD' || t === 'BREAKDOWN') this.values['auto.filter'] = this.values['auto.filter'] ?? 0;
     // ---- expressive sound manipulation, placed where it means something
     const P = b.space ? b.space() : {}; const wild = b.mixMode === 'destroyed' ? 1.5 : b.mixMode === 'clean' ? 0.5 : 1;
-    if (phraseEnd && !lastBar && ['GROOVE', 'DROP', 'DEVELOPMENT', 'RELEASE'].includes(t) && rng.chance(0.22 * wild)) {
+    if (phraseEnd && !lastBar && canGesture() && ['GROOVE', 'DROP', 'DEVELOPMENT', 'RELEASE'].includes(t) && rng.chance((plan ? 0.07 : 0.22) * wild)) { used();
       const steps = rng.pick([1, 2, 2, 4]); auto.push({ s: 12, key: 'fx.stutter', to: steps, dur: 0 }, { s: 15.95, key: 'fx.stutter', to: 0, dur: 0 });
       this.say(`DJ: beat repeat (1/${16 / steps}) on the last beat`);
     }
-    if (t === 'BUILD' && lastBar) { auto.push({ s: 8, key: 'fx.stutter', to: 2, dur: 0 }, { s: 12, key: 'fx.stutter', to: 1, dur: 0 }, { s: 15.95, key: 'fx.stutter', to: 0, dur: 0 }); this.say('DJ: stutter roll into the drop'); }
-    if (t === 'TENSION' && bis % 2 === 1 && rng.chance(0.6 * wild)) { auto.push({ s: 0, key: 'fx.gate', to: 0.85, dur: 0 }, { s: 15.95, key: 'fx.gate', to: 0, dur: 0 }); this.say('DJ: rhythmic gate on the whole mix'); }
-    if (lastBar && next && ['BREAKDOWN', 'VALLEY'].includes(next.type) && rng.chance(0.35 * wild)) { auto.push({ s: 12, key: 'fx.tapestop', to: 1, dur: 4 }); this.say('DJ: tape stop into the breakdown'); }
-    if (lastBar && next && ['DROP', 'RELEASE'].includes(next.type) && next.entry !== 'abrupt' && moog && rng.chance(0.4)) { auto.push({ s: 8, key: 'bass.bend', to: -12, dur: 8 }); auto.push({ s: 15.9, key: 'bass.bend', to: 0, dur: 0 }); this.say('DJ: pitch dive on the bass'); }
+    if (t === 'BUILD' && lastBar && (tr === 'prepared' || tr === 'free')) { auto.push({ s: 8, key: 'fx.stutter', to: 2, dur: 0 }, { s: 12, key: 'fx.stutter', to: 1, dur: 0 }, { s: 15.95, key: 'fx.stutter', to: 0, dur: 0 }); this.say('DJ: stutter roll into the drop'); }
+    if (t === 'TENSION' && (plan ? bis === len - 2 : bis % 2 === 1) && rng.chance(0.6 * wild)) { auto.push({ s: 0, key: 'fx.gate', to: 0.85, dur: 0 }, { s: 15.95, key: 'fx.gate', to: 0, dur: 0 }); this.say('DJ: rhythmic gate on the whole mix'); }
+    if (lastBar && next && ['BREAKDOWN', 'VALLEY'].includes(next.type) && (tr === 'cut' || tr === 'free') && rng.chance(0.35 * wild)) { auto.push({ s: 12, key: 'fx.tapestop', to: 1, dur: 4 }); this.say('DJ: tape stop into the breakdown'); }
+    if (lastBar && next && ['DROP', 'RELEASE'].includes(next.type) && next.entry !== 'abrupt' && (tr === 'prepared' || tr === 'free') && moog && rng.chance(0.4)) { auto.push({ s: 8, key: 'bass.bend', to: -12, dur: 8 }); auto.push({ s: 15.9, key: 'bass.bend', to: 0, dur: 0 }); this.say('DJ: pitch dive on the bass'); }
     if (t === 'TENSION' && bis === 0 && A.riff.playing && rng.chance(0.4)) { auto.push({ s: 0, key: 'riff.bend', to: -1, dur: 32 }); this.brain.director.schedule(b.bar + Math.max(1, len - 1), { action: 'djAuto', key: 'riff.bend', to: 0, dur: 8 }, 'riff back in tune'); this.say('DJ: detuning the riff (menace)'); }
     if (bis === 0 && (t === 'BUILD' || t === 'TENSION')) { auto.push({ s: 0, key: 'auto.drive', to: 0.25, dur: 0 }, { s: 0, key: 'auto.drive', to: 0.25 + 0.4 * wild, dur: len * 16 }); this.say('DJ: distortion swelling with the tension'); }
     if (bis === 0 && t === 'DROP') { auto.push({ s: 0, key: 'auto.drive', to: 0.45 * wild, dur: 0 }, { s: 0, key: 'auto.drive', to: 0.15, dur: 64 }); }

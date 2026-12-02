@@ -528,7 +528,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.maxLate = 0; this.played = 0; this.dropped = 0; this.lateLog = []; this.dropLate = Math.round(SR * 0.05); this.voiceCount = 0;
     this.bpm = 120; this.alive = true; this.nanResets = 0;
     this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), bend: new Float32Array(NCH).fill(1), chaosMod: 0, bpm: 120 };
-    this.fx = { gate: 0, tape: null, gph: 0 };
+    this.fx = { gate: 0, tape: null, gph: 0, silent: 0, sg: 1 };
     // LOW-END INTELLIGENCE + MID IDENTITY state
     this.lo = { bL1: 0, bL2: 0, bR1: 0, bR2: 0, hL1: 0, hL2: 0, hR1: 0, hR2: 0, m1: 0, m2: 0, s1: 0, s2: 0, env: 0, gr: 1 };
     this.midHp = [new SVF(), new SVF()]; this.fm1 = [new SVF(), new SVF()]; this.fm2 = [new SVF(), new SVF()]; this.mud = [new SVF(), new SVF()]; this.fmtPh = 0;
@@ -608,6 +608,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
   fxSet(key, value, dur) {
     if (key === 'fx.stutter') this.stutter(value > 0, value || 1);
     else if (key === 'fx.gate') this.fx.gate = clamp(value, 0, 1);
+    else if (key === 'fx.silence') { this.fx.silent = Math.max(0, Math.round(dur || SR * 60 / this.bpm)); if (value > 1) { this.delay.clear(); this.rev.clear(); } } // COMPLETE silence: output muted, tails flushed when value > 1
     else if (key === 'fx.tapestop') this.fx.tape = value > 0 ? { t: 0, dur: Math.max(SR * 0.2, dur || (SR * 60 / this.bpm)), pos: CAP.w - 2048, speed: 1 } : null;
   }
 
@@ -778,6 +779,8 @@ class PlasticProcessor extends AudioWorkletProcessor {
       const tp = this.fx.tape;
       if (tp) { const sp = Math.max(0, 1 - tp.t / tp.dur); tp.pos += sp; L = capRead(CAP.L, tp.pos) * Math.min(1, sp * 3); R = capRead(CAP.R, tp.pos) * Math.min(1, sp * 3); if (++tp.t >= tp.dur) this.fx.tape = null; }
       L *= master; R *= master;
+      // complete silence (planned by the composition director): a 3 ms fade, true digital silence, a 3 ms fade back
+      if (this.fx.silent > 0 || this.fx.sg < 1) { const target = this.fx.silent > 0 ? 0 : 1; this.fx.sg += (target - this.fx.sg) * 0.0076; if (target === 0 && this.fx.sg < 1e-4) this.fx.sg = 0; if (target === 1 && this.fx.sg > 0.9999) this.fx.sg = 1; if (this.fx.silent > 0) { this.fx.silent--; if (this.fx.silent > 1 && this.fx.sg < 0.02) { this.delay.clear(); this.rev.clear(); } } L *= this.fx.sg; R *= this.fx.sg; }
       // lookahead peak limiter
       const a = Math.max(Math.abs(L), Math.abs(R)); this.limEnv = a > this.limEnv ? a : this.limEnv * lRel + a * (1 - lRel);
       const lg = this.limEnv > ceil ? ceil / this.limEnv : 1;

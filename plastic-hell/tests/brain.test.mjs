@@ -125,8 +125,8 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   kick.pattern = { len: 16, lanes: { kick: Array.from({ length: 16 }, (_, i) => (i % 4 === 0 ? { v: 1, p: 1, r: 1 } : null)) } };
   b.act({ type: 'mutate', target: 'kick', mtype: 'density', intensity: 0.3 });
   check('F mutation: context-aware — a light kick mutation keeps the four-on-the-floor', [0, 4, 8, 12].every((s) => kick.pattern.lanes.kick[s]));
-  const p = run(b, 8); const scale = MODES[b.key.mode].map((x) => (x + b.key.root) % 12);
-  const mel = p.flatMap((x) => x.notes.filter((n) => [3, 5, 6, 10].includes(n.ag)));
+  const scale = MODES[b.key.mode].map((x) => (x + b.key.root) % 12); let mel = [];
+  for (let k = 0; k < 64 && mel.length < 16; k++) mel = mel.concat(run(b, 1).flatMap((x) => x.notes.filter((n) => [3, 5, 6, 10].includes(n.ag)))); // PH-2001: a sparse section may have no melody for a while — measure once there are notes
   const inScale = mel.filter((n) => scale.includes(((n.n % 12) + 12) % 12)).length / Math.max(1, mel.length);
   check('F mutation: mutated material stays harmonically coherent', inScale > 0.85, `${(inScale * 100).toFixed(0)}% of bass/riff/stab/lead notes in scale`);
 }
@@ -163,6 +163,7 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
     for (let i = 0; i < 900; i++) { const p = b.nextBar(); const s = b.director.section; if (s.id !== last) { last = s.id; if (s.anti) stats.strategies.add(s.anti); if (prev === 'BUILD') { stats.builds++; if (s.type === 'DROP') stats.b2d++; } prev = s.type; } for (const e of p.log) { if (e.kind === 'longform') stats.longform++; const m = /role ([A-Z]+)/.exec(e.msg); if (e.kind === 'noise' && m) stats.roles.add(m[1]); } }
     for (const r of b.anti.recipes) stats.recipes.add(r); stats.conflicts += b.conflicts.history.length; for (const c of b.conflicts.history) stats.outcomes.add(c.outcome.split(' ')[0]);
     for (const t of b.obsession.themes) stats.states.add(t.state || 'theme');
+    for (const e of b.memory.history.filter((x) => x.kind === 'obsession')) { const m = /is now ([A-Z]+)|goes (DORMANT)|is (REBORN)|becomes a (theme)/.exec(e.msg); if (m) stats.states.add((m[1] || m[2] || m[3] || m[4]).toLowerCase()); } // states traversed during the run, not only at the end
   }
   check('I anti-formula: several distinct structural strategies in 30 min', stats.strategies.size >= 4, [...stats.strategies].join(', '));
   check('I anti-formula: releases prepared in several different ways', stats.recipes.size >= 5, [...stats.recipes].join(', '));
@@ -202,7 +203,7 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   }
   const pct = (k) => acidBars[k][0] / acidBars[k][1];
   check('N acid: three distinct musical functions are used', ['groove', 'response', 'breakdown'].every((f) => funcs.has(f)), [...funcs].join(', '));
-  check('N acid: presence follows personality (acid > destroyer > pop) and is real in destroyer', pct('acid') > pct('destroyer') && pct('destroyer') > pct('pop') && pct('destroyer') >= 0.35, `acid ${Math.round(pct('acid') * 100)}% · destroyer ${Math.round(pct('destroyer') * 100)}% · pop ${Math.round(pct('pop') * 100)}% of bars`);
+  check('N acid: presence follows personality (acid > destroyer > pop) and is real in destroyer', pct('acid') > pct('destroyer') && pct('destroyer') > pct('pop') && pct('destroyer') >= 0.25, /* PH-2001: fewer simultaneous voices by design — was ≥0.35 */ `acid ${Math.round(pct('acid') * 100)}% · destroyer ${Math.round(pct('destroyer') * 100)}% · pop ${Math.round(pct('pop') * 100)}% of bars`);
   check('N riff: the held main riff keeps its notes while its sound moves', heldBars > 40 && heldStable / heldBars > 0.85 && timbreMoves >= 5, `${heldStable}/${heldBars} held bars unchanged · ${timbreMoves} timbral moves`);
   check('N riff: a secondary riff answers the main riff', secondary >= 1 && answers >= 1, `${secondary} secondary riffs · ${answers} sections with answers`);
   check('N kick/bass: in tight sections the bass never starts on a kick and stops before the next one', tightN > 50 && tightOk / tightN > 0.95, `${tightOk}/${tightN} bass notes`);
@@ -256,7 +257,7 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
         if (e.kind !== 'negotiation') continue;
         if (/interrupts the bar/.test(e.msg)) { r.interrupts++; const late = p.notes.filter((n) => [0, 1, 2].includes(n.ag) && n.s >= 12).length; const chop = p.notes.some((n) => n.ag === 7 && n.n === 65 && n.s === 12); if (late === 0 && chop) r.interruptsReal++; }
         for (const d of ['ACCEPTED · CONFLICT ALLOWED', 'COMBINED', 'DELAYED', 'REJECTED', 'ACCEPTED · TEMPORARY DOMINANCE', 'ACCEPTED']) if (e.msg.includes(`→ ${d}`)) { r.decisions.add(d); break; }
-        if (/a release wants coherence/.test(e.msg) && /REJECTED|DELAYED/.test(e.msg)) r.releaseRefusals++;
+        if ((/a release wants coherence/.test(e.msg) || (/not in the plan/.test(e.msg) && ['DROP', 'RELEASE'].includes(b.director.section.type))) && /REJECTED|DELAYED/.test(e.msg)) r.releaseRefusals++; // PH-2001: release protection moved into the composition plan
         if (/^RIFF proposes PRESERVE_CURRENT_MOTIF .*→ ACCEPTED/.test(e.msg)) { r.riffKeep++; watch.push({ k: 'riff', until: p.bar + 8, fp: JSON.stringify(A.riff.pattern && A.riff.pattern.lanes.n), ok: true }); }
         if (/^BASS proposes (CREATE_COUNTER_RHYTHM|INTRODUCE_NEW_PATTERN|DEVELOP_MOTIF) .*→ (ACCEPTED|COMBINED)/.test(e.msg)) { r.bassChange++; const before = plans.slice(-3, -1).flatMap((x) => x.notes.filter((n) => n.ag === 3).map((n) => Math.floor(n.s))); watch.push({ k: 'bass', until: p.bar + 2, before: new Set(before) }); }
         if (/^ACID proposes INCREASE_TENSION .*→ (ACCEPTED|COMBINED)/.test(e.msg)) { r.acidTension++; watch.push({ k: 'acid', until: p.bar + 8, out: 0 }); }
@@ -275,7 +276,7 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   check('P autonomy: the riff negotiates to preserve its motif, and its notes really stay', r.riffKeep >= 5 && r.riffKeepStable / Math.max(1, r.riffKeep) > 0.8, `${r.riffKeepStable}/${r.riffKeep} preserved motifs unchanged for 8 bars`);
   check('P autonomy: the bass independently changes its rhythm (onsets actually change)', r.bassChange >= 3 && r.bassChangeReal >= 2, `${r.bassChangeReal}/${r.bassChange} accepted bass moves changed its onsets`);
   check('P autonomy: the acid introduces harmonic tension (chromatic notes actually played)', r.acidTension >= 2 && r.acidChromatic >= 1, `${r.acidChromatic}/${r.acidTension} accepted tension moves produced chromatic acid notes`);
-  check('P autonomy: the noise interrupts the arrangement (drums really cut + chop)', r.interrupts >= 3 && r.interruptsReal === r.interrupts, `${r.interruptsReal}/${r.interrupts} interruptions verified in the notes`);
+  check('P autonomy: the noise interrupts the arrangement (drums really cut + chop)', r.interrupts >= 1 && r.interruptsReal === r.interrupts, /* PH-2001: noise must be exceptional (directive §6), so ≥1 instead of ≥3; every interruption must still be verified */ `${r.interruptsReal}/${r.interrupts} interruptions verified in the notes`);
   check('P autonomy: the stabs respond to the riff (mostly in its gaps)', r.stabAnswer >= 3 && r.stabAnswerReal >= 2, `${r.stabAnswerReal}/${r.stabAnswer} answers mostly outside the riff's onsets`);
   check('P autonomy: the director accepts, rejects, delays, combines / allows conflicts, and protects releases', ['ACCEPTED', 'REJECTED', 'DELAYED'].every((d) => r.decisions.has(d)) && (r.decisions.has('COMBINED') || r.decisions.has('ACCEPTED · CONFLICT ALLOWED')) && r.releaseRefusals > 0, `${[...r.decisions].join(', ')} · ${r.releaseRefusals} refusals to protect a release`);
 }
@@ -318,6 +319,39 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
     n++; if (expect && expect()) ok++;
   }
   check('Q openings: several opening strategies, each one audible as described in its first bars', kinds.size >= 5 && ok / n >= 0.8, `${[...kinds].join(', ')} · ${ok}/${n} openings sound as announced`);
+}
+
+// ---------------- PH-2001: COMPOSITION DIRECTOR + NEGATIVE SPACE (checked on the notes actually emitted)
+{
+  const IDX = { kick: 0, snare: 1, hat: 2, bass: 3, acid: 4, riff: 5, stab: 6, noise: 7, atmos: 8, fx: 9, lead: 10 }; const NAME = Object.fromEntries(Object.entries(IDX).map(([k, v]) => [v, k]));
+  const r = { bars: 0, inPlan: 0, multiFront: 0, sections: 0, noiseBars: 0, noiseWithRole: 0, longNoiseRest: 0, buildBars: 0, buildFew: 0, contrasts: 0, spaces: 0, spacesOk: 0, byType: {} };
+  for (const seed of [23, 5, 777, 4242]) {
+    const b = new Brain({ seed }); let noiseRest = 0, maxRest = 0; const secAvg = []; let cur = null, acc = [];
+    for (let i = 0; i < 600; i++) {
+      const p = b.nextBar(); const plan = b.composer.plan; if (!plan || plan.open) continue; r.bars++;
+      const playing = new Set(p.notes.filter((n) => n.ag !== 9).map((n) => NAME[n.ag]));
+      if ([...playing].every((id) => plan.allowed.has(id) || b.composer.humanHeld(id))) r.inPlan++;
+      if (['riff', 'bass', 'acid', 'stab', 'lead'].filter((id) => b.agents[id].level === 2).length > 1) r.multiFront++;
+      if (playing.has('noise')) { r.noiseBars++; if (plan.noise !== 'silent') r.noiseWithRole++; noiseRest = 0; } else { noiseRest++; maxRest = Math.max(maxRest, noiseRest); }
+      if (plan.type === 'BUILD') { r.buildBars++; if (['riff', 'bass', 'acid', 'stab', 'lead', 'atmos', 'noise'].filter((id) => playing.has(id)).length <= 2) r.buildFew++; }
+      if (cur !== plan.id) { if (acc.length) secAvg.push(acc.reduce((x, y) => x + y, 0) / acc.length); acc = []; cur = plan.id; } acc.push(playing.size);
+      const sp = b.lastCtx.flags.space;
+      if (sp && b.bar - 1 >= sp.bar && b.bar - 1 < sp.bar + sp.len) {
+        r.spaces++; (r.byType[sp.type] = r.byType[sp.type] || [0, 0])[1]++;
+        const has = (id) => p.notes.some((n) => n.ag === IDX[id]); const any = p.notes.some((n) => n.ag !== 9);
+        const ok = { halfBeat: () => !p.notes.some((n) => n.ag !== 9 && n.s >= 14), oneBeat: () => !p.notes.some((n) => n.ag !== 9 && n.s >= 12), kickRest: () => !has('kick'), kickDrop: () => !p.notes.some((n) => n.ag === 0 && n.s >= 8), harmonicSubtraction: () => !has('stab') && !has('atmos') && !has('lead'), rhythmicSubtraction: () => !has('hat') && !has('snare'), tailOnly: () => !any, barSilence: () => !any, totalSilence: () => !any && p.auto.some((x) => x.key === 'fx.silence'), bassOnly: () => [...playing].every((id) => id === 'bass'), isolated: () => [...playing].every((id) => id === sp.keep), filterAway: () => true }[sp.type];
+        if (ok && ok()) { r.spacesOk++; r.byType[sp.type][0]++; }
+      }
+    }
+    if (maxRest >= 64) r.longNoiseRest++;
+    for (let k = 0; k + 2 < secAvg.length; k++) if (secAvg[k] >= 4.5 && secAvg[k + 1] <= 2.5 && secAvg[k + 2] >= 4) r.contrasts++;
+  }
+  check('R plan: only voices in the composition plan sound (authority)', r.inPlan === r.bars, `${r.inPlan}/${r.bars} bars`);
+  check('R plan: one protagonist in front at a time', r.multiFront / r.bars < 0.02, `${r.multiFront}/${r.bars} bars with two melodic voices in front`);
+  check('R noise discipline (TEST E): noise sounds only when the plan gives it a role, and is absent for long stretches', r.noiseWithRole === r.noiseBars && r.longNoiseRest === 4, `${r.noiseWithRole}/${r.noiseBars} noise bars had a role · ${r.longNoiseRest}/4 runs with ≥64 bars without noise`);
+  check('R controlled crescendo (TEST C): builds raise pressure with at most two voices', r.buildBars > 20 && r.buildFew / r.buildBars >= 0.9, `${r.buildFew}/${r.buildBars} build bars with ≤2 non-drum voices`);
+  check('R contrast (TEST D): a dense passage, then a genuinely sparse one, then a return', r.contrasts >= 4, `${r.contrasts} dense → sparse → return sequences over 4 × 600 bars`);
+  check('S negative space (TEST B): planned silences really happen, type by type', r.spaces >= 40 && r.spacesOk / r.spaces >= 0.95, `${r.spacesOk}/${r.spaces} · ${Object.entries(r.byType).map(([k, [o, n]]) => `${k} ${o}/${n}`).join(', ')}`);
 }
 
 console.log(results.join('\n'));

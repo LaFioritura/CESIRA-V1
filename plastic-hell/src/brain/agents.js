@@ -74,6 +74,12 @@ export class Agent {
       if (!(nu && (nu.origin === 'user' || nu.origin === 'learned' || nu.origin === 'user-derived'))) { if (brain.noteRiffHold) brain.noteRiffHold(why); return false; }
       brain.riffHold = null;
     }
+    // the COMPOSITION PLAN holds this idea: nothing but a human may replace it during the section
+    const planAllowsIntent = brain && why && /intention/.test(why) && brain.composer && brain.composer.plan && ['develop', 'micro'].includes(brain.composer.plan.motif); // a negotiated idea may break a soft hold (develop / micro sections)
+    if (brain && (this.planHoldUntil || 0) > brain.bar && motifId !== this.motifId && !planAllowsIntent) {
+      const nu = brain.memory.getMotif(motifId); if (!(nu && (nu.origin === 'user' || nu.origin === 'learned' || nu.origin === 'user-derived'))) return false;
+      this.planHoldUntil = 0;
+    }
     // an agent that negotiated to PRESERVE its motif keeps it (only a human, or the agent itself through its own intentions, may change it)
     if (brain && (this.keepUntil || 0) > brain.bar && motifId !== this.motifId && !(why && /intention|reasserting/.test(why))) {
       const nu = brain.memory.getMotif(motifId); if (!(nu && (nu.origin === 'user' || nu.origin === 'learned' || nu.origin === 'user-derived'))) return false;
@@ -140,7 +146,7 @@ export class Agent {
 
   serialize() {
     const o = {};
-    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing', 'role', 'rolePat', 'func', 'drift', 'artic', 'octShift', 'mode', 'env', 'secondary', 'mainHeld', 'contour', 'keepUntil', 'tensionUntil', 'hold']) o[k] = this[k];
+    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing', 'role', 'rolePat', 'func', 'drift', 'artic', 'octShift', 'mode', 'env', 'secondary', 'mainHeld', 'contour', 'keepUntil', 'tensionUntil', 'hold', 'planHoldUntil']) o[k] = this[k];
     return o;
   }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
@@ -519,7 +525,8 @@ class NoiseAgent extends Agent {
       if ((f.sectionStart && ['BREAKDOWN', 'TENSION', 'INTRO', 'DEVELOPMENT'].includes(ctx.section.type)) || (ctx.prevChord && ctx.prevChord.deg !== ctx.chord.deg && rng.chance(amount * 0.35))) notes.push({ s: 0, n: NOISE_N.feedback, v: 0.4, l: 16, root });
       if (ctx.section.type === 'TENSION' && rng.chance(0.25 + amount * 0.3)) notes.push({ s: rng.pick([4, 8, 12]), n: NOISE_N.grains, v: 0.55, l: 4 });
     }
-    // structural duties in every role: chopped / reversed resampling at section ends, gated noise driving builds
+    // structural duties ONLY when the plan gives noise a structural job (takeover, or a cut transition) — no automatic decoration
+    if (!f.noiseDuties) return f.gap ? notes.filter((n) => n.s < f.gap) : notes;
     if (f.sectionEnd && rng.chance(0.55 + amount * 0.3)) notes.push({ s: 12, n: NOISE_N.chop, v: 0.75, l: 4, a: rng.chance(0.5) ? 1 : 0 });
     else if (f.sectionEnd || (f.fill && rng.chance(0.3))) notes.push({ s: 8, n: NOISE_N.sweep, v: 0.35 + amount * 0.3, l: 8 });
     if (['BUILD', 'TENSION'].includes(ctx.section.type) && role !== 'minimal' && this.level > 0 && ctx.barInSection % 2 === 0) notes.push({ s: 0, n: NOISE_N.gated, v: 0.35 + amount * 0.3, l: 16 });
@@ -539,7 +546,7 @@ class FxAgent extends Agent {
     if (f.impact) notes.push({ s: 0, n: FX_N.impact, v: 1, l: 32 });
     if (f.downlifter) notes.push({ s: 0, n: FX_N.down, v, l: 32 });
     if (f.reverse) notes.push({ s: 8, n: FX_N.reverse, v: v * 0.9, l: 8 });
-    if ((this.relation === 'destroy' || ctx.macros.chaos > 0.6) && rng.chance(0.08 + ctx.macros.chaos * 0.15)) notes.push({ s: rng.pick([3, 7, 11, 15]), n: FX_N.zap, v: 0.7, l: 1 });
+    if (!f.noDeco && (this.relation === 'destroy' || ctx.macros.chaos > 0.6) && rng.chance(0.08 + ctx.macros.chaos * 0.15)) notes.push({ s: rng.pick([3, 7, 11, 15]), n: FX_N.zap, v: 0.7, l: 1 });
     return notes;
   }
 }

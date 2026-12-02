@@ -17,6 +17,7 @@ export function Conductor({ st, className = '' }) {
         <div className="mid" style={{ color: SECTION_COLORS[sec.type] }}>{sec.type} <span style={{ fontSize: 17 }}>{bis}/{sec.len} · ACT {st.act && st.act.roman}</span></div>
         <div className="row"><span className="lbl">PURPOSE</span><span>{sec.purpose}</span></div>
         <div className="row"><span className="lbl">LEAD</span><span>{(sec.fg || []).map((x) => x.toUpperCase()).join(' + ') || '—'}</span></div>
+        {st.plan && <div className="row"><span className="lbl">PLAN</span><span>{st.plan.protagonist.toUpperCase()}{st.plan.supporters.length ? ` + ${st.plan.supporters.join(', ')}` : ' alone'} · noise {st.plan.noise} · {st.plan.motif}{st.plan.transition !== 'none' ? ` · exit ${st.plan.transition}` : ''}</span></div>}
       </div>
       <div className="lcd">
         <div className="row"><span className="lbl">ENERGY</span><span>{pct(st.energy)} → target {pct(st.targetEnergy)}</span></div>

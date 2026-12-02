@@ -63,9 +63,11 @@ export class Evaluator {
     if (midFg > allowMid) signals.push({ kind: 'crowded', band: 'mid', agents: [...(fgByBand.mid || []), ...(fgByBand.highmid || [])] });
     else if (lowFg > 1 && ctx.energy < 0.8) signals.push({ kind: 'crowded', band: 'low', agents: [...(fgByBand.low || []), ...(fgByBand.lowmid || [])] });
     // --- density vs target
-    const target = 30 + 70 * (ctx.macros.density * 0.5 + ctx.energy * 0.5);
+    const plan = brain.composer && brain.composer.plan && !brain.composer.plan.open ? brain.composer.plan : null;
+    const target = plan ? 10 + 12 * (plan.density + plan.drums.length) : 30 + 70 * (ctx.macros.density * 0.5 + ctx.energy * 0.5);
     const dens = all.length;
-    this.ema('density', 1 - clamp(Math.abs(dens - target) / target));
+    // NEGATIVE SPACE is rewarded: a planned absence scores as well as a well-filled bar (fewer instruments is not an error)
+    this.ema('density', ctx.flags && ctx.flags.space ? 1 : 1 - clamp(Math.max(0, dens - target) / target + (plan ? 0 : Math.max(0, target - dens) / target)));
     if (dens > target * 1.7) signals.push({ kind: 'dense' });
     if (dens < target * 0.35 && expectsGroove) signals.push({ kind: 'sparse' });
     // --- energy actual vs target trajectory

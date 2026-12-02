@@ -50,16 +50,18 @@ export class Negotiation {
     const proposals = this.delayed.filter((p) => p.until >= b.bar).map((p) => ({ ...p, delayed: true })); this.delayed = [];
     for (const id of AGENTS) {
       const a = A[id]; if (!a.enabled || a.frozen || !b.canModify(id) || proposals.some((p) => p.agent === id)) continue;
+      if (b.composer && !b.composer.allows(id) && this.mind[id].frustration < 0.6) continue; // silent voices stay silent unless they insist
       const P = PROFILES[id]; const m = this.mind[id]; const playing = a.level > 0;
       const target = (P.answers.find((x) => A[x] && A[x].playing) || fg.find((x) => x !== id && A[x].playing));
-      const foe = P.fights.find((x) => A[x] && A[x].playing);
+      const plan = b.composer && b.composer.plan && !b.composer.plan.open ? b.composer.plan : null;
+      const foe = P.fights.find((x) => A[x] && A[x].playing) || (id === 'bass' && plan && plan.protagonist !== 'bass' && A[plan.protagonist] && A[plan.protagonist].playing ? plan.protagonist : undefined);
       const held = (id === 'riff' && b.riffHold && b.riffHold.until > b.bar) || (a.keepUntil || 0) > b.bar;
       const w = {
         PRESERVE_CURRENT_MOTIF: playing && !held ? P.repetition * (1 - m.boredom) * 0.6 * ((b.memory.getMotif(a.motifId) || {}).fitness ?? 0.5) * 1.6 : 0,
         DEVELOP_MOTIF: playing && a.pattern && !held ? m.boredom * P.mutation * 1.4 : 0,
         INTRODUCE_NEW_PATTERN: playing && !held ? m.boredom * m.boredom * P.risk * 1.6 : 0,
         ANSWER_ANOTHER_AGENT: playing && target && id !== 'hat' ? (1 - P.lead) * 0.6 + (fg.includes(target) ? 0.15 : 0) : 0,
-        CREATE_COUNTER_RHYTHM: playing && foe ? P.conflict * (tense ? 0.75 : 0.35) : 0,
+        CREATE_COUNTER_RHYTHM: playing && foe ? P.conflict * (tense ? 0.75 : 0.35) * (plan && ['develop', 'micro'].includes(plan.motif) ? 1.6 : 1) : 0,
         INCREASE_TENSION: playing && ['acid', 'noise', 'lead', 'bass'].includes(id) ? P.risk * (tense ? 0.7 : 0.2) * (1 - ctx.tension * 0.6) * (P.harmony.startsWith('unstable') ? 1.5 : 1) : 0,
         REDUCE_DENSITY: playing && layers > budget ? (1 - P.density) * 0.8 : 0,
         INTERRUPT_PATTERN: id === 'noise' && a.enabled ? P.conflict * P.risk * (sec.len - ctx.barInSection <= sec.phrase ? 0.55 : 0.2) : 0,
@@ -89,6 +91,8 @@ export class Negotiation {
       if (p.intent === 'PRESERVE_CURRENT_MOTIF' && b.obsession.theme(b.agents[p.agent].motifId)) { v += 0.15; why.push('its motif is a theme'); }
       if (p.intent === 'REINTERPRET_THEME') { v += 0.1; why.push('the obsession invites it'); }
       if (p.delayed) { v += 0.15; why.push('it waited'); }
+      if (b.composer && !b.composer.allows(p.agent)) { if (p.intent === 'REASSERT_IDENTITY' && b.composer.hasRoom(p.agent)) { why.push('the plan has room'); p.needsEntry = true; } else { v = 0; why.push('not in the plan'); } }
+      if (['DEVELOP_MOTIF', 'INTRODUCE_NEW_PATTERN', 'CHANGE_REGISTER', 'REDUCE_DENSITY'].includes(p.intent) && (A[p.agent].planHoldUntil || 0) > b.bar) { v -= 0.5; why.push('the plan holds this idea'); }
       // not always the safest option: a bold, conflictual idea sometimes wins on purpose
       if (v < 0.55 && ['CREATE_COUNTER_RHYTHM', 'INCREASE_TENSION', 'INTERRUPT_PATTERN'].includes(p.intent) && rng.chance(boldness * 0.6)) { v = 0.6; why.push('the director takes the risk'); p.bold = true; }
       p.value = +v.toFixed(2); p.why = why;
@@ -147,9 +151,10 @@ export class Negotiation {
       case 'REINTERPRET_THEME': { const t = b.obsession.obsessed(); if (!t) return ''; b.themeReturn({ theme: t, how: 'handover' }); return `takes up ${t.name}`; }
       case 'WITHDRAW': { const lvl = a.level; a.level = 0; b.director.schedule(b.bar + sec.phrase, { action: 'restore', agent: id, level: Math.max(1, lvl) }, `${a.name} comes back`); return `silent for ${sec.phrase} bars`; }
       case 'REASSERT_IDENTITY': {
+        if (p.needsEntry && b.composer && !b.composer.requestEntry(id, 'it asked to reassert itself')) return 'no room after all';
         const best = this.mind[id].mem.slice().sort((x, y) => y.score + y.bars * 0.002 - (x.score + x.bars * 0.002))[0]; const m = best && b.memory.getMotif(best.motif);
         if (m && m.id !== a.motifId) a.setPattern(m.pattern, m.id, b, 'reasserting its identity');
-        a.level = 2; if (sec.orch) sec.orch.fg = [id, ...(sec.orch.fg || []).filter((x) => x !== id)].slice(0, 2);
+        a.level = 2; if (sec.orch) sec.orch.fg = [id, ...(sec.orch.fg || []).filter((x) => x !== id)].slice(0, 2); if (b.composer && ['riff', 'bass', 'acid', 'stab', 'lead'].includes(id)) b.composer.setProtagonist(id, 'it reasserted its identity');
         if (decision.includes('DOMINANCE')) { this.mind[id].dominantUntil = b.bar + sec.phrase; for (const o of ['riff', 'acid', 'stab', 'lead']) if (o !== id && A[o].level === 2 && b.canModify(o)) A[o].level = 1; }
         return `${a.name} takes the front${m ? ` with its favourite motif ${m.id}` : ''}${decision.includes('DOMINANCE') ? ' and dominates for a phrase' : ''}`;
       }
