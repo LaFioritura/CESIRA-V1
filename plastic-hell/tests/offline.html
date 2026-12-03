@@ -84,8 +84,8 @@ window.testVoices = async () => {
 };
 // Mix analysis: full mix + every agent soloed, same seed → per-agent level, spectrum, layering and masking.
 const AGS = ['kick', 'snare', 'hat', 'bass', 'acid', 'riff', 'stab', 'noise', 'atmos', 'fx', 'lead'];
-async function renderBuf(seconds, seed, mix, solo, mixMode) {
-  const sr = 48000; const brain = new Brain({ seed, mix }); if (mixMode) brain.act({ type: 'mixMode', value: mixMode }); const initParams = brain.allParams();
+async function renderBuf(seconds, seed, mix, solo, mixMode, form = 'flow') {
+  const sr = 48000; const brain = new Brain({ seed, mix, form }); if (mixMode) brain.act({ type: 'mixMode', value: mixMode }); const initParams = brain.allParams();
   if (solo) { for (const p of initParams) if (p.key.endsWith('.vol') && p.key !== solo + '.vol') p.value = 0; brain.mixParams = () => Object.keys(brain.mixer).flatMap((id) => [{ key: id + '.vol', value: id === solo ? brain.mixer[id].vol : 0 }, { key: id + '.pan', value: brain.mixer[id].pan }]); }
   const r = renderBrain(brain, seconds, sr); const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
   await ctx.audioWorklet.addModule(workletUrl);
@@ -104,10 +104,10 @@ function profile(buf, win) {
   }
   return out;
 }
-window.analyzeMix = async ({ seconds = 120, seed = 23, mix = { destroyer: 1 }, mixMode = null }) => {
+window.analyzeMix = async ({ seconds = 120, seed = 23, mix = { destroyer: 1 }, mixMode = null, form = 'flow' }) => {
   const win = 24000; const db = (x) => 20 * Math.log10(x + 1e-9);
-  const master = await renderBuf(seconds, seed, mix, null, mixMode); const M = profile(master.buf, win);
-  const stems = {}; for (const a of AGS) stems[a] = profile((await renderBuf(seconds, seed, mix, a, mixMode)).buf, win);
+  const master = await renderBuf(seconds, seed, mix, null, mixMode, form); const M = profile(master.buf, win);
+  const stems = {}; for (const a of AGS) stems[a] = profile((await renderBuf(seconds, seed, mix, a, mixMode, form)).buf, win);
   const nW = M.length; const res = { seconds, seed, mix, windows: nW, agents: {}, pairs: [], layers: [], master: {} };
   // per-agent stats
   for (const a of AGS) { const S = stems[a]; const act = S.filter((x, i) => x.rms > 0.003 && db(x.rms) > db(M[i].rms) - 24); const tot = BANDS.map((_, b) => S.reduce((s, x) => s + x.bands[b], 0)); const ts = tot.reduce((x, y) => x + y, 0) || 1;

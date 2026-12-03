@@ -96,10 +96,12 @@ export function PersonalityMixer({ m, st, bare = false }) {
   const [mix, setMix] = useState(st.mix);
   useEffect(() => setMix(st.mix), [JSON.stringify(st.mix)]); // eslint-disable-line
   const apply = (nm) => m.act({ type: 'personality', mix: nm });
+  const timer = useRef(null); // the sliders act by themselves half a second after you stop moving them (no hidden INJECT step)
+  const slide = (nm) => { setMix(nm); clearTimeout(timer.current); timer.current = setTimeout(() => apply(nm), 500); };
   return (
     <Zone title="PERSONALITY" tag="blend identities" bare={bare}>
       {Object.entries(PERSONALITIES).map(([id, p]) => (
-        <Slider key={id} label={p.name} c={p.color} value={mix[id] || 0} onChange={(v) => setMix({ ...mix, [id]: v })} />
+        <Slider key={id} label={p.name} c={p.color} value={mix[id] || 0} onChange={(v) => slide({ ...mix, [id]: v })} />
       ))}
       <div className="btn-row" style={{ marginTop: 6 }}>
         <Btn size="sm" c="#ff2bd6" onClick={() => apply(mix)}>INJECT BLEND</Btn>
@@ -294,17 +296,20 @@ export function Scope({ m }) {
 const DJ_C = { 'bass.cutoff': '#00e5ff', 'bass.res': '#5ad1ff', 'bass.env': '#c6ff00', 'bass.decay': '#a6ff4d', 'hat.decay': '#fff04a', 'kick.decay': '#ff2bd6', 'stab.cutoff': '#b86bff', 'auto.filter': '#ff7a1a', 'auto.delay': '#ff9cf0', 'auto.reverb': '#ffffff' };
 export function DjDeck({ m, st }) {
   const knobs = st.dj || [];
+  const [held, setHeld] = useState({}); // a knob you grab is yours for a minute: it shows YOUR value, not the performer's
   const grab = (k, v) => {
-    if (k.id.startsWith('auto.')) { if (k.id === 'auto.filter') m.sound('filter', v); return; }
+    setHeld((h) => ({ ...h, [k.id]: { v, t: Date.now() } }));
+    if (k.id.startsWith('auto.')) { if (k.id === 'auto.filter') m.sound('filter', v); else m.fx(k.id, v); return; } // DELAY / REVERB THROW now really throw
     const [agent, key] = k.id.split('.'); m.timbre(agent, key, v);
   };
+  const shown = (k) => { const h = held[k.id]; return h && Date.now() - h.t < 60000 ? h.v : (k.bipolar ? (k.value + 1) / 2 : k.value); };
   return (
     <div className="dj-deck">
       <div className="lcd dark dj-lcd"><div className="row"><span className="lbl">PERFORMER</span><span>{st.djLast ? st.djLast.replace(/^DJ: /, '') : 'listening…'}</span></div></div>
       <div className="knob-grid dj-knobs">
         {knobs.map((k) => (
           <Knob key={k.id} small size={50} label={k.label} c={DJ_C[k.id] || '#fff'}
-            value={k.bipolar ? (k.value + 1) / 2 : k.value}
+            value={shown(k)}
             fmt={k.bipolar ? (v) => (v < 0.48 ? `LP ${Math.round((0.5 - v) * 200)}` : v > 0.52 ? `HP ${Math.round((v - 0.5) * 200)}` : 'OPEN') : undefined}
             onChange={(v) => grab(k, v)} />
         ))}

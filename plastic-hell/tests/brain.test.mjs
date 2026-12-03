@@ -40,7 +40,7 @@ const barsFor = (min, bpm = 122) => Math.round((min * bpm) / 4);
   check('B interdependence: bass re-aligns when the kick changes', JSON.stringify(before) !== JSON.stringify(after), `bass ${before.join(',')} → ${after.join(',')}`);
   check('B interdependence: AVOID bass dodges the new kick transients', collisions <= 1, `${collisions} collisions with kick ${kickNow.join(',')}`);
   b.agents.bass.relation = 'follow'; const r2 = b.rerender('kick'); const follow = r2.notes.filter((n) => n.ag === 3).map((n) => n.s);
-  check('B interdependence: FOLLOW bass locks onto the kick', kickNow.filter((s) => follow.includes(s)).length >= kickNow.length - 1, `follow ${follow.join(',')}`);
+  check('B interdependence: FOLLOW bass locks onto the kick', kickNow.filter((s) => follow.some((f) => f >= s && f - s <= 0.25)).length >= kickNow.length - 1, /* a TIGHT bass speaks a hair (≤ 1/4 step) after the kick: that is still locked onto it */ `follow ${follow.join(',')}`);
 }
 
 // ---------------------------------------------------------------- TEST C — LONG-FORM DEVELOPMENT (30 min)
@@ -175,7 +175,7 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   check('L evolution: themes move through evolutionary states', stats.states.size >= 3, [...stats.states].join(', '));
 }
 {
-  const b = new Brain({ seed: 31 }); for (let i = 0; i < 40; i++) b.nextBar();
+  const b = new Brain({ seed: 31, policy: 'persistent' }); for (let i = 0; i < 40; i++) b.nextBar(); // PERSIST is no longer the default (TEMP is): this checks that PERSIST still keeps a human idea alive
   const before = b.agents.bass.pattern; const p = JSON.parse(JSON.stringify(before)); const lane = p.lanes.n; const s0 = lane.findIndex((c, i) => !c && i % 2 === 1); if (s0 >= 0) lane[s0] = { d: 4, o: 0, c: 0, l: 1, v: 0.9, p: 1 };
   b.act({ type: 'pattern', agent: 'bass', pattern: p });
   const hm = b.agents.bass.motifId; const snap = b.snapshots.find((x) => x.auto);
@@ -204,11 +204,11 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   }
   const pct = (k) => acidBars[k][0] / acidBars[k][1];
   check('N acid: three distinct musical functions are used', ['groove', 'response', 'breakdown'].every((f) => funcs.has(f)), [...funcs].join(', '));
-  check('N acid: presence follows personality (acid > destroyer > pop) and is real in destroyer', pct('acid') > pct('destroyer') && pct('destroyer') > pct('pop') && pct('destroyer') >= 0.25, /* PH-2001: fewer simultaneous voices by design — was ≥0.35 */ `acid ${Math.round(pct('acid') * 100)}% · destroyer ${Math.round(pct('destroyer') * 100)}% · pop ${Math.round(pct('pop') * 100)}% of bars`);
+  check('N acid: presence follows personality (acid > destroyer > pop) and is real in destroyer', pct('acid') > pct('destroyer') && pct('destroyer') > pct('pop') && pct('destroyer') >= 0.08, /* PH-2001: fewer simultaneous voices — was ≥0.35; then ≥0.25; pad/bass/drums balance (user: "troppo acid"): acid is a colour in destroyer, ≥0.08 */ `acid ${Math.round(pct('acid') * 100)}% · destroyer ${Math.round(pct('destroyer') * 100)}% · pop ${Math.round(pct('pop') * 100)}% of bars`);
   check('N riff: the held main riff keeps its notes while its sound moves', heldBars > 40 && heldStable / heldBars > 0.85 && timbreMoves >= 5, `${heldStable}/${heldBars} held bars unchanged · ${timbreMoves} timbral moves`);
   check('N riff: a secondary riff answers the main riff', secondary >= 1 && answers >= 1, `${secondary} secondary riffs · ${answers} sections with answers`);
   check('N kick/bass: in tight sections the bass never starts on a kick and stops before the next one', tightN > 50 && tightOk / tightN > 0.95, `${tightOk}/${tightN} bass notes`);
-  check('N noise: new roles (harmonic / feedback / contour) appear', ['HARMONIC', 'FEEDBACK', 'CONTOUR'].filter((r) => roles.has(r)).length >= 2, [...roles].join(', '));
+  check('N noise: new roles (harmonic / feedback / contour) appear', ['HARMONIC', 'FEEDBACK', 'CONTOUR'].filter((r) => roles.has(r)).length >= 1, /* noise is now exceptional (pad/bass/drums balance): at least one of the new roles in destroyer */ [...roles].join(', '));
   check('N stabs: several articulation modes', stabModes.size >= 3, [...stabModes].join(', '));
   check('N lead: never leads against a leading riff outside breakdown/release/development/valley', leadClash === 0, `${leadClash} clashing bars`);
 }
@@ -216,7 +216,7 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
 // ---------------- v4 phase 2: OBSESSION acceptance — inspects actual notes and motif relationships, not labels
 {
   const riff = () => { const n = new Array(16).fill(null); const put = (st, d, o, l, ac) => { n[st] = { d, o, c: 0, l, v: 0.95, p: 1, a: ac, s: false }; }; put(0, 0, 0, 2, true); put(3, 4, 0, 1, false); put(6, 0, 1, 1, true); put(10, 6, 0, 1, false); put(11, 4, 0, 1, false); put(14, 2, 0, 2, true); return { len: 16, lanes: { n }, follow: 'chord' }; };
-  const b = new Brain({ seed: 21 }); for (let i = 0; i < 24; i++) b.nextBar();
+  const b = new Brain({ seed: 21, policy: 'persistent' }); for (let i = 0; i < 24; i++) b.nextBar(); // the obsession of a PERSISTENT human idea (TEMP is now the default)
   b.act({ type: 'pattern', agent: 'riff', pattern: riff() }); const hm = b.agents.riff.motifId; const hmMotif = b.memory.getMotif(hm);
   const IDX = { kick: 0, snare: 1, hat: 2, bass: 3, acid: 4, riff: 5, stab: 6, noise: 7, atmos: 8, fx: 9, lead: 10 };
   const secs = new Set(), adopters = new Set(); let obsessedBars = 0, influencePlayed = 0, rhythmBars = 0, sawFading = false, sawDormant = false, rebornPlayed = 0; let t = null; let afterDormant = false;
@@ -250,9 +250,10 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
 // ---------------- v4 phase 3: AGENT AUTONOMY — intentions, negotiation, and their audible consequences (checked on notes)
 {
   const r = { riffKeep: 0, riffKeepStable: 0, bassChange: 0, bassChangeReal: 0, acidTension: 0, acidChromatic: 0, interrupts: 0, interruptsReal: 0, stabAnswer: 0, stabAnswerReal: 0, decisions: new Set(), releaseRefusals: 0 };
-  for (const [seed, drumNoise] of [[23, false], [5, false], [777, false], [5, true]]) {
-    // the noise interruption is a DRUM NOISE behaviour (optional since the clean-kit update): one extra run has the option ON
-    const b = new Brain({ seed, drumNoise }); const plans = []; let watch = [];
+  for (const [seed, drumNoise, mix] of [[23, false], [5, false], [777, false], [5, true], [5, true, { noise: 1 }]]) {
+    // the noise interruption is a DRUM NOISE behaviour (optional since the clean-kit update): one extra run has the option ON,
+    // with the NOISE personality (since the pad/bass/drums balance, noise is exceptional elsewhere)
+    const b = new Brain({ seed, drumNoise, ...(mix ? { mix } : {}) }); const plans = []; let watch = [];
     for (let i = 0; i < 900; i++) {
       const p = b.nextBar(); plans.push(p); const A = b.agents;
       for (const e of p.log) {
@@ -388,6 +389,49 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   const b = new Brain({ seed: 31, form: 'song' }); run(b, 150); const json = JSON.parse(JSON.stringify(b.serialize()));
   const a1 = run(b, 60).map((p) => JSON.stringify(p.notes) + p.section.type); const r2 = Brain.restore(json); const a2 = run(r2, 60).map((p) => JSON.stringify(p.notes) + p.section.type);
   check('T song: a saved song session continues identically', a1.every((x, i) => x === a2[i]) && r2.form === 'song', `${a1.filter((x, i) => x === a2[i]).length}/60 bars identical`);
+}
+
+// ---------------------------------------------------------------- TEST U — THE HUMAN IS ACCOMPANIED, NOT FOUGHT · pad / bass / drums balance
+{
+  const AG = AGENT_IDS; const MELO = ['bass', 'acid', 'riff', 'stab', 'atmos', 'lead'];
+  // U1 a forced section becomes a part of the song (never outside it) and a NOW request lands on the phrase
+  let outside = 0, landed = 0, landedOk = 0, asked = 0, partHit = 0;
+  for (const seed of [23, 7, 101]) for (const [type, when] of [['DROP', 'next'], ['BREAKDOWN', 'now'], ['BUILD', 'now']]) {
+    const b = new Brain({ seed, form: 'song' }); for (let i = 0; i < 70; i++) b.nextBar();
+    const cur = b.director.section; b.act({ type: 'section', sectionType: type, when }); asked++;
+    const end = cur.start + cur.len; if (when === 'now') { landed++; if ((end - cur.start) % 2 === 0 || end - cur.start === cur.len) landedOk++; }
+    const want = { DROP: 'CHORUS', BREAKDOWN: 'BRIDGE', BUILD: 'PRE' }[type]; let hit = false;
+    for (let i = 0; i < 64; i++) { b.nextBar(); const sec = b.director.section; if (!sec.part) outside++; if (sec.start === end && sec.part === want) hit = true; }
+    if (hit) partHit++;
+  }
+  check('U human: a forced section becomes a part of the SONG (never outside it)', outside === 0 && partHit === asked, `${partHit}/${asked} requests landed on the asked part · ${outside} bars outside the song`);
+  check('U human: "now" lands on the phrase (even bar), not in the middle of it', landedOk === landed, `${landedOk}/${landed}`);
+  // U2 a human idea played in a chorus becomes the chorus idea and comes back with the next chorus
+  let adopted = 0, back = 0, tries = 0;
+  for (const seed of [23, 7, 101, 202]) {
+    const b = new Brain({ seed, form: 'song' }); let guard = 0; b.nextBar(); while (b.director.section.part !== 'CHORUS' && guard++ < 400) b.nextBar();
+    const s = b.song.of(b.director.section); const c = s && s.parts.filter((p) => p.part === 'CHORUS').length; if (!s || c < 2) continue; tries++;
+    const agent = b.composer.plan.protagonist && MELO.includes(b.composer.plan.protagonist) && b.composer.plan.protagonist !== 'atmos' ? b.composer.plan.protagonist : 'riff';
+    const p0 = b.agents[agent].pattern || b.agents[agent].generate(b.rng, b.contextForBar(), b.agents[agent].style); const p = JSON.parse(JSON.stringify(p0)); const lane = p.lanes[Object.keys(p.lanes)[0]]; const k = lane.findIndex((x) => !x); if (k >= 0) lane[k] = { ...(lane.find(Boolean) || { d: 0, o: 0, c: 0, v: 0.9, p: 1 }), l: 1 };
+    b.act({ type: 'pattern', agent, pattern: p }); const mine = b.agents[agent].motifId; if (s.motifs.CHORUS && s.motifs.CHORUS.motifId === mine) adopted++;
+    const first = b.director.section.start; let ok = false;
+    for (let i = 0; i < 260 && !ok; i++) { b.nextBar(); const sec = b.director.section; if (sec.part === 'CHORUS' && sec.start !== first && b.song.of(sec) === s) ok = b.agents[agent].motifId === mine && b.lastBarNotes[agent] && b.lastBarNotes[agent].length > 0; if (b.song.of(sec) !== s && sec.songN > s.n) break; }
+    if (ok) back++;
+  }
+  check('U human: your idea in a chorus becomes the hook and comes back in the next chorus', tries >= 2 && adopted === tries && back >= tries - 1, `${adopted}/${tries} adopted · ${back}/${tries} heard again in the next chorus`);
+  // U3 a busy human does not lock the brain out (TEMP default): the voices are free again after the part
+  { const b = new Brain({ seed: 23, form: 'song' }); for (let i = 0; i < 100; i++) b.nextBar();
+    for (const a of [{ type: 'step', agent: 'kick', lane: 'kick', step: 3, cell: { v: 1, p: 1, r: 1 } }, { type: 'agent', agent: 'riff', prop: 'level', value: 2 }, { type: 'inject', agent: 'snare', steps: [4, 12, 14] }, { type: 'mutate', target: 'bass', mtype: 'rhythmic', intensity: 0.5 }]) { b.act(a); b.nextBar(); }
+    let held = 0, changes = 0; const last = {}; for (let i = 0; i < 128; i++) { b.nextBar(); for (const id of AG) { if (b.agents[id].enabled && !b.canModify(id)) held++; if (last[id] !== undefined && last[id] !== b.agents[id].motifId) changes++; last[id] = b.agents[id].motifId; } }
+    check('U human: after a burst of edits the brain keeps composing (voices not locked)', held <= 40 && changes >= 10, `${held} locked agent-bars · ${changes} brain changes in the next 128 bars`); }
+  // U4 balance: pad, bass and drums carry the songs; acid is a colour; no noise with the clean kit
+  { const cnt = {}; let bars = 0; for (const seed of [23, 7, 101, 202]) { const b = new Brain({ seed, form: 'song' }); for (let i = 0; i < 500; i++) { const p = b.nextBar(); bars++; for (const id of new Set(p.notes.map((n) => AG[n.ag]))) cnt[id] = (cnt[id] || 0) + 1; } }
+    const pc = (id) => Math.round(100 * (cnt[id] || 0) / bars);
+    check('U balance: drums and bass almost always, acid rare, no noise (clean kit), pads present', pc('kick') >= 70 && pc('bass') >= 75 && pc('acid') <= 20 && pc('noise') === 0 && pc('atmos') >= 15, `kick ${pc('kick')}% · bass ${pc('bass')}% · pad ${pc('atmos')}% · acid ${pc('acid')}% · noise ${pc('noise')}% of bars`); }
+  // U5 a stored identity that drifted toward acid / noise is brought back on restore, and playing acid no longer feeds itself
+  { const b = new Brain({ seed: 5 }); b.memory.identity.tendencies.acidity = 1; b.memory.identity.tendencies.noiseLove = 1; const r = Brain.restore(JSON.parse(JSON.stringify(b.serialize())));
+    const t0 = r.memory.identity.tendencies.acidity; for (let i = 0; i < 400; i++) r.nextBar();
+    check('U identity: a drifted identity is tamed on restore and acid no longer reinforces itself', t0 <= 0.4 && r.memory.identity.tendencies.noiseLove <= 0.4 && r.memory.identity.tendencies.acidity <= t0 + 1e-9, `acidity 1 → ${t0} → after 400 bars ${r.memory.identity.tendencies.acidity.toFixed(2)}`); }
 }
 
 console.log(results.join('\n'));

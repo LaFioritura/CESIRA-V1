@@ -7,9 +7,9 @@
 // ---------------------------------------------------------------- AUDIO MIX (sent to the worklet as params)
 export const MIX = {
   // default channel faders
-  vol: { kick: 0.8, snare: 0.85, hat: 0.7, bass: 0.95, acid: 0.82, riff: 0.9, stab: 0.95, noise: 0.42, atmos: 0.36, fx: 0.3, lead: 0.8 },
+  vol: { kick: 0.8, snare: 0.76, hat: 0.6, bass: 0.95, acid: 0.62, riff: 0.86, stab: 0.95, noise: 0.42, atmos: 0.62, fx: 0.3, lead: 0.76 }, // pad, bass and drums in front; acid, hats and snare lower
   // per-channel EQ: high-pass / low-pass corner in Hz (0 = off). Carves a lane for each agent.
-  hp: { kick: 28, snare: 120, hat: 0, bass: 38, acid: 110, riff: 260, stab: 320, noise: 300, atmos: 450, fx: 120, lead: 340 },
+  hp: { kick: 28, snare: 120, hat: 0, bass: 38, acid: 110, riff: 260, stab: 320, noise: 300, atmos: 240, fx: 120, lead: 340 },
   lp: { kick: 0, snare: 0, hat: 15500, bass: 9000, acid: 6500, riff: 9000, stab: 9000, noise: 7500, atmos: 5500, fx: 9000, lead: 10000 },
   // stereo fingerprint: each agent has its own place (riff and stabs are stereo voices, the low end stays centred)
   pan: { kick: 0, snare: 0, hat: 0.12, bass: 0, acid: 0.2, riff: 0, stab: 0, noise: -0.12, atmos: 0, fx: 0, lead: -0.24 },
@@ -99,7 +99,9 @@ export const MIXENG = {
   noise: -3, // NOISE agent outside BURST/TENSION
   noiseBurst: 0,
   fx: -1.5,
-  atmosOutsideRoom: -4, // pad when it is not in INTRO/BREAKDOWN/VALLEY
+  atmosOutsideRoom: -2, // pad when it is not in INTRO/BREAKDOWN/VALLEY
+  // BALANCE (dB, after the role offsets): pad, bass and drums carry the music; acid, hats and snare noise sit lower
+  balance: { snare: -3.5, hat: -2.5, bass: 4.5, atmos: 7, acid: -3.5, riff: -3, lead: -2.5 },
   hatEnergySlope: 3, // hats: dB per unit of energy away from 0.7 (quieter in calm sections)
   breakdownKick: -4,
   lowEndYield: -3, // acid under a leading bass (and vice versa: -1.5)

@@ -1,0 +1,4 @@
+rendered 360s: brain 104ms, audio 46.1s (7.82x realtime)
+events 5345, motifs 36, maxPeak 0.897, clipSeconds 0, silentSeconds 1
+rms dB min/avg/max -120.0 -12.1 -9.1
+sections: 0s INTRO | 15.9s GROOVE | 48.5s DROP | 81.8s GROOVE | 115.2s DROP | 148.6s GROOVE | 165.3s DROP | 198.7s VALLEY | 215.4s INTRO | 223.7s DROP | 240.1s GROOVE | 272.1s BUILD | 287.7s DROP | 318.2s DEVELOPMENT | 348.7s GROOVE

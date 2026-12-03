@@ -1,0 +1,199 @@
+
+> cesira-v1@1.0.0 test
+> npm run test:brain && npm run -s test:voices && npm run test:e2e && npm run test:layout && npm run test:daw && npm run -s test:silence
+
+
+> cesira-v1@1.0.0 test:brain
+> node plastic-hell/tests/brain.test.mjs
+
+PASS  A memory: old motifs are recalled across minutes  — 4 recalls, e.g. "Recalling bass M17 from 4.6 min ago → varyPitch, handed to RIFF as M28"
+PASS  A memory: motifs are transformed (lineage parent→child)  — 49 motifs with living parents
+PASS  A memory: act themes return in drops/releases  — 78 theme returns
+PASS  B interdependence: bass re-aligns when the kick changes  — bass 2,5,6,10 → 3,4,7,8,12
+PASS  B interdependence: AVOID bass dodges the new kick transients  — 0 collisions with kick 0,2,6,10,14,15
+PASS  B interdependence: FOLLOW bass locks onto the kick  — follow 0.12,2.12,6.12,10.12,14.12
+PASS  C long-form: many sections over 30 minutes  — 45 sections, 10 types: INTRO GROOVE TENSION BREAKDOWN BUILD DROP DEVELOPMENT VALLEY RELEASE BURST
+PASS  C long-form: never an unchanged loop (16-bar snapshots all different)  — 58/57 unique
+PASS  C long-form: multiple acts and harmonic journeys  — 5 acts, 3 key changes
+PASS  C long-form: sections stay in proportion (no endless sections)  — 0 sections > 48 bars
+PASS  D contamination [temporary]: brain detects the bass intervention  — motif M16 origin user
+PASS  D contamination [temporary]: user material is protected during its window  — window 0 bars
+PASS  D contamination [temporary]: protection ends with the section  — until bar 40
+PASS  D contamination [persistent]: brain detects the bass intervention  — motif M16 origin user
+PASS  D contamination [persistent]: user material is protected during its window  — window 34 bars
+PASS  D contamination [persistent]: becomes a protected motif of the composition
+PASS  D contamination [learned]: brain detects the bass intervention  — motif M16 origin learned
+PASS  D contamination [learned]: user material is protected during its window  — window 34 bars
+PASS  D contamination [learned]: becomes a protected motif of the composition
+PASS  D contamination [learned]: enters the identity vocabulary & shifts tendencies
+PASS  D contamination: forced harmony is obeyed by the brain  — VI VI VI
+PASS  E personality: ACID PSYCHOSIS foregrounds the acid engine  — acid 0.57 vs destroyer 0.24
+PASS  E personality: TOTAL NOISE is noisier, faster and more abrupt  — noise/bar 1.88 vs 0.00, bpm 133.39 vs 120.73, section len 14.88 vs acid 17.94
+PASS  E personality: BROKEN POP leans on hooks (lead)  — lead 0.31 vs noise 0.04
+PASS  F mutation: intensity scales the transformation  — similarity low 0.86 vs high 0.63
+PASS  F mutation: reversible via UNDO
+PASS  F mutation: context-aware — a light kick mutation keeps the four-on-the-floor
+PASS  F mutation: mutated material stays harmonically coherent  — 100% of bass/riff/stab/lead notes in scale
+PASS  G recovery: restored session continues identically (deterministic)  — 24/24 bars identical
+PASS  G recovery: identity, motifs, snapshots, arrangement survive  — 54 motifs, 17 sections, snapshot "test moment"
+PASS  H continuous: 4 h of bars, bounded memory  — 7320 bars in 2544 ms, motifs 160, history 1500, state 1081 KB
+PASS  H continuous: every bar decided far faster than real time  — worst bar 12.7 ms (a bar lasts ~1970 ms)
+PASS  I anti-formula: several distinct structural strategies in 30 min  — subtract, oddLength, meterDrift, unresolved, pause, displace, noiseTakeover, fierce, oldReturn, bassOut, collapse, unstable, isolate
+PASS  I anti-formula: releases prepared in several different ways  — cold, riser, classic, roll, strip, sweep
+PASS  I anti-formula: BUILD does not always lead to DROP  — 11/18 builds dropped
+PASS  I long-form: the monotony monitor intervenes  — 12 responses over 3 × 900 bars
+PASS  J conflicts: multi-bar conflicts with different outcomes  — 21 stories · outcomes RESOLVED, PRESERVED, consequence:, coherence
+PASS  K noise: at least four compositional roles  — ATMOS, TEXTURE, COUNTER, PERC, HARMONIC, MINIMAL, REPLACE, FEEDBACK
+PASS  L evolution: themes move through evolutionary states  — dormant, developing, theme, obsessed, fading, reborn
+PASS  M human: intervention classified and preceded by a restorable snapshot  — PERSISTENT · AUTO1
+PASS  M human: the human motif survives 700 bars of autonomous evolution  — M15 alive · 0 derived · heard 64 bars
+PASS  M human: the machine responded to it  — 10 responses
+PASS  N acid: three distinct musical functions are used  — groove, breakdown, response
+PASS  N acid: presence follows personality (acid > destroyer > pop) and is real in destroyer  — acid 63% · destroyer 13% · pop 7% of bars
+PASS  N riff: the held main riff keeps its notes while its sound moves  — 398/421 held bars unchanged · 8 timbral moves
+PASS  N riff: a secondary riff answers the main riff  — 8 secondary riffs · 13 sections with answers
+PASS  N kick/bass: in tight sections the bass never starts on a kick and stops before the next one  — 2400/2430 bass notes
+PASS  N noise: new roles (harmonic / feedback / contour) appear  — ATMOS, TEXTURE, COUNTER, PERC, REPLACE, FEEDBACK, MINIMAL
+PASS  N stabs: several articulation modes  — punct, disco, respond, repeat
+PASS  N lead: never leads against a leading riff outside breakdown/release/development/valley  — 0 clashing bars
+PASS  O obsession: 1 a recognisable human motif is introduced  — M11 (user)
+PASS  O obsession: 2 it becomes a theme  — HUMAN M11
+PASS  O obsession: 3 its family is heard in many sections (actual notes)  — 31 sections
+PASS  O obsession: 4 several other agents adopt it (actual notes from family motifs)  — acid, lead, bass
+PASS  O obsession: 5 it reaches OBSESSED  — 147 obsessed bars · 2 obsession(s)
+PASS  O obsession: 6 the obsession changes other agents' material (adopted motifs actually played)  — 83 agent-bars played adopted material · 35 bass bars on the theme's rhythm
+PASS  O obsession: 7 it fades and goes dormant (kept, not erased)  — fading true · dormant true · motif kept true
+PASS  O obsession: 8 after sleeping it is reborn in a transformed form, and heard  — reborn 1 · 447 agent-bars of its family after sleeping
+PASS  O obsession: occurs in every 30-minute run, a few times (not a habit)  — 8 obsessions over 3 × 900 bars
+PASS  P autonomy: the riff negotiates to preserve its motif, and its notes really stay  — 54/56 preserved motifs unchanged for 8 bars
+PASS  P autonomy: the bass independently changes its rhythm (onsets actually change)  — 31/37 accepted bass moves changed its onsets
+PASS  P autonomy: the acid introduces harmonic tension (chromatic notes actually played)  — 5/5 accepted tension moves produced chromatic acid notes
+PASS  P autonomy: the noise interrupts the arrangement (drums really cut + chop)  — 3/3 interruptions verified in the notes
+PASS  P autonomy: the stabs respond to the riff (mostly in its gaps)  — 18/23 answers mostly outside the riff's onsets
+PASS  P autonomy: the director accepts, rejects, delays, combines / allows conflicts, and protects releases  — DELAYED, ACCEPTED, REJECTED, ACCEPTED · TEMPORARY DOMINANCE, ACCEPTED · CONFLICT ALLOWED, COMBINED · 26 refusals to protect a release
+PASS  Q drops: entered in several ways, BUILD is no longer mandatory  — prepared, abrupt, early, afterSilence, afterFalse · 51/78 drops after a BUILD
+PASS  Q drops: "after silence" really has a silent bar before it  — 5/5
+PASS  Q drops: an abrupt drop really comes with no preparation and no impact  — 3/3
+PASS  Q negative space: isolated sections really contain one voice  — 90/90 bars with a single voice
+PASS  Q negative space: a pause is nearly silent, then the music returns with an impact  — 5/6
+PASS  Q multi-timescale: micro events grow into section decisions (counter-rhythm → that agent leads)  — 17/17 grown sections led by the agent that started it
+PASS  Q harmony: temporary loss of stability changes the chord almost every bar  — 16/20 unstable bars with a new chord
+PASS  Q openings: several opening strategies, each one audible as described in its first bars  — riffFirst, minimal, acidSolo, kickBass, percOnly, fullAbrupt, fragment, noiseLed · 10/12 openings sound as announced
+PASS  R plan: only voices in the composition plan sound (authority)  — 2364/2364 bars
+PASS  R plan: one protagonist in front at a time  — 6/2364 bars with two melodic voices in front
+PASS  R noise discipline (TEST E): noise sounds only when the plan gives it a role, and is absent for long stretches  — 71/71 noise bars had a role · 4/4 runs with ≥64 bars without noise
+PASS  R controlled crescendo (TEST C): builds raise pressure with at most two voices  — 187/206 build bars with ≤2 non-drum voices
+PASS  R contrast (TEST D): a dense passage, then a genuinely sparse one, then a return  — 8 dense → sparse → return sequences over 4 × 600 bars
+PASS  S negative space (TEST B): planned silences really happen, type by type  — 243/243 · oneBeat 10/10, filterAway 31/31, kickDrop 6/6, kickRest 25/25, harmonicSubtraction 100/100, rhythmicSubtraction 16/16, tailOnly 15/15, totalSilence 3/3, barSilence 6/6, halfBeat 7/7, bassOnly 16/16, isolated 8/8
+PASS  T song: the machine plays SONGS, part after part, in the planned order  — 32 songs · 271/271 sections are the planned part
+PASS  T song: the chorus hook comes back every time (same motif, played)  — 49/49 repeated choruses with their hook
+PASS  T song: the verse idea comes back in the next verse  — 28/30 repeated verses with their idea
+PASS  T song: TEMPO DISTESO — half-time bars really have kick on 1 and the "and" of 2, snare on 3  — 608/608 half-time bars
+PASS  T song: TEMPO INTERROTTO — stop-time hits only on the planned hits, the answer bars without drums  — 112/112 hit bars · 91/91 answer bars
+PASS  T song: GENRE CHANGES — between songs and in bridges  — genres disco, techno, house, downtempo, garage, breaks · 19/37 bridges change genre · 17 tempos
+PASS  T song: every song really ends (last bar: one downbeat, then nothing)  — 28/28
+PASS  T song: a saved song session continues identically  — 60/60 bars identical
+PASS  U human: a forced section becomes a part of the SONG (never outside it)  — 9/9 requests landed on the asked part · 0 bars outside the song
+PASS  U human: "now" lands on the phrase (even bar), not in the middle of it  — 6/6
+PASS  U human: your idea in a chorus becomes the hook and comes back in the next chorus  — 4/4 adopted · 4/4 heard again in the next chorus
+PASS  U human: after a burst of edits the brain keeps composing (voices not locked)  — 20 locked agent-bars · 12 brain changes in the next 128 bars
+PASS  U balance: drums and bass almost always, acid rare, no noise (clean kit), pads present  — kick 83% · bass 84% · pad 21% · acid 16% · noise 0% of bars
+PASS  U identity: a drifted identity is tamed on restore and acid no longer reinforces itself  — acidity 1 → 0.4 → after 400 bars 0.40
+
+ALL BRAIN ACCEPTANCE TESTS PASSED
+PAGE [vite] connecting...
+PAGE [vite] connected.
+{"0":{"pk":0.895,"rms":-12.7},"1":{"pk":0.894,"rms":-15.2},"2":{"pk":0.877,"rms":-22.3},"3":{"pk":0.895,"rms":-19.2},"4":{"pk":0.896,"rms":-17.5},"5":{"pk":0.773,"rms":-16.8},"6":{"pk":0.884,"rms":-17.9},"7":{"pk":0.502,"rms":-25.6},"8":{"pk":0.244,"rms":-23.2},"9":{"pk":0.859,"rms":-13.1},"10":{"pk":0.491,"rms":-17.7}}
+ALL VOICES SOUND (11/11 channels)
+
+> cesira-v1@1.0.0 test:e2e
+> node plastic-hell/tests/e2e.mjs
+
+PASS audio engine produces sound (rms 0.1898, voices 6)
+PASS scheduler on time (late 0/38 events, max 0 ms)
+PASS multiple agents playing (riff,fx)
+PASS drum grid edits the kick pattern
+PASS brain registered the human contamination
+PASS snapshot saved without stopping
+PASS still playing after snapshot
+PASS mutation is undoable (depth 2)
+PASS live WAV recorded (0.53 MB)
+PASS performance continued through recording
+PASS DAW captured 5 bars of real material
+PASS scheduler stays on time through interventions (late 0/376)
+PASS arrangement plays through the engine
+PASS session restored (bar 17, motifs 15, snapshots 3)
+PASS no page errors 
+ALL E2E PASSED
+
+> cesira-v1@1.0.0 test:layout
+> node plastic-hell/tests/layout.mjs
+
+PASS 1920x1080 grid 1: no page scroll (1920x1080)
+PASS 1920x1080 grid 2: no page scroll (1920x1080)
+PASS 1920x1080 grid 3: no page scroll (1920x1080)
+PASS 1920x1080 grid 4: no page scroll (1920x1080)
+PASS 1920x1080 grid 5: no page scroll (1920x1080)
+PASS 1920x1080 grid 6: no page scroll (1920x1080)
+PASS 1920x1080 rack DJ · PERFORMER: no page scroll
+PASS 1920x1080 rack MIXER: no page scroll
+PASS 1920x1080 rack TAP · GESTURE: no page scroll
+PASS 1920x1080 rack PERSONALITY: no page scroll
+PASS 1920x1080 rack REC · SAVE: no page scroll
+PASS 1920x1080 rack SOUND LAB: no page scroll
+PASS 1440x900 grid 1: no page scroll (1440x900)
+PASS 1440x900 grid 2: no page scroll (1440x900)
+PASS 1440x900 grid 3: no page scroll (1440x900)
+PASS 1440x900 grid 4: no page scroll (1440x900)
+PASS 1440x900 grid 5: no page scroll (1440x900)
+PASS 1440x900 grid 6: no page scroll (1440x900)
+PASS 1440x900 rack DJ · PERFORMER: no page scroll
+PASS 1440x900 rack MIXER: no page scroll
+PASS 1440x900 rack TAP · GESTURE: no page scroll
+PASS 1440x900 rack PERSONALITY: no page scroll
+PASS 1440x900 rack REC · SAVE: no page scroll
+PASS 1440x900 rack SOUND LAB: no page scroll
+PASS 1366x768 grid 1: no page scroll (1366x768)
+PASS 1366x768 grid 2: no page scroll (1366x768)
+PASS 1366x768 grid 3: no page scroll (1366x768)
+PASS 1366x768 grid 4: no page scroll (1366x768)
+PASS 1366x768 grid 5: no page scroll (1366x768)
+PASS 1366x768 grid 6: no page scroll (1366x768)
+PASS 1366x768 rack DJ · PERFORMER: no page scroll
+PASS 1366x768 rack MIXER: no page scroll
+PASS 1366x768 rack TAP · GESTURE: no page scroll
+PASS 1366x768 rack PERSONALITY: no page scroll
+PASS 1366x768 rack REC · SAVE: no page scroll
+PASS 1366x768 rack SOUND LAB: no page scroll
+PASS mobile GRID: no horizontal page overflow (390/390)
+PASS mobile BRAIN: no horizontal page overflow (390/390)
+PASS mobile MACRO: no horizontal page overflow (390/390)
+PASS mobile LIVE: no horizontal page overflow (390/390)
+PASS mobile SOUND: no horizontal page overflow (390/390)
+PASS mobile REC: no horizontal page overflow (390/390)
+PASS mobile: tapping the drum grid edits the pattern
+PASS mobile: audio running
+PASS no page errors 
+ALL LAYOUT TESTS PASSED
+
+> cesira-v1@1.0.0 test:daw
+> node plastic-hell/tests/daw.mjs
+
+PASS captured 7 bars
+clips in DOM 7 tracks with clips 6
+PASS piano roll edit changes the playable arrangement (65 → 66 notes)
+PASS automation points drawn (2)
+PASS linear interpolation produces ramps (1)
+PASS pattern saved (1)
+PASS pattern loaded into the live agent
+PASS trimmed WAV exported from disk (1.85 s)
+PASS recording plays back in the AUDIO view (1.39 s)
+PASS SPACE in the DAW tab plays the captured arrangement (source arrangement, rms 0.268)
+PASS no page errors 
+ALL DAW TESTS PASSED
+PASS  I silence: the chord is audible before the silence  — -12.1 / -12.1 dB
+PASS  I silence: notes-only silence keeps the effect tails ringing  — tail window -14.3 dB
+PASS  I silence: TOTAL silence is digital silence, tails included  — peak 0 · rms -200 dB
+PASS  I silence: after the total silence, no flushed tail comes back  — after: -200 dB (notes-only case: -15.6 dB)
+
+ALL SILENCE TESTS PASSED

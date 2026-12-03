@@ -51,7 +51,7 @@ export class SongForm {
     const tpl = TEMPLATES[(this.n === 0 ? rng.int(0, 1) : rng.int(0, TEMPLATES.length - 1))];
     const G = GENRES[genre]; const bpm = rng.int(G.bpm[0], G.bpm[1]);
     const en = (id) => b.agents[id] && b.agents[id].enabled;
-    const hookW = Object.fromEntries(MEL.filter((id) => en(id) && id !== 'bass').map((id) => [id, (P.focus[id] ?? 0.3) + 0.05 + (G.hook.includes(id) ? 0.6 : 0) + (id === 'lead' && (P.focus.lead ?? 0) < 0.5 ? -0.2 : 0)]));
+    const hookW = Object.fromEntries(MEL.filter((id) => en(id) && id !== 'bass').map((id) => [id, ((P.focus[id] ?? 0.3) + 0.05 + (G.hook.includes(id) ? 0.6 : 0) + (id === 'lead' && (P.focus.lead ?? 0) < 0.5 ? -0.2 : 0)) * (id === 'acid' && genre !== 'acid' ? 0.35 : 1)]));
     for (const k of Object.keys(hookW)) if (hookW[k] <= 0) delete hookW[k];
     const hook = Object.keys(hookW).length ? rng.weighted(hookW) : 'riff';
     const verseW = Object.fromEntries(MEL.filter((id) => en(id) && id !== hook).map((id) => [id, id === 'bass' ? 1.4 : (P.focus[id] ?? 0.3) * 0.6]));
@@ -88,6 +88,28 @@ export class SongForm {
     Object.assign(sec, { part: p.part, feel: p.feel, genre: p.genre, songN: s.n, partIdx: p.i, songEnd: p.i === s.parts.length - 1 });
     if (p.feel === 'stop') sec.stopHits = rng.pick([[0, 3, 6, 10], [0, 6, 12], [0, 10], [0, 3, 8, 11]]);
     return sec;
+  }
+  // a HUMAN asks for a kind of section: in SONG form it becomes a part of the song (the nearest one of that kind
+  // comes forward; if the song has none left, one is inserted), so the song bends to the request instead of breaking
+  force(type, rng) {
+    const WANT = { DROP: 'CHORUS', BURST: 'CHORUS', RELEASE: 'CHORUS', BREAKDOWN: 'BRIDGE', VALLEY: 'BRIDGE', DEVELOPMENT: 'BRIDGE', BUILD: 'PRE', TENSION: 'PRE', GROOVE: 'VERSE', INTRO: 'VERSE' };
+    const want = WANT[type] || 'CHORUS';
+    let s = this.pend || this.song;
+    if (!s || this.qi >= s.parts.length) { s = this.newSong(rng); this.qi = 0; if (this.song) this.pend = s; else this.song = s; }
+    let idx = s.parts.findIndex((p, i) => i >= this.qi && p.part === want);
+    if (idx < 0) {
+      const outro = s.parts.findIndex((p, i) => i >= this.qi && p.part === 'OUTRO'); idx = outro >= 0 ? outro : s.parts.length;
+      const type0 = want === 'BRIDGE' ? (type === 'DEVELOPMENT' ? 'DEVELOPMENT' : 'BREAKDOWN') : PART_TYPE[want];
+      s.parts.splice(idx, 0, { part: want, len: want === 'CHORUS' ? 16 : 8, type: type0, feel: 'straight', genre: s.genre, i: idx });
+      s.parts.forEach((p, i) => { p.i = i; });
+    }
+    const skipped = idx - this.qi; this.qi = idx;
+    return { part: want, name: PART_NAMES[want], skipped };
+  }
+  // a part's idea can come from the human: what you play in a verse or a chorus becomes that part's idea and comes back with it
+  adopt(sec, agent, motifId) {
+    const s = this.of(sec); if (!s || !sec || !['VERSE', 'CHORUS'].includes(sec.part) || !MEL.includes(agent) || !motifId) return false;
+    s.motifs[sec.part] = { agent, motifId, human: true }; return true;
   }
   // a queue that is thrown away (replan, human override) gives its parts back
   rewind(queue) {

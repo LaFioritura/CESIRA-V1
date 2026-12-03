@@ -5,6 +5,8 @@ import { clamp } from './rng.js';
 
 const CAPS = { motifs: 160, sections: 400, sonic: 48, history: 1500 };
 
+// a stored identity may have drifted toward acid / noise / density (an old self-reinforcing loop): bring it back into a musical range
+export const tameTendencies = (t) => ({ ...t, acidity: Math.min(t.acidity ?? 0.3, 0.4), noiseLove: Math.min(t.noiseLove ?? 0.3, 0.4), density: Math.min(t.density ?? 0.5, 0.65) });
 export const DEFAULT_TENDENCIES = {
   syncopation: 0.5, octaveJumps: 0.5, density: 0.5, obsession: 0.5, breakdownLove: 0.5,
   dissonance: 0.3, contrast: 0.5, interruptions: 0.3, acidity: 0.3, noiseLove: 0.3,
@@ -105,7 +107,7 @@ export class MusicalMemory {
     m.nextMotif = o.nextMotif || m.motifs.size + 1;
     m.sections = o.sections || []; m.keys = o.keys || [];
     m.sonic = o.sonic || []; m.nextSonic = o.nextSonic || 1;
-    if (o.identity) m.identity = { ...m.identity, ...o.identity, tendencies: { ...DEFAULT_TENDENCIES, ...(o.identity.tendencies || {}) } };
+    if (o.identity) m.identity = { ...m.identity, ...o.identity, tendencies: tameTendencies({ ...DEFAULT_TENDENCIES, ...(o.identity.tendencies || {}) }) };
     m.history = o.history || []; m.historyCount = o.historyCount || m.history.length;
     return m;
   }
@@ -115,7 +117,7 @@ export class MusicalMemory {
   }
   importIdentity(o) {
     if (!o || !o.identity) return;
-    this.identity = { ...o.identity, tendencies: { ...DEFAULT_TENDENCIES, ...o.identity.tendencies }, vocabulary: [] };
+    this.identity = { ...o.identity, tendencies: tameTendencies({ ...DEFAULT_TENDENCIES, ...o.identity.tendencies }), vocabulary: [] };
     for (const v of o.vocabulary || []) {
       const m = this.addMotif({ ...v, origin: 'learned', bar: 0, protect: true, fitness: Math.max(0.7, v.fitness || 0.7) });
       this.identity.vocabulary.push(m.id);

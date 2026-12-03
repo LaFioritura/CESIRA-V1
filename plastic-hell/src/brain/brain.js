@@ -42,7 +42,7 @@ export class Brain {
     this.form = opts.form === 'song' ? 'song' : 'flow'; // FORM: 'song' = songs in phases (verse / chorus / bridge, feels, genres) · 'flow' = continuous club form
     this.song = new SongForm(this);
     this.drumNoise = !!opts.drumNoise; // DRUM NOISE option: noise percussion, noisy drum kits and the master noise bed (off by default)
-    this.policy = opts.policy || 'persistent';
+    this.policy = opts.policy || 'temporary'; // an edit lives in the current part (and, in SONG form, comes back with that part) — it does not lock the brain out
     this.memory = new MusicalMemory();
     this.agents = createAgents();
     this.intel = new GlobalIntelligence(this);
@@ -169,7 +169,7 @@ export class Brain {
       if (ev && ev.success > 0.62) {
         // identity drift toward what worked
         const T_ = this.memory.identity.tendencies;
-        this.memory.nudgeIdentity({ breakdownLove: prev.type === 'BREAKDOWN' ? 1 : T_.breakdownLove, acidity: this.agents.acid.playing ? 1 : T_.acidity * 0.98, noiseLove: this.agents.noise.playing ? Math.max(T_.noiseLove, this.macros.noise) : T_.noiseLove }, 0.03);
+        this.memory.nudgeIdentity({ breakdownLove: prev.type === 'BREAKDOWN' ? 1 : T_.breakdownLove, acidity: T_.acidity, noiseLove: T_.noiseLove } /* acid and noise no longer feed their own preference: playing acid used to make the next acid more likely, forever */, 0.03);
       }
     }
     if (this.mode === 'manual' && prev && !d.forced) { prev.len += prev.phrase; return false; }
@@ -373,7 +373,7 @@ export class Brain {
   pickAcidFunction(sec, rng) {
     const W = { INTRO: { groove: 0.5 }, GROOVE: { groove: 1, response: 0.5 }, DEVELOPMENT: { response: 1, groove: 0.6 }, BUILD: { groove: 0.8, response: 0.4 }, TENSION: { breakdown: 0.8, response: 0.7 },
       DROP: { groove: 1.2, response: 0.5 }, BREAKDOWN: { breakdown: 1.2, response: 0.3 }, RELEASE: { response: 1, groove: 0.7 }, VALLEY: { breakdown: 1 }, BURST: { groove: 1 } }[sec.type] || { groove: 1 };
-    const focus = this.P.focus.acid ?? 0.4; const w = { ...W, none: Math.max(0.05, 2.1 - focus * 1.7) };
+    const focus = this.P.focus.acid ?? 0.4; const w = { ...W, none: Math.max(0.05, (2.1 - focus * 1.7) * (this.P.dominant === 'acid' ? 1 : 2.2)) }; /* less acid unless the ACID personality leads */
     if (!this.agents.acid.enabled) return 'none';
     const last = (this.acidFuncs || []).slice(-2); if (last.length === 2 && last[0] === last[1] && w[last[0]]) w[last[0]] *= 0.4;
     return rng.weighted(w);
@@ -421,6 +421,7 @@ export class Brain {
     }[this.P.dominant] || { minimal: 1 };
     const w = { ...W }; const vocab = (this.memory.identity.vocabulary || []).map((id) => this.memory.getMotif(id)).filter((m) => m && m.pattern && m.pattern.lanes && m.pattern.lanes.n);
     if (vocab.length) w.memoryFragment = 0.9; if (!A.acid.enabled) delete w.acidSolo; if (!A.noise.enabled) delete w.noiseLed;
+    const cleanKit = !this.drumNoise && this.P.dominant !== 'noise'; if (cleanKit) delete w.noiseLed; if (this.P.dominant !== 'acid' && w.acidSolo) w.acidSolo *= 0.3; /* no noise intro with the clean kit; an acid solo intro is rare unless ACID leads */
     const kind = rng.weighted(w);
     const DESC = { riffFirst: 'the riff alone, immediately', kickBass: 'kick and bass, straight away', noiseLed: 'noise opens the piece', percOnly: 'percussion only', acidSolo: 'an isolated acid sequence', fragment: 'a fragment of the riff', fullAbrupt: 'the full arrangement, abruptly', minimal: 'minimal, developing slowly', memoryFragment: 'a fragment of a remembered idea' };
     sec.opening = kind; if (kind === 'minimal') { this.say('intro', `Opening: ${DESC[kind]}`); return; }
@@ -431,7 +432,7 @@ export class Brain {
     if (kind === 'riffFirst') { on('riff', 2); first = ['riff']; }
     else if (kind === 'kickBass') { on('kick', 2); on('bass', 2); first = ['kick', 'bass']; }
     else if (kind === 'noiseLed') { on('noise', 2); A.noise.role = 'atmos'; on('atmos', 1); first = ['noise', 'atmos']; len = 16; }
-    else if (kind === 'percOnly') { on('kick', 2); on('hat', 1); on('snare', 1); on('noise', 1); A.noise.role = 'perc'; first = ['kick', 'hat', 'snare', 'noise']; len = 16; }
+    else if (kind === 'percOnly') { on('kick', 2); on('hat', 1); on('snare', 1); if (!cleanKit) { on('noise', 1); A.noise.role = 'perc'; } first = ['kick', 'hat', 'snare', ...(cleanKit ? [] : ['noise'])]; len = 16; }
     else if (kind === 'acidSolo') { on('acid', 2); A.acid.func = 'groove'; first = ['acid']; }
     else if (kind === 'fragment' && can('riff') && A.riff.pattern) { sec.restoreRiff = A.riff.motifId; const p = T.fragment(A.riff.pattern); const m = this.memory.addMotif({ kind: 'riff', agent: 'riff', pattern: p, bar: this.bar, parent: A.riff.motifId, transform: 'opening fragment' }); A.riff.setPattern(p, m.id, this, 'opening fragment'); on('riff', 1); first = ['riff']; }
     else if (kind === 'memoryFragment' && can('riff')) { sec.restoreRiff = A.riff.motifId; const src = rng.pick(vocab); const p = T.fragment(adaptPattern(src.pattern, 'riff', rng)); const m = this.memory.addMotif({ kind: 'riff', agent: 'riff', pattern: p, bar: this.bar, parent: src.id, origin: 'recall', transform: 'opening: remembered fragment' }); A.riff.setPattern(p, m.id, this, 'remembered fragment'); on('riff', 1); first = ['riff']; }
@@ -736,7 +737,7 @@ export class Brain {
       if (id === 'acid' && fg[0] === 'bass') g += a.func === 'groove' || a.func === 'response' ? E.lowEndYield / 3 : E.lowEndYield;
       if (id === 'bass' && fg[0] === 'acid') g += E.lowEndYield / 2;
       g += ((PERSONA_MIX[this.P.dominant] || {}).gain || {})[id] || 0;
-      g = Math.round(clamp(g, E.clamp[0], E.clamp[1]) * 2) / 2;
+      g = Math.round((clamp(g, E.clamp[0], E.clamp[1]) + ((E.balance || {})[id] || 0)) * 2) / 2;
       out[id] = g;
       if (this.mixGain[id] !== g) { auto.push({ s: 0, key: `${id}.again`, to: g, dur: (this.mixGain[id] ?? 0) <= -40 ? 0 : E.rampSteps }); this.mixGain[id] = g; }
     }
@@ -936,6 +937,7 @@ export class Brain {
     a.motifId = m.id;
     let msg = `Human contaminated ${a.name} (${kind}) → ${m.id} [${policy.toUpperCase()}]`;
     if (sim.motif && sim.sim > 0.6) msg += ` · resembles ${sim.motif.id} (${Math.round(sim.sim * 100)}%)`;
+    if (this.form === 'song' && this.song && this.song.adopt(sec, id, m.id) && (m.protected = true)) msg += ` · it becomes the ${sec.part === 'CHORUS' ? 'chorus hook' : 'verse idea'} and will come back`;
     if (policy === 'learned') { this.memory.identity.vocabulary.push(m.id); this.memory.learnPattern(a.pattern, 0.12 + this.macros.contamination * 0.15); msg += ' · learned into identity'; }
     if (policy !== 'temporary' && sec.orch && !sec.orch.fg.includes(id) && MELODIC.includes(id)) sec.orch.fg = [id, ...sec.orch.fg].slice(0, 2);
     this.say('human', msg);
@@ -1052,6 +1054,14 @@ export class Brain {
       case 'freeze': { this.freezeAll = !!action.value; this.say('human', this.freezeAll ? 'FREEZE — the moment is held, the brain stops deciding' : 'Unfrozen — the brain resumes'); break; }
       case 'section': {
         const t = action.sectionType;
+        if (this.form === 'song' && this.song) { // SONG FORM: the request becomes a part of the song, on the phrase, not a cut in the middle of it
+          const d = this.director; const sec = d.section; const played = this.bar - sec.start;
+          if (action.when === 'now' && played < sec.len) sec.len = Math.max(played, Math.min(sec.len, Math.ceil(Math.max(1, played) / 2) * 2));
+          d.clearQueue(); const r = this.song.force(t, rng); d.ensureQueue(rng);
+          let s0 = sec.start + sec.len; for (const q of d.queue) { q.start = s0; s0 += q.len; }
+          this.say('human', `You asked for ${t}: the song goes to its ${r.name}${r.skipped > 0 ? ` (skipping ${r.skipped} part${r.skipped > 1 ? 's' : ''})` : ''} ${action.when === 'now' ? `at bar ${sec.start + sec.len}, on the phrase` : 'after this part'}`);
+          break;
+        }
         if (action.when === 'now') { this.director.forced = t; this.director.section.len = this.bar - this.director.section.start; this.say('human', `Section forced NOW → ${t}`); }
         else { this.director.forced = t; this.director.clearQueue(); this.director.queue.push(...this.director.planSection(this.director.section.type, this.director.section.start + this.director.section.len, rng)); this.director.ensureQueue(rng); this.say('human', `Next section forced → ${t}`); }
         break;
@@ -1171,7 +1181,7 @@ export class Brain {
     return {
       type: 'plastic-hell-brain', version: 1, seed: this.seed, rng: this.rng.state, renderRng: this.renderRng.state,
       bar: this.bar, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, key: this.key, prog: this.prog, homeProg: this.homeProg,
-      macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, drumNoise: this.drumNoise, mode: this.mode, policy: this.policy, mix: this.mix,
+      macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, drumNoise: this.drumNoise, mode: this.mode, policy: this.policy, mix: this.mix, balance: 2,
       agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
       memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), anti: this.anti.serialize(), conflicts: this.conflicts.serialize(), composer: this.composer.serialize(), form: this.form, song: this.song.serialize(), negotiation: this.negotiation.serialize(), interruptNext: this.interruptNext || null, acidFuncs: this.acidFuncs || [], lastReturn: this.lastReturn || null, unstableUntil: this.unstableUntil || 0, forceGap: this.forceGap || null, forceImpact: !!this.forceImpact, lastObsessionMoves: this.lastObsessionMoves || [], bassEnvLast: this.bassEnvLast || null, riffHold: this.riffHold || null, riffMoves: this.riffMoves || [], lastHoldNote: this.lastHoldNote ?? null, humanLog: this.humanLog || [], humanCount: this.humanCount || 0, autoSnapN: this.autoSnapN || 0, noiseRoles: this.noiseRoles, rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
       snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, recentLib: this.recentLib, structFp: this.structFp, cooldown: this.cooldown, forceFill: this.forceFill, freezeAll: this.freezeAll, gestures: this.gestures, forcedChord: this.forcedChord,
@@ -1179,12 +1189,13 @@ export class Brain {
     };
   }
   static restore(o) {
-    const b = new Brain({ seed: o.seed, mix: o.mix, mode: o.mode, policy: o.policy });
+    const b = new Brain({ seed: o.seed, mix: o.mix, mode: o.mode, policy: o.policy }); const defMixer = JSON.parse(JSON.stringify(b.mixer));
     b.rng.state = o.rng; b.renderRng.state = o.renderRng;
     Object.assign(b, { drumNoise: !!o.drumNoise, mixMode: o.mixMode || b.mixMode, bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, recentLib: o.recentLib || [], structFp: o.structFp || '', cooldown: o.cooldown || {}, forceFill: !!o.forceFill, freezeAll: !!o.freezeAll, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
     for (const id of AGENT_IDS) b.agents[id].restore(o.agents[id]);
     b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.conflicts.restore(o.conflicts); b.composer.restore(o.composer); b.form = o.form === 'song' ? 'song' : 'flow'; b.song.restore(o.song); b.negotiation.restore(o.negotiation); b.interruptNext = o.interruptNext || null; b.acidFuncs = o.acidFuncs || []; b.lastReturn = o.lastReturn || null; b.unstableUntil = o.unstableUntil || 0; b.forceGap = o.forceGap || null; b.forceImpact = !!o.forceImpact; b.lastObsessionMoves = o.lastObsessionMoves || []; b.bassEnvLast = o.bassEnvLast || null; b.riffHold = o.riffHold || null; b.riffMoves = o.riffMoves || []; b.lastHoldNote = o.lastHoldNote ?? null; b.humanLog = o.humanLog || []; b.humanCount = o.humanCount || 0; b.autoSnapN = o.autoSnapN || 0; b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
     b.recent = b.memory.history.slice(-40); b.mixGain = {};
+    if ((o.balance || 0) < 2) { for (const id of AGENT_IDS) if (b.mixer[id] && defMixer[id]) Object.assign(b.mixer[id], { vol: defMixer[id].vol, dly: defMixer[id].dly, rev: defMixer[id].rev }); b.policy = 'temporary'; } /* sessions saved before the pad/bass/drums balance: new faders, interventions that follow the song */
     b.say('brain', `Session restored at bar ${b.bar} · identity "${b.memory.identity.name}" · ${b.memory.motifs.size} motifs remembered`);
     for (const p of b.allParams()) b.pendingParams.push(p);
     return b;

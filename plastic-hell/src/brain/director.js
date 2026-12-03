@@ -167,7 +167,7 @@ export class Director {
     const cands = FG_CANDIDATES.filter((id) => orch[id]);
     const fg = [];
     for (let k = 0; k < fgN && cands.length; k++) {
-      const w = cands.filter((id) => !fg.includes(id)).map((id) => [id, (P.focus[id] ?? 0.4) * (this.focus === id && k === 0 ? 0.6 : 1) * (id === 'bass' ? 0.6 : 1) * (id === 'acid' ? 0.5 + T_.acidity : 1) + 0.05]);
+      const w = cands.filter((id) => !fg.includes(id)).map((id) => [id, (P.focus[id] ?? 0.4) * (this.focus === id && k === 0 ? 0.6 : 1) * (id === 'bass' ? 0.6 : 1) * (id === 'acid' ? (P.dominant === 'acid' ? 0.5 + T_.acidity : 0.3 + T_.acidity * 0.5) : 1) + 0.05]);
       if (!w.length) break;
       const pick = rng.weighted(w);
       // spectral arbitration: never two mid-band leads below high energy

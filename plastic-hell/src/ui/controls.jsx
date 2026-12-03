@@ -45,8 +45,8 @@ export function Knob({ label, value = 0, onChange, c = '#ff2bd6', size = 52, def
         </defs>
         <path d={arc(a0, 135, r - 3)} stroke="rgba(0,0,0,0.45)" strokeWidth="5" fill="none" strokeLinecap="round" />
         {v > 0.005 && <path d={arc(a0, a, r - 3)} stroke={c} strokeWidth="5" fill="none" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 3px ${c})` }} />}
-        <circle cx={r} cy={r} r={r - 9} fill={`url(#${gid})`} stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
-        <circle cx={r} cy={r} r={r - 15} fill="rgba(255,255,255,0.12)" />
+        <circle cx={r} cy={r} r={Math.max(1, r - 9)} fill={`url(#${gid})`} stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
+        <circle cx={r} cy={r} r={Math.max(0, r - 15)} fill="rgba(255,255,255,0.12)" />
         <line x1={r} y1={r} x2={r + (r - 13) * Math.cos((a - 90) * Math.PI / 180)} y2={r + (r - 13) * Math.sin((a - 90) * Math.PI / 180)} stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
       </svg>
       <div className="kl">{label}</div>

@@ -16,7 +16,7 @@ if (process.argv[2] === '--compare') {
   for (const ag of Object.keys(a.agents)) row(`${ag} active% / dB`, `${a.agents[ag].activePct}/${a.agents[ag].rmsDb}`, `${b.agents[ag].activePct}/${b.agents[ag].rmsDb}`);
   process.exit(0);
 }
-const label = process.argv[2] || 'current', seconds = Number(process.argv[3] || 120), seed = Number(process.argv[4] || 23), pers = process.argv[5] || 'destroyer';
+const label = process.argv[2] || 'current', seconds = Number(process.argv[3] || 120), seed = Number(process.argv[4] || 23), pers = process.argv[5] || 'destroyer', form = process.argv[6] || 'flow';
 const server = spawn('node', ['node_modules/vite/bin/vite.js', '--config', 'plastic-hell/tests/vite.test.config.js', '--port', '5195', '--strictPort'], { cwd: root, stdio: 'pipe' });
 process.on('exit', () => { try { server.kill(); } catch {} });
 process.on('uncaughtException', (e) => { console.error(e); process.exit(1); });
@@ -24,7 +24,7 @@ await new Promise((res) => { server.stdout.on('data', (d) => { if (String(d).inc
 const browser = await chromium.launch(); const page = await browser.newPage();
 page.on('pageerror', (e) => console.error('PAGEERR', e.message));
 await page.goto('http://localhost:5195/plastic-hell/tests/offline.html'); await page.waitForFunction(() => window.analyzeMix);
-const r = await page.evaluate((o) => window.analyzeMix(o), { seconds, seed, mix: { [pers]: 1 } });
+const r = await page.evaluate((o) => window.analyzeMix(o), { seconds, seed, mix: { [pers]: 1 }, form });
 r.label = label; r.date = new Date().toISOString();
 fs.writeFileSync(`${dir}/${label}.json`, JSON.stringify(r, null, 1));
 console.log(`MIX REPORT ${label} — ${pers} seed ${seed}, ${seconds}s`);

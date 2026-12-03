@@ -1,0 +1,17 @@
+seeds 23,7,101,202,5,77, intervention at bars 100,180, measured over the next 160 bars (song form), averages
+scenario               voices mel melLate drums bass atmos acid noise brainChanges heldAgentBars sections songParts barsOutsideSong silentBars
+none                   4.5 14.3 14.4 16.1 3.1 0.7 2.2 0 39.3 2 12.9 12.9 0 14.5
+drum step edit         4.4 14.2 14.1 15.1 3.4 0.8 2.4 0 35.8 10.2 12.7 12.7 0 16.1
+agent level riff 2     4.4 14 13.1 15.1 3.5 0.8 2.1 0 33.3 19.3 12.9 12.9 0 16.7
+mute acid (mixer)      4.5 14.3 14.4 16.1 3.1 0.7 2.2 0 39.3 2 12.9 12.9 0 14.5
+disable acid (agent)   4.3 13.9 14.3 15 3.8 0.7 0 0 33.9 4.3 13.1 13.1 0 14.8
+MUTATE all chaos       4.5 12.7 11.6 15.2 3.2 0.8 1.7 0 38.8 3.7 13.3 13.3 0 16.1
+mutate riff            4.5 13 12.6 16.2 3.2 0.9 1.7 0 35.9 3.3 12.8 12.8 0 14.1
+energy 0.9             4.5 14.3 14.5 15.9 3 0.8 2.4 0 37.4 4 13.1 13.1 0 14
+force DROP next        4.5 13.7 13.6 16.5 3.5 0.7 2 0 37.5 5.3 12.9 12.9 0 13.9
+force BREAKDOWN now    4.4 12.9 14.3 14.1 3.3 1 1.6 0 35.6 3 12.5 12.5 0 14.9
+tap inject snare       4.5 13.9 13.9 15.4 3.4 0.7 2.1 0 39.2 8.2 13 13 0 12.2
+force chord            4.5 13.8 14.1 16.4 3 0.7 2.2 0 37.8 2.3 13.3 13.3 0 14
+personality acid       4.2 12.2 11.8 15.6 2.2 0.8 3.1 0 37.4 3.3 13.3 13.3 0 14.8
+density +              4.6 13.3 12.3 16.4 3.3 0.9 1.6 0 36.8 2 13.1 13.1 0 10.8
+busy user (6 edits)    4.6 14.7 14.8 17 3.5 0.8 1.9 0 36.7 25.9 13.3 13.3 0 11.3

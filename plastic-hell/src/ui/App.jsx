@@ -7,6 +7,8 @@ import { Daw } from './daw.jsx';
 import { degreeToMidi } from '../brain/theory.js';
 
 const machine = new Machine();
+// VARY: a gentle variation of the voice that leads now (it used to scramble all eleven voices at once)
+const vary = () => { const st0 = machine.s.state; const id = (st0 && st0.plan && st0.plan.protagonist) || 'riff'; return machine.act({ type: 'mutate', target: id, mtype: 'rhythmic', intensity: 0.35 }); };
 if (typeof window !== 'undefined') window.__plasticHell = machine; // for tests & curious humans
 
 const TABS = [['drum', 'DRUM', '#ff2bd6'], ['agents', 'AGENTS', '#c6ff00'], ['arrange', 'ARRANGE', '#ffb300'], ['mutate', 'MUTATE', '#ff2a4f'], ['harmony', 'HARMONY', '#00e5ff'], ['daw', 'DAW', '#b86bff']];
@@ -34,7 +36,7 @@ export default function App() {
       if (e.shiftKey && NK >= 0) { if (st0 && !e.repeat) machine.hit(5, degreeToMidi({ root: st0.keyRoot, mode: st0.keyMode }, NK, 4), 0.95, 2); return; }
       if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
       if (e.key === 's' || e.key === 'S') machine.act({ type: 'snapshot' });
-      if (e.key === 'm' || e.key === 'M') machine.act({ type: 'mutate', target: 'all', mtype: 'chaos', intensity: 0.5 });
+      if (e.key === 'm' || e.key === 'M') vary();
       if (e.key === 'f' || e.key === 'F') machine.act({ type: 'fill' });
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); machine.act({ type: 'undo' }); }
       const n = Number(e.key); if (n >= 1 && n <= 6) { setTab(TABS[n - 1][0]); setView('grid'); }
@@ -126,7 +128,7 @@ export default function App() {
         </div>
         {resume}
         <div className="btn-row d-quick">
-          <Btn size="sm" c="#ff2bd6" onClick={() => machine.act({ type: 'mutate', target: 'all', mtype: 'chaos', intensity: 0.55 })}>MUTATE</Btn>
+          <Btn size="sm" c="#ff2bd6" title="a gentle variation of the voice that leads now" onClick={vary}>VARY</Btn>
           <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })}>📸 SNAPSHOT</Btn>
           {!s.recording ? <Btn size="sm" c="#ff2a4f" onClick={() => machine.startRecording()}>● REC</Btn> : <Btn size="sm" c="#ff2a4f" on className="pulse" onClick={() => machine.stopRecording()}>■ {s.recSeconds.toFixed(0)}s</Btn>}
           <Btn size="sm" c="#ffffff" onClick={() => { if (confirm('Wake a brand-new organism? (identity tendencies are kept, the performance memory is not)')) machine.newOrganism(st.mix); }}>NEW</Btn>
@@ -144,7 +146,7 @@ export default function App() {
         </Zone>
 
         <section className="zone d-rack">
-          <div className="tabs rack-tabs">{RACK.map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={rack === id} onClick={() => setRack(id)}>{l}</Btn>)}<span className="muted keys">SPACE play · S snap · M mutate · F fill · T tap · 1–6 grids</span></div>
+          <div className="tabs rack-tabs">{RACK.map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={rack === id} onClick={() => setRack(id)}>{l}</Btn>)}<span className="muted keys">SPACE play · S snap · M vary · F fill · T tap · 1–6 grids</span></div>
           <div className="rack-body">
             {rack === 'dj' && <DjDeck m={machine} st={st} />}
             {rack === 'sound' && <SoundLab m={machine} st={st} selected={selected} setSelected={setSelected} withMixer={false} bare />}

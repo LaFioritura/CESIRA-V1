@@ -57,7 +57,7 @@ export class Composer {
     else if (obs && MEL.includes(obs.agent) && en(obs.agent)) protagonist = obs.agent;
     else {
       const w = {};
-      for (const id of [...MEL, 'noise']) { if (!en(id)) continue; let x = (P.focus[id] ?? 0.3) + 0.05; if (id === 'lead' && (P.focus.lead ?? 0) < 0.9) x *= 0.35; if (id === 'noise') x *= this.noiseAllowed(t) && !(b.form === 'song' && !b.drumNoise && dom !== 'noise') ? (dom === 'noise' || b.drumNoise ? 0.3 : 0.1) : 0; if (id === 'bass' && BASS_LEADS.includes(t) && (P.focus.bass ?? 0.5) >= 0.5) x *= 3; if (id === this.lastProtagonist && motif !== 'contrast') x *= 3.5; if (id === this.lastProtagonist && motif === 'contrast') x = 0; if (x > 0) w[id] = x; }
+      for (const id of [...MEL, 'noise']) { if (!en(id)) continue; let x = (P.focus[id] ?? 0.3) + 0.05; if (id === 'lead' && (P.focus.lead ?? 0) < 0.9) x *= 0.35; if (id === 'noise') x *= this.noiseAllowed(t) && !(b.form === 'song' && !b.drumNoise && dom !== 'noise') ? (dom === 'noise' || b.drumNoise ? 0.3 : 0.1) : 0; if (id === 'bass' && BASS_LEADS.includes(t) && (P.focus.bass ?? 0.5) >= 0.5) x *= 3; if (id === 'acid' && dom !== 'acid') x *= 0.4; /* acid is a colour, rarely the lead (unless the ACID personality) */ if (id === this.lastProtagonist && motif !== 'contrast') x *= 3.5; if (id === this.lastProtagonist && motif === 'contrast') x = 0; if (x > 0) w[id] = x; }
       protagonist = Object.keys(w).length ? rng.weighted(w) : 'riff';
     }
     if (motif === 'contrast') this.contrastFrom = this.lastProtagonist || protagonist; else if (motif === 'return') this.contrastFrom = null;
@@ -68,7 +68,7 @@ export class Composer {
     const rel = SUPPORT[protagonist] || []; const supporters = [];
     if (ret && ret.agent !== protagonist && en(ret.agent) && MEL.includes(ret.agent) && density > 1) { supporters.push(ret.agent); } const cand = pool.slice();
     for (const s0 of supporters) if (cand.includes(s0)) cand.splice(cand.indexOf(s0), 1);
-    for (let k = supporters.length; k < Math.max(0, density - 1) && cand.length; k++) { const w = cand.map((id) => [id, (P.focus[id] ?? 0.3) + 0.05 + (rel.indexOf(id) === 0 ? 0.25 : rel.includes(id) ? 0.1 : 0) + (id === 'atmos' ? 0.2 : 0)]); const pick = rng.weighted(w); supporters.push(pick); cand.splice(cand.indexOf(pick), 1); }
+    for (let k = supporters.length; k < Math.max(0, density - 1) && cand.length; k++) { const w = cand.map((id) => [id, ((P.focus[id] ?? 0.3) + 0.05 + (rel.indexOf(id) === 0 ? 0.25 : rel.includes(id) ? 0.1 : 0) + (id === 'atmos' ? 0.45 : 0)) * (id === 'acid' && dom !== 'acid' ? 0.45 : 1)]); const pick = rng.weighted(w); supporters.push(pick); cand.splice(cand.indexOf(pick), 1); }
     // ---- drums: energy does not need more voices; the drums carry it
     let drums = DRUM_PLAN[t] ?? 'ksh';
     if (sec.anti === 'kickless') drums = drums.replace('k', '');
@@ -106,8 +106,8 @@ export class Composer {
       else if (foundation) bassVoice = rng.weighted({ normal: 1.4, slap: 0.4, reverse: 0.35 });
     }
     // ---- carpet: a long sustained pad under calm (and some groove) sections — background, outside the voice count
-    const carpetP = { BREAKDOWN: 0.85, VALLEY: 0.8, INTRO: 0.5, RELEASE: 0.45, DEVELOPMENT: 0.35, GROOVE: 0.3, TENSION: 0.3, BUILD: 0.2 }[t] ?? 0;
-    const carpet = en('atmos') && protagonist !== 'atmos' && !supporters.includes('atmos') && !sec.isolated && rng.chance(carpetP * (0.6 + (P.focus.atmos ?? 0.4)));
+    const carpetP = { BREAKDOWN: 0.95, VALLEY: 0.9, INTRO: 0.75, RELEASE: 0.6, DEVELOPMENT: 0.6, GROOVE: 0.55, TENSION: 0.4, BUILD: 0.35, DROP: 0.3 }[t] ?? 0; /* the pad is the bed of the music: more often */
+    const carpet = en('atmos') && protagonist !== 'atmos' && !supporters.includes('atmos') && !sec.isolated && rng.chance(Math.min(0.97, carpetP * (0.85 + (P.focus.atmos ?? 0.4))));
     if (carpet) allowed.add('atmos');
     // ---- negative space inside the section
     const spaces = this.planSpaces(sec, t, transition, protagonist, rng);
@@ -144,7 +144,8 @@ export class Composer {
   // ---------------------------------------------------------------- apply the plan (authority over levels and motifs)
   apply(plan, sec, rng) {
     const b = this.brain; const A = b.agents;
-    if (plan.open) { if (plan.carpet && A.atmos.enabled && !this.humanHeld('atmos') && b.canModify('atmos')) { A.atmos.level = 1; A.atmos.relation = 'swell'; A.atmos.carpet = true; } return; } // the opening keeps its own layering (brain.openingStrategy), plus its carpet
+    if (plan.open && plan.noise === 'silent' && !['noiseLed', 'percOnly'].includes(sec.opening) && A.noise.enabled && !this.humanHeld('noise') && b.canModify('noise')) A.noise.level = 0; /* the opening has no noise either when the plan says so */
+    if (plan.open) { if (plan.carpet && ['minimal', 'kickBass'].includes(sec.opening) && A.atmos.enabled && !this.humanHeld('atmos') && b.canModify('atmos')) { A.atmos.level = 1; A.atmos.relation = 'swell'; A.atmos.carpet = true; } return; } // the opening keeps its own layering (brain.openingStrategy), plus its carpet
     for (const id of [...MEL, 'noise', 'atmos', ...DRUMS]) {
       if (!A[id].enabled || this.humanHeld(id) || !b.canModify(id)) continue;
       if (!plan.allowed.has(id)) { A[id].level = 0; continue; }
