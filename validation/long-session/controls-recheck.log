@@ -1,0 +1,14 @@
+OK   DISTORTION: knob shows 42 → while dragging 80 → 0.4 s after 80 → 3 s after 80
+OK   FILTER: knob shows 50 → while dragging 88 → 0.4 s after 88 → 3 s after 88
+OK   CUTOFF: knob shows 40 → while dragging 78 → 0.4 s after 78 → 3 s after 78
+OK   MOOG CUTOFF: knob shows 32 → while dragging 70 → 0.4 s after 70 → 3 s after 32
+BAD  DELAY THROW: knob shows 12 → while dragging 12 → 0.4 s after 12 → 3 s after 12
+BAD  REVERB THROW: knob shows 12 → while dragging 12 → 0.4 s after 12 → 3 s after 12
+OK   ENERGY: knob shows 60 → while dragging 23 → 0.4 s after 23 → 3 s after 23
+INFO MOOG CUTOFF after grab, every 2.5 s: 32 32 32 32 32 32 32 32
+OK   snapshot NOW: log → RITORNELLO idea: LEAD M8 — this is the hook, it will come back | DROP · 16 bars · release the tension · lead: LEAD · why: song 1 · RITORNELLO | Release (riser): riser + filter climb → harmony pulled t
+OK   SAVE PROJECT: download plastic-hell-project-2026-12-03T12-02-43.json
+OK   EXPORT IDENTITY: download plastic-hell-identity-2026-12-03T12-02-45.json
+OK   EXPORT PATTERNS: download plastic-hell-patterns-2026-12-03T12-02-48.json
+OK   RENDER FUTURE 2 MIN: download plastic-hell-future-120s-2026-12-03T12-02-50.wav
+OK   REC GESTURE → 1 gesture loop(s) registered

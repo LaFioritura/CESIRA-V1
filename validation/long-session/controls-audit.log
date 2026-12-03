@@ -1,0 +1,1195 @@
+== HEADER: 5 controls
+  WORKS                     ›  › MUTATE  brain:act:mutate  agents[1].intention motifs# snapshots#
+  WORKS                     ›  › 📸 SNAPSHOT  brain:act:snapshot  motifs[0].protected motifs[2].protected motifs[4].protected
+== LEFT (master + pads): 41 controls
+  WORKS                    MASTER ENERGY › MASTER ENERGY
+brain macros › ENERGY  brain:act:macro.energy  macros.energy
+  WORKS                    MASTER ENERGY › MASTER ENERGY
+brain macros › CHAOS  brain:act:macro.chaos  macros.chaos
+  WORKS                    MASTER ENERGY › MASTER ENERGY
+brain macros › DENSITY  brain:act:macro.density  macros.density
+  WORKS                    MASTER ENERGY › MASTER ENERGY
+brain macros › AGGRESSION  brain:act:macro.aggression  macros.aggression
+  WORKS                    MASTER ENERGY › MASTER ENERGY
+brain macros › HARMONY  brain:act:macro.harmony  macros.harmony
+  WORKS                    MASTER ENERGY › MASTER ENERGY
+brain macros › EVOLUTION  brain:act:macro.evolution brain:serialize brain:exportIdentity  macros.evolution
+  WORKS                    MASTER ENERGY › MASTER ENERGY
+brain macros › REPETITION  brain:act:macro.repetition  macros.repetition
+  WORKS                    MASTER ENERGY › MASTER ENERGY
+brain macros › CONTAMINATION  brain:act:macro.contamination  macros.contamination relations[2].changed
+  WORKS                    MASTER ENERGY › MASTER ENERGY
+brain macros › NOISE  brain:act:macro.noise  macros.noise relations[2].changed
+  WORKS                    MASTER ENERGY › MODE › AUTO  brain:act:mode  relations[2].changed snapshots# snapshots[5].id
+  WORKS                    MASTER ENERGY › MODE › COLLAB  brain:act:mode  mode relations[2].changed snapshots#
+  WORKS                    MASTER ENERGY › MODE › MANUAL  brain:act:mode  mode snapshots# snapshots[7].id
+  WORKS                    MASTER ENERGY › MODE › CHAOS  brain:act:mode  mode snapshots# snapshots[8].id
+  WORKS                    MASTER ENERGY › MIX BEHAVIOUR › CLEAN  brain:act:mixMode  mixMode forcedChord sound.distortion
+  WORKS                    MASTER ENERGY › MIX BEHAVIOUR › PUSHED  brain:act:mixMode  mixMode sound.distortion sound.saturation
+  WORKS                    MASTER ENERGY › MIX BEHAVIOUR › DESTROYED  brain:act:mixMode  mixMode sound.distortion sound.saturation
+  SENT, NO VISIBLE EFFECT  MASTER ENERGY › FORM › SONG  brain:act:form  
+  WORKS                    MASTER ENERGY › FORM › FLOW  brain:act:form  form song
+  WORKS                    MASTER ENERGY › DRUM NOISE › CLEAN KIT  brain:act:drumNoise  relations[0].changed relations[3].changed agents[9].energy
+  WORKS                    MASTER ENERGY › DRUM NOISE › NOISE ON  brain:act:drumNoise  drumNoise mixGain.snare mixGain.fx
+  WORKS                    MASTER ENERGY › INTERVENTIONS ARE › TEMP  brain:act:policy  policy relations[0].changed relations[3].changed
+  WORKS                    MASTER ENERGY › INTERVENTIONS ARE › PERSIST  brain:act:policy  policy relations[0].changed relations[3].changed
+  WORKS                    MASTER ENERGY › INTERVENTIONS ARE › LEARNED  brain:act:policy  policy
+  WORKS                    MASTER ENERGY ›  › −2  brain:act:tempo brain:serialize brain:exportIdentity  targetBpm relations[0].changed relations[3].changed
+  WORKS                    MASTER ENERGY ›  › +2  brain:act:tempo  targetBpm relations[0].changed relations[3].changed
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › STUTTER ⅟16  audio:stutter  relations[0].changed relations[3].changed relations[5].changed
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › STUTTER ⅛  audio:stutter  relations[0].changed relations[1].changed relations[3].changed
+  SOUND ONLY               LIVE PADS › LIVE PADS
+target: RIFF › REPEAT ¼  audio:stutter  
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › INTERRUPT  brain:act:interrupt  relations[0].changed relations[1].changed relations[3].changed
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › NOISE  audio:now  relations[0].changed relations[1].changed relations[3].changed
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › METAL  audio:now  relations[0].changed relations[1].changed relations[3].changed
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › IMPACT  audio:now  relations[0].changed relations[1].changed relations[3].changed
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › FREEZE  brain:act:freeze  freeze snapshots# snapshots[13].id
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › REVERSE  brain:act:reverse  relations[0].changed relations[1].changed relations[3].changed
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › DESTROY  brain:act:destroy  mixGain.lead relations[0].changed agents[5].touched.policy
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › DENSITY +  brain:act:density  macros.density relations[0].changed agents[10].energy
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › DENSITY −  brain:act:density  macros.density relations[0].changed relations[1].mode
+  SOUND ONLY               LIVE PADS › LIVE PADS
+target: RIFF › GATE  audio:param:fx.gate  
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › TAPE STOP  audio:param:fx.tapestop  relations[0].changed agents[9].energy agents[10].energy
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › PITCH ↓  audio:ramp:riff.bend audio:ramp:bass.bend  agents[9].energy agents[10].energy
+  WORKS                    LIVE PADS › LIVE PADS
+target: RIFF › DRIVE  audio:ramp:auto.drive  relations[0].changed agents[9].energy agents[10].energy
+== GRID DRUM: 196 controls
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › TOGGLE  brain:serialize brain:exportIdentity  mixGain.snare mixGain.fx agents[0].intention
+  UI ONLY                  CONTROL GRID › CONTROL GRID
+all views drive t › VELOCITY    
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › PROBABILITY    agents[4].lib agents[4].intention agents[5].lib
+  UI ONLY                  CONTROL GRID › CONTROL GRID
+all views drive t › RATCHET    
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › FILL NEXT BAR  brain:act:fill  relations[1].mode relations[5].mode relations[5].target
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › DENSITY −  brain:act:density  macros.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › DENSITY +  brain:act:density  macros.density
+  WORKS                    CONTROL GRID ›  ›   brain:act:swing  swing
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  agents[0].enabled snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID ›  › L  brain:act:agent.locked  agents[0].locked
+  WORKS                    CONTROL GRID ›  › M  brain:act:mutate  agents[0].intention motifs# snapshots[1].id
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › KICK step 1  brain:act:step  agents[0].touched motifs# identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › KICK step 2  brain:act:step  agents[0].touched.until motifs# identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › KICK step 3  brain:act:step  agents[0].touched.until motifs# motifs[0].id
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  relations[1].changed agents[1].enabled snapshots[1].id
+  WORKS                    CONTROL GRID ›  › L  brain:act:agent.locked  relations[1].changed agents[1].locked
+  WORKS                    CONTROL GRID ›  › M  brain:act:step brain:serialize brain:exportIdentity  relations[1].changed agents[1].touched motifs#
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › SNARE step 1  brain:act:step  relations[1].changed motifs# identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › SNARE step 2  brain:act:step  forcedChord.from forcedChord.until relations[1].changed
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › SNARE step 3  brain:act:step  relations[1].changed motifs# identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › CLAP step 1  brain:act:step  relations[1].changed motifs# identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › CLAP step 2  brain:act:step  relations[1].changed motifs# identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › CLAP step 3  brain:act:step  mixGain.lead relations[0].mode relations[1].changed
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › METAL PERC step 1  brain:act:step  relations[3].changed agents[9].energy agents[10].energy
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › METAL PERC step 2  brain:act:step  relations[3].changed agents[10].energy motifs#
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › METAL PERC step 3  brain:act:step  relations[3].changed agents[10].energy identity.tendencies.syncopation
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  relations[3].changed agents[2].enabled agents[10].energy
+  WORKS                    CONTROL GRID ›  › L  brain:act:step  relations[3].changed agents[2].touched agents[10].energy
+  WORKS                    CONTROL GRID ›  › M  brain:act:step  relations[3].changed agents[2].touched.until agents[10].energy
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › HAT CLOSED step 1  brain:act:step  relations[3].changed agents[2].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › HAT CLOSED step 2  brain:act:step  relations[3].changed agents[2].touched.until agents[10].energy
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › HAT CLOSED step 3  brain:act:step  mixGain.lead relations[1].changed relations[5].mode
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › HAT OPEN step 1  brain:act:step  relations[1].changed agents[2].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › HAT OPEN step 2  brain:act:step  relations[1].changed relations[3].changed agents[2].touched.until
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › HAT OPEN step 3  brain:act:step  relations[1].changed relations[3].changed agents[2].touched.until
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › RIDE / TIN step 1  brain:act:step  relations[1].changed relations[3].changed agents[10].energy
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › RIDE / TIN step 2  brain:act:step  relations[1].changed identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › RIDE / TIN step 3  brain:act:step  relations[1].changed relations[3].changed agents[10].energy
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › CRASH step 1  brain:act:step  relations[1].changed relations[3].changed identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › CRASH step 2  brain:act:step  mixGain.lead relations[0].mode relations[1].mode
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › CRASH step 3  brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  agents[7].enabled snapshots[1].id snapshots[1].bar
+  WORKS                    CONTROL GRID ›  › L  brain:act:step  agents[7].touched identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID ›  › M  brain:act:step  forcedChord.deg forcedChord.from forcedChord.until
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › NOISE BURST step 1  brain:act:step  agents[7].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › NOISE BURST step 2  brain:act:step  agents[7].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › NOISE BURST step 3  brain:act:step  agents[7].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › CRACKLE step 1  brain:act:step  agents[7].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › CRACKLE step 2  brain:act:step  mixGain.lead relations[1].mode relations[2].changed
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › CRACKLE step 3  brain:act:step  relations[2].changed agents[9].energy agents[10].energy
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › GLITCH step 1  brain:act:step  relations[2].changed agents[7].touched.until agents[10].energy
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › GLITCH step 2  brain:act:step  relations[2].changed agents[7].touched.until agents[10].energy
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › GLITCH step 3  brain:act:step  relations[2].changed agents[7].touched.until agents[10].energy
+== GRID AGENTS: 133 controls
+  WORKS                    CONTROL GRID ›  › OFF  brain:act:agent.level  agents[0].touched.until agents[10].energy
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  relations[2].changed agents[10].energy
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level  relations[2].changed relations[3].changed agents[10].energy
+  WORKS                    CONTROL GRID ›  › OFF  brain:act:agent.enabled  relations[3].changed agents[0].enabled agents[10].energy
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  relations[3].changed agents[0].locked
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  relations[3].changed agents[0].frozen snapshots[1].id
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate  relations[3].changed agents[0].intention snapshots[1].id
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  relations[3].changed agents[0].touched.policy agents[0].touched.until
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse brain:serialize brain:exportIdentity  relations[3].changed agents[0].touched.policy agents[0].touched.until
+  WORKS                    CONTROL GRID ›  › KEEP  brain:act:keep  relations[3].changed agents[10].energy identity.tendencies.syncopation
+  WORKS                    CONTROL GRID ›  › ↻ SOLID  brain:act:agent.relation  relations[3].changed agents[10].energy
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  agents[0].touched.policy agents[0].touched.until agents[0].touched
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  relations[1].mode relations[2].mode relations[5].mode
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level  mixGain.snare agents[1].touched.until agents[10].energy
+  WORKS                    CONTROL GRID ›  › OFF  brain:act:agent.enabled  mixGain.snare agents[1].enabled agents[10].energy
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  agents[1].locked agents[10].energy
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  agents[1].frozen agents[10].energy snapshots[1].id
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate  agents[0].intention agents[10].energy snapshots[1].id
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  agents[1].touched.policy agents[1].touched.until agents[10].energy
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse  agents[1].touched.policy agents[1].touched.until agents[10].energy
+  WORKS                    CONTROL GRID ›  › KEEP  brain:act:keep  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID ›  › ↻ BACKB  brain:act:agent.relation  targetBpm key keyRoot
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  agents[1].touched.policy agents[1].touched.until agents[1].touched
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  agents[2].touched.until
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level  
+  WORKS                    CONTROL GRID ›  › OFF  brain:act:agent.enabled brain:serialize brain:exportIdentity  agents[2].enabled snapshots[1].id snapshots[1].bar
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  agents[2].locked
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  agents[1].intention agents[2].frozen snapshots[1].id
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate  agents[2].intention snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  agents[2].touched.policy agents[2].touched.until snapshots[1].id
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse  agents[2].touched.policy agents[2].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID ›  › KEEP  brain:act:keep  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID ›  › ↻ STEAD  brain:act:agent.relation  
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  agents[2].touched.policy agents[2].touched.until agents[2].touched
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  agents[3].touched agents[3].touched.policy agents[3].touched.until
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level  agents[3].touched.until
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  agents[3].enabled snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  agents[3].locked
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  agents[3].frozen snapshots[1].id snapshots[1].bar
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate  progDegs# progBarsPer relations[0].mode
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  agents[3].touched.policy agents[3].touched.until snapshots[1].id
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse  agents[3].touched.policy agents[3].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID ›  › KEEP  brain:serialize brain:exportIdentity brain:act:keep  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID ›  › ↻ AVOID  brain:act:agent.relation  
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  agents[3].touched.policy agents[3].touched.until agents[3].touched
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level  
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  agents[4].enabled snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  agents[4].locked
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  agents[4].frozen snapshots[1].id snapshots[1].bar
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate  snapshots[1].id snapshots[1].label snapshots[1].time
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  agents[4].touched.policy agents[4].touched.until snapshots[1].id
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse  agents[4].touched.policy agents[4].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID ›  › KEEP  brain:act:keep  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID ›  › ↻ DISSO  brain:act:agent.relation  
+  WORKS                    CONTROL GRID ›  › CONTRA→BASS  brain:act:rel  relations[2].mode relations[2].human
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  progDegs# progBarsPer relations[1].mode
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  relations[1].changed agents[5].touched.policy agents[5].touched.until
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level brain:serialize brain:exportIdentity  relations[1].changed agents[5].touched.until
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  agents[5].enabled snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  agents[5].locked
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  agents[5].frozen snapshots[1].id snapshots[1].bar
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate  snapshots[1].id snapshots[1].label snapshots[1].time
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  agents[5].touched.policy agents[5].touched.until snapshots[1].id
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse  agents[5].touched.policy agents[5].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID ›  › KEEP  brain:act:keep  mixGain.lead relations[0].mode agents[0].intention
+  WORKS                    CONTROL GRID ›  › ↻ RESPO  brain:act:agent.relation  agents[9].energy
+  WORKS                    CONTROL GRID ›  › ANSWER→SNAR  brain:act:rel  relations[0].mode relations[0].human agents[10].energy
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  agents[5].touched.policy agents[5].touched.until agents[5].touched
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  agents[10].energy
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level  
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  agents[6].enabled agents[10].energy snapshots[1].id
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  agents[6].locked
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  agents[6].frozen agents[10].energy snapshots[1].id
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate brain:serialize brain:exportIdentity  agents[6].intention snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  agents[6].touched.policy agents[6].touched.until agents[10].energy
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse  mixGain.lead agents[6].touched.policy agents[6].touched.until
+  WORKS                    CONTROL GRID ›  › KEEP  brain:act:keep  agents[10].energy identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID ›  › ↻ COMPL  brain:act:agent.relation  
+  WORKS                    CONTROL GRID ›  › ANSWER→LEAD  brain:act:rel  relations[1].mode relations[1].human agents[10].energy
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  agents[6].touched.policy agents[6].touched.until agents[6].touched
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level  agents[7].touched.until
+  WORKS                    CONTROL GRID ›  › OFF  brain:act:agent.enabled  agents[7].enabled agents[7].energy agents[10].energy
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  agents[7].locked
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  agents[7].frozen agents[10].energy snapshots[1].id
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate  snapshots[1].id snapshots[1].label snapshots[1].time
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  agents[7].touched.policy agents[7].touched.until agents[10].energy
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse  agents[7].touched.policy agents[7].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID ›  › KEEP  brain:act:keep  agents[10].energy identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID ›  › ↻ TRANS  brain:act:agent.relation  
+  WORKS                    CONTROL GRID ›  › INTERR→SNAR  brain:act:rel brain:serialize brain:exportIdentity  relations[4].changed relations[4].human
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  agents[7].touched.policy agents[7].touched.until agents[7].touched
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  agents[10].energy
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level  
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  agents[7].intention agents[8].enabled agents[10].energy
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  agents[8].locked
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  progDegs# progBarsPer relations[5].mode
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate  agents[8].intention snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  agents[8].touched.policy agents[8].touched.until agents[10].energy
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse  agents[8].touched.policy agents[8].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID ›  › KEEP  brain:act:keep  agents[10].energy identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID ›  › ↻ SHIMM  brain:act:agent.relation  
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  agents[8].touched.policy agents[8].touched.until agents[10].energy
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  agents[9].touched agents[9].touched.policy agents[9].touched.until
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level  agents[9].touched.until
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  agents[9].enabled snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  agents[9].locked agents[10].energy
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  agents[9].frozen agents[10].energy snapshots[1].id
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate  agents[10].energy snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  snapshots[1].id snapshots[1].label snapshots[1].bar
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse  agents[10].energy
+  WORKS                    CONTROL GRID ›  › KEEP  brain:act:keep  agents[10].energy
+  WORKS                    CONTROL GRID ›  › ↻ NARRA  brain:act:agent.relation  relations[5].mode agents[0].intention agents[1].lib
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  agents[9].touched.policy agents[9].touched.until agents[9].touched
+  WORKS                    CONTROL GRID ›  › BG  brain:act:agent.level  agents[10].touched agents[10].touched.policy agents[10].touched.until
+  WORKS                    CONTROL GRID ›  › FG  brain:act:agent.level  mixGain.lead agents[10].energy
+  WORKS                    CONTROL GRID ›  › ON  brain:act:agent.enabled  agents[10].enabled agents[10].energy snapshots[1].id
+  WORKS                    CONTROL GRID ›  › LOCK  brain:act:agent.locked  agents[10].locked
+  WORKS                    CONTROL GRID ›  › FRZ  brain:act:agent.frozen  agents[10].frozen snapshots[1].id snapshots[1].bar
+  WORKS                    CONTROL GRID ›  › MUTATE  brain:act:mutate  agents[10].intention snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID ›  › DESTROY  brain:act:destroy  mixGain.lead relations[2].mode relations[2].human
+  WORKS                    CONTROL GRID ›  › REV  brain:act:reverse  mixGain.lead agents[10].touched.policy agents[10].touched.until
+  WORKS                    CONTROL GRID ›  › KEEP  brain:act:keep  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID ›  › ↻ ANSWE  brain:act:agent.relation brain:serialize brain:exportIdentity  
+  WORKS                    CONTROL GRID ›  › ANSWER→RIFF  brain:act:rel  relations[3].human
+  WORKS                    CONTROL GRID ›  › RELEASE  brain:act:release  agents[10].touched.policy agents[10].touched.until agents[10].touched
+  WORKS                    CONTROL GRID ›  › HOLD +8  brain:act:extend  
+== GRID ARRANGE: 15 controls
+  UI ONLY                  CONTROL GRID › CONTROL GRID
+all views drive t › CUT NOW    
+  WORKS                    CONTROL GRID › FORCE NEXT SECTION
+CUT NOW › INTRO  brain:act:section  snapshots[1].id snapshots[1].label snapshots[1].time
+  WORKS                    CONTROL GRID › FORCE NEXT SECTION
+CUT NOW › GROOVE  brain:act:section  snapshots[1].id snapshots[1].label snapshots[1].bar
+  WORKS                    CONTROL GRID › FORCE NEXT SECTION
+CUT NOW › DEVELOPMENT  brain:act:section  snapshots[1].id snapshots[1].label snapshots[1].bar
+  WORKS                    CONTROL GRID › FORCE NEXT SECTION
+CUT NOW › BUILD  brain:act:section  snapshots[1].id snapshots[1].bar snapshots[1].time
+  WORKS                    CONTROL GRID › FORCE NEXT SECTION
+CUT NOW › TENSION  brain:act:section  snapshots[1].id snapshots[1].bar snapshots[1].time
+  WORKS                    CONTROL GRID › FORCE NEXT SECTION
+CUT NOW › DROP  brain:act:section  snapshots[1].id snapshots[1].label snapshots[1].time
+  WORKS                    CONTROL GRID › FORCE NEXT SECTION
+CUT NOW › BREAKDOWN  brain:act:section  snapshots[1].id snapshots[1].label snapshots[1].bar
+  WORKS                    CONTROL GRID › FORCE NEXT SECTION
+CUT NOW › RELEASE  brain:act:section  snapshots[1].id snapshots[1].label snapshots[1].bar
+  WORKS                    CONTROL GRID › FORCE NEXT SECTION
+CUT NOW › VALLEY  brain:act:section  snapshots[1].id snapshots[1].bar snapshots[1].time
+  WORKS                    CONTROL GRID › FORCE NEXT SECTION
+CUT NOW › BURST  brain:act:section  agents[2].intention snapshots[1].id snapshots[1].bar
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › EXTEND +8  brain:act:extend  
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › EXTEND +16  brain:act:extend  
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › RE-PLAN FUTURE  brain:act:mutate brain:serialize brain:exportIdentity  snapshots[1].id snapshots[1].label snapshots[1].time
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › DERAIL  brain:act:mutate  snapshots[1].id snapshots[1].label snapshots[1].bar
+== GRID MUTATE: 101 controls
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › MUTATE  brain:act:mutate  agents[1].intention snapshots[1].id snapshots[1].label
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › UNDO (60)  brain:act:undo  agents[1].intention
+  DEAD                     CONTROL GRID ›  ›     
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › 58  brain:act:mutate  mixGain.lead relations[0].mode relations[0].human
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › 58  brain:act:mutate  snapshots[1].id snapshots[1].bar snapshots[1].time
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › 58  brain:act:mutate  agents[0].intention snapshots[1].id snapshots[1].bar
+== GRID HARMONY: 336 controls
+  WORKS                    CONTROL GRID › ROOT › C  brain:act:key  snapshots[1].id snapshots[1].bar snapshots[1].time
+  WORKS                    CONTROL GRID › ROOT › C#  brain:act:key  key keyRoot snapshots[1].id
+  WORKS                    CONTROL GRID › ROOT › D  brain:act:key  key keyRoot snapshots[1].id
+  WORKS                    CONTROL GRID › ROOT › Eb  brain:act:key  key keyRoot progDegs#
+  WORKS                    CONTROL GRID › ROOT › E  brain:act:key  key keyRoot progBarsPer
+  WORKS                    CONTROL GRID › ROOT › F  brain:act:key  key keyRoot progDegs[0]
+  WORKS                    CONTROL GRID › ROOT › F#  brain:act:key  key keyRoot progDegs#
+  WORKS                    CONTROL GRID › ROOT › G  brain:act:key  key keyRoot progDegs#
+  WORKS                    CONTROL GRID › ROOT › Ab  brain:act:key  key keyRoot progDegs[0]
+  WORKS                    CONTROL GRID › ROOT › A  brain:act:key  key keyRoot progDegs#
+  WORKS                    CONTROL GRID › ROOT › Bb  brain:act:key  key keyRoot progDegs[0]
+  WORKS                    CONTROL GRID › ROOT › B  brain:act:key  key keyRoot snapshots[1].id
+  WORKS                    CONTROL GRID › MODE › AEOLIAN  brain:act:key  snapshots[1].id snapshots[1].bar snapshots[1].time
+  WORKS                    CONTROL GRID › MODE › PHRYGIAN  brain:act:key  key keyMode progDegs#
+  WORKS                    CONTROL GRID › MODE › DORIAN  brain:act:key  key keyMode snapshots[1].id
+  WORKS                    CONTROL GRID › MODE › HARMONIC  brain:act:key  key keyMode progDegs#
+  WORKS                    CONTROL GRID › MODE › PHRYGDOM  brain:act:key  key keyMode progDegs[0]
+  WORKS                    CONTROL GRID › MODE › MIXOLYDIAN  brain:act:key  key keyMode progDegs[0]
+  WORKS                    CONTROL GRID › FORCE CHORD (4 bars)
+click to  › I  brain:act:chord  forcedChord.deg forcedChord.seventh forcedChord.from
+  WORKS                    CONTROL GRID › FORCE CHORD (4 bars)
+click to  › ii  brain:act:chord  forcedChord.deg forcedChord.from forcedChord.until
+  WORKS                    CONTROL GRID › FORCE CHORD (4 bars)
+click to  › iii°  brain:act:chord  forcedChord.deg forcedChord.from forcedChord.until
+  WORKS                    CONTROL GRID › FORCE CHORD (4 bars)
+click to  › IV  brain:act:chord  forcedChord.deg forcedChord.from forcedChord.until
+  WORKS                    CONTROL GRID › FORCE CHORD (4 bars)
+click to  › v  brain:act:chord  forcedChord.deg
+  WORKS                    CONTROL GRID › FORCE CHORD (4 bars)
+click to  › vi  brain:act:chord brain:serialize brain:exportIdentity  forcedChord.deg forcedChord.from forcedChord.until
+  WORKS                    CONTROL GRID › FORCE CHORD (4 bars)
+click to  › VII  brain:act:chord  forcedChord.deg forcedChord.from forcedChord.until
+  WORKS                    CONTROL GRID › FORCE CHORD (4 bars)
+click to  › MODULATE  brain:act:mutate  key keyRoot progDegs#
+  UI ONLY                  CONTROL GRID › CONTROL GRID
+all views drive t › BASS    
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › ACID    progDegs# progBarsPer relations[1].mode
+  UI ONLY                  CONTROL GRID › CONTROL GRID
+all views drive t › RIFF    
+  UI ONLY                  CONTROL GRID › CONTROL GRID
+all views drive t › STAB    
+  UI ONLY                  CONTROL GRID › CONTROL GRID
+all views drive t › LEAD    
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  targetBpm key keyRoot
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  forcedChord.seventh forcedChord.from forcedChord.until
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead relations[2].mode relations[5].mode
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:serialize brain:exportIdentity brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead relations[0].mode relations[1].mode
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:serialize brain:exportIdentity brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:serialize brain:exportIdentity brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead relations[0].mode relations[2].mode
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  targetBpm key keyRoot
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead relations[1].mode relations[2].mode
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead relations[0].mode relations[2].mode
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progBarsPer mixGain.lead relations[0].mode
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[2].intention agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:serialize brain:exportIdentity brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  forcedChord.from forcedChord.until agents[10].touched.until
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  progDegs# progBarsPer mixGain.lead
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead relations[0].mode relations[2].mode
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  targetBpm key keyRoot
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead relations[2].mode identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  identity.tendencies.syncopation identity.tendencies.octaveJumps identity.tendencies.density
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step brain:serialize brain:exportIdentity  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  mixGain.lead agents[10].touched.until identity.tendencies.syncopation
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[10].touched.until identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  agents[1].intention identity.tendencies.syncopation identity.tendencies.octaveJumps
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t ›   brain:act:step  forcedChord.from forcedChord.until agents[10].touched.until
+== GRID DAW: 62 controls
+  DEAD                     CONTROL GRID › CONTROL GRID
+all views drive t › TIMELINE    
+  UI ONLY                  CONTROL GRID › CONTROL GRID
+all views drive t › PIANO ROLL    
+  WORKS                    CONTROL GRID › CONTROL GRID
+all views drive t › AUTOMATION    mixGain.lead relations[5].mode agents[2].lib
+  UI ONLY                  CONTROL GRID › CONTROL GRID
+all views drive t › PATTERNS    
+  UI ONLY                  CONTROL GRID › CONTROL GRID
+all views drive t › AUDIO    
+== RACK DJ · PERFORMER: 10 controls
+  SENT, NO VISIBLE EFFECT   ›  › MOOG CUTOFF  brain:param:bass.cutoff brain:serialize brain:exportIdentity  
+  SENT, NO VISIBLE EFFECT   ›  › MOOG RESO  brain:param:bass.res  
+  SENT, NO VISIBLE EFFECT   ›  › MOOG ENV  brain:param:bass.env  
+  SENT, NO VISIBLE EFFECT   ›  › MOOG DECAY  brain:param:bass.decay  
+  SENT, NO VISIBLE EFFECT   ›  › HAT DECAY  brain:param:hat.decay  
+  SENT, NO VISIBLE EFFECT   ›  › KICK DECAY  brain:param:kick.decay  
+  SENT, NO VISIBLE EFFECT   ›  › CHORD FILTER  brain:param:stab.cutoff  
+  WORKS                     ›  › DJ FILTER  brain:param:m.filter  sound.filter
+  DEAD                      ›  › DELAY THROW    
+  DEAD                      ›  › REVERB THROW    
+== RACK SOUND LAB: 20 controls
+  WORKS                    SOFT SAW LEAD ›  › DISTORTION  brain:param:m.distortion  sound.distortion
+  WORKS                    SOFT SAW LEAD ›  › SATURATION  brain:param:m.saturation  sound.saturation
+  WORKS                    SOFT SAW LEAD ›  › CRUSH  brain:param:m.crush  sound.crush
+  WORKS                    SOFT SAW LEAD ›  › FILTER  brain:param:m.filter  sound.filter
+  WORKS                    SOFT SAW LEAD ›  › RESONANCE  brain:param:m.resonance  sound.resonance relations[5].mode agents[2].intention
+  WORKS                    SOFT SAW LEAD ›  › FEEDBACK  brain:param:m.feedback  sound.feedback
+  WORKS                    SOFT SAW LEAD ›  › WIDTH  brain:param:m.width  sound.width
+  WORKS                    SOFT SAW LEAD ›  › CHAOS  brain:param:m.chaos  sound.chaos
+  WORKS                    SOFT SAW LEAD ›  › PRESSURE  brain:param:m.pressure  sound.pressure
+  WORKS                    SOFT SAW LEAD ›  › NOISE  brain:param:m.noise brain:serialize brain:exportIdentity  sound.noise
+  DEAD                     SOFT SAW LEAD ›  › KICK SNARE HATS BASS ACID RIFF STABS NOI    
+  WORKS                    DRY SNAP ›  › previous sound  brain:act:presetStep  
+  WORKS                    FAT CLAP IV ›  › next sound  brain:act:presetStep  
+  WORKS                    DRY SNAP ›  › random sound  brain:act:presetRandom  
+  SENT, NO VISIBLE EFFECT  DRY SNARE II ›  › LAYER  brain:param:snare.layer  
+  SENT, NO VISIBLE EFFECT  DRY SNARE II ›  › TUNE  brain:param:snare.tune  
+  SENT, NO VISIBLE EFFECT  DRY SNARE II ›  › DECAY  brain:param:snare.decay  
+  SENT, NO VISIBLE EFFECT  DRY SNARE II ›  › DRIVE  brain:param:snare.drive  
+  SENT, NO VISIBLE EFFECT  DRY SNARE II ›  › TONE  brain:param:snare.tone  
+  SENT, NO VISIBLE EFFECT  DRY SNARE II ›  › SNAP  brain:param:snare.snap  
+== RACK MIXER: 66 controls
+  WORKS                     ›  › KICK volume  brain:act:mix.vol  mixer.kick.vol
+  WORKS                     ›  › KICK pan  brain:act:mix.pan  mixer.kick.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly  mixer.kick.dly
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.kick.rev relations[5].mode
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.kick.mute
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.kick.solo
+  WORKS                     ›  › SNARE volume  brain:act:mix.vol  mixer.snare.vol
+  WORKS                     ›  › SNARE pan  brain:act:mix.pan  mixer.snare.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly brain:serialize brain:exportIdentity  mixer.snare.dly
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.snare.rev
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.snare.mute
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.snare.solo
+  WORKS                     ›  › HATS volume  brain:act:mix.vol  mixer.hat.vol
+  WORKS                     ›  › HATS pan  brain:act:mix.pan  mixer.hat.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly  mixer.hat.dly
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.hat.rev
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.hat.mute
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.hat.solo
+  WORKS                     ›  › BASS volume  brain:act:mix.vol  mixer.bass.vol
+  WORKS                     ›  › BASS pan  brain:act:mix.pan  mixer.bass.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly  mixer.bass.dly relations[0].mode relations[1].mode
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.bass.rev
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.bass.mute
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.bass.solo
+  WORKS                     ›  › ACID volume  brain:act:mix.vol  mixer.acid.vol
+  WORKS                     ›  › ACID pan  brain:act:mix.pan  mixer.acid.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly brain:serialize brain:exportIdentity  mixer.acid.dly
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.acid.rev
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.acid.mute
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.acid.solo relations[0].mode relations[1].mode
+  WORKS                     ›  › RIFF volume  brain:act:mix.vol  mixer.riff.vol
+  WORKS                     ›  › RIFF pan  brain:act:mix.pan  mixer.riff.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly  mixer.riff.dly
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.riff.rev
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.riff.mute
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.riff.solo
+  WORKS                     ›  › STABS volume  brain:act:mix.vol  mixer.stab.vol
+  WORKS                     ›  › STABS pan  brain:act:mix.pan  mixer.stab.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly  mixer.stab.dly
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.stab.rev
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.stab.mute
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.stab.solo
+  WORKS                     ›  › NOISE volume  brain:act:mix.vol  mixer.noise.vol
+  WORKS                     ›  › NOISE pan  brain:act:mix.pan  mixer.noise.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly brain:serialize brain:exportIdentity  mixer.noise.dly
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.noise.rev
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.noise.mute
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.noise.solo
+  WORKS                     ›  › ATMOS volume  brain:act:mix.vol  mixer.atmos.vol
+  WORKS                     ›  › ATMOS pan  brain:act:mix.pan  mixer.atmos.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly  mixer.atmos.dly
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.atmos.rev
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.atmos.mute
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.atmos.solo
+  WORKS                     ›  › FX volume  brain:act:mix.vol  mixer.fx.vol
+  WORKS                     ›  › FX pan  brain:act:mix.pan  mixer.fx.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly  mixer.fx.dly
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.fx.rev
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.fx.mute
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.fx.solo
+  WORKS                     ›  › LEAD volume  brain:act:mix.vol  mixer.lead.vol
+  WORKS                     ›  › LEAD pan  brain:act:mix.pan  mixer.lead.pan
+  WORKS                     ›  › DLY  brain:act:mix.dly brain:serialize brain:exportIdentity  mixer.lead.dly
+  WORKS                     ›  › REV  brain:act:mix.rev  mixer.lead.rev
+  WORKS                     ›  › M  brain:act:mix.mute  mixer.lead.mute relations[0].mode relations[2].mode
+  WORKS                     ›  › S  brain:act:mix.solo  mixer.lead.solo
+== RACK TAP · GESTURE: 6 controls
+  DEAD                     key T · ENTER injects › TAP NEW RHYTHM INTO SNARE
+key  › TAP    
+  WORKS                    key T · ENTER injects › TAP NEW RHYTHM INTO SNARE
+key  › INJECT  brain:act:inject  agents[1].touched identity.tendencies.syncopation identity.tendencies.octaveJumps
+  DEAD                     key T · ENTER injects › GESTURES → AUTOMATION › REC GESTURE 2 BARS    
+  DEAD                     key T · ENTER injects › GESTURES → AUTOMATION › 4 BARS    
+  WORKS                    key T · ENTER injects › GESTURES → AUTOMATION › HAND SNARE → RIFF  brain:act:swap  agents[5].touched identity.tendencies.syncopation identity.tendencies.octaveJumps
+== RACK PERSONALITY: 11 controls
+  DEAD                      ›  ›     
+  DEAD                      ›  ›     
+  DEAD                      ›  ›     
+  DEAD                      ›  ›     
+  DEAD                      ›  ›     
+  WORKS                     ›  › INJECT BLEND  brain:act:personality  targetBpm swing personality
+  WORKS                     ›  › FRENCH  brain:act:personality  targetBpm swing personality
+  WORKS                     ›  › INDUSTRIAL  brain:act:personality  targetBpm swing personality
+  WORKS                     ›  › ACID  brain:act:personality  targetBpm swing personality
+  WORKS                     ›  › BROKEN  brain:serialize brain:exportIdentity brain:act:personality  targetBpm swing personality
+  WORKS                     ›  › TOTAL  brain:act:personality  targetBpm swing personality
+== RACK REC · SAVE: 61 controls
+  WORKS                     ›  › 📸 SNAPSHOT  brain:act:snapshot  snapshots# snapshots[17].id snapshots[17].label
+  WORKS                     ›  ›     forcedChord.deg forcedChord.from forcedChord.until
+  SENT, NO VISIBLE EFFECT   ›  › NEXT  brain:act:recall  
+  SENT, NO VISIBLE EFFECT   ›  › NOW  brain:act:recall  
+  WORKS                     ›  › ×  brain:act:deleteSnapshot  relations[1].mode relations[2].mode agents[7].energy
+  WORKS                     ›  › NEXT  brain:act:recall  agents[7].energy
+  WORKS                     ›  › NOW  brain:act:recall  sound.distortion sound.saturation sound.crush
+  WORKS                     ›  › ×  brain:act:deleteSnapshot  snapshots# snapshots[15].id snapshots[15].label
+  WORKS                     ›  › NEXT  brain:act:recall  
+  WORKS                     ›  › NOW  brain:act:recall  targetBpm swing personality
+  WORKS                     ›  › ×  brain:act:deleteSnapshot  snapshots# snapshots[13].id snapshots[13].label
+  WORKS                     ›  › NEXT  brain:act:recall  
+  WORKS                     ›  › NOW  brain:act:recall  targetBpm swing personality
+  WORKS                     ›  › ×  brain:act:deleteSnapshot  snapshots# snapshots[11].id snapshots[11].bar
+  DEAD                      ›  › NEXT    
+  SENT, NO VISIBLE EFFECT   ›  › NOW  brain:serialize brain:exportIdentity  
+  DEAD                      ›  › ×    
+  DEAD                      ›  › NEXT    
+  DEAD                      ›  › NOW    
+  DEAD                      ›  › ×    
+  DEAD                      ›  › NEXT    
+  DEAD                      ›  › NOW    
+  DEAD                      ›  › ×    
+  DEAD                      ›  › NEXT    
+  DEAD                      ›  › NOW    
+  DEAD                      ›  › ×    
+  DEAD                      ›  › NEXT    
+  DEAD                      ›  › NOW    
+  DEAD                      ›  › ×    
+  DEAD                      ›  › NEXT    
+  DEAD                      ›  › NOW    
+  WORKS                     ›  › ×    progDegs[0] relations[0].mode relations[1].mode
+  DEAD                      ›  › NEXT    
+  SENT, NO VISIBLE EFFECT   ›  › NOW  brain:serialize brain:exportIdentity  
+  DEAD                      ›  › ×    
+  DEAD                      ›  › NEXT    
+  DEAD                      ›  › NOW    
+  DEAD                      ›  › ×    
+  DEAD                      ›  › NEXT    
+  DEAD                      ›  › NOW    
+  WORKS                     ›  › ×    relations[0].mode relations[2].mode agents[2].lib
+  DEAD                      ›  › NEXT    
+  DEAD                      ›  › NOW    
+  DEAD                      ›  › ×    
+  SENT, NO VISIBLE EFFECT   ›  › RENDER FUTURE 2 MIN  brain:forecast  
+  DEAD                      ›  › 5 MIN    
+  DEAD                      ›  › SAVE PROJECT    
+  DEAD                      ›  › LOAD    
+  DEAD                      ›  › EXPORT IDENTITY    
+  DEAD                      ›  › EXPORT PATTERNS    
+PERSISTENCE
+  KEPT        macro.energy set 0.12 → 1s 0.12 → 30s 0.12
+  KEPT        macro.chaos set 0.88 → 1s 0.88 → 30s 0.88
+  KEPT        macro.density set 0.12 → 1s 0.12 → 30s 0.12
+  KEPT        macro.aggression set 0.12 → 1s 0.12 → 30s 0.12
+  KEPT        macro.harmony set 0.12 → 1s 0.12 → 30s 0.12
+  KEPT        macro.evolution set 0.12 → 1s 0.12 → 30s 0.12
+  KEPT        macro.repetition set 0.12 → 1s 0.12 → 30s 0.12
+  KEPT        macro.contamination set 0.12 → 1s 0.12 → 30s 0.12
+  KEPT        macro.noise set 0.88 → 1s 0.88 → 30s 0.88
+  KEPT        sound.distortion set 0.85 → 1s 0.42 → 30s 0.85
+  KEPT        sound.saturation set 0.85 → 1s 0.5 → 30s 0.85
+  KEPT        sound.crush set 0.85 → 1s 0 → 30s 0.85
+  KEPT        sound.filter set 0.85 → 1s 0.5 → 30s 0.85
+  KEPT        sound.resonance set 0.85 → 1s 0.45 → 30s 0.85
+  KEPT        sound.feedback set 0.85 → 1s 0.45 → 30s 0.85
+  KEPT        sound.width set 0.85 → 1s 0.4 → 30s 0.85
+  KEPT        sound.noise set 0.85 → 1s 0.04 → 30s 0.85
+  KEPT        sound.pressure set 0.15 → 1s 0.62 → 30s 0.15
+  KEPT        sound.chaos set 0.85 → 1s 0.4 → 30s 0.85
+TALLY {"SKIPPED":7,"WORKS":672,"SENT, NO VISIBLE EFFECT":19,"SOUND ONLY":2,"UI ONLY":10,"DEAD":44,"HIDDEN":1} errors 22 [
+  'Error: <circle> attribute r: A negative value is not valid. ("-2")',
+  'Error: <circle> attribute r: A negative value is not valid. ("-2")',
+  'Error: <circle> attribute r: A negative value is not valid. ("-2")'
+]
