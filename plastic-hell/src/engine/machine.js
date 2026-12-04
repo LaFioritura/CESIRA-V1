@@ -47,7 +47,8 @@ export class Machine {
     if (saved && saved.brain) { this.s.daw = saved.daw ? { ...emptyDaw(), ...saved.daw } : emptyDaw(); }
     this.worker.postMessage({ type: 'init', port: ch.port1, sampleRate: this.sr, restore: saved && saved.brain ? saved.brain : null, seed: urlSeed() ?? Math.floor(Math.random() * 1e9), mix: { destroyer: 1 }, identity: saved ? null : identity }, [ch.port1]);
     ctx.onstatechange = () => this.set({ audio: ctx.state });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && this.s.playing && ctx.state !== 'running') ctx.resume().catch(() => {}); if (document.visibilityState === 'hidden') this.autosave(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && this.s.playing && ctx.state !== 'running') ctx.resume().catch(() => {}); if (document.visibilityState === 'visible' && this.wantAwake) this.keepAwake(); if (document.visibilityState === 'hidden') this.autosave(); });
+    document.addEventListener('pointerdown', () => { if (this.wantAwake && !this.wakeLock) this.keepAwake(); }, { passive: true }); /* some browsers grant the lock only during a tap */
     window.addEventListener('beforeunload', () => this.autosave());
     this.autosaveTimer = setInterval(() => this.autosave(), 30000);
     this.set({ audio: ctx.state, restored: !!(saved && saved.brain) });
@@ -91,8 +92,14 @@ export class Machine {
   }
 
   // ---- transport
-  async play() { await this.boot(); if (this.ctx.state !== 'running') await this.ctx.resume(); this.worker.postMessage({ type: 'play' }); }
-  stop() { if (this.worker) this.worker.postMessage({ type: 'stop' }); }
+  async play() { await this.boot(); if (this.ctx.state !== 'running') await this.ctx.resume(); this.wantAwake = true; this.keepAwake(); this.worker.postMessage({ type: 'play' }); }
+  stop() { if (this.worker) this.worker.postMessage({ type: 'stop' }); this.wantAwake = false; if (this.wakeLock) { this.wakeLock.release().catch(() => {}); this.wakeLock = null; } }
+  /* Screen Wake Lock: keep the phone from locking while the music plays. The browser drops the lock when the page is hidden, so it is taken again on return. */
+  async keepAwake() {
+    if (!('wakeLock' in navigator)) { if (!this.wakeWarned) { this.wakeWarned = true; this.toast('This browser cannot keep the screen on: disable auto-lock in the phone settings'); } return; }
+    if (this.wakeLock && !this.wakeLock.released) return;
+    try { this.wakeLock = await navigator.wakeLock.request('screen'); this.wakeLock.addEventListener('release', () => { if (this.wakeLock && this.wakeLock.released) this.wakeLock = null; }); } catch (e) { console.warn('wake lock', e); }
+  }
   act(action) { if (!this.worker) return Promise.resolve(null); return this.request({ type: 'act', action }); }
   sound(key, value) { this.worker && this.worker.postMessage({ type: 'param', kind: 'sound', key, value, fullKey: `m.${key}` }); this.recordGesture(`m.${key}`, value); }
   timbre(agent, key, value) { this.worker && this.worker.postMessage({ type: 'param', kind: 'timbre', agent, key, value, fullKey: `${agent}.${key}` }); this.recordGesture(`${agent}.${key}`, value); }
