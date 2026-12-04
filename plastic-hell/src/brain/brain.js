@@ -24,6 +24,7 @@ import { Negotiation } from './negotiation.js';
 import { Composer } from './composer.js';
 import { SongForm } from './song.js';
 import { colourAuto, COLOURS } from './colour.js';
+import { darkLead } from './leadvoice.js';
 import { SOUNDS, SOUND_COUNT, pickSound, stepSound } from '../library/sounds.js';
 import { LIBRARY_COUNT } from '../library/index.js';
 
@@ -556,7 +557,7 @@ export class Brain {
     for (const a of this.pendingAuto.splice(0)) auto.push(a);
     for (const p of this.pendingParams.splice(0)) auto.push({ s: 0, key: p.key, to: p.value, dur: 0 });
     const notes = [];
-    for (const id of AGENT_IDS) for (const n of byAgent[id] || []) notes.push({ ...n, ag: AGENT_INDEX[id] });
+    for (const id of AGENT_IDS) for (const n of (id === 'lead' && this.leadStyle !== 'classic' ? darkLead(byAgent[id], ctx) : byAgent[id]) || []) notes.push({ ...n, ag: AGENT_INDEX[id] }); /* DARK LEAD: voiced after the brain has decided */
     const plan = {
       bar: this.bar, bpm: this.bpm, swing: this.swing, notes, auto,
       section: { type: sec.type, id: sec.id, barInSection: bis, len: sec.len }, chord: chordName(this.key, ctx.chord), log: this.planLog,
@@ -717,7 +718,7 @@ export class Brain {
     this.bar = savedBar; this.lastCtx = ctx;
     const ids = RENDER_ORDER.slice(RENDER_ORDER.indexOf(start));
     const notes = [];
-    for (const id of ids) for (const n of byAgent[id] || []) notes.push({ ...n, ag: AGENT_INDEX[id] });
+    for (const id of ids) for (const n of (id === 'lead' && this.leadStyle !== 'classic' ? darkLead(byAgent[id], ctx) : byAgent[id]) || []) notes.push({ ...n, ag: AGENT_INDEX[id] });
     return { bar: ctx.bar, agents: ids.map((id) => AGENT_INDEX[id]), notes };
   }
 
@@ -1089,6 +1090,7 @@ export class Brain {
       }
       case 'form': { const f = action.value === 'song' ? 'song' : 'flow'; if (f !== this.form) { this.form = f; this.director.replan(rng); this.say('human', f === 'song' ? 'FORM → SONG: the machine now writes songs — verses, choruses, bridges, half time and stops, genre changes' : 'FORM → FLOW: continuous club form'); } break; }
       case 'drumNoise': { this.drumNoise = !!action.value; out.params.push({ key: 'm.cleanKit', value: this.drumNoise ? 0 : 1 }); this.say('human', `DRUM NOISE → ${this.drumNoise ? 'ON: noise percussion and noisy kits allowed' : 'OFF: clean drum kit, no noise instrument, tonal risers'}`); if (this.noiseOff() && this.composer.plan && this.composer.plan.noise !== 'silent') { this.composer.plan.noise = 'silent'; this.composer.plan.allowed.delete('noise'); if (!this.composer.humanHeld('noise')) this.agents.noise.level = 0; } break; }
+      case 'leadStyle': { this.leadStyle = action.value === 'classic' ? 'classic' : 'dark'; out.params.push({ key: 'lead.dark', value: this.leadStyle === 'dark' ? 1 : 0 }); this.say('human', `LEAD → ${this.leadStyle === 'dark' ? 'DARK: dragged, polyphonic, atmospheric' : 'CLASSIC: the original bright lead'}`); break; }
       case 'colour': { this.colourLock = COLOURS[action.value] ? action.value : null; this.userTouched.colour = this.bar; const sec = this.director.section; if (sec) out.params.push(...colourAuto(this, sec).map((x) => ({ key: x.key, value: x.to }))); this.say('human', `COLOUR → ${this.colourLock ? COLOURS[this.colourLock].label + ' for every section' : 'AUTO: the machine chooses a colour per section'}`); break; }
       case 'mode': { this.mode = action.value; this.say('brain', `Mode → ${action.value.toUpperCase()}`); break; }
       case 'policy': { this.policy = action.value; this.say('brain', `Interventions now ${action.value.toUpperCase()}`); break; }
@@ -1177,7 +1179,7 @@ export class Brain {
     for (const k of SOUND_MACROS) out.push({ key: `m.${k}`, value: this.sound[k] ?? 0 });
     for (const id of AGENT_IDS) for (const [k, v] of Object.entries(this.agents[id].timbre)) out.push({ key: `${id}.${k}`, value: v });
     out.push(...this.mixParams());
-    out.push(...this.mixModeParams(), { key: 'm.reverbHp', value: MIX.reverbHp }, { key: 'm.cleanKit', value: this.drumNoise ? 0 : 1 });
+    out.push(...this.mixModeParams(), { key: 'm.reverbHp', value: MIX.reverbHp }, { key: 'm.cleanKit', value: this.drumNoise ? 0 : 1 }, { key: 'lead.dark', value: this.leadStyle === 'classic' ? 0 : 1 });
     return out;
   }
   progText() { return this.prog.chords.map((c) => chordName(this.key, c)).join('–'); }
@@ -1186,7 +1188,7 @@ export class Brain {
     return {
       type: 'plastic-hell-brain', version: 1, seed: this.seed, rng: this.rng.state, renderRng: this.renderRng.state,
       bar: this.bar, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, key: this.key, prog: this.prog, homeProg: this.homeProg,
-      macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, drumNoise: this.drumNoise, colourLock: this.colourLock || null, mode: this.mode, policy: this.policy, mix: this.mix, balance: 2,
+      macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, drumNoise: this.drumNoise, colourLock: this.colourLock || null, leadStyle: this.leadStyle || 'dark', mode: this.mode, policy: this.policy, mix: this.mix, balance: 2,
       agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
       memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), anti: this.anti.serialize(), conflicts: this.conflicts.serialize(), composer: this.composer.serialize(), form: this.form, song: this.song.serialize(), negotiation: this.negotiation.serialize(), interruptNext: this.interruptNext || null, acidFuncs: this.acidFuncs || [], lastReturn: this.lastReturn || null, unstableUntil: this.unstableUntil || 0, forceGap: this.forceGap || null, forceImpact: !!this.forceImpact, lastObsessionMoves: this.lastObsessionMoves || [], bassEnvLast: this.bassEnvLast || null, riffHold: this.riffHold || null, riffMoves: this.riffMoves || [], lastHoldNote: this.lastHoldNote ?? null, humanLog: this.humanLog || [], humanCount: this.humanCount || 0, autoSnapN: this.autoSnapN || 0, noiseRoles: this.noiseRoles, rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
       snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, recentLib: this.recentLib, structFp: this.structFp, cooldown: this.cooldown, forceFill: this.forceFill, freezeAll: this.freezeAll, gestures: this.gestures, forcedChord: this.forcedChord,
@@ -1196,7 +1198,7 @@ export class Brain {
   static restore(o) {
     const b = new Brain({ seed: o.seed, mix: o.mix, mode: o.mode, policy: o.policy }); const defMixer = JSON.parse(JSON.stringify(b.mixer));
     b.rng.state = o.rng; b.renderRng.state = o.renderRng;
-    Object.assign(b, { colourLock: o.colourLock || null, drumNoise: !!o.drumNoise, mixMode: o.mixMode || b.mixMode, bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, recentLib: o.recentLib || [], structFp: o.structFp || '', cooldown: o.cooldown || {}, forceFill: !!o.forceFill, freezeAll: !!o.freezeAll, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
+    Object.assign(b, { colourLock: o.colourLock || null, leadStyle: o.leadStyle === 'classic' ? 'classic' : 'dark', drumNoise: !!o.drumNoise, mixMode: o.mixMode || b.mixMode, bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, recentLib: o.recentLib || [], structFp: o.structFp || '', cooldown: o.cooldown || {}, forceFill: !!o.forceFill, freezeAll: !!o.freezeAll, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
     for (const id of AGENT_IDS) b.agents[id].restore(o.agents[id]);
     b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.conflicts.restore(o.conflicts); b.composer.restore(o.composer); b.form = o.form === 'song' ? 'song' : 'flow'; b.song.restore(o.song); b.negotiation.restore(o.negotiation); b.interruptNext = o.interruptNext || null; b.acidFuncs = o.acidFuncs || []; b.lastReturn = o.lastReturn || null; b.unstableUntil = o.unstableUntil || 0; b.forceGap = o.forceGap || null; b.forceImpact = !!o.forceImpact; b.lastObsessionMoves = o.lastObsessionMoves || []; b.bassEnvLast = o.bassEnvLast || null; b.riffHold = o.riffHold || null; b.riffMoves = o.riffMoves || []; b.lastHoldNote = o.lastHoldNote ?? null; b.humanLog = o.humanLog || []; b.humanCount = o.humanCount || 0; b.autoSnapN = o.autoSnapN || 0; b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
     b.recent = b.memory.history.slice(-40); b.mixGain = {};
@@ -1211,7 +1213,7 @@ export class Brain {
     const d = this.director; const sec = d.section; const ctx = this.lastCtx;
     const motifs = [...this.memory.motifs.values()].slice(-40).map((m) => ({ id: m.id, kind: m.kind, agent: m.agent, born: m.born, uses: m.uses, fitness: +m.fitness.toFixed(2), origin: m.origin, parent: m.parent, transform: m.transform, protected: m.protected }));
     return {
-      seed: this.seed, bar: this.bar - 1, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, mode: this.mode, policy: this.policy, mix: this.mix, personality: this.P.name, mixMode: this.mixMode, drumNoise: !!this.drumNoise, colour: this.colour || null, colourLock: this.colourLock || null, form: this.form, song: this.form === 'song' ? this.song.state() : null, core: this.core ? [...this.core] : [], pcolor: this.P.color,
+      seed: this.seed, bar: this.bar - 1, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, mode: this.mode, policy: this.policy, mix: this.mix, personality: this.P.name, mixMode: this.mixMode, drumNoise: !!this.drumNoise, colour: this.colour || null, colourLock: this.colourLock || null, leadStyle: this.leadStyle || 'dark', form: this.form, song: this.form === 'song' ? this.song.state() : null, core: this.core ? [...this.core] : [], pcolor: this.P.color,
       key: keyName(this.key), keyRoot: this.key.root, keyMode: this.key.mode, root: NOTE_NAMES[this.key.root], chord: ctx ? chordName(this.key, ctx.chord) : '', chordDeg: ctx ? ctx.chord.deg : 0,
       prog: this.prog.id, progText: this.progText(), progDegs: this.prog.chords.map((c) => c.deg), progBarsPer: this.prog.barsPer, forcedChord: this.forcedChord,
       section: sec ? { id: sec.id, type: sec.type, start: sec.start, len: sec.len, energy: sec.energy, fg: sec.orch ? sec.orch.fg : [], why: sec.why, purpose: SECTIONS[sec.type].purpose, phrase: sec.phrase } : null,

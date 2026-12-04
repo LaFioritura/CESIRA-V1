@@ -447,36 +447,42 @@ class FxVoice extends Voice {
   }
 }
 
-class LeadVoice extends Voice { // 2-op FM + saw, glide
-  init(ev) { this.f = this.f || new SVF(); this.pc = 0; this.pm = 0; this.ps = 0; this.amp = 0; this.ienv = 1; this.freq = this.slide && this.freq ? this.freq : mtof(ev.n); this.target = mtof(ev.n); this.cr = 0; this.vib = 0; }
+class LeadVoice extends Voice { // 2-op FM + saw, glide · DARK (default): closed filter, soft FM, slow attack, long tail, two detuned saws in stereo
+  init(ev) { this.f = this.f || new SVF(); this.f2 = this.f2 || new SVF(); this.pc = 0; this.pm = 0; this.ps = 0; this.ps2 = 0.37; this.amp = 0; this.ienv = 1; this.freq = this.slide && this.freq ? this.freq : mtof(ev.n); this.target = mtof(ev.n); this.cr = 0; this.vib = 0; }
   render(L, R, n, P) {
-    const tp = P.t[10]; const acut = P.ac[10];
-    const ratio = tp.fm < 0.33 ? 1 : tp.fm < 0.66 ? 2 : 3; const idx = 0.5 + tp.fm * 5;
-    const glide = 1 - Math.exp(-1 / (0.05 * SR)); const ic = decayCoef(0.25);
-    const atk = 1 - Math.exp(-1 / ((0.004 + (tp.attack ?? 0) * 0.3) * SR)), rel = 1 - Math.exp(-1 / (0.12 * SR)); const sawL = 0.1 + (tp.wave ?? 0.3) * 0.7;
+    const tp = P.t[10]; const acut = P.ac[10]; const dk = tp.dark ?? 1;
+    const ratio = tp.fm < 0.33 ? 1 : tp.fm < 0.66 ? 2 : 3; const idx = (0.5 + tp.fm * 5) * (1 - dk * 0.45);
+    const glide = 1 - Math.exp(-1 / ((0.05 + dk * 0.07) * SR)); const ic = decayCoef(0.25 + dk * 0.35);
+    const atk = 1 - Math.exp(-1 / ((0.004 + dk * 0.045 + (tp.attack ?? 0) * (0.3 + dk * 0.2)) * SR)), rel = 1 - Math.exp(-1 / ((0.12 + dk * 0.75) * SR)); const sawL = 0.1 + (tp.wave ?? 0.3) * 0.7 + dk * 0.15;
+    const cBase = 400 - dk * 150, cRange = 5.5 - dk * 0.9, vRate = 5.5 - dk * 1.3, vDepth = 0.004 + dk * 0.002, vDelay = SR * (0.25 + dk * 0.25);
     for (let i = this.delay; i < n; i++) {
       this.freq += (this.target - this.freq) * glide;
-      if ((this.cr++ & 15) === 0) this.f.set(400 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 5.5), tp.res * 0.6);
-      this.vib += 5.5 / SR; const vib = this.t > SR * 0.25 ? Math.sin(this.vib * TAU) * 0.004 : 0;
+      if ((this.cr++ & 15) === 0) { const fc = cBase * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * cRange) * (dk > 0 ? 0.75 + 0.35 * Math.min(1, this.t / (SR * 0.6)) : 1); this.f.set(fc, tp.res * 0.6); if (dk > 0) this.f2.set(fc, tp.res * 0.6); } /* DARK: the filter opens slowly with the note (a breath, not a pluck) */
+      this.vib += vRate / SR; const vib = this.t > vDelay ? Math.sin(this.vib * TAU) * vDepth : 0;
       const f = this.freq * (1 + vib) * P.bend[10];
       this.pm += f * ratio / SR; if (this.pm > 1) this.pm -= 1;
       this.pc += f / SR; if (this.pc > 1) this.pc -= 1;
       this.ps += f * 1.004 / SR; if (this.ps > 1) this.ps -= 1;
       const mod = Math.sin(this.pm * TAU) * idx * (0.3 + this.ienv);
-      const s = Math.sin(this.pc * TAU + mod) * (0.75 - sawL * 0.4) + (2 * this.ps - 1) * sawL * 0.6;
+      const core = Math.sin(this.pc * TAU + mod) * (0.75 - sawL * 0.4);
       const gateOn = this.t < this.gate;
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? atk : rel);
-      const y = this.f.run(s) * this.amp * this.vel * 0.5;
-      L[i] += y * 0.9; R[i] += y; this.ienv *= ic; this.t++;
+      const g = this.amp * this.vel * 0.5;
+      if (dk > 0) { /* second saw detuned the other way, each saw on its own side: a wide, slow chorus */
+        this.ps2 += f * 0.9955 / SR; if (this.ps2 > 1) this.ps2 -= 1;
+        const yl = this.f.run(core + (2 * this.ps - 1) * sawL * 0.6) * g * 0.85, yr = this.f2.run(core + (2 * this.ps2 - 1) * sawL * 0.6) * g * 0.85;
+        L[i] += yl; R[i] += yr;
+      } else { const s = core + (2 * this.ps - 1) * sawL * 0.6; const y = this.f.run(s) * g; L[i] += y * 0.9; R[i] += y; }
+      this.ienv *= ic; this.t++;
       if (!gateOn && this.amp < 0.0005) { this.active = false; break; }
     }
     this.delay = 0;
   }
 }
 
-const TKEYS = ['tune', 'decay', 'drive', 'click', 'tone', 'cutoff', 'res', 'env', 'detune', 'crush', 'motion', 'size', 'fm', 'pitch', 'snap', 'wave', 'sub', 'glide', 'oct', 'attack', 'release', 'ftype', 'model', 'layer'];
+const TKEYS = ['dark', 'tune', 'decay', 'drive', 'click', 'tone', 'cutoff', 'res', 'env', 'detune', 'crush', 'motion', 'size', 'fm', 'pitch', 'snap', 'wave', 'sub', 'glide', 'oct', 'attack', 'release', 'ftype', 'model', 'layer'];
 const VOICE_CLASS = [KickVoice, SnareVoice, HatVoice, BassVoice, AcidVoice, RiffVoice, StabVoice, NoiseVoice, PadVoice, FxVoice, LeadVoice];
-const POLY = [2, 6, 8, 1, 1, 6, 12, 6, 8, 4, 3];
+const POLY = [2, 6, 8, 1, 1, 6, 12, 6, 8, 4, 10]; /* lead: 10 voices (chords + long tails) */
 
 // ---------------------------------------------------------------- effects
 class Delay {
@@ -570,7 +576,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       kick: { tune: 0.45, decay: 0.5, drive: 0.55, click: 0.5 }, snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 }, hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
       bass: { cutoff: 0.45, res: 0.35, drive: 0.6, decay: 0.45 }, acid: { cutoff: 0.4, res: 0.75, drive: 0.5, env: 0.6 }, riff: { cutoff: 0.6, res: 0.3, drive: 0.65, detune: 0.45 },
       stab: { cutoff: 0.55, res: 0.35, drive: 0.4, decay: 0.35 }, noise: { cutoff: 0.6, res: 0.4, drive: 0.5, crush: 0.4 }, atmos: { cutoff: 0.4, res: 0.2, drive: 0.15, motion: 0.5 },
-      fx: { cutoff: 0.7, res: 0.4, drive: 0.3, size: 0.6 }, lead: { cutoff: 0.6, res: 0.25, drive: 0.4, fm: 0.45 },
+      fx: { cutoff: 0.7, res: 0.4, drive: 0.3, size: 0.6 }, lead: { cutoff: 0.6, res: 0.25, drive: 0.4, fm: 0.45, dark: 1 },
     };
     const VOL = [0.8, 0.75, 0.62, 0.66, 0.62, 0.66, 0.52, 0.45, 0.48, 0.55, 0.52];
     for (const [k, v] of Object.entries(D)) this.params.jump(k, v);
@@ -689,7 +695,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       sca[c] = SC_AMT[c] * (0.55 + pressure * 0.6);
       const hpf = P.get(ck.hp, 0), lpf = P.get(ck.lp, 0); this.hpOn[c] = hpf > 15 ? 1 : 0; this.lpOn[c] = lpf > 100 ? 1 : 0;
       if (this.hpOn[c]) { this.eqH[c][0].set(hpf, 0.15); this.eqH[c][1].set(hpf, 0.15); } if (this.lpOn[c]) { this.eqL[c][0].set(lpf, 0.15); this.eqL[c][1].set(lpf, 0.15); }
-      this.ds[c] = DLY_SEND[c] * 2 * P.get(ck.ds, 0.5) + (P.get(ck.ds, 0.5) > 0.75 && DLY_SEND[c] === 0 ? (P.get(ck.ds) - 0.75) : 0); this.rs[c] = REV_SEND[c] * 2 * P.get(ck.rs, 0.5) + (P.get(ck.rs, 0.5) > 0.75 && REV_SEND[c] < 0.05 ? (P.get(ck.rs) - 0.75) : 0);
+      this.ds[c] = DLY_SEND[c] * 2 * P.get(ck.ds, 0.5) + (P.get(ck.ds, 0.5) > 0.75 && DLY_SEND[c] === 0 ? (P.get(ck.ds) - 0.75) : 0); this.rs[c] = REV_SEND[c] * 2 * P.get(ck.rs, 0.5) + (P.get(ck.rs, 0.5) > 0.75 && REV_SEND[c] < 0.05 ? (P.get(ck.rs) - 0.75) : 0); if (c === 10) { const dk = P.get('lead.dark', 1); this.rs[c] *= 1 + dk * 0.7; this.ds[c] *= 1 + dk * 0.3; } /* DARK LEAD: it lives in the room */
     }
     const wet = clamp(P.get('auto.wet', 1), 0, 1.5); const dlySend = wet * (1 + P.get('auto.delay') * 2.5) + P.get('user.delay', 0) * 2.5, revSend = wet * (1 + P.get('auto.reverb') * 2.5) + P.get('user.reverb', 0) * 2.5; /* wet = the section colour (scales the machine's own sends and throws); user.* = the human's throws, always at full strength */
     const fb = clamp(0.2 + P.get('m.feedback') * 0.68 + P.get('auto.fb', 0), 0, 0.92); const dTime = (60 / this.bpm) * 0.75;

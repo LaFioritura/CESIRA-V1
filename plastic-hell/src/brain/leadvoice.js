@@ -1,0 +1,26 @@
+// DARK LEAD VOICING — the lead becomes darker, dragged and polyphonic.
+// Applied to the FINAL lead notes, after the brain has listened and decided: it uses no randomness and changes no decision,
+// so the composition is exactly the same; only how the lead is played changes.
+//   · dragged: every note is held until the next one (legato), the last one rings to the end of the bar
+//   · polyphonic: long notes get one or two chord tones UNDER the melody (the melody stays on top)
+//   · darker: notes above F5 drop an octave
+import { degreeToMidi } from './theory.js';
+
+export function darkLead(notes, ctx) {
+  if (!notes || !notes.length || !ctx || !ctx.chord || !ctx.key) return notes;
+  const ns = notes.map((n) => ({ ...n })).sort((a, b) => a.s - b.s);
+  const c = ctx.chord; const degs = c.seventh ? [0, 2, 4, 6] : [0, 2, 4];
+  const pcs = new Set(degs.map((t) => ((degreeToMidi(ctx.key, c.deg + t, 4) % 12) + 12) % 12));
+  const busy = ns.length > 8;
+  const out = [];
+  for (let i = 0; i < ns.length; i++) {
+    const n = ns[i]; const next = ns[i + 1];
+    while (n.n > 77) n.n -= 12; /* darker register */
+    const until = next ? next.s : 16; n.l = Math.max(n.l || 1, Math.min(16, until - n.s + (next ? 0.5 : 2))); /* dragged: legato into the next note, the last one spills over the bar line */
+    out.push(n);
+    if (n.l < 3 || (busy && n.s % 4 !== 0)) continue; /* short or busy notes stay single: no mud */
+    const under = []; for (let m = n.n - 3; m >= n.n - 14 && under.length < (n.l >= 6 ? 2 : 1); m--) if (pcs.has(((m % 12) + 12) % 12) && m >= 50) under.push(m);
+    under.forEach((m, k) => out.push({ s: n.s, n: m, v: +(n.v * (k === 0 ? 0.55 : 0.42)).toFixed(3), l: n.l, h: 1 }));
+  }
+  return out;
+}

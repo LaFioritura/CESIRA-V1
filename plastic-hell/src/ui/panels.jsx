@@ -70,6 +70,10 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row">
         {[[null, 'AUTO', '#c6ff00'], ['dry', 'DRY', '#ffffff'], ['clear', 'CLEAR', '#5ad1ff'], ['wide', 'WIDE', '#b86bff'], ['raw', 'RAW', '#ff2a4f']].map(([id, l, c]) => <Btn key={l} size="sm" c={c} on={(st.colourLock || null) === id} onClick={() => m.act({ type: 'colour', value: id })}>{l}</Btn>)}
       </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>LEAD</div>
+      <div className="btn-row">
+        {[['dark', 'DARK · POLY', '#b86bff'], ['classic', 'CLASSIC', '#ffb300']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={(st.leadStyle || 'dark') === id} onClick={() => m.act({ type: 'leadStyle', value: id })}>{l}</Btn>)}
+      </div>
       <div className="zone-title" style={{ marginTop: 10 }}>FORM</div>
       <div className="btn-row">
         {[['song', 'SONG', '#c6ff00'], ['flow', 'FLOW', '#00e5ff']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={(st.form || 'flow') === id} onClick={() => m.act({ type: 'form', value: id })}>{l}</Btn>)}

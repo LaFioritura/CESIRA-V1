@@ -79,7 +79,7 @@ for (const R of REGIONS) {
     console.log(`  ${verdict.padEnd(24)} ${info.zone} › ${info.sub} › ${info.t}  ${msgs.slice(0, 3).join(' ')}  ${changed.slice(0, 3).join(' ')}`);
     // put toggles back as they were, so one control does not change the context for the next
     const nowOn = await el.evaluate((e) => e.classList.contains('on')).catch(() => info.on);
-    if (nowOn !== info.on && info.tag === 'BUTTON' && !/MODE|FORM|MIX BEHAVIOUR|DRUM NOISE|NOISE|COLOUR|INTERVENTIONS/.test(info.sub)) { try { await el.click(); await page.waitForTimeout(300); } catch {} }
+    if (nowOn !== info.on && info.tag === 'BUTTON' && !/MODE|FORM|MIX BEHAVIOUR|DRUM NOISE|NOISE|COLOUR|LEAD|INTERVENTIONS/.test(info.sub)) { try { await el.click(); await page.waitForTimeout(300); } catch {} }
   }
   // restore defaults that the left panel can change
   await page.evaluate(() => { const m = window.__plasticHell; m.act({ type: 'mode', value: 'autonomous' }); m.act({ type: 'form', value: 'song' }); m.act({ type: 'drumNoise', value: false }); m.act({ type: 'mixMode', value: 'pushed' }); m.act({ type: 'freeze', value: false }); });

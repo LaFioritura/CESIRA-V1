@@ -461,6 +461,22 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   { const b = new Brain({ seed: 7 }); b.act({ type: 'colour', value: 'wide' }); const r = Brain.restore(JSON.parse(JSON.stringify(b.serialize()))); check('V colour: a locked colour survives save/restore', r.colourLock === 'wide', `${r.colourLock}`); }
 }
 
+// ---------------------------------------------------------------- TEST W — DARK LEAD: dragged, polyphonic, darker — and the composition is untouched
+{
+  const LD = AGENT_IDS.indexOf('lead'); let diffOther = 0, chordT = 0, mel = 0, lenD = 0, lenC = 0, nC = 0, high = 0, onTop = 0, bars = 0;
+  for (const seed of [23, 101]) { const a = new Brain({ seed, form: 'song' }), c = new Brain({ seed, form: 'song' }); c.act({ type: 'leadStyle', value: 'classic' });
+    for (let i = 0; i < 400; i++) { const pa = a.nextBar().notes, pc = c.nextBar().notes; if (JSON.stringify(pa.filter((n) => n.ag !== LD)) !== JSON.stringify(pc.filter((n) => n.ag !== LD))) diffOther++;
+      const la = pa.filter((n) => n.ag === LD), lc = pc.filter((n) => n.ag === LD); if (la.length) bars++;
+      for (const n of la) { if (n.h) chordT++; else { mel++; lenD += n.l; if (n.n > 77) high++; } }
+      for (const n of lc) { lenC += n.l; nC++; }
+      for (const h of la.filter((n) => n.h)) if (la.some((m) => !m.h && m.s === h.s && m.n > h.n)) onTop++; } }
+  check('W dark lead: other voices identical, notes dragged, chord tones under the melody, darker register', diffOther === 0 && lenD / mel >= 1.4 * (lenC / nC) && chordT >= mel * 0.5 && onTop === chordT && high === 0,
+    `${diffOther} bars changed · length ${(lenC / nC).toFixed(1)} → ${(lenD / mel).toFixed(1)} steps · ${chordT} chord tones for ${mel} melody notes (all under the melody: ${onTop === chordT}) · ${high} notes above F5`);
+  const b = new Brain({ seed: 7 }); b.act({ type: 'leadStyle', value: 'classic' }); const r = Brain.restore(JSON.parse(JSON.stringify(b.serialize())));
+  const pr = r.allParams().find((p) => p.key === 'lead.dark');
+  check('W dark lead: CLASSIC brings back the original lead and survives save/restore', r.leadStyle === 'classic' && pr && pr.value === 0, `${r.leadStyle} · lead.dark ${pr && pr.value}`);
+}
+
 console.log(results.join('\n'));
 console.log(failed ? `\n${failed} FAILED` : '\nALL BRAIN ACCEPTANCE TESTS PASSED');
 process.exit(failed ? 1 : 0);
