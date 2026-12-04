@@ -56,3 +56,15 @@ New row **LEAD** in the left column: **DARK · POLY** (default) or **CLASSIC** (
 * CLASSIC brings back the original lead and survives save/restore.
 
 **Browser:** the LEAD buttons work, with no page errors.
+
+## Third round: recover what the dark lead had lost
+
+A general check against `0f7f896` showed two costs of the dark, lower lead. First, it had become **legato everywhere**: 52 % of the melody notes were detached before, 0 % after, so rhythmic hooks lost their articulation. Second, it now sat in the **pad's register**: lead 84 % LOWMID, pad 68 % LOWMID.
+
+* **Articulation:** only slow phrases are dragged now. A note whose next note comes within 2 steps keeps its original length (test: 229/229 fast notes unchanged). Detached notes went 0 % → 13 %, which are the fast hook notes. Average length 2.4 → 4.3 steps.
+* **Room:** while the dark lead plays, the pad makes room. It is 2.5 dB lower and thinner, with a high-pass up to 520 Hz, and comes back over one bar when the lead stops. Measured on the pad stem: rms −15.2 → −17.6 dB, LOW 19 → 11 %.
+* **Unchanged:**
+  * the other voices: 0 bars different over 3000;
+  * loudness −13.2 dB and dynamics 7.9 dB;
+  * no clipping;
+  * CPU: audio renders ~10.7× realtime.

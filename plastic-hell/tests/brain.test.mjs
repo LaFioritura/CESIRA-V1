@@ -472,6 +472,12 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
       for (const h of la.filter((n) => n.h)) if (la.some((m) => !m.h && m.s === h.s && m.n > h.n)) onTop++; } }
   check('W dark lead: other voices identical, notes dragged, chord tones under the melody, lower register (C3…A#4)', diffOther === 0 && lenD / mel >= 1.4 * (lenC / nC) && chordT >= mel * 0.5 && onTop === chordT && high === 0,
     `${diffOther} bars changed · length ${(lenC / nC).toFixed(1)} → ${(lenD / mel).toFixed(1)} steps · ${chordT} chord tones for ${mel} melody notes (all under the melody: ${onTop === chordT}) · ${high} melody notes outside C3…A#4`);
+  // W2 rhythmic hooks keep their articulation: a fast note (next note within 2 steps) is never stretched; the pad makes room while the dark lead plays
+  { let fast = 0, kept = 0, carveOn = 0, carveOk = 0; for (const seed of [23, 101, 77]) { const a = new Brain({ seed, form: 'song' }), c = new Brain({ seed, form: 'song' }); c.act({ type: 'leadStyle', value: 'classic' });
+      for (let i = 0; i < 400; i++) { const pa = a.nextBar(), pc = c.nextBar(); const lc = pc.notes.filter((n) => n.ag === LD).sort((x, y) => x.s - y.s); const la = pa.notes.filter((n) => n.ag === LD && !n.h);
+        lc.forEach((n, k) => { const nx = lc.find((m) => m.s > n.s); if (nx && nx.s - n.s <= 2) { fast++; const d = la.find((m) => m.s === n.s); if (d && d.l === n.l) kept++; } });
+        const cv = pa.auto.filter((x) => x.key === 'm.leadCarve').pop(); if (cv) { carveOn++; if ((cv.to === 1) === (la.length > 0)) carveOk++; } } }
+    check('W dark lead: fast hook notes keep their articulation; the pad makes room exactly when the lead plays', fast > 50 && kept === fast && carveOn >= 4 && carveOk === carveOn, `${kept}/${fast} fast notes unchanged · carve switched ${carveOn} times, ${carveOk} on time`); }
   const b = new Brain({ seed: 7 }); b.act({ type: 'leadStyle', value: 'classic' }); const r = Brain.restore(JSON.parse(JSON.stringify(b.serialize())));
   const pr = r.allParams().find((p) => p.key === 'lead.dark');
   check('W dark lead: CLASSIC brings back the original lead and survives save/restore', r.leadStyle === 'classic' && pr && pr.value === 0, `${r.leadStyle} · lead.dark ${pr && pr.value}`);

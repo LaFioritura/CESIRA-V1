@@ -558,6 +558,7 @@ export class Brain {
     for (const p of this.pendingParams.splice(0)) auto.push({ s: 0, key: p.key, to: p.value, dur: 0 });
     const notes = [];
     for (const id of AGENT_IDS) for (const n of (id === 'lead' && this.leadStyle !== 'classic' ? darkLead(byAgent[id], ctx) : byAgent[id]) || []) notes.push({ ...n, ag: AGENT_INDEX[id] }); /* DARK LEAD: voiced after the brain has decided */
+    { const carve = this.leadStyle !== 'classic' && (byAgent.lead || []).length > 0 ? 1 : 0; if (carve !== (this.leadCarve || 0)) { auto.push({ s: 0, key: 'm.leadCarve', to: carve, dur: carve ? 2 : 16 }); this.leadCarve = carve; } } /* the pad makes room for the dark lead (they share a register) */
     const plan = {
       bar: this.bar, bpm: this.bpm, swing: this.swing, notes, auto,
       section: { type: sec.type, id: sec.id, barInSection: bis, len: sec.len }, chord: chordName(this.key, ctx.chord), log: this.planLog,

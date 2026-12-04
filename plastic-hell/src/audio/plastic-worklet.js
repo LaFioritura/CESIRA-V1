@@ -570,7 +570,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
   defaults() {
     const D = {
       'm.distortion': 0.5, 'm.saturation': 0.5, 'm.crush': 0.1, 'm.filter': 0.5, 'm.resonance': 0.35, 'm.feedback': 0.3, 'm.width': 0.55, 'm.chaos': 0.15, 'm.pressure': 0.65, 'm.noise': 0.15,
-      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 1.0, 'auto.level': 0, 'auto.clean': 0, 'auto.wet': 1,
+      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 1.0, 'auto.level': 0, 'auto.clean': 0, 'auto.wet': 1, 'm.leadCarve': 0,
     };
     const T = {
       kick: { tune: 0.45, decay: 0.5, drive: 0.55, click: 0.5 }, snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 }, hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
@@ -686,14 +686,14 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.scTrig = -1;
     // mix params
     const vol = this.vol, pl = this.pl, pr = this.pr, drv = this.drv, sca = this.sca;
-    const pressure = P.get('m.pressure'); const aggro = P.get('m.distortion'); const autoDrive = P.get('auto.drive');
+    const pressure = P.get('m.pressure'); const aggro = P.get('m.distortion'); const autoDrive = P.get('auto.drive'); const carve = clamp(P.get('m.leadCarve', 0), 0, 1);
     for (let c = 0; c < NCH; c++) {
       const ck = this.ckeys[c]; vol[c] = P.get(ck.vol); const pan = clamp(P.get(ck.pan), -1, 1);
       pl[c] = Math.cos((pan + 1) * Math.PI / 4); pr[c] = Math.sin((pan + 1) * Math.PI / 4);
       drv[c] = c === 0 || c === 1 || c === 2 ? 0 : P.get(ck.drive) * (0.25 + aggro * 0.6 + autoDrive * 0.4) * P.get('m.drivemul', 1) * (1 - cleanC);
       vol[c] *= Math.pow(10, P.get(ck.ag, 0) / 20);
       sca[c] = SC_AMT[c] * (0.55 + pressure * 0.6);
-      const hpf = P.get(ck.hp, 0), lpf = P.get(ck.lp, 0); this.hpOn[c] = hpf > 15 ? 1 : 0; this.lpOn[c] = lpf > 100 ? 1 : 0;
+      const hpf = c === 8 ? Math.max(P.get(ck.hp, 0), carve * 520) : P.get(ck.hp, 0), lpf = P.get(ck.lp, 0); if (c === 8 && carve > 0.01) vol[c] *= Math.pow(10, -2.5 * carve / 20); /* LEAD CARVE: the pad makes room (thinner, −2.5 dB) while the dark lead sings */ this.hpOn[c] = hpf > 15 ? 1 : 0; this.lpOn[c] = lpf > 100 ? 1 : 0;
       if (this.hpOn[c]) { this.eqH[c][0].set(hpf, 0.15); this.eqH[c][1].set(hpf, 0.15); } if (this.lpOn[c]) { this.eqL[c][0].set(lpf, 0.15); this.eqL[c][1].set(lpf, 0.15); }
       this.ds[c] = DLY_SEND[c] * 2 * P.get(ck.ds, 0.5) + (P.get(ck.ds, 0.5) > 0.75 && DLY_SEND[c] === 0 ? (P.get(ck.ds) - 0.75) : 0); this.rs[c] = REV_SEND[c] * 2 * P.get(ck.rs, 0.5) + (P.get(ck.rs, 0.5) > 0.75 && REV_SEND[c] < 0.05 ? (P.get(ck.rs) - 0.75) : 0); if (c === 10) { const dk = P.get('lead.dark', 1); this.rs[c] *= 1 + dk * 0.7; this.ds[c] *= 1 + dk * 0.3; } /* DARK LEAD: it lives in the room */
     }
