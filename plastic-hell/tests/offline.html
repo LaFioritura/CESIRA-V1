@@ -12,10 +12,11 @@ function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) {
 
 const BANDS = [[20, 80, 'SUB'], [80, 250, 'LOW'], [250, 800, 'LOWMID'], [800, 3000, 'MID'], [3000, 8000, 'HIGH'], [8000, 20000, 'AIR']];
 window.renderOffline = async (opts) => {
-  const { seconds = 60, seed = 7, mix = { destroyer: 1 }, sr = 48000, download = false, solo = null, macros = null, mixMode = null, form = 'flow' } = opts;
+  const { seconds = 60, seed = 7, mix = { destroyer: 1 }, sr = 48000, download = false, solo = null, macros = null, mixMode = null, form = 'flow', acts = [] } = opts;
   const brain = new Brain({ seed, mix, form });
   if (macros) Object.assign(brain.macros, macros);
   if (mixMode) brain.act({ type: 'mixMode', value: mixMode });
+  for (const x of acts) brain.act(x);
   const initParams = brain.allParams();
   if (solo !== null) for (const p of initParams) if (p.key.endsWith('.vol') && p.key !== solo + '.vol') p.value = 0;
   if (solo !== null) { const keep = new Set([solo]); brain.mixParams = () => brain.agents ? Object.keys(brain.mixer).flatMap((id) => [{ key: id + '.vol', value: keep.has(id) ? brain.mixer[id].vol : 0 }, { key: id + '.pan', value: 0 }]) : []; }
@@ -84,13 +85,13 @@ window.testVoices = async () => {
 };
 // Mix analysis: full mix + every agent soloed, same seed → per-agent level, spectrum, layering and masking.
 const AGS = ['kick', 'snare', 'hat', 'bass', 'acid', 'riff', 'stab', 'noise', 'atmos', 'fx', 'lead'];
-async function renderBuf(seconds, seed, mix, solo, mixMode, form = 'flow') {
-  const sr = 48000; const brain = new Brain({ seed, mix, form }); if (mixMode) brain.act({ type: 'mixMode', value: mixMode }); const initParams = brain.allParams();
+async function renderBuf(seconds, seed, mix, solo, mixMode, form = 'flow', acts = []) {
+  const sr = 48000; const brain = new Brain({ seed, mix, form }); if (mixMode) brain.act({ type: 'mixMode', value: mixMode }); for (const x of acts) brain.act(x); const initParams = brain.allParams();
   if (solo) { for (const p of initParams) if (p.key.endsWith('.vol') && p.key !== solo + '.vol') p.value = 0; brain.mixParams = () => Object.keys(brain.mixer).flatMap((id) => [{ key: id + '.vol', value: id === solo ? brain.mixer[id].vol : 0 }, { key: id + '.pan', value: brain.mixer[id].pan }]); }
   const r = renderBrain(brain, seconds, sr); const ctx = new OfflineAudioContext(2, Math.ceil(seconds * sr), sr);
   await ctx.audioWorklet.addModule(workletUrl);
   const node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events: r.events, autos: r.autos, params: initParams, bpm: r.plans[0].bpm } });
-  node.connect(ctx.destination); const buf = await ctx.startRendering(); return { buf, plans: r.plans };
+  node.connect(ctx.destination); const buf = await ctx.startRendering(); return { buf, plans: r.plans, brain };
 }
 function profile(buf, win) {
   const sr = buf.sampleRate; const L = buf.getChannelData(0), R = buf.getChannelData(1); const N = 4096; const out = [];
@@ -126,6 +127,20 @@ window.analyzeMix = async ({ seconds = 120, seed = 23, mix = { destroyer: 1 }, m
   res.master = { rmsDb: +(db(mrms.reduce((a, b) => a + b, 0) / nW)).toFixed(1), crestDb: +(mpk.reduce((s, p, i) => s + db(p) - db(mrms[i]), 0) / nW).toFixed(1), bands: Object.fromEntries(BANDS.map(([, , n], b) => [n, Math.round(100 * totB[b] / tb)])), avgLayers: +(res.layers.reduce((a, b) => a + b, 0) / nW).toFixed(2), maxLayers: Math.max(...res.layers), pctOver5: Math.round(100 * res.layers.filter((l) => l > 5).length / nW) };
   res.sections = master.plans.filter((p) => p.section.barInSection === 0).map((p) => [+(p.f / 48000).toFixed(1), p.section.type]);
   return res;
+};
+// CLEAN REPORT: how clean / noisy the master is with a given setup (acts = brain actions applied before the first bar)
+window.cleanReport = async ({ seconds = 180, seed = 23, mix = { destroyer: 1 }, mixMode = null, form = 'song', acts = [] }) => {
+  const db = (x) => 20 * Math.log10(x + 1e-9); const out = {};
+  const stat = (buf) => { const sr = buf.sampleRate, L = buf.getChannelData(0), R = buf.getChannelData(1), N = 4096, win = 24000; let fl = 0, hi = 0, crest = 0, n = 0, rmsA = 0;
+    for (let w = 0; w + win <= L.length; w += win) { let acc = 0, pk = 0; for (let i = w; i < w + win; i++) { const a = L[i], b = R[i]; acc += a * a + b * b; const m = Math.max(Math.abs(a), Math.abs(b)); if (m > pk) pk = m; } const rms = Math.sqrt(acc / (2 * win)); if (rms < 0.003) continue;
+      const re = new Float64Array(N), im = new Float64Array(N); const off = w + Math.floor((win - N) / 2); for (let i = 0; i < N; i++) re[i] = (L[off + i] + R[off + i]) * 0.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N)); fft(re, im);
+      let lg = 0, ar = 0, k0 = 0, tot = 0, h = 0; for (let k = 1; k < N / 2; k++) { const f = k * sr / N; const p = re[k] * re[k] + im[k] * im[k] + 1e-14; tot += p; if (f >= 3000) h += p; if (f >= 2000 && f < 16000) { lg += Math.log(p); ar += p; k0++; } }
+      fl += Math.exp(lg / k0) / (ar / k0); hi += h / tot; crest += db(pk) - db(rms); rmsA += rms; n++; }
+    return { activeWin: n, flatness: +(fl / (n || 1)).toFixed(3), highAirPct: +(100 * hi / (n || 1)).toFixed(1), crestDb: +(crest / (n || 1)).toFixed(1), rmsDb: +db(rmsA / (n || 1)).toFixed(1) }; };
+  const m = await renderBuf(seconds, seed, mix, null, mixMode, form, acts); out.master = stat(m.buf);
+  for (const a of ['noise', 'fx', 'hat', 'snare']) out[a] = stat((await renderBuf(seconds, seed, mix, a, mixMode, form, acts)).buf);
+  out.colours = m.brain.memory.history.filter((e) => /^Colour →/.test(e.msg)).map((e) => e.msg.split(':')[0].replace('Colour → ', ''));
+  return out;
 };
 // Render hand-written bar plans through the same engine (reference / diagnostics).
 window.renderPlans = async ({ plans, sr = 48000, name = 'reference' }) => {

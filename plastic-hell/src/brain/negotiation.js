@@ -146,7 +146,7 @@ export class Negotiation {
         b.setTimbre(id, 'drive', clamp((a.timbre.drive ?? 0.5) + 0.25)); return 'more drive';
       }
       case 'REDUCE_DENSITY': { if (!a.pattern) return ''; const mid = newMotif(T.thin(a.pattern, rng, 0.6), 'fewer notes'); return mid ? `thinned → ${mid}` : 'held (cannot thin)'; }
-      case 'INTERRUPT_PATTERN': { b.interruptNext = id; a.level = Math.max(a.level, 1); return 'the next bar is cut at step 12 by a noise chop'; }
+      case 'INTERRUPT_PATTERN': { b.interruptNext = id; a.level = Math.max(a.level, 1); return b.noiseOff() ? 'the next bar is cut at step 12 (a clean stop: noise is off)' : 'the next bar is cut at step 12 by a noise chop'; }
       case 'CHANGE_REGISTER': { if (id === 'riff') { a.octShift = a.octShift ? 0 : rng.pick([12, -12]); return `riff ${a.octShift ? (a.octShift > 0 ? 'an octave up' : 'an octave down') : 'back to its register'}`; } if (!a.pattern) return ''; const mid = newMotif(T.octave(a.pattern, rng.chance(0.5) ? 1 : -1), 'another register'); return mid ? `octave → ${mid}` : 'held'; }
       case 'REINTERPRET_THEME': { const t = b.obsession.obsessed(); if (!t) return ''; b.themeReturn({ theme: t, how: 'handover' }); return `takes up ${t.name}`; }
       case 'WITHDRAW': { const lvl = a.level; a.level = 0; b.director.schedule(b.bar + sec.phrase, { action: 'restore', agent: id, level: Math.max(1, lvl) }, `${a.name} comes back`); return `silent for ${sec.phrase} bars`; }

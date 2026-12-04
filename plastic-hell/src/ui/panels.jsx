@@ -66,14 +66,18 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row">
         {[['clean', 'CLEAN', '#5ad1ff'], ['pushed', 'PUSHED', '#ffb300'], ['destroyed', 'DESTROYED', '#ff2a4f']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.mixMode === id} onClick={() => m.act({ type: 'mixMode', value: id })}>{l}</Btn>)}
       </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>COLOUR {st.colour && !st.colourLock ? <span style={{ opacity: 0.6 }}>· now {st.colour.toUpperCase()}</span> : null}</div>
+      <div className="btn-row">
+        {[[null, 'AUTO', '#c6ff00'], ['dry', 'DRY', '#ffffff'], ['clear', 'CLEAR', '#5ad1ff'], ['wide', 'WIDE', '#b86bff'], ['raw', 'RAW', '#ff2a4f']].map(([id, l, c]) => <Btn key={l} size="sm" c={c} on={(st.colourLock || null) === id} onClick={() => m.act({ type: 'colour', value: id })}>{l}</Btn>)}
+      </div>
       <div className="zone-title" style={{ marginTop: 10 }}>FORM</div>
       <div className="btn-row">
         {[['song', 'SONG', '#c6ff00'], ['flow', 'FLOW', '#00e5ff']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={(st.form || 'flow') === id} onClick={() => m.act({ type: 'form', value: id })}>{l}</Btn>)}
       </div>
       {st.song && <div className="help">SONG {st.song.n} · {st.song.genre} · {st.song.bpm} BPM · <b>{st.song.part}</b>{st.song.feel && st.song.feel !== 'straight' ? ` (${st.song.feel === 'half' ? 'tempo disteso' : st.song.feel === 'stop' ? 'tempo interrotto' : 'finale'})` : ''}{st.song.partGenre && st.song.partGenre !== st.song.genre ? ` · ${st.song.partGenre}` : ''}<br />{st.song.parts.map((p, i) => i === st.song.at ? `[${p}]` : p).join(' → ')}</div>}
-      <div className="zone-title" style={{ marginTop: 10 }}>DRUM NOISE</div>
+      <div className="zone-title" style={{ marginTop: 10 }}>NOISE</div>
       <div className="btn-row">
-        {[[false, 'CLEAN KIT', '#5ad1ff'], [true, 'NOISE ON', '#ff7a1a']].map(([v, l, c]) => <Btn key={l} size="sm" c={c} on={!!st.drumNoise === v} onClick={() => m.act({ type: 'drumNoise', value: v })}>{l}</Btn>)}
+        {[[false, 'OFF · CLEAN KIT', '#5ad1ff'], [true, 'ON', '#ff7a1a']].map(([v, l, c]) => <Btn key={l} size="sm" c={c} on={!!st.drumNoise === v} onClick={() => m.act({ type: 'drumNoise', value: v })}>{l}</Btn>)}
       </div>
       <div className="zone-title" style={{ marginTop: 10 }}>INTERVENTIONS ARE</div>
       <div className="btn-row">
@@ -297,9 +301,14 @@ const DJ_C = { 'bass.cutoff': '#00e5ff', 'bass.res': '#5ad1ff', 'bass.env': '#c6
 export function DjDeck({ m, st }) {
   const knobs = st.dj || [];
   const [held, setHeld] = useState({}); // a knob you grab is yours for a minute: it shows YOUR value, not the performer's
+  const throwT = useRef({});
   const grab = (k, v) => {
     setHeld((h) => ({ ...h, [k.id]: { v, t: Date.now() } }));
-    if (k.id.startsWith('auto.')) { if (k.id === 'auto.filter') m.sound('filter', v); else m.fx(k.id, v); return; } // DELAY / REVERB THROW now really throw
+    if (k.id.startsWith('auto.')) {
+      if (k.id === 'auto.filter') { m.sound('filter', v); return; }
+      /* DELAY / REVERB THROW: your throw has its own send, so it passes at full strength even in a DRY section; it fades back after the minute */
+      const uk = k.id.replace('auto.', 'user.'); m.fx(uk, v); clearTimeout(throwT.current[uk]); throwT.current[uk] = setTimeout(() => m.ramp(uk, 0, 2), 60000); return;
+    }
     const [agent, key] = k.id.split('.'); m.timbre(agent, key, v);
   };
   const shown = (k) => { const h = held[k.id]; return h && Date.now() - h.t < 60000 ? h.v : (k.bipolar ? (k.value + 1) / 2 : k.value); };

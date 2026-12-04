@@ -25,7 +25,7 @@ const DRUM_PLAN = { GROOVE: 'ksh', DEVELOPMENT: 'ksh', BUILD: 'ksh', DROP: 'ksh'
 // who supports whom
 const SUPPORT = { riff: ['bass', 'stab', 'acid'], bass: ['acid', 'riff', 'stab'], acid: ['bass', 'stab', 'riff'], stab: ['bass', 'riff', 'acid'], lead: ['bass', 'stab'], noise: ['bass'] };
 // how much noise each personality allows (share of sections that may give noise a role)
-const NOISE_BUDGET = { destroyer: 0.1, industrial: 0.3, acid: 0.08, pop: 0.04, noise: 0.6 }; // noise is a colour, not the air the music breathes
+const NOISE_BUDGET = { destroyer: 0, industrial: 0.1, acid: 0, pop: 0, noise: 0.6 }; /* CLEAN KIT: the noise instrument stays out (only the NOISE and INDUSTRIAL personalities keep a little); DRUM NOISE ON restores it */
 const NOISE_BUDGET_ON = { destroyer: 0.22, industrial: 0.5, acid: 0.18, pop: 0.08, noise: 0.7 }; // with the DRUM NOISE option (the previous budget)
 // a groove section where the bass may lead (and choose a slap / reverse voice)
 const BASS_LEADS = ['GROOVE', 'DROP', 'DEVELOPMENT', 'RELEASE', 'TENSION', 'BURST'];
@@ -221,6 +221,7 @@ export class Composer {
     const b = this.brain; const p = this.plan; if (!p || b.mode === 'manual') return;
     const held = (id) => this.humanHeld(id);
     if (!p.open) for (const id of Object.keys(byAgent)) if (id !== 'fx' && !p.allowed.has(id) && !held(id)) byAgent[id] = [];
+    if (b.noiseOff() && byAgent.noise && !held('noise')) byAgent.noise = []; /* NOISE OFF: whatever asked for it (an interruption, a role, an opening), the noise instrument stays silent */
     const sp = ctx.flags.space; if (!sp) return;
     const only = (keep) => { for (const id of Object.keys(byAgent)) if (!keep.includes(id) && !held(id)) byAgent[id] = []; };
     const cut = (ids) => { for (const id of ids) if (byAgent[id] && !held(id)) byAgent[id] = []; };

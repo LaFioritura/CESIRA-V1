@@ -1,0 +1,174 @@
+{
+ "pushed (default)": {
+  "master": {
+   "activeWin": 360,
+   "flatness": 0.193,
+   "highAirPct": 9.9,
+   "crestDb": 9.9,
+   "rmsDb": -12.4
+  },
+  "noise": {
+   "activeWin": 0,
+   "flatness": 0,
+   "highAirPct": 0,
+   "crestDb": 0,
+   "rmsDb": -180
+  },
+  "fx": {
+   "activeWin": 21,
+   "flatness": 0.202,
+   "highAirPct": 8.3,
+   "crestDb": 8.9,
+   "rmsDb": -34.2
+  },
+  "hat": {
+   "activeWin": 322,
+   "flatness": 0.39,
+   "highAirPct": 97.7,
+   "crestDb": 16.1,
+   "rmsDb": -22.5
+  },
+  "snare": {
+   "activeWin": 286,
+   "flatness": 0.152,
+   "highAirPct": 38.7,
+   "crestDb": 14.1,
+   "rmsDb": -16.4
+  },
+  "colours": [
+   "RAW",
+   "WIDE",
+   "DRY",
+   "WIDE",
+   "DRY"
+  ]
+ },
+ "clean + clean kit": {
+  "master": {
+   "activeWin": 360,
+   "flatness": 0.2,
+   "highAirPct": 7.9,
+   "crestDb": 11.2,
+   "rmsDb": -14.7
+  },
+  "noise": {
+   "activeWin": 0,
+   "flatness": 0,
+   "highAirPct": 0,
+   "crestDb": 0,
+   "rmsDb": -180
+  },
+  "fx": {
+   "activeWin": 18,
+   "flatness": 0.239,
+   "highAirPct": 9.7,
+   "crestDb": 8.5,
+   "rmsDb": -39.6
+  },
+  "hat": {
+   "activeWin": 311,
+   "flatness": 0.391,
+   "highAirPct": 97.7,
+   "crestDb": 16.3,
+   "rmsDb": -27.8
+  },
+  "snare": {
+   "activeWin": 272,
+   "flatness": 0.155,
+   "highAirPct": 41.3,
+   "crestDb": 14.5,
+   "rmsDb": -19
+  },
+  "colours": [
+   "NATURAL",
+   "CLEAR",
+   "DRY",
+   "CLEAR",
+   "DRY"
+  ]
+ },
+ "clean + kit + noise muted": {
+  "master": {
+   "activeWin": 360,
+   "flatness": 0.2,
+   "highAirPct": 7.9,
+   "crestDb": 11.2,
+   "rmsDb": -14.7
+  },
+  "noise": {
+   "activeWin": 0,
+   "flatness": 0,
+   "highAirPct": 0,
+   "crestDb": 0,
+   "rmsDb": -180
+  },
+  "fx": {
+   "activeWin": 18,
+   "flatness": 0.239,
+   "highAirPct": 9.7,
+   "crestDb": 8.5,
+   "rmsDb": -39.6
+  },
+  "hat": {
+   "activeWin": 311,
+   "flatness": 0.391,
+   "highAirPct": 97.7,
+   "crestDb": 16.3,
+   "rmsDb": -27.8
+  },
+  "snare": {
+   "activeWin": 272,
+   "flatness": 0.155,
+   "highAirPct": 41.3,
+   "crestDb": 14.5,
+   "rmsDb": -19
+  },
+  "colours": [
+   "NATURAL",
+   "CLEAR",
+   "DRY",
+   "CLEAR",
+   "DRY"
+  ]
+ },
+ "colour DRY locked": {
+  "master": {
+   "activeWin": 360,
+   "flatness": 0.203,
+   "highAirPct": 8.2,
+   "crestDb": 11.4,
+   "rmsDb": -14.8
+  },
+  "noise": {
+   "activeWin": 0,
+   "flatness": 0,
+   "highAirPct": 0,
+   "crestDb": 0,
+   "rmsDb": -180
+  },
+  "fx": {
+   "activeWin": 18,
+   "flatness": 0.25,
+   "highAirPct": 9.7,
+   "crestDb": 8,
+   "rmsDb": -40
+  },
+  "hat": {
+   "activeWin": 311,
+   "flatness": 0.391,
+   "highAirPct": 97.7,
+   "crestDb": 16.3,
+   "rmsDb": -27.9
+  },
+  "snare": {
+   "activeWin": 271,
+   "flatness": 0.155,
+   "highAirPct": 41.4,
+   "crestDb": 14.5,
+   "rmsDb": -19
+  },
+  "colours": [
+   "DRY"
+  ]
+ }
+}

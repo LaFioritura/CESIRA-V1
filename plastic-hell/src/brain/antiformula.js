@@ -117,7 +117,7 @@ export class AntiFormula {
       let x = { classic: 1, riser: 0.9, roll: 0.9, strip: 0.7, noiseWall: 0.7, cold: 0.45, sweep: 0.7 }[r];
       x *= Math.pow(0.35, this.recipes.slice(-6).filter((y) => y === r).length); // worn recipes fade
       if (target === 'BURST' && r === 'cold') x *= 2;
-      if (r === 'noiseWall' && this.brain.composer && !this.brain.composer.allows('noise')) x = 0; // no noise wall without a plan role for noise
+      if (r === 'noiseWall' && this.brain.composer && !this.brain.composer.allows('noise')) x = 0; if (r === 'noiseWall' && !this.brain.drumNoise && this.brain.P.dominant !== 'noise') x = 0; /* CLEAN KIT: no noise wall either */ // no noise wall without a plan role for noise
       w[r] = x;
     }
     const r = rng.weighted(w); this.recipes.push(r); if (this.recipes.length > 40) this.recipes.shift(); return r;

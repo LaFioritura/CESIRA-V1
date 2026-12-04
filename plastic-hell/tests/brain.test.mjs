@@ -434,6 +434,33 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
     check('U identity: a drifted identity is tamed on restore and acid no longer reinforces itself', t0 <= 0.4 && r.memory.identity.tendencies.noiseLove <= 0.4 && r.memory.identity.tendencies.acidity <= t0 + 1e-9, `acidity 1 → ${t0} → after 400 bars ${r.memory.identity.tendencies.acidity.toFixed(2)}`); }
 }
 
+// ---------------------------------------------------------------- TEST V — SHADES: clean really is clean, noise off really is off
+{
+  const AG = AGENT_IDS; const NZ = AG.indexOf('noise');
+  const colours = (b) => b.memory.history.filter((e) => /^Colour →/.test(e.msg)).map((e) => e.msg.split(':')[0].replace('Colour → ', ''));
+  // V1 NOISE OFF: with the clean kit and CLEAN mode not a single noise note (also through interruptions and openings); the NOISE personality keeps it
+  { let nz = 0; for (const seed of [23, 7, 101, 202, 5]) { const b = new Brain({ seed, form: 'song' }); b.act({ type: 'mixMode', value: 'clean' }); for (let i = 0; i < 400; i++) nz += (b.nextBar().notes || []).filter((n) => n.ag === NZ).length; }
+    const bn = new Brain({ seed: 23, mix: { noise: 1 } }); let nzP = 0; for (let i = 0; i < 300; i++) nzP += (bn.nextBar().notes || []).filter((n) => n.ag === NZ).length;
+    check('V noise off: no noise note with the clean kit (5 seeds × 400 bars); the NOISE personality still plays it', nz === 0 && nzP > 50, `${nz} noise notes clean kit · ${nzP} with NOISE personality`); }
+  // V2 colours follow the mix mode: CLEAN is mostly dry / clear, DESTROYED mostly raw, PUSHED has every shade
+  { const dist = (mode) => { const c = {}; let n = 0; for (const seed of [23, 7, 101, 202]) { const b = new Brain({ seed, form: 'song' }); if (mode) b.act({ type: 'mixMode', value: mode }); for (let i = 0; i < 400; i++) { b.nextBar(); if (b.director.section.start === b.bar - 1 || i === 0) { c[b.colour] = (c[b.colour] || 0) + 1; n++; } } } return Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Math.round(100 * v / n)])); };
+    const cl = dist('clean'), de = dist('destroyed'), pu = dist('pushed');
+    check('V colour: CLEAN mostly dry/clear, DESTROYED mostly raw, PUSHED mixes shades', (cl.dry || 0) + (cl.clear || 0) >= 60 && !cl.raw && (de.raw || 0) >= 50 && Object.keys(pu).length >= 4, `clean ${JSON.stringify(cl)} · destroyed ${JSON.stringify(de)} · pushed ${JSON.stringify(pu)}`); }
+  // V3 in SONG form the same part of the same song keeps its colour (the chorus sounds like the chorus)
+  { let same = 0, pairs = 0; for (const seed of [23, 7, 101]) { const b = new Brain({ seed, form: 'song' }); const seen = {}; for (let i = 0; i < 500; i++) { b.nextBar(); const s = b.director.section; if (s.start !== b.bar - 1 || !s.part) continue; const k = `${s.songN}:${s.part}`; if (seen[k]) { pairs++; if (seen[k] === b.colour) same++; } else seen[k] = b.colour; } }
+    check('V colour: a song part keeps its colour when it returns', pairs >= 5 && same === pairs, `${same}/${pairs} returning parts kept their colour`); }
+  // V4 the colour never changes the composition: same seed, colour locked DRY vs AUTO → identical notes
+  { const a = new Brain({ seed: 23, form: 'song' }), d = new Brain({ seed: 23, form: 'song' }); d.act({ type: 'colour', value: 'dry' }); let diff = 0;
+    for (let i = 0; i < 300; i++) { const x = JSON.stringify((a.nextBar().notes || []).map((n) => [n.ag, n.s, n.n])), y = JSON.stringify((d.nextBar().notes || []).map((n) => [n.ag, n.s, n.n])); if (x !== y) diff++; }
+    const p = d.act({ type: 'colour', value: 'dry' }); const pr = (p && p.params) || []; const cleanP = pr.find((q) => q.key === 'auto.clean'), wetP = pr.find((q) => q.key === 'auto.wet');
+    check('V colour: locking DRY changes the sound, not the notes; it sends clean 1 and almost no reverb/delay', diff === 0 && colours(d).every((c) => c === 'DRY') && cleanP && cleanP.value === 1 && wetP && wetP.value <= 0.15, `${diff} different bars · colours ${[...new Set(colours(d))].join(',')} · clean ${cleanP && cleanP.value} wet ${wetP && wetP.value}`); }
+  // V5 the human's drive is respected: touching DISTORTION keeps drive in the next sections even in CLEAN
+  { const b = new Brain({ seed: 7, form: 'song' }); b.act({ type: 'mixMode', value: 'clean' }); b.act({ type: 'colour', value: 'dry' }); for (let i = 0; i < 20; i++) b.nextBar(); b.act({ type: 'sound', key: 'distortion', value: 0.8 }); const p = b.act({ type: 'colour', value: 'dry' }); const c = ((p && p.params) || []).find((q) => q.key === 'auto.clean');
+    check('V colour: after the human turns DISTORTION up, the colour keeps some drive', c && c.value <= 0.3, `auto.clean ${c && c.value}`); }
+  // V6 the colour survives save / restore
+  { const b = new Brain({ seed: 7 }); b.act({ type: 'colour', value: 'wide' }); const r = Brain.restore(JSON.parse(JSON.stringify(b.serialize()))); check('V colour: a locked colour survives save/restore', r.colourLock === 'wide', `${r.colourLock}`); }
+}
+
 console.log(results.join('\n'));
 console.log(failed ? `\n${failed} FAILED` : '\nALL BRAIN ACCEPTANCE TESTS PASSED');
 process.exit(failed ? 1 : 0);

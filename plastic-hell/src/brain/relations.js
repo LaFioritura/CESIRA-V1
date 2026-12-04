@@ -61,9 +61,9 @@ export function applyRelation(mode, notes, target, ctx, rng, opts = {}) {
 }
 
 // INTERRUPT is applied to the target: the agent cuts the groove for a beat and fills the hole itself
-export function applyInterrupt(byAgent, agentId, ctx) {
+export function applyInterrupt(byAgent, agentId, ctx, chop = true) {
   let changed = 0;
   for (const d of ['kick', 'snare', 'hat']) if (byAgent[d]) { const before = byAgent[d].length; byAgent[d] = byAgent[d].filter((n) => n.s < 12); changed += before - byAgent[d].length; }
-  (byAgent[agentId] = byAgent[agentId] || []).push({ s: 12, n: 65, v: 0.85, l: 4, a: 1 });
+  if (chop) (byAgent[agentId] = byAgent[agentId] || []).push({ s: 12, n: 65, v: 0.85, l: 4, a: 1 }); /* without the chop it is a clean stop */
   return changed;
 }

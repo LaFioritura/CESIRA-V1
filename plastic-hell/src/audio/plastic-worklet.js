@@ -416,25 +416,25 @@ class PadVoice extends Voice {
 class FxVoice extends Voice {
   init(ev) { this.f = this.f || new SVF(); this.p = 0; this.env = 1; this.kind = ev.n; this.durS = Math.max(0.05, this.gate / SR); this.cr = 0; this.nenv = 1; }
   render(L, R, n, P) {
-    const tp = P.t[9];
+    const tp = P.t[9]; const ck = (P.cleanKit || 0) > 0.5; /* CLEAN KIT: risers, downlifters and swells are tonal sweeps instead of white noise */
     for (let i = this.delay; i < n; i++) {
       const tt = this.t / SR; const p = clamp(tt / this.durS, 0, 1); let s = 0;
       if (this.kind === 70) { // riser
         if ((this.cr++ & 31) === 0) this.f.set(300 * Math.pow(2, p * 5), 0.5 + tp.res * 0.4);
         const f = 110 * Math.pow(2, p * 2.5); this.p += f / SR; if (this.p > 1) this.p -= 1;
-        s = (this.f.run(rnd()) * 1.2 + (2 * this.p - 1) * 0.25) * Math.pow(p, 2.2); if (p >= 1) this.env = 0;
+        s = (ck ? this.f.run((2 * this.p - 1) * 0.8 + Math.sin(this.p * TAU * 2) * 0.4) * 0.9 + Math.sin(this.p * TAU) * 0.3 : this.f.run(rnd()) * 1.2 + (2 * this.p - 1) * 0.25) * Math.pow(p, 2.2); if (p >= 1) this.env = 0;
       } else if (this.kind === 71) { // downlifter
         if ((this.cr++ & 31) === 0) this.f.set(7000 * Math.pow(2, -p * 5), 0.4);
-        s = this.f.run(rnd()) * (1 - p) * (1 - p) * 1.2; if (p >= 1) this.env = 0;
+        if (ck) { this.p += 880 * Math.pow(2, -p * 4) / SR; if (this.p > 1) this.p -= 1; } s = (ck ? Math.sin(this.p * TAU) * 0.7 + (2 * this.p - 1) * 0.15 : this.f.run(rnd()) * 1.2) * (1 - p) * (1 - p); if (p >= 1) this.env = 0;
       } else if (this.kind === 72) { // impact
         const f = 42 + 90 * Math.exp(-tt / 0.05); this.p += f / SR; if (this.p > 1) this.p -= 1;
         if ((this.cr++ & 31) === 0) this.f.set(900 * Math.exp(-tt * 2) + 80, 0.2);
-        s = Math.sin(this.p * TAU) * this.env * 0.9 + this.f.run(rnd()) * this.nenv * 1.3;
+        s = Math.sin(this.p * TAU) * this.env * 0.9 + this.f.run(rnd()) * this.nenv * (ck ? 0.25 : 1.3);
         this.env *= decayCoef(0.7 + tp.size * 0.8); this.nenv *= decayCoef(0.35);
         s = tanh(s * 1.8);
       } else if (this.kind === 73) { // reverse swell
         if ((this.cr++ & 31) === 0) this.f.set(2000 + p * 6000, 0.3);
-        s = this.f.run(rnd()) * Math.pow(p, 3) * 1.3; if (p >= 1) this.env = 0;
+        if (ck) { this.p += 220 * Math.pow(2, p * 2) / SR; if (this.p > 1) this.p -= 1; } s = (ck ? Math.sin(this.p * TAU) * 0.6 + Math.sin(this.p * TAU * 1.5) * 0.25 : this.f.run(rnd()) * 1.3) * Math.pow(p, 3); if (p >= 1) this.env = 0;
       } else { // zap
         const f = 3000 * Math.exp(-tt / 0.02) + 40; this.p += f / SR; if (this.p > 1) this.p -= 1;
         s = (this.p < 0.5 ? 0.6 : -0.6) * this.env; this.env *= decayCoef(0.06);
@@ -564,7 +564,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
   defaults() {
     const D = {
       'm.distortion': 0.5, 'm.saturation': 0.5, 'm.crush': 0.1, 'm.filter': 0.5, 'm.resonance': 0.35, 'm.feedback': 0.3, 'm.width': 0.55, 'm.chaos': 0.15, 'm.pressure': 0.65, 'm.noise': 0.15,
-      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 1.0, 'auto.level': 0,
+      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 1.0, 'auto.level': 0, 'auto.clean': 0, 'auto.wet': 1,
     };
     const T = {
       kick: { tune: 0.45, decay: 0.5, drive: 0.55, click: 0.5 }, snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 }, hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
@@ -658,10 +658,12 @@ class PlasticProcessor extends AudioWorkletProcessor {
     while (k < this.events.length && this.events[k].f < end) { const e = this.events[k]; const d = e.f - frame; this.played++; if (d < 0) { this.late++; if (-d > this.maxLate) this.maxLate = -d; if (this.lateLog.length < 40) this.lateLog.push([e.c, e.n, Math.round(-d / SR * 1000), frame]); } if (d > -this.dropLate || e.c === 9 || e.c === 8) this.noteOn(e, Math.max(0, d)); else this.dropped++; k++; }
     if (k) this.events.splice(0, k);
     // parameter snapshot for voices
+    const cleanC = clamp(P.get('auto.clean', 0), 0, 1); /* section colour: 0 = as designed, 1 = clean (no drive, no saturation, no noise bed) */
     for (let c = 0; c < NCH; c++) {
       const t = this.P.t[c];
       for (const [key, full] of this.tkeys[c]) { const x = P.p.get(full); if (x) t[key] = x.v; }
       this.P.ac[c] = P.get(this.ckeys[c].acut, 0); this.P.bend[c] = Math.pow(2, P.get(AG[c] + '.bend', 0) / 12);
+      if (c >= 3 && cleanC > 0.01 && t.drive !== undefined) t.drive *= 1 - cleanC * 0.8; /* CLEAN colour: the synths' own drive is softened */
     }
     const chaos = P.get('m.chaos'); this.P.bpm = this.bpm;
     this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); // voices read a plain snapshot (no .get inside a voice)
@@ -682,14 +684,14 @@ class PlasticProcessor extends AudioWorkletProcessor {
     for (let c = 0; c < NCH; c++) {
       const ck = this.ckeys[c]; vol[c] = P.get(ck.vol); const pan = clamp(P.get(ck.pan), -1, 1);
       pl[c] = Math.cos((pan + 1) * Math.PI / 4); pr[c] = Math.sin((pan + 1) * Math.PI / 4);
-      drv[c] = c === 0 || c === 1 || c === 2 ? 0 : P.get(ck.drive) * (0.25 + aggro * 0.6 + autoDrive * 0.4) * P.get('m.drivemul', 1);
+      drv[c] = c === 0 || c === 1 || c === 2 ? 0 : P.get(ck.drive) * (0.25 + aggro * 0.6 + autoDrive * 0.4) * P.get('m.drivemul', 1) * (1 - cleanC);
       vol[c] *= Math.pow(10, P.get(ck.ag, 0) / 20);
       sca[c] = SC_AMT[c] * (0.55 + pressure * 0.6);
       const hpf = P.get(ck.hp, 0), lpf = P.get(ck.lp, 0); this.hpOn[c] = hpf > 15 ? 1 : 0; this.lpOn[c] = lpf > 100 ? 1 : 0;
       if (this.hpOn[c]) { this.eqH[c][0].set(hpf, 0.15); this.eqH[c][1].set(hpf, 0.15); } if (this.lpOn[c]) { this.eqL[c][0].set(lpf, 0.15); this.eqL[c][1].set(lpf, 0.15); }
       this.ds[c] = DLY_SEND[c] * 2 * P.get(ck.ds, 0.5) + (P.get(ck.ds, 0.5) > 0.75 && DLY_SEND[c] === 0 ? (P.get(ck.ds) - 0.75) : 0); this.rs[c] = REV_SEND[c] * 2 * P.get(ck.rs, 0.5) + (P.get(ck.rs, 0.5) > 0.75 && REV_SEND[c] < 0.05 ? (P.get(ck.rs) - 0.75) : 0);
     }
-    const dlySend = 1 + P.get('auto.delay') * 2.5, revSend = 1 + P.get('auto.reverb') * 2.5;
+    const wet = clamp(P.get('auto.wet', 1), 0, 1.5); const dlySend = wet * (1 + P.get('auto.delay') * 2.5) + P.get('user.delay', 0) * 2.5, revSend = wet * (1 + P.get('auto.reverb') * 2.5) + P.get('user.reverb', 0) * 2.5; /* wet = the section colour (scales the machine's own sends and throws); user.* = the human's throws, always at full strength */
     const fb = clamp(0.2 + P.get('m.feedback') * 0.68 + P.get('auto.fb', 0), 0, 0.92); const dTime = (60 / this.bpm) * 0.75;
     const revG = clamp(0.84 + P.get('fx.size') * 0.12, 0, 0.965); const damp = 0.25 + (1 - P.get('m.feedback')) * 0.35;
     // master params
@@ -697,17 +699,17 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const lpF = fval < 0 ? 20000 * Math.pow(2, fval * 9) : 20000, hpF = fval > 0 ? 18 * Math.pow(2, fval * 9.3) : 18;
     const engage = Math.min(1, Math.abs(fval) * 4); const fres = res * 0.92 * engage;
     this.djL.set(lpF, fres); this.djR.set(lpF, fres); this.djHL.set(hpF, fres); this.djHR.set(hpF, fres);
-    const dist = clamp(P.get('m.distortion') * P.get('m.masterDrive', 0.3) * 2 + autoDrive * 0.4, 0, 1.2); const dg = 1 + dist * 6; const dnorm = 1 / Math.pow(dg, 0.42);
-    const sat = P.get('m.saturation') * P.get('m.masterSat', 0.5) * 2; const rvA = Math.exp(-2 * Math.PI * P.get('m.reverbHp', 380) / SR); const crush = P.get('m.crush'); const bits = Math.pow(2, 16 - crush * 11); const srRed = 1 + Math.floor(crush * crush * 14);
+    const dist = clamp(P.get('m.distortion') * P.get('m.masterDrive', 0.3) * 2 + autoDrive * 0.4, 0, 1.2) * (1 - cleanC); const dg = 1 + dist * 6; const dnorm = 1 / Math.pow(dg, 0.42);
+    const sat = P.get('m.saturation') * P.get('m.masterSat', 0.5) * 2 * (1 - cleanC * 0.85); const rvA = Math.exp(-2 * Math.PI * P.get('m.reverbHp', 380) / SR); const crush = P.get('m.crush') * (1 - cleanC); const bits = Math.pow(2, 16 - crush * 11); const srRed = 1 + Math.floor(crush * crush * 14);
     const thr = Math.pow(10, (-8 - pressure * 9) / 20); const ratio = 1.4 + pressure * 3; const makeup = Math.pow(10, (pressure * 4.5) / 20);
     const cAtk = 1 - Math.exp(-1 / (0.004 * SR)), cRel = 1 - Math.exp(-1 / (0.12 * SR));
-    const width = P.get('m.width') * 2; const noiseLvl = P.get('m.noise') * 0.0015 + P.get('auto.noise') * 0.006;
+    const width = P.get('m.width') * 2; const noiseLvl = (P.get('m.noise') * 0.0015 + P.get('auto.noise') * 0.006) * (1 - cleanC);
     // low end: bass split (sub / top / generated harmonics), master low-band dynamics, sub kept mono
     const aSub = Math.exp(-TAU * 115 / SR), aHarm = Math.exp(-TAU * 170 / SR), aLow = Math.exp(-TAU * 105 / SR);
     const subG = Math.pow(10, P.get('m.subGain', -1.5) / 20), harm = P.get('m.bassHarm', 0.4), kTail = P.get('m.kickTail', 0), bDuck = P.get('m.bassDuck', 1);
     const lowThr = P.get('m.lowThr', 0.15), lowRatio = P.get('m.lowRatio', 3), lAtk = 1 - Math.exp(-1 / (0.008 * SR)), lRelC = 1 - Math.exp(-1 / (0.16 * SR));
     // mid identity: parallel band-limited saturation through a moving formant pair
-    const midMix = P.get('m.midMix', 0.3), mdg = 1 + P.get('m.midDrive', 0.5) * 9, mdn = 1 / Math.pow(mdg, 0.55), fAmt = P.get('m.formant', 0.4);
+    const midMix = P.get('m.midMix', 0.3) * (1 - cleanC * 0.9), mdg = 1 + P.get('m.midDrive', 0.5) * 9, mdn = 1 / Math.pow(mdg, 0.55), fAmt = P.get('m.formant', 0.4);
     if (midMix > 0.005) {
       this.fmtPh += N / SR * TAU * 0.06; const pos = clamp(P.get('auto.formant', 0.5) + Math.sin(this.fmtPh) * 0.12, 0, 0.999) * (VOWELS.length - 1);
       const vi = Math.floor(pos), vf = pos - vi; const v0 = VOWELS[vi], v1 = VOWELS[Math.min(VOWELS.length - 1, vi + 1)];
