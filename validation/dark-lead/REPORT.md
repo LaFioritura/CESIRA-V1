@@ -15,7 +15,7 @@ The new voicing is applied **after** every decision, on the final lead notes onl
 
 * **Dragged:** each note is held into the next one (legato). The last one spills over the bar line. Average length 2.8 → **5.4 steps**.
 * **Polyphonic:** long notes get one or two chord tones **under** the melody, so the melody always stays on top. Busy hooks stay single, to avoid mud. There were 500 chord tones for 439 melody notes.
-* **Darker register:** notes above F5 drop an octave.
+* **Lower register** (second round, "lower notes for the leads in general"): the melody moves down an octave and stays between C3 and A#4. Seeds 77, 23 and 101 × 400 bars: CLASSIC averages A#5 (A4–A#6); DARK averages **E4** (A3–A#4). Chord tones never go below A2, where the bass lives, and a low melody gets only one.
 
 **Sound** (worklet, `LeadVoice`, `lead.dark` = 1):
 
@@ -34,7 +34,7 @@ Seed 77, SONG form, PUSHED mode, 240 s.
 
 | | CLASSIC | DARK |
 |---|---|---|
-| Lead alone: spectral centroid | 379 Hz | **237 Hz** |
+| Lead alone: spectral centroid | 379 Hz | **237 Hz** (first round) → **209 Hz** (lower register) |
 | Lead alone: energy above 2.5 kHz | 0.6 % | **0.2 %** |
 | Lead voice alone: stereo width (side/mid) | −13.1 dB | **−8.8 dB** |
 | Lead voice alone: tail 0.2–0.7 s after release | −10.5 dB | **−7.8 dB** |
