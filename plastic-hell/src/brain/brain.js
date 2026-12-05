@@ -1196,6 +1196,16 @@ export class Brain {
       undo: this.undoStack.slice(-20),
     };
   }
+  // NEW SEED: a brand-new composition, keeping every setting the human chose (mix mode, colour, lead, noise, policy, mode, form, personality, mixer, sound lab, macros)
+  static reseed(old, seed, identity = null) {
+    const b = new Brain({ seed, mix: old.mix, form: old.form, identity, policy: old.policy, mode: old.mode, drumNoise: old.drumNoise });
+    if (old.userTouched && old.userTouched.mixMode !== undefined) b.act({ type: 'mixMode', value: old.mixMode });
+    b.colourLock = old.colourLock || null; b.leadStyle = old.leadStyle || 'dark';
+    b.macros = { ...b.macros, ...old.macros }; b.sound = { ...old.sound }; b.mixer = JSON.parse(JSON.stringify(old.mixer));
+    for (const k of Object.keys(old.userTouched || {})) if (/^m\.|^mixMode$|^colour$/.test(k)) b.userTouched[k] = -999; /* remembered as the human's choice, not as a recent touch */
+    b.say('human', `NEW SEED ${seed}: a new piece, your settings kept`);
+    return b;
+  }
   static restore(o) {
     const b = new Brain({ seed: o.seed, mix: o.mix, mode: o.mode, policy: o.policy }); const defMixer = JSON.parse(JSON.stringify(b.mixer));
     b.rng.state = o.rng; b.renderRng.state = o.renderRng;

@@ -276,6 +276,7 @@ export class Machine {
     download(new Blob([JSON.stringify({ type: 'plastic-hell-patterns', key: st.key, bpm: st.bpm, progression: st.progText, agents: st.agents.map((a) => ({ id: a.id, style: a.style, relation: a.relation, motif: a.motifId, pattern: a.pattern })), motifs: st.motifs }, null, 1)], { type: 'application/json' }), `plastic-hell-patterns-${stamp()}.json`);
   }
   exportMidi() { const arr = this.buildArrangement(); if (!arr.bars.length) return this.toast('Nothing captured yet'); download(midiFromArrangement(arr), `plastic-hell-${stamp()}.mid`); }
+  newSeed() { if (!this.worker) return; const seed = Math.floor(Math.random() * 1e9); this.worker.postMessage({ type: 'newSeed', seed, identity: safeLS(() => JSON.parse(localStorage.getItem(LS_ID))) }); this.toast(`🎲 New seed ${seed} — a new piece, your settings kept`); }
   newOrganism(mix) { this.worker.postMessage({ type: 'reset', seed: Math.floor(Math.random() * 1e9), mix, identity: safeLS(() => JSON.parse(localStorage.getItem(LS_ID))) }); this.toast('A new organism wakes up (identity kept)'); }
 }
 

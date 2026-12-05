@@ -130,6 +130,13 @@ function handle(m) {
       post({ type: 'state', state: brain.uiState() });
       break;
     }
+    case 'newSeed': {
+      brain = Brain.reseed(brain, m.seed, m.identity);
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.1 * sr; }
+      for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
+      post({ type: 'state', state: brain.uiState() });
+      break;
+    }
     case 'reset': {
       brain = new Brain({ seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || (brain && brain.form) || 'song' });
       if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.1 * sr; }

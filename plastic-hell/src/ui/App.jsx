@@ -37,6 +37,7 @@ export default function App() {
       if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
       if (e.key === 's' || e.key === 'S') machine.act({ type: 'snapshot' });
       if (e.key === 'm' || e.key === 'M') vary();
+      if (e.key === 'n' || e.key === 'N') machine.newSeed();
       if (e.key === 'f' || e.key === 'F') machine.act({ type: 'fill' });
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); machine.act({ type: 'undo' }); }
       const n = Number(e.key); if (n >= 1 && n <= 6) { setTab(TABS[n - 1][0]); setView('grid'); }
@@ -96,6 +97,7 @@ export default function App() {
           <div className="m-logo">PLASTIC<b>HELL</b></div>
           {transport}
           {lcd}
+          <Btn size="sm" c="#c6ff00" onClick={() => machine.newSeed()} aria-label="new seed" title="NEW SEED: a new piece, your settings kept">🎲</Btn>
           <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })} aria-label="snapshot">📸</Btn>
         </header>
         <div className="m-sec"><span className="sticker" style={{ background: st.pcolor }}>{st.personality}</span><span>{st.section && st.section.type} {st.section ? `${st.bar - st.section.start + 1}/${st.section.len}` : ''}</span><span className="muted">{(st.strategy || '').toUpperCase()}</span>{resume}</div>
@@ -128,6 +130,7 @@ export default function App() {
         </div>
         {resume}
         <div className="btn-row d-quick">
+          <Btn size="sm" c="#c6ff00" title={`a new piece right now, with all your settings (key N)${st.seed !== undefined ? ' · seed ' + st.seed : ''}`} onClick={() => machine.newSeed()}>🎲 NEW SEED</Btn>
           <Btn size="sm" c="#ff2bd6" title="a gentle variation of the voice that leads now" onClick={vary}>VARY</Btn>
           <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })}>📸 SNAPSHOT</Btn>
           {!s.recording ? <Btn size="sm" c="#ff2a4f" onClick={() => machine.startRecording()}>● REC</Btn> : <Btn size="sm" c="#ff2a4f" on className="pulse" onClick={() => machine.stopRecording()}>■ {s.recSeconds.toFixed(0)}s</Btn>}
@@ -146,7 +149,7 @@ export default function App() {
         </Zone>
 
         <section className="zone d-rack">
-          <div className="tabs rack-tabs">{RACK.map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={rack === id} onClick={() => setRack(id)}>{l}</Btn>)}<span className="muted keys">SPACE play · S snap · M vary · F fill · T tap · 1–6 grids</span></div>
+          <div className="tabs rack-tabs">{RACK.map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={rack === id} onClick={() => setRack(id)}>{l}</Btn>)}<span className="muted keys">SPACE play · N new seed · S snap · M vary · F fill · T tap · 1–6 grids</span></div>
           <div className="rack-body">
             {rack === 'dj' && <DjDeck m={machine} st={st} />}
             {rack === 'sound' && <SoundLab m={machine} st={st} selected={selected} setSelected={setSelected} withMixer={false} bare />}
