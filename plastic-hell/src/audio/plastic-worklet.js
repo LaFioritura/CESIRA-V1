@@ -548,7 +548,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.fx = { gate: 0, tape: null, gph: 0, silent: 0, sg: 1 };
     // LOW-END INTELLIGENCE + MID IDENTITY state
     this.lo = { bL1: 0, bL2: 0, bR1: 0, bR2: 0, hL1: 0, hL2: 0, hR1: 0, hR2: 0, m1: 0, m2: 0, s1: 0, s2: 0, env: 0, gr: 1 };
-    this.midHp = [new SVF(), new SVF()]; this.fm1 = [new SVF(), new SVF()]; this.fm2 = [new SVF(), new SVF()]; this.mud = [new SVF(), new SVF()]; this.fmtPh = 0;
+    this.midHp = [new SVF(), new SVF()]; this.fm1 = [new SVF(), new SVF()]; this.fm2 = [new SVF(), new SVF()]; this.mud = [new SVF(), new SVF()]; this.scoop = [new SVF(), new SVF()]; this.fmtPh = 0;
     capInit();
     this.vol = new Float32Array(NCH); this.ds = new Float32Array(NCH); this.rs = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
     this.eqH = AG.map(() => [new SVF(), new SVF()]); this.eqL = AG.map(() => [new SVF(), new SVF()]); this.hpOn = new Uint8Array(NCH); this.lpOn = new Uint8Array(NCH); this.rvHp = 0; this.rvX = 0;
@@ -693,7 +693,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       drv[c] = c === 0 || c === 1 || c === 2 ? 0 : P.get(ck.drive) * (0.25 + aggro * 0.6 + autoDrive * 0.4) * P.get('m.drivemul', 1) * (1 - cleanC);
       vol[c] *= Math.pow(10, P.get(ck.ag, 0) / 20);
       sca[c] = SC_AMT[c] * (0.55 + pressure * 0.6);
-      const hpf = c === 8 ? Math.max(P.get(ck.hp, 0), carve * 520) : P.get(ck.hp, 0), lpf = P.get(ck.lp, 0); if (c === 8 && carve > 0.01) vol[c] *= Math.pow(10, -2.5 * carve / 20); /* LEAD CARVE: the pad makes room (thinner, −2.5 dB) while the dark lead sings */ this.hpOn[c] = hpf > 15 ? 1 : 0; this.lpOn[c] = lpf > 100 ? 1 : 0;
+      const hpf = P.get(ck.hp, 0), lpf = P.get(ck.lp, 0); if (c === 8 && carve > 0.01) vol[c] *= Math.pow(10, -1 * carve / 20); /* CARVE: the pad dips 1 dB and opens a hole around 450 Hz (below) for the lead / riff; its low warmth stays */ this.hpOn[c] = hpf > 15 ? 1 : 0; this.lpOn[c] = lpf > 100 ? 1 : 0;
       if (this.hpOn[c]) { this.eqH[c][0].set(hpf, 0.15); this.eqH[c][1].set(hpf, 0.15); } if (this.lpOn[c]) { this.eqL[c][0].set(lpf, 0.15); this.eqL[c][1].set(lpf, 0.15); }
       this.ds[c] = DLY_SEND[c] * 2 * P.get(ck.ds, 0.5) + (P.get(ck.ds, 0.5) > 0.75 && DLY_SEND[c] === 0 ? (P.get(ck.ds) - 0.75) : 0); this.rs[c] = REV_SEND[c] * 2 * P.get(ck.rs, 0.5) + (P.get(ck.rs, 0.5) > 0.75 && REV_SEND[c] < 0.05 ? (P.get(ck.rs) - 0.75) : 0); if (c === 10) { const dk = P.get('lead.dark', 1); this.rs[c] *= 1 + dk * 0.7; this.ds[c] *= 1 + dk * 0.3; } /* DARK LEAD: it lives in the room */
     }
@@ -723,6 +723,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       for (let j = 0; j < 2; j++) { this.midHp[j].set(380, 0.1); this.fm1[j].set(f1, 0.82); this.fm2[j].set(f2, 0.8); }
     }
     const mudA = Math.pow(10, P.get('m.mud', -2) / 20) - 1; this.mud[0].set(290, 0.35); this.mud[1].set(290, 0.35);
+    const scoopA = Math.pow(10, -6 * carve / 20) - 1; if (carve > 0.01) { this.scoop[0].set(450, 0.25); this.scoop[1].set(450, 0.25); } /* pad scoop: up to −6 dB, broad (≈250–900 Hz) */
     const lo = this.lo;
     const master = P.get('m.master', 1.0) * Math.pow(10, (P.get('auto.level') + P.get('m.modegain', 0)) / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
     const st = this.stut; const tmp = this.tmp;
@@ -736,6 +737,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
         if (drv[c] > 0.01) { const g = 1 + drv[c] * 3.5; const nn = 1 / tanh(g * 0.6); l = tanh(l * g) * nn * 0.6; r = tanh(r * g) * nn * 0.6; }
         if (this.hpOn[c]) { const e = this.eqH[c]; e[0].run(l); l = e[0].hp; e[1].run(r); r = e[1].hp; }
         if (this.lpOn[c]) { const e = this.eqL[c]; l = e[0].run(l); r = e[1].run(r); }
+        if (c === 8 && carve > 0.01) { const q = this.scoop; q[0].run(l); l += scoopA * q[0].k * q[0].bp; q[1].run(r); r += scoopA * q[1].k * q[1].bp; }
         let duck = 1 - sca[c] * sc;
         if (c === 0 && kTail > 0) duck = 1 - kTail * (1 - sc); // KICK: transient intact, sustained sub tail trimmed
         if (c === 3) { // BASS: frequency-dependent sidechain — the sub yields fully to the kick, the harmonics keep talking
