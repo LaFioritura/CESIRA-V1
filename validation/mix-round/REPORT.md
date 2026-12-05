@@ -51,3 +51,33 @@ Mix reports were made on seeds 23, 77 and 101, in SONG form, 180 s each.
 * **Bass/lead:** 12 % in seed 23. This comes from the low register of the dark lead itself.
 
 `npm test`: 182 PASS.
+
+## Second round: working on the three overlaps
+
+**Measured:** seeds 23 / 77 / 101, SONG form, 180 s. Composition is identical in every measurement; only the sound changed.
+
+### Tried and reverted
+
+* **Shorter kick sub tail.** It reduced kick/bass overlap by only 1–2 points, but the master lost low-end weight: SUB share went 42 / 36 / 35 → 37 / 31 / 30 %. **Reverted:** the weight matters more than the metric.
+* **Fixed pad scoop at 450 Hz for the riff too.** Riff/pad got worse (26 → 28) because the scoop sat under the lead's register, not the riff's.
+
+### Kept
+
+* **The pad scoop follows the voice it makes room for.** Under the dark lead, it is −6 dB, broad, centred at 420 Hz. Under the riff, it is centred at 850 Hz, where the riff sings, at 80 % strength when the riff leads and 50 % when it supports. The pad keeps its low body.
+* **Dark lead high-pass at 180 Hz** and **bass high-pass at 38 Hz**, which only removes sub-rumble under the fundamental.
+
+### Results
+
+| | Start | Now |
+|---|---|---|
+| Riff/pad overlap (101) | 26 | **23** |
+| Bass/lead overlap (23) | 12–13 | **11** |
+| Atmos/lead overlap (77) | 12 | 11 |
+| Master SUB share | 42 / 36 / 35 % | 43 / 36 / 35 % (weight kept) |
+| Kick/bass overlap | 41 / 28 / 41 | 41 / 28 / 41 (unchanged, on purpose) |
+| Master loudness | −12.3 / −12.0 / −11.9 dB | −12.3 / −11.9 / −11.8 dB |
+| Clipping (180 s render) | 0 s | 0 s |
+
+**Why kick/bass stays as it is.** Both live in the sub, and the sidechain already ducks the bass under every kick. Lowering the number further would mean thinning the kick or the bass, and the first attempt showed that this costs exactly the weight that makes the machine hit.
+
+`npm test`: all PASS, 0 FAIL.

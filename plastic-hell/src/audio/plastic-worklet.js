@@ -570,7 +570,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
   defaults() {
     const D = {
       'm.distortion': 0.5, 'm.saturation': 0.5, 'm.crush': 0.1, 'm.filter': 0.5, 'm.resonance': 0.35, 'm.feedback': 0.3, 'm.width': 0.55, 'm.chaos': 0.15, 'm.pressure': 0.65, 'm.noise': 0.15,
-      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 1.0, 'auto.level': 0, 'auto.clean': 0, 'auto.wet': 1, 'm.leadCarve': 0,
+      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 1.0, 'auto.level': 0, 'auto.clean': 0, 'auto.wet': 1, 'm.leadCarve': 0, 'm.carveF': 450,
     };
     const T = {
       kick: { tune: 0.45, decay: 0.5, drive: 0.55, click: 0.5 }, snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 }, hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
@@ -723,7 +723,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       for (let j = 0; j < 2; j++) { this.midHp[j].set(380, 0.1); this.fm1[j].set(f1, 0.82); this.fm2[j].set(f2, 0.8); }
     }
     const mudA = Math.pow(10, P.get('m.mud', -2) / 20) - 1; this.mud[0].set(290, 0.35); this.mud[1].set(290, 0.35);
-    const scoopA = Math.pow(10, -6 * carve / 20) - 1; if (carve > 0.01) { this.scoop[0].set(450, 0.25); this.scoop[1].set(450, 0.25); } /* pad scoop: up to −6 dB, broad (≈250–900 Hz) */
+    const scoopA = Math.pow(10, -6 * carve / 20) - 1; if (carve > 0.01) { const cf = P.get('m.carveF', 450); this.scoop[0].set(cf, 0.25); this.scoop[1].set(cf, 0.25); } /* pad scoop: up to −6 dB, broad, centred where the lead (≈420 Hz) or the riff (≈850 Hz) sings */
     const lo = this.lo;
     const master = P.get('m.master', 1.0) * Math.pow(10, (P.get('auto.level') + P.get('m.modegain', 0)) / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
     const st = this.stut; const tmp = this.tmp;
