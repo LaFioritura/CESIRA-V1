@@ -21,7 +21,7 @@ export function darkLead(notes, ctx) {
     if (!next || gap >= 3) n.l = Math.max(n.l || 1, Math.min(16, gap + (next ? 0.5 : 2))); /* dragged: legato into the next note on slow phrases; rhythmic hooks keep their staccato */
     out.push(n);
     if (n.l < 3 || (busy && n.s % 4 !== 0)) continue; /* short or busy notes stay single: no mud */
-    const under = []; for (let m = n.n - 3; m >= n.n - 14 && under.length < (n.l >= 6 && n.n >= 57 ? 2 : 1); m--) if (pcs.has(((m % 12) + 12) % 12) && m >= 45) under.push(m); /* low melody: one tone only, never under A2 (the bass lives there) */
+    const under = []; for (let m = n.n - 3; m >= n.n - 14 && under.length < (n.l >= 6 && n.n >= 57 ? 2 : 1); m--) if (pcs.has(((m % 12) + 12) % 12) && m >= 52) under.push(m); /* low melody: one tone only, never under E3 (below is the bass) */
     under.forEach((m, k) => out.push({ s: n.s, n: m, v: +(n.v * (k === 0 ? 0.55 : 0.42)).toFixed(3), l: n.l, h: 1 }));
   }
   return out;

@@ -15,7 +15,7 @@ The new voicing is applied **after** every decision, on the final lead notes onl
 
 * **Dragged:** each note is held into the next one (legato). The last one spills over the bar line. Average length 2.8 → **5.4 steps**.
 * **Polyphonic:** long notes get one or two chord tones **under** the melody, so the melody always stays on top. Busy hooks stay single, to avoid mud. There were 500 chord tones for 439 melody notes.
-* **Lower register** (second round, "lower notes for the leads in general"): the melody moves down an octave and stays between C3 and A#4. Seeds 77, 23 and 101 × 400 bars: CLASSIC averages A#5 (A4–A#6); DARK averages **E4** (A3–A#4). Chord tones never go below A2, where the bass lives, and a low melody gets only one.
+* **Lower register** (second round, "lower notes for the leads in general"): the melody moves down an octave and stays between C3 and A#4. Seeds 77, 23 and 101 × 400 bars: CLASSIC averages A#5 (A4–A#6); DARK averages **E4** (A3–A#4). Chord tones never go below E3 (fourth round; A2 before), where the bass lives, and a low melody gets only one.
 
 **Sound** (worklet, `LeadVoice`, `lead.dark` = 1):
 

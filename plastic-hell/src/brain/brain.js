@@ -1173,7 +1173,7 @@ export class Brain {
   }
   mixParams() {
     const solo = AGENT_IDS.some((x) => this.mixer[x].solo);
-    return AGENT_IDS.flatMap((id) => { const m = this.mixer[id]; const audible = !m.mute && (!solo || m.solo); return [{ key: `${id}.vol`, value: audible ? m.vol : 0 }, { key: `${id}.pan`, value: m.pan }, { key: `${id}.dsend`, value: m.dly ?? 0.5 }, { key: `${id}.rsend`, value: m.rev ?? 0.5 }, { key: `${id}.hp`, value: id === 'lead' && this.leadStyle !== 'classic' ? 110 : MIX.hp[id] || 0 } /* the dark lead lives low: keep its fundamentals */, { key: `${id}.lp`, value: MIX.lp[id] || 0 }]; });
+    return AGENT_IDS.flatMap((id) => { const m = this.mixer[id]; const audible = !m.mute && (!solo || m.solo); return [{ key: `${id}.vol`, value: audible ? m.vol : 0 }, { key: `${id}.pan`, value: m.pan }, { key: `${id}.dsend`, value: m.dly ?? 0.5 }, { key: `${id}.rsend`, value: m.rev ?? 0.5 }, { key: `${id}.hp`, value: id === 'lead' && this.leadStyle !== 'classic' ? 150 : MIX.hp[id] || 0 } /* the dark lead lives low: keep its fundamentals */, { key: `${id}.lp`, value: MIX.lp[id] || 0 }]; });
   }
   allParams() {
     const out = [];
