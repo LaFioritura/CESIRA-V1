@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
+import offlineSW from './plastic-hell/offline-sw.js'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), offlineSW()],
   build: {
     rollupOptions: {
       input: {

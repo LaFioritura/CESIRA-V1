@@ -1,9 +1,30 @@
 // Main-thread facade: connects UI ↔ brain worker ↔ audio worklet. Holds the DAW capture and recorders.
 import workletUrl from '../audio/plastic-worklet.js?url';
+import brainWorkerUrl from './brain.worker.js?worker&url';
 import { wavFromInt16Chunks, wavFromAudioBuffer } from '../audio/wav.js';
 import { AGENT_IDS } from '../brain/agents.js';
 import { stepFrames, planToEvents } from '../brain/performance.js';
 import { StreamRecorder } from './recorder.js';
+// Offline: in the built app the worker and the worklet are read through fetch(), which the offline
+// service worker answers from the copy stored on the device, and started from that copy. Some browsers do
+// not send worker/worklet script requests through the service worker, so this keeps the app playing with
+// no network. Any failure falls back to the normal URL; development (vite dev) always uses the normal URL.
+const blobUrls = {};
+async function localCopy(url) {
+  if (!import.meta.env.PROD) return null;
+  if (blobUrls[url]) return blobUrls[url];
+  try { const r = await fetch(url); if (!r.ok) return null; return (blobUrls[url] = URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' }))); } catch { return null; }
+}
+async function addWorklet(ctx) {
+  const local = await localCopy(workletUrl);
+  if (local) { try { await ctx.audioWorklet.addModule(local); return; } catch { /* fall back to the URL */ } }
+  await ctx.audioWorklet.addModule(workletUrl);
+}
+async function makeBrainWorker() {
+  const local = await localCopy(brainWorkerUrl); // the built worker is one self-contained script
+  if (local) { try { return new Worker(local); } catch { /* fall back to the URL */ } }
+  return new Worker(brainWorkerUrl, { type: 'module' });
+}
 // a reproducible session: ?seed=1234 in the URL starts the organism from that seed (validation renders)
 function urlSeed() { try { const v = new URLSearchParams(location.search).get('seed'); return v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) >>> 0 : null; } catch { return null; } }
 
@@ -32,12 +53,12 @@ export class Machine {
     if (this.ctx) return;
     const ctx = new AudioContext({ latencyHint: 'interactive' });
     this.ctx = ctx; this.sr = ctx.sampleRate;
-    await ctx.audioWorklet.addModule(workletUrl);
+    await addWorklet(ctx);
     this.node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2] });
     this.analyser = ctx.createAnalyser(); this.analyser.fftSize = 2048; this.analyser.smoothingTimeConstant = 0.7;
     this.node.connect(this.analyser); this.analyser.connect(ctx.destination);
     this.node.port.onmessage = (e) => this.onAudio(e.data);
-    this.worker = new Worker(new URL('./brain.worker.js', import.meta.url), { type: 'module' });
+    this.worker = await makeBrainWorker();
     this.worker.onmessage = (e) => this.onWorker(e.data);
     this.worker.onerror = (e) => { console.error(e); this.toast('Brain worker error: ' + (e.message || '')); };
     const ch = new MessageChannel();
@@ -215,7 +236,7 @@ export class Machine {
     try {
       const sr = this.sr || 48000;
       const octx = new OfflineAudioContext(2, Math.max(sr, frames + sr * 3), sr);
-      await octx.audioWorklet.addModule(workletUrl);
+      await addWorklet(octx);
       const node = new AudioWorkletNode(octx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { events, autos, params, bpm } });
       node.connect(octx.destination);
       const buf = await octx.startRendering();

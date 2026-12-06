@@ -1,0 +1,15 @@
+{
+  "name": "PLASTIC HELL",
+  "short_name": "PLASTIC HELL",
+  "description": "Autonomous noise composition workstation",
+  "start_url": "/plastic-hell/",
+  "scope": "/plastic-hell/",
+  "display": "standalone",
+  "background_color": "#12051f",
+  "theme_color": "#12051f",
+  "icons": [
+    { "src": "/plastic-hell/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/plastic-hell/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/plastic-hell/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
