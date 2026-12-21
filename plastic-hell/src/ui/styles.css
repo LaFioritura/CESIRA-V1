@@ -421,3 +421,91 @@ html:has(body.is-mobile) { overflow-x: hidden; }
 .minipat.big i { height: 10px; }
 .pcompare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; font-size: 10px; }
 .wave { width: 100%; height: 120px; display: block; border-radius: 8px; cursor: crosshair; }
+
+/* ==========================================================================
+   UI POLISH (Dec 2026): overlaps, knob sizes, scrollbars.
+   Everything below only overrides earlier rules: delete this block to go back.
+   ========================================================================== */
+
+/* 1 · MIXER: the REV/DLY send knobs were stretched to 68 px by `.d-rack .knob` and overlapped */
+.strip-sends { justify-content: center; gap: 1px; }
+.d-rack .strip-sends .knob, .strip-sends .knob { width: 30px; }
+.strip-sends .knob .kl { font-size: 6.5px; }
+.d-rack .mixer { grid-template-columns: repeat(11, minmax(52px, 1fr)); }
+
+/* 2 · DRUM grid: room for the instrument name and its ON / L / M buttons */
+.is-desktop .lane, .is-desktop .playrow { grid-template-columns: 136px repeat(16, minmax(0, 1fr)); }
+.is-desktop .lane-name { gap: 4px; }
+.is-desktop .lane-name > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+.is-desktop .lane-name .btn.xs { padding: 2px 4px; font-size: 7px; flex: none; }
+
+/* 3 · DECISIONS log: the heading never collapses under the log text */
+.log-lcd > .row { flex: none; position: relative; z-index: 1; padding-bottom: 3px; }
+
+/* 4 · left column (desktop): tighter, so it fits without an inner scrollbar */
+.is-desktop .master .zone-title { margin-top: 5px !important; margin-bottom: 3px; }
+.is-desktop .master .btn-row { gap: 3px; flex-wrap: nowrap; }
+.is-desktop .master .btn.sm { padding: 3px 5px; font-size: 7.5px; letter-spacing: 0.2px; border-radius: 7px; white-space: nowrap; }
+.is-desktop .master .knob-grid { row-gap: 0; }
+.is-desktop .master .knob svg { width: 40px; height: 40px; }
+.is-desktop .master .knob .kv { font-size: 12px; }
+.is-desktop .master .lcd { padding-top: 4px; padding-bottom: 4px; }
+@media (max-height: 900px) and (min-width: 901px) {
+  .is-desktop .master .knob svg { width: 34px; height: 34px; }
+  .is-desktop .master .kv { display: none; }
+  .is-desktop .master .lcd .mid { font-size: 15px; }
+}
+@media (max-height: 780px) and (min-width: 901px) {
+  .is-desktop .master .knob svg { width: 30px; height: 30px; }
+  .is-desktop .master .zone-title { margin-top: 3px !important; margin-bottom: 2px; font-size: 9px; }
+  .is-desktop .d-pads .pad { height: 24px; }
+}
+
+/* 5 · knob sizes: one family, a little smaller on phones */
+.d-rack .dj-knobs .knob { width: 64px; }
+.d-rack .dj-knobs .knob svg { width: 42px; height: 42px; }
+.d-rack .knob svg { width: 40px; height: 40px; }
+@media (max-height: 820px) and (min-width: 901px) { .d-rack .knob svg, .d-rack .dj-knobs .knob svg { width: 36px; height: 36px; } }
+.is-mobile .knob { width: 58px; }
+.is-mobile .knob svg { width: 42px; height: 42px; }
+.is-mobile .master .knob svg { width: 44px; height: 44px; }
+.is-mobile .knob .kl { font-size: 7.5px; letter-spacing: 0.2px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.05; min-height: 2.1em; display: flex; align-items: flex-start; justify-content: center; word-break: break-word; }
+.is-mobile .strip-sends .knob { width: 30px; }
+.is-mobile .strip-sends .knob svg { width: 26px; height: 26px; }
+.is-mobile .strip-sends .knob .kl { min-height: 0; font-size: 6.5px; }
+
+/* 6 · no visible scrollbars inside the app: areas still scroll (wheel, trackpad, swipe),
+      a soft fade at the edge says there is more */
+.d-app *, .m-app * { scrollbar-width: none; }
+.d-app *::-webkit-scrollbar, .m-app *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.d-left .master, .d-center .grid-body, .d-rack .rack-body, .d-right .log, .motif-list, .snaplist, .log {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 14px), transparent);
+  padding-bottom: 12px; box-sizing: border-box; }
+.mixer-scroll, .is-mobile .grid-body, .daw {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+          mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent);
+  padding-right: 14px; }
+
+/* 7 · a dark page behind everything (some phones repaint white past the first screen) */
+html { background: var(--bg0); }
+@media (max-width: 1150px) and (min-width: 901px) {
+  .d-rack .mixer { grid-template-columns: repeat(11, minmax(40px, 1fr)); gap: 3px; }
+  .d-rack .strip-sends .knob, .strip-sends .knob { width: 20px; }
+  .d-rack .strip-sends .knob svg { width: 20px; height: 20px; }
+  .strip-sends .knob .kl { font-size: 5.5px; }
+}
+/* polish, second pass */
+.d-rack .strip-sends .knob svg { width: 24px; height: 24px; }
+.d-rack .strip-sends .knob .kl { min-height: 0; }
+.d-rack .strip { gap: 2px; padding: 4px 2px; }
+.d-rack .dj-knobs .knob { width: 72px; }
+@media (max-height: 900px) and (min-width: 901px) { .is-desktop .master .knob svg { width: 38px; height: 38px; } }
+@media (max-height: 780px) and (min-width: 901px) { .is-desktop .master .knob svg { width: 34px; height: 34px; } }
+.d-right .log, .log {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 8px, #000 calc(100% - 14px), transparent);
+          mask-image: linear-gradient(180deg, transparent, #000 8px, #000 calc(100% - 14px), transparent);
+  padding-top: 6px; }
+.d-rack .rack-body { padding-bottom: 4px; }
+@media (max-height: 900px) and (min-width: 901px) { .d-rack .vfader, .d-rack .vu { height: 56px; } }
+@media (max-height: 780px) and (min-width: 901px) { .d-rack .vfader, .d-rack .vu { height: 40px; } .d-rack .strip .muted { display: none; } }

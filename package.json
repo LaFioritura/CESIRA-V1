@@ -18,7 +18,8 @@
     "test:modes": "node plastic-hell/tests/modes.mjs 120 23",
     "test:silence": "node plastic-hell/tests/silence.mjs",
     "test:ensemble": "node plastic-hell/tests/ensemble.mjs 600",
-    "test:offline": "vite build && node plastic-hell/tests/offline-app.mjs"
+    "test:offline": "vite build && node plastic-hell/tests/offline-app.mjs",
+    "test:ui": "node plastic-hell/tests/ui-audit.mjs"
   },
   "dependencies": {
     "@fontsource/bungee": "^5.3.0",

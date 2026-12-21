@@ -39,7 +39,7 @@ export function Knob({ label, value = 0, onChange, c = '#ff2bd6', size = 52, def
   const gid = `kg${label}`.replace(/\W/g, '');
   return (
     <div className={`knob ${small ? 'sm' : ''}`}>
-      <svg ref={ref} width={size} height={size} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onDoubleClick={() => onChange && onChange(def)} role="slider" aria-label={label} aria-valuenow={Math.round(v * 100)}>
+      <svg ref={ref} width={size} height={size} viewBox={`0 0 ${size} ${size}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onDoubleClick={() => onChange && onChange(def)} role="slider" aria-label={label} aria-valuenow={Math.round(v * 100)}>
         <defs>
           <radialGradient id={gid} cx="35%" cy="28%" r="75%"><stop offset="0" stopColor="#fff" /><stop offset="0.35" stopColor={c} /><stop offset="1" stopColor="#1a0030" /></radialGradient>
         </defs>
