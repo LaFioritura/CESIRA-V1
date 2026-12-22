@@ -74,6 +74,11 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row">
         {[['dark', 'DARK · POLY', '#b86bff'], ['classic', 'CLASSIC', '#ffb300']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={(st.leadStyle || 'dark') === id} onClick={() => m.act({ type: 'leadStyle', value: id })}>{l}</Btn>)}
       </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>BOTS</div>
+      <div className="btn-row gov">
+        {[['governed', 'GOVERNED', '#c6ff00', 'one score decides who plays, who rests and where the knobs go'], ['free', 'FREE', '#ffb300', 'every bot decides for itself: the behaviour before the governor']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.gov || 'free') === id} onClick={() => m.act({ type: 'gov', value: id })}>{l}</Btn>)}
+      </div>
+      {st.govState && <div className="help">now {st.govState.now}{st.govState.next ? ` · then ${st.govState.next}` : ''}</div>}
       <div className="zone-title" style={{ marginTop: 10 }}>FORM</div>
       <div className="btn-row">
         {[['song', 'SONG', '#c6ff00'], ['flow', 'FLOW', '#00e5ff']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={(st.form || 'flow') === id} onClick={() => m.act({ type: 'form', value: id })}>{l}</Btn>)}

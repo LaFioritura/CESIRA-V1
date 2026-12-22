@@ -191,10 +191,10 @@ export class Composer {
   }
   // a frustrated or inspired agent asks to enter: the director decides (only at a phrase boundary, never on a HOLD of the protagonist's idea)
   // the protagonist changes officially (an agent reasserts itself, an obsession needs its carrier in front)
-  setProtagonist(id, why) { const b = this.brain; const p = this.plan; if (!p || p.open || p.protagonist === id || !b.agents[id]) return; const was = p.protagonist; p.protagonist = id; p.allowed.add(id); if (was && b.agents[was] && b.canModify(was) && b.agents[was].level === 2) b.agents[was].level = 1; this.lastProtagonist = id; b.say('plan', `${b.agents[id].name} becomes the protagonist — ${why}${was && b.agents[was] ? ` (${b.agents[was].name} steps back)` : ''}`); }
-  hasRoom(id) { const p = this.plan; if (!p || p.open || p.allowed.has(id)) return true; return [...p.allowed].filter((x) => !DRUMS.includes(x) && !(p.carpet && x === 'atmos')).length < p.density && !['BREAKDOWN', 'VALLEY'].includes(p.type); }
+  setProtagonist(id, why) { const b = this.brain; if (b.gov.active()) return; /* GOVERNED: the score is written, nobody pushes to the front */ const p = this.plan; if (!p || p.open || p.protagonist === id || !b.agents[id]) return; const was = p.protagonist; p.protagonist = id; p.allowed.add(id); if (was && b.agents[was] && b.canModify(was) && b.agents[was].level === 2) b.agents[was].level = 1; this.lastProtagonist = id; b.say('plan', `${b.agents[id].name} becomes the protagonist — ${why}${was && b.agents[was] ? ` (${b.agents[was].name} steps back)` : ''}`); }
+  hasRoom(id) { const p = this.plan; if (p && this.brain.gov.active()) return p.allowed.has(id); if (!p || p.open || p.allowed.has(id)) return true; return [...p.allowed].filter((x) => !DRUMS.includes(x) && !(p.carpet && x === 'atmos')).length < p.density && !['BREAKDOWN', 'VALLEY'].includes(p.type); }
   requestEntry(id, why) {
-    const b = this.brain; const p = this.plan; if (!p || p.open) return true; if (p.allowed.has(id)) return true;
+    const b = this.brain; const p = this.plan; if (!p || p.open) return true; if (p.allowed.has(id)) return true; if (b.gov.active()) return false;
     const voices = [...p.allowed].filter((x) => !DRUMS.includes(x) && !(p.carpet && x === 'atmos')).length;
     if (voices < p.density && !['BREAKDOWN', 'VALLEY'].includes(p.type)) { p.allowed.add(id); b.say('plan', `${b.agents[id].name} may enter — ${why} (room in the plan)`); return true; }
     return false;

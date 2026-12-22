@@ -20,7 +20,7 @@ export const GENRES = {
   acid: { label: 'ACID', kick: 'four', snare: 'back', hat: 'sixteen', bass: ['rolling', 'reverse'], bpm: [124, 130], hook: ['acid', 'riff'] },
   downtempo: { label: 'DOWNTEMPO', kick: 'half', snare: 'half', hat: 'swing', bass: ['sustained', 'syncop'], bpm: [112, 120], hook: ['lead', 'stab'] },
 };
-const GENRE_W = {
+export const GENRE_W = {
   destroyer: { house: 1, disco: 0.8, techno: 0.6, garage: 0.35, breaks: 0.3, downtempo: 0.15 },
   industrial: { techno: 1, breaks: 0.7, garage: 0.3, house: 0.25, downtempo: 0.2 },
   acid: { acid: 1, techno: 0.6, house: 0.5, breaks: 0.25 },
@@ -46,10 +46,12 @@ export class SongForm {
   newSong(rng) {
     const b = this.brain; const P = b.P; const dom = P.dominant || 'destroyer';
     const gw = { ...(GENRE_W[dom] || GENRE_W.destroyer) }; if (this.lastGenre && gw[this.lastGenre]) gw[this.lastGenre] *= 0.25; // the next song changes genre
-    const genre = rng.weighted(gw); const alts = Object.keys(gw).filter((g) => g !== genre);
+    const gov = b.gov && b.gov.on ? b.gov : null; // GOVERNED: the genre also decides the form, the tempo and the feels of the song
+    const genre = rng.weighted(gov ? gov.genreWeights(gw) : gw); const alts = Object.keys(gw).filter((g) => g !== genre);
     const alt = rng.weighted(Object.fromEntries(alts.map((g) => [g, gw[g] + (g === 'downtempo' ? 0.5 : 0)])));
-    const tpl = TEMPLATES[(this.n === 0 ? rng.int(0, 1) : rng.int(0, TEMPLATES.length - 1))];
-    const G = GENRES[genre]; const bpm = rng.int(G.bpm[0], G.bpm[1]);
+    let tpl = TEMPLATES[(this.n === 0 ? rng.int(0, 1) : rng.int(0, TEMPLATES.length - 1))];
+    const G = GENRES[genre]; let bpm = rng.int(G.bpm[0], G.bpm[1]);
+    if (gov) { const f = gov.shape(genre, this.n + 1); tpl = { name: f.name, parts: f.parts }; if (f.bpm) bpm = f.bpm; }
     const en = (id) => b.agents[id] && b.agents[id].enabled;
     const hookW = Object.fromEntries(MEL.filter((id) => en(id) && id !== 'bass').map((id) => [id, ((P.focus[id] ?? 0.3) + 0.05 + (G.hook.includes(id) ? 0.6 : 0) + (id === 'lead' && (P.focus.lead ?? 0) < 0.5 ? -0.2 : 0)) * (id === 'acid' && genre !== 'acid' ? 0.35 : 1)]));
     for (const k of Object.keys(hookW)) if (hookW[k] <= 0) delete hookW[k];
@@ -68,6 +70,7 @@ export class SongForm {
         else if (k === 'stop') { feel = 'stop'; type = 'GROOVE'; }
         else { feel = 'straight'; type = 'BREAKDOWN'; }
       }
+      if (gov) { feel = gov.feelFor(genre, part, feel); if (part === 'BRIDGE' && feel === 'straight') type = 'BREAKDOWN'; }
       return { part, len, type, feel, genre: g, i };
     });
     // harmony per part: the verse and the chorus have their own progressions, the bridge goes elsewhere

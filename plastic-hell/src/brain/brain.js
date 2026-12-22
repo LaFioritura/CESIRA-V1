@@ -23,6 +23,7 @@ import { ConflictEngine } from './conflicts.js';
 import { Negotiation } from './negotiation.js';
 import { Composer } from './composer.js';
 import { SongForm } from './song.js';
+import { Governor, HOLD_BARS } from './governor.js';
 import { DESIGN, MAX_PER_AGENT, MINE_MODES, cleanLibrary, cleanName, isMine, makeSound, nearMine, pickMine } from './mysounds.js';
 import { colourAuto, COLOURS } from './colour.js';
 import { darkLead } from './leadvoice.js';
@@ -44,6 +45,7 @@ export class Brain {
     this.mode = opts.mode || 'autonomous';
     this.form = opts.form === 'song' ? 'song' : 'flow'; // FORM: 'song' = songs in phases (verse / chorus / bridge, feels, genres) · 'flow' = continuous club form
     this.song = new SongForm(this);
+    this.gov = new Governor(this); this.gov.on = opts.gov === 'governed'; // BOTS: 'governed' = one authority writes the score (governor.js) · 'free' = every bot decides for itself (the behaviour before it)
     this.drumNoise = !!opts.drumNoise; // DRUM NOISE option: noise percussion, noisy drum kits and the master noise bed (off by default)
     this.policy = opts.policy || 'temporary'; // an edit lives in the current part (and, in SONG form, comes back with that part) — it does not lock the brain out
     this.memory = new MusicalMemory();
@@ -111,7 +113,7 @@ export class Brain {
   }
   mixModeParams() {
     const M = MIX_MODES[this.mixMode] || MIX_MODES.pushed;
-    return [{ key: 'm.masterDrive', value: M.masterDrive }, { key: 'm.masterSat', value: M.masterSat }, { key: 'm.drivemul', value: M.driveMul }, { key: 'm.modegain', value: M.gainDb }, ...Object.entries(M.tone || {}).map(([k, v]) => ({ key: `m.${k}`, value: +(v + (((PERSONA_MIX[this.P.dominant] || {}).tone || {})[k] || 0)).toFixed(3) }))];
+    return this.gov.tone([{ key: 'm.masterDrive', value: M.masterDrive }, { key: 'm.masterSat', value: M.masterSat }, { key: 'm.drivemul', value: M.driveMul }, { key: 'm.modegain', value: M.gainDb }, ...Object.entries(M.tone || {}).map(([k, v]) => ({ key: `m.${k}`, value: +(v + (((PERSONA_MIX[this.P.dominant] || {}).tone || {})[k] || 0)).toFixed(3) }))]);
   }
   timbreKeys(id) { return Object.keys(TIMBRE[id] || {}); }
   // SOUND PALETTE — the brain picks named presets from the bank (and respects sounds the human chose)
@@ -126,7 +128,7 @@ export class Brain {
     const picked = [];
     for (const id of ids) {
       if (this.designing === id || this.bar - (this.userTouched[`snd.${id}`] ?? -999) < 96) continue;
-      const snd = pickSound(id, this.rng, this.mix, this.agents[id].preset, !this.drumNoise); if (!snd) continue; const mine = pickMine(this, id);
+      let snd = pickSound(id, this.rng, this.mix, this.agents[id].preset, !this.drumNoise); if (!snd) continue; if (this.gov.on && this.mixMode !== 'destroyed') for (let k = 0; k < 2; k++) { const o = pickSound(id, this.rng, this.mix, this.agents[id].preset, !this.drumNoise); if (o && (o.params.drive ?? 0) < (snd.params.drive ?? 0)) snd = o; } /* GOVERNED: the cleaner of three sounds */ const mine = pickMine(this, id);
       if (mine) { this.applySound(id, mine, null); picked.push(`${this.agents[id].name} YOUR “${mine.name}”`); continue; }
       this.applySound(id, snd, null); picked.push(`${this.agents[id].name} “${snd.name}”`);
     }
@@ -281,6 +283,7 @@ export class Brain {
     // THE COMPOSITION DIRECTOR has the last word: it plans the section and its orchestration from everything decided above
     this.composer.planSection(sec, prev, rng);
     if (this.form === 'song') this.song.afterPlan(sec);
+    if (this.gov.active()) this.gov.section(sec); // GOVERNED: the score of this section, the last word on who plays, who rests and where the knobs are
     const contrast = prev && prev.orch ? AGENT_IDS.filter((id) => (prev.orch.levels[id] > 0) !== (orch.levels[id] > 0)).length / 6 : 0.5;
     this.evaluator.beginSection(clamp(contrast));
     d.strategy = { INTRO: 'establishing rhythmic identity', GROOVE: 'locking the groove', DEVELOPMENT: 'developing material', BUILD: 'building pressure', TENSION: 'reducing predictability', DROP: 'releasing tension', BREAKDOWN: 'exposing harmony', RELEASE: 'restoring force with variations', VALLEY: 'breathing', BURST: 'controlled destruction' }[t];
@@ -295,6 +298,7 @@ export class Brain {
   // its carrier plays it in front, other agents adopt its rhythm / intervals / fragments / contour, and the voices that
   // are not involved abandon their own material for the section. Every adoption is a real new motif in the theme's family.
   obsessionOrchestrate(t, sec, rng) {
+    if (this.gov.active()) { this.obsession.pendingOrchestration = null; return; }
     const A = this.agents; const src = this.memory.getMotif(t.motifId); if (!src || this.mode === 'manual' || this.freezeAll) return;
     this.obsession.pendingOrchestration = null;
     const did = []; const mk = (agent, p, how) => {
@@ -512,8 +516,8 @@ export class Brain {
     for (const act of due) this.execute(act);
     // phrase-level development
     if (bis > 0 && bip === 0 && this.mode !== 'manual' && !this.freezeAll) { this.phraseDecision(sec); this.riffEnginePhrase(sec, this.pendingAuto); const po = this.obsession.pendingOrchestration; if (po && po.state === 'obsessed') this.obsessionOrchestrate(po, sec, this.rng); this.negotiation.phrase(sec, this.contextForBar()); }
-    if (!this.freezeAll) this.enforceBudget();
-    if (!this.freezeAll) this.composer.bar();
+    if (this.gov.active()) this.gov.bar();
+    else if (!this.freezeAll) { this.enforceBudget(); this.composer.bar(); }
 
     const ctx = this.contextForBar();
     const next = d.queue[0];
@@ -526,7 +530,7 @@ export class Brain {
     if (!this.freezeAll) this.composer.flags(ctx);
     this.lastCtx = ctx;
     const byAgent = this.renderAll(ctx);
-    if (this.interruptNext && !this.composer.allows(this.interruptNext)) this.interruptNext = null; // an agent outside the plan cannot interrupt
+    if (this.interruptNext && (this.gov.active() || !this.composer.allows(this.interruptNext))) this.interruptNext = null; // an agent outside the plan cannot interrupt
     if (this.interruptNext && (ctx.flags.gap || ctx.flags.space)) { /* never inside a planned silence: the interruption waits */ }
     else if (this.interruptNext) { const c = applyInterrupt(byAgent, this.interruptNext, ctx, !(this.interruptNext === 'noise' && this.noiseOff() && !this.composer.humanHeld('noise'))); this.say('negotiation', `${this.agents[this.interruptNext].name} interrupts the bar: drums cut from step 12 (${c} hits removed), chop`); this.interruptNext = null; }
     // structural fingerprint → staleness (patterns, not notes: random hats don't count as change)
@@ -560,7 +564,8 @@ export class Brain {
     if (gains && bis === 0) this.say('mix', 'Mix: ' + AGENT_IDS.filter((id) => this.agents[id].level > 0 && gains[id] !== 0).map((id) => `${this.agents[id].name} ${gains[id] > 0 ? '+' : ''}${gains[id]}dB`).join(' · ') || 'Mix: all at unity');
     this.performer.bar(sec, bis, bis === sec.len - 1 ? next : null, auto);
     for (const a of this.pendingAuto.splice(0)) auto.push(a);
-    for (const p of this.pendingParams.splice(0)) auto.push({ s: 0, key: p.key, to: p.value, dur: 0 });
+    for (const p of this.pendingParams.splice(0)) auto[this.gov.on ? 'unshift' : 'push']({ s: 0, key: p.key, to: p.value, dur: 0 });
+    if (this.gov.active()) this.gov.finish(auto);
     const notes = [];
     for (const id of AGENT_IDS) for (const n of (id === 'lead' && this.leadStyle !== 'classic' ? darkLead(byAgent[id], ctx) : byAgent[id]) || []) notes.push({ ...n, ag: AGENT_INDEX[id] }); /* DARK LEAD: voiced after the brain has decided */
     { const carve = this.leadStyle !== 'classic' && (byAgent.lead || []).length > 0 ? 1 : (byAgent.riff || []).length > 0 ? (sec.orch && sec.orch.fg[0] === 'riff' ? 0.8 : 0.5) : 0; /* the riff gets room too: more when it leads */ if (carve !== (this.leadCarve || 0)) { auto.push({ s: 0, key: 'm.leadCarve', to: carve, dur: carve ? 2 : 16 }); if (carve) auto.push({ s: 0, key: 'm.carveF', to: carve === 1 ? 420 : 850, dur: 0 }); this.leadCarve = carve; } } /* the pad makes room for the dark lead (they share a register) */
@@ -590,6 +595,7 @@ export class Brain {
     this.arbitrate(byAgent, ctx);
     this.composer.gate(byAgent, ctx);
     if (this.form === 'song') this.song.feel(byAgent, ctx); // SONG FORM: half time, stop time, the end of the song
+    if (this.gov.active()) this.gov.gate(byAgent, ctx);
     this.lastBarNotes = byAgent;
     return byAgent;
   }
@@ -676,7 +682,7 @@ export class Brain {
     // background agents thin out (deterministic: same bar → same choice)
     for (const id of ['acid', 'riff', 'stab', 'lead', 'noise']) {
       if (A[id].level !== 1 || A[id].frozen || !byAgent[id] || (id === 'stab' && ['disco', 'punct'].includes(A.stab.mode))) continue;
-      byAgent[id] = byAgent[id].filter((n) => step(n) % 4 === 0 || ((step(n) * 7 + ctx.bar * 3) % 10) / 10 < SP.bgKeep);
+      byAgent[id] = byAgent[id].filter((n) => step(n) % 4 === 0 || ((step(n) * 7 + (this.gov.active() ? 0 : ctx.bar * 3)) % 10) / 10 < SP.bgKeep);
     }
     // backbeat belongs to the snare
     const snareSteps = new Set((byAgent.snare || []).filter((n) => n.v > 0.5).map(step));
@@ -749,6 +755,7 @@ export class Brain {
       if (id === 'bass' && fg[0] === 'acid') g += E.lowEndYield / 2;
       g += ((PERSONA_MIX[this.P.dominant] || {}).gain || {})[id] || 0;
       g = Math.round((clamp(g, E.clamp[0], E.clamp[1]) + ((E.balance || {})[id] || 0)) * 2) / 2;
+      if (id === 'atmos') g += this.gov.padLift();
       out[id] = g;
       if (this.mixGain[id] !== g) { auto.push({ s: 0, key: `${id}.again`, to: g, dur: (this.mixGain[id] ?? 0) <= -40 ? 0 : E.rampSteps }); this.mixGain[id] = g; }
     }
@@ -790,6 +797,7 @@ export class Brain {
   }
 
   execute(act) {
+    if (this.gov.active() && ['addLayer', 'removeLayer', 'rotateFocus', 'restore', 'recall'].includes(act.action)) return; // GOVERNED: entries and exits are written in the score
     const rng = this.rng; const sec = this.director.section; const A = this.agents;
     const melodic = ['riff', 'acid', 'lead', 'stab', 'bass'];
     const pickMod = (ids) => rng.shuffle(ids.filter((id) => this.canModify(id)))[0];
@@ -1102,7 +1110,7 @@ export class Brain {
         this.say('human', { off: 'The machine uses its own sounds', mix: 'The machine mixes its sounds and yours', only: 'The machine uses only your sounds where you made one' }[action.value]); break;
       }
       case 'timbre': { this.userTouched[`snd.${action.agent}`] = this.bar; this.agents[action.agent].timbre[action.key] = clamp(action.value); out.params.push({ key: `${action.agent}.${action.key}`, value: clamp(action.value) }); break; }
-      case 'mix': { this.mixer[action.agent][action.prop] = action.value; out.params.push(...this.mixParams()); break; }
+      case 'mix': { this.mixer[action.agent][action.prop] = action.value; this.userTouched[`mix.${action.agent}.${action.prop}`] = this.bar; out.params.push(...this.mixParams()); break; }
       case 'mixMode': {
         if (!MIX_MODES[action.value]) break; this.mixMode = action.value; this.userTouched.mixMode = this.bar;
         const M = MIX_MODES[action.value]; this.applyModeSound(); this.pendingParams = this.pendingParams.filter((p) => !p.key.startsWith('m.'));
@@ -1111,6 +1119,7 @@ export class Brain {
       }
       case 'form': { const f = action.value === 'song' ? 'song' : 'flow'; if (f !== this.form) { this.form = f; this.director.replan(rng); this.say('human', f === 'song' ? 'FORM → SONG: the machine now writes songs — verses, choruses, bridges, half time and stops, genre changes' : 'FORM → FLOW: continuous club form'); } break; }
       case 'drumNoise': { this.drumNoise = !!action.value; out.params.push({ key: 'm.cleanKit', value: this.drumNoise ? 0 : 1 }); this.say('human', `DRUM NOISE → ${this.drumNoise ? 'ON: noise percussion and noisy kits allowed' : 'OFF: clean drum kit, no noise instrument, tonal risers'}`); if (this.noiseOff() && this.composer.plan && this.composer.plan.noise !== 'silent') { this.composer.plan.noise = 'silent'; this.composer.plan.allowed.delete('noise'); if (!this.composer.humanHeld('noise')) this.agents.noise.level = 0; } break; }
+      case 'gov': { this.setGov(action.value === 'governed'); out.params.push(...this.allParams()); this.pendingParams = []; break; }
       case 'grit': { this.grit = action.value === 'classic' ? 'classic' : 'fine'; out.params.push({ key: 'm.fine', value: this.grit === 'fine' ? 1 : 0 }); this.say('human', `DISTORTION → ${this.grit === 'fine' ? 'FINE: no digital dirt, the low end no longer grinds the rest' : 'CLASSIC: the original, rougher sound'}`); break; }
       case 'leadStyle': { this.leadStyle = action.value === 'classic' ? 'classic' : 'dark'; out.params.push({ key: 'lead.dark', value: this.leadStyle === 'dark' ? 1 : 0 }, ...this.mixParams()); this.say('human', `LEAD → ${this.leadStyle === 'dark' ? 'DARK: dragged, polyphonic, atmospheric' : 'CLASSIC: the original bright lead'}`); break; }
       case 'colour': { this.colourLock = COLOURS[action.value] ? action.value : null; this.userTouched.colour = this.bar; const sec = this.director.section; if (sec) out.params.push(...colourAuto(this, sec).map((x) => ({ key: x.key, value: x.to }))); this.say('human', `COLOUR → ${this.colourLock ? COLOURS[this.colourLock].label + ' for every section' : 'AUTO: the machine chooses a colour per section'}`); break; }
@@ -1126,7 +1135,7 @@ export class Brain {
         this.say('brain', `Personality → ${this.P.name} · tempo drifting to ${this.targetBpm} · upcoming: ${this.director.queue.map((s) => s.type).join(' → ')}`); break;
       }
       case 'tempo': { this.targetBpm = clamp(action.value, 70, 180); if (action.jump) this.bpm = this.targetBpm; break; }
-      case 'swing': { this.swing = clamp(action.value, 0, 0.4); break; }
+      case 'swing': { this.userTouched.swing = this.bar; this.swing = clamp(action.value, 0, 0.4); break; }
       case 'undo': {
         const u = this.undoStack.pop(); if (!u) { this.say('brain', 'Nothing to undo'); break; }
         for (const [id, s] of Object.entries(u.agents)) this.agents[id].restore(s);
@@ -1194,23 +1203,35 @@ export class Brain {
   }
   mixParams() {
     const solo = AGENT_IDS.some((x) => this.mixer[x].solo);
-    return AGENT_IDS.flatMap((id) => { const m = this.mixer[id]; const audible = !m.mute && (!solo || m.solo); return [{ key: `${id}.vol`, value: audible ? m.vol : 0 }, { key: `${id}.pan`, value: m.pan }, { key: `${id}.dsend`, value: m.dly ?? 0.5 }, { key: `${id}.rsend`, value: m.rev ?? 0.5 }, { key: `${id}.hp`, value: id === 'lead' && this.leadStyle !== 'classic' ? 180 : MIX.hp[id] || 0 } /* the dark lead lives low: keep its fundamentals */, { key: `${id}.lp`, value: MIX.lp[id] || 0 }]; });
+    return AGENT_IDS.flatMap((id) => { const m = this.mixer[id]; const audible = !m.mute && (!solo || m.solo); return [{ key: `${id}.vol`, value: audible ? m.vol : 0 }, { key: `${id}.pan`, value: m.pan }, { key: `${id}.dsend`, value: m.dly ?? 0.5 }, { key: `${id}.rsend`, value: m.rev ?? 0.5 }, { key: `${id}.hp`, value: id === 'lead' && this.leadStyle !== 'classic' ? 180 : this.gov.eq(id, 'hp', MIX.hp[id] || 0) } /* the dark lead lives low: keep its fundamentals */, { key: `${id}.lp`, value: this.gov.eq(id, 'lp', MIX.lp[id] || 0) }]; });
   }
   allParams() {
     const out = [];
     for (const k of SOUND_MACROS) out.push({ key: `m.${k}`, value: this.sound[k] ?? 0 });
     for (const id of AGENT_IDS) for (const [k, v] of Object.entries(this.agents[id].timbre)) out.push({ key: `${id}.${k}`, value: v });
     out.push(...this.mixParams());
-    out.push(...this.mixModeParams(), { key: 'm.reverbHp', value: MIX.reverbHp }, { key: 'm.cleanKit', value: this.drumNoise ? 0 : 1 }, { key: 'lead.dark', value: this.leadStyle === 'classic' ? 0 : 1 }, { key: 'm.fine', value: this.grit === 'classic' ? 0 : 1 });
+    out.push(...this.mixModeParams(), { key: 'm.reverbHp', value: this.gov.on && this.gov.rig ? this.gov.rig.reverbHp : MIX.reverbHp }, { key: 'm.cleanKit', value: this.drumNoise ? 0 : 1 }, { key: 'lead.dark', value: this.leadStyle === 'classic' ? 0 : 1 }, { key: 'm.fine', value: this.grit === 'classic' ? 0 : 1 });
     return out;
   }
   progText() { return this.prog.chords.map((c) => chordName(this.key, c)).join('–'); }
+
+  // BOTS: GOVERNED / FREE. Going back to FREE gives the machine its fixed rig again, except what the human moved.
+  setGov(on) {
+    if (on === this.gov.on) return; const g = this.gov;
+    if (on) { g.on = true; g.s = null; g.rigKey = null; }
+    else {
+      for (const id of AGENT_IDS) for (const [k, base] of [['vol', MIX.vol], ['pan', MIX.pan], ['dly', MIX.dly], ['rev', MIX.rev]]) { const key = `mix.${id}.${k}`; if (key in g.wrote && g.mine(key, this.mixer[id][k]) && this.userTouched[key] === undefined) this.mixer[id][k] = base[id] ?? 0; }
+      const M = MIX_MODES[this.mixMode] || MIX_MODES.pushed; for (const k of ['distortion', 'saturation', 'pressure', 'crush', 'width', 'feedback', 'resonance', 'filter']) if (g.free(k)) this.sound[k] = M[k] ?? this.P.sound[k];
+      if (this.userTouched.swing === undefined) this.swing = this.P.swing; const fresh = new Governor(this); fresh.on = false; this.gov = fresh;
+    }
+    this.say('human', on ? 'BOTS → GOVERNED: one score decides who plays, who rests and where the knobs go' : 'BOTS → FREE: every bot decides for itself, as before');
+  }
 
   serialize() {
     return {
       type: 'plastic-hell-brain', version: 1, seed: this.seed, rng: this.rng.state, renderRng: this.renderRng.state,
       bar: this.bar, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, key: this.key, prog: this.prog, homeProg: this.homeProg,
-      macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, drumNoise: this.drumNoise, colourLock: this.colourLock || null, leadStyle: this.leadStyle || 'dark', grit: this.grit || 'fine', mySounds: this.mySounds, mineMode: this.mineMode, mode: this.mode, policy: this.policy, mix: this.mix, balance: 2,
+      macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, drumNoise: this.drumNoise, colourLock: this.colourLock || null, leadStyle: this.leadStyle || 'dark', grit: this.grit || 'fine', gov: this.gov.serialize(), mySounds: this.mySounds, mineMode: this.mineMode, mode: this.mode, policy: this.policy, mix: this.mix, balance: 2,
       agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
       memory: this.memory.serialize(), performer: this.performer.serialize(), obsession: this.obsession.serialize(), tension: this.tension.serialize(), anti: this.anti.serialize(), conflicts: this.conflicts.serialize(), composer: this.composer.serialize(), form: this.form, song: this.song.serialize(), negotiation: this.negotiation.serialize(), interruptNext: this.interruptNext || null, acidFuncs: this.acidFuncs || [], lastReturn: this.lastReturn || null, unstableUntil: this.unstableUntil || 0, forceGap: this.forceGap || null, forceImpact: !!this.forceImpact, lastObsessionMoves: this.lastObsessionMoves || [], bassEnvLast: this.bassEnvLast || null, riffHold: this.riffHold || null, riffMoves: this.riffMoves || [], lastHoldNote: this.lastHoldNote ?? null, humanLog: this.humanLog || [], humanCount: this.humanCount || 0, autoSnapN: this.autoSnapN || 0, noiseRoles: this.noiseRoles, rel: this.rel, sourceStats: this.sources.stats, intel: this.intel.serialize(), director: this.director.serialize(), evaluator: this.evaluator.serialize(),
       snapshots: this.snapshots, userTouched: this.userTouched, staleBars: this.staleBars, recentLib: this.recentLib, structFp: this.structFp, cooldown: this.cooldown, forceFill: this.forceFill, freezeAll: this.freezeAll, gestures: this.gestures, forcedChord: this.forcedChord,
@@ -1219,11 +1240,16 @@ export class Brain {
   }
   // NEW SEED: a brand-new composition, keeping every setting the human chose (mix mode, colour, lead, noise, policy, mode, form, personality, mixer, sound lab, macros)
   static reseed(old, seed, identity = null) {
-    const b = new Brain({ seed, mix: old.mix, form: old.form, identity, policy: old.policy, mode: old.mode, drumNoise: old.drumNoise, mySounds: old.mySounds, mineMode: old.mineMode });
+    const b = new Brain({ seed, gov: old.gov.on ? 'governed' : 'free', mix: old.mix, form: old.form, identity, policy: old.policy, mode: old.mode, drumNoise: old.drumNoise, mySounds: old.mySounds, mineMode: old.mineMode });
     if (old.userTouched && old.userTouched.mixMode !== undefined) b.act({ type: 'mixMode', value: old.mixMode });
     b.colourLock = old.colourLock || null; b.leadStyle = old.leadStyle || 'dark'; b.grit = old.grit || 'fine';
-    b.macros = { ...b.macros, ...old.macros }; b.sound = { ...old.sound }; b.mixer = JSON.parse(JSON.stringify(old.mixer));
-    for (const k of Object.keys(old.userTouched || {})) if (/^m\.|^mixMode$|^colour$/.test(k)) b.userTouched[k] = -999; /* remembered as the human's choice, not as a recent touch */
+    b.macros = { ...b.macros, ...old.macros };
+    if (old.gov.on) { // GOVERNED: only the knobs and faders YOU moved are kept, everything else is new with the seed
+      const ut = old.userTouched || {}; const yours = Object.keys(ut).filter((k) => /^m\./.test(k) && old.bar - ut[k] < HOLD_BARS && old.sound[k.slice(2)] !== undefined); for (const k of yours) { b.sound[k.slice(2)] = old.sound[k.slice(2)]; b.userTouched[k] = 0; }
+      for (const id of AGENT_IDS) for (const k of Object.keys(old.mixer[id])) { const key = `mix.${id}.${k}`; const base = { vol: MIX.vol, pan: MIX.pan, dly: MIX.dly, rev: MIX.rev }[k]; if (['mute', 'solo'].includes(k) || ut[key] !== undefined || !old.gov.mine(key, old.mixer[id][k], base ? base[id] ?? 0 : undefined)) { b.mixer[id][k] = old.mixer[id][k]; if (!['mute', 'solo'].includes(k)) b.userTouched[key] = -999; } }
+      if (ut.swing !== undefined) { b.swing = old.swing; b.userTouched.swing = -999; }
+    } else { b.sound = { ...old.sound }; b.mixer = JSON.parse(JSON.stringify(old.mixer)); }
+    for (const k of Object.keys(old.userTouched || {})) if (/^m\.|^mixMode$|^colour$/.test(k) && b.userTouched[k] === undefined) b.userTouched[k] = -999; /* remembered as the human's choice, not as a recent touch */
     b.say('human', `NEW SEED ${seed}: a new piece, your settings kept`);
     return b;
   }
@@ -1232,7 +1258,7 @@ export class Brain {
     b.rng.state = o.rng; b.renderRng.state = o.renderRng;
     Object.assign(b, { colourLock: o.colourLock || null, leadStyle: o.leadStyle === 'classic' ? 'classic' : 'dark', grit: o.grit === 'classic' ? 'classic' : 'fine', drumNoise: !!o.drumNoise, mixMode: o.mixMode || b.mixMode, bar: o.bar, bpm: o.bpm, targetBpm: o.targetBpm, swing: o.swing, key: o.key, prog: o.prog, homeProg: o.homeProg || o.prog, macros: { ...b.macros, ...o.macros }, sound: { ...b.sound, ...o.sound }, mixer: { ...b.mixer, ...o.mixer }, snapshots: o.snapshots || [], userTouched: o.userTouched || {}, staleBars: o.staleBars || 0, recentLib: o.recentLib || [], structFp: o.structFp || '', cooldown: o.cooldown || {}, forceFill: !!o.forceFill, freezeAll: !!o.freezeAll, gestures: o.gestures || [], forcedChord: o.forcedChord || null, undoStack: o.undo || [] });
     for (const id of AGENT_IDS) b.agents[id].restore(o.agents[id]);
-    b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.conflicts.restore(o.conflicts); b.composer.restore(o.composer); b.form = o.form === 'song' ? 'song' : 'flow'; b.song.restore(o.song); b.negotiation.restore(o.negotiation); b.interruptNext = o.interruptNext || null; b.acidFuncs = o.acidFuncs || []; b.lastReturn = o.lastReturn || null; b.unstableUntil = o.unstableUntil || 0; b.forceGap = o.forceGap || null; b.forceImpact = !!o.forceImpact; b.lastObsessionMoves = o.lastObsessionMoves || []; b.bassEnvLast = o.bassEnvLast || null; b.riffHold = o.riffHold || null; b.riffMoves = o.riffMoves || []; b.lastHoldNote = o.lastHoldNote ?? null; b.humanLog = o.humanLog || []; b.humanCount = o.humanCount || 0; b.autoSnapN = o.autoSnapN || 0; b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
+    b.memory = MusicalMemory.restore(o.memory); b.performer.restore(o.performer); b.obsession.restore(o.obsession); b.tension.restore(o.tension); b.anti.restore(o.anti); b.conflicts.restore(o.conflicts); b.composer.restore(o.composer); b.form = o.form === 'song' ? 'song' : 'flow'; b.song.restore(o.song); b.gov.restore(o.gov); b.negotiation.restore(o.negotiation); b.interruptNext = o.interruptNext || null; b.acidFuncs = o.acidFuncs || []; b.lastReturn = o.lastReturn || null; b.unstableUntil = o.unstableUntil || 0; b.forceGap = o.forceGap || null; b.forceImpact = !!o.forceImpact; b.lastObsessionMoves = o.lastObsessionMoves || []; b.bassEnvLast = o.bassEnvLast || null; b.riffHold = o.riffHold || null; b.riffMoves = o.riffMoves || []; b.lastHoldNote = o.lastHoldNote ?? null; b.humanLog = o.humanLog || []; b.humanCount = o.humanCount || 0; b.autoSnapN = o.autoSnapN || 0; b.noiseRoles = o.noiseRoles || []; b.rel = o.rel || {}; if (o.sourceStats) b.sources.stats = o.sourceStats; b.intel.restore(o.intel); b.director.restore(o.director); b.evaluator.restore(o.evaluator);
     b.recent = b.memory.history.slice(-40); b.mixGain = {};
     if ((o.balance || 0) < 2) { for (const id of AGENT_IDS) if (b.mixer[id] && defMixer[id]) Object.assign(b.mixer[id], { vol: defMixer[id].vol, dly: defMixer[id].dly, rev: defMixer[id].rev }); b.policy = 'temporary'; } /* sessions saved before the pad/bass/drums balance: new faders, interventions that follow the song */
     b.say('brain', `Session restored at bar ${b.bar} · identity "${b.memory.identity.name}" · ${b.memory.motifs.size} motifs remembered`);
@@ -1256,7 +1282,7 @@ export class Brain {
       dims: this.evaluator.dims, signals: this.evaluator.lastSignals, staleBars: this.staleBars, tolerance: this.repetitionTolerance(), hypnotic: this.isHypnotic(),
       macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain,
       library: { parts: LIBRARY_COUNT, sounds: SOUND_COUNT }, dj: this.performer.state(), djLast: this.performer.last, themes: this.obsession.state(), anti: this.anti.state(), conflicts: this.conflicts.state(), plan: this.composer.state(), negotiation: this.negotiation.state(), human: { log: (this.humanLog || []).slice(-8).map((h) => ({ n: h.n, bar: h.bar, type: h.type, target: h.target, cls: h.cls, snap: h.snap, responses: h.responses.length })), motifs: this.humanMotifs() }, noiseRole: this.agents.noise.role || null, acidFunc: this.agents.acid.level > 0 ? this.agents.acid.func || null : null, sources: this.sources.stats, relations: Object.entries(this.rel || {}).map(([id, r]) => ({ id, mode: r.mode, target: r.target, changed: this.relStats[id] || 0, human: !!r.human })), tensionPlan: this.tension.plan ? { target: this.tension.plan.target, steps: this.tension.plan.steps } : null, tensionBoost: +this.tension.boost.toFixed(2),
-      grit: this.grit || 'fine', mySounds: this.mySounds.map((s) => ({ id: s.id, agent: s.agent, name: s.name })), mineMode: this.mineMode,
+      gov: this.gov.on ? 'governed' : 'free', govState: this.gov.state(), grit: this.grit || 'fine', mySounds: this.mySounds.map((s) => ({ id: s.id, agent: s.agent, name: s.name })), mineMode: this.mineMode,
       agents: AGENT_IDS.map((id) => { const a = this.agents[id]; const snd = a.preset && (isMine(a.preset) ? this.mySounds : SOUNDS[id] || []).find((x) => x.id === a.preset); return { id, name: a.name, preset: snd ? snd.name : null, presetId: a.preset || null, presetCount: (SOUNDS[id] || []).length, lib: a.pattern && a.pattern.lib, enabled: a.enabled, locked: a.locked, frozen: a.frozen, level: a.level, style: a.style, relation: a.relation, motifId: a.motifId, intention: a.intention, pattern: a.pattern, timbre: a.timbre, energy: a.energy, repeat: a.repeatCount, touched: a.userTouch ? { policy: a.userTouch.policy, until: a.userTouch.until } : null, notes: a.lastNotes.map((n) => [+n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2)]) }; }),
       history: this.memory.sections.slice(-48).map((s) => ({ type: s.type, start: s.start, len: s.len, energy: s.energy, success: s.success, act: s.act, prog: s.prog, key: s.key })),
       log: this.recent.slice(-50), motifs, motifCount: this.memory.motifs.size, identity: this.memory.identity,

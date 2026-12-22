@@ -25,7 +25,7 @@ export function hash01(str) { let h = 2166136261; for (let i = 0; i < str.length
 export function pickColour(b, sec) {
   if (b.colourLock && COLOURS[b.colourLock]) return b.colourLock;
   const key = sec.part ? `${b.seed}:${sec.songN}:${sec.part}` : `${b.seed}:${sec.start}`;
-  const W = { ...(MODE_W[b.mixMode] || MODE_W.pushed) }; const bias = SECTION_BIAS[sec.type] || {};
+  const W = { ...((b.gov && b.gov.colourWeights(b.mixMode)) || MODE_W[b.mixMode] || MODE_W.pushed) }; const bias = SECTION_BIAS[sec.type] || {};
   for (const k of Object.keys(W)) W[k] *= bias[k] ?? 1;
   const tot = Object.values(W).reduce((a, x) => a + x, 0); let r = hash01(key) * tot;
   for (const [k, w] of Object.entries(W)) { r -= w; if (r <= 0) return k; }
