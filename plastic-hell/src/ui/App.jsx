@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Machine } from '../engine/machine.js';
 import { Btn, Zone, useMachine, usePlayhead, useIsMobile, Led } from './controls.jsx';
 import { DrumGrid, AgentGrid, ArrangementGrid, MutationGrid, HarmonicGrid } from './grids.jsx';
+import { MySound } from './design.jsx';
 import { Conductor, MasterPanel, PersonalityMixer, SoundLab, Mixer, LivePads, LiveTools, RecordingDeck, Scope, DjDeck } from './panels.jsx';
 import { Daw } from './daw.jsx';
 import { degreeToMidi } from '../brain/theory.js';
@@ -12,7 +13,7 @@ const vary = () => { const st0 = machine.s.state; const id = (st0 && st0.plan &&
 if (typeof window !== 'undefined') window.__plasticHell = machine; // for tests & curious humans
 
 const TABS = [['drum', 'DRUM', '#ff2bd6'], ['agents', 'AGENTS', '#c6ff00'], ['arrange', 'ARRANGE', '#ffb300'], ['mutate', 'MUTATE', '#ff2a4f'], ['harmony', 'HARMONY', '#00e5ff'], ['daw', 'DAW', '#b86bff']];
-const RACK = [['dj', 'DJ · PERFORMER', '#ff7a1a'], ['sound', 'SOUND LAB', '#00e5ff'], ['mixer', 'MIXER', '#c6ff00'], ['live', 'TAP · GESTURE', '#ff2bd6'], ['persona', 'PERSONALITY', '#ffb300'], ['rec', 'REC · SAVE', '#ff2a4f']];
+const RACK = [['dj', 'DJ · PERFORMER', '#ff7a1a'], ['sound', 'SOUND LAB', '#00e5ff'], ['design', 'MY SOUND', '#fff04a'], ['mixer', 'MIXER', '#c6ff00'], ['live', 'TAP · GESTURE', '#ff2bd6'], ['persona', 'PERSONALITY', '#ffb300'], ['rec', 'REC · SAVE', '#ff2a4f']];
 const MOBILE = [['grid', 'GRID', '▦'], ['brain', 'BRAIN', '◉'], ['macro', 'MACRO', '◎'], ['live', 'LIVE', '✦'], ['sound', 'SOUND', '≋'], ['rec', 'REC', '●']];
 
 export default function App() {
@@ -106,7 +107,7 @@ export default function App() {
           {view === 'brain' && <Conductor st={st} />}
           {view === 'macro' && <><MasterPanel m={machine} st={st} /><PersonalityMixer m={machine} st={st} /></>}
           {view === 'live' && <Zone title="LIVE CONTAMINATION" tag={`target: ${selected.toUpperCase()}`}><LivePads m={machine} st={st} selected={selected} /><div style={{ marginTop: 12 }}><LiveTools m={machine} st={st} selected={selected} /></div></Zone>}
-          {view === 'sound' && <><Zone title="DJ · PERFORMER" tag="knobs played by the brain"><DjDeck m={machine} st={st} /></Zone><SoundLab m={machine} st={st} selected={selected} setSelected={setSelected} withMixer={false} /><Zone title="MIXER" tag="swipe →"><div className="mixer-scroll"><Mixer m={machine} st={st} /></div></Zone></>}
+          {view === 'sound' && <><MySound m={machine} st={st} /><Zone title="DJ · PERFORMER" tag="knobs played by the brain"><DjDeck m={machine} st={st} /></Zone><SoundLab m={machine} st={st} selected={selected} setSelected={setSelected} withMixer={false} /><Zone title="MIXER" tag="swipe →"><div className="mixer-scroll"><Mixer m={machine} st={st} /></div></Zone></>}
           {view === 'rec' && <RecordingDeck m={machine} s={s} st={st} />}
         </main>
         <nav className="m-nav">{MOBILE.map(([id, l, ic]) => <button key={id} type="button" className={view === id ? 'on' : ''} onClick={() => setView(id)}><i>{ic}</i>{l}</button>)}</nav>
@@ -153,6 +154,7 @@ export default function App() {
           <div className="rack-body">
             {rack === 'dj' && <DjDeck m={machine} st={st} />}
             {rack === 'sound' && <SoundLab m={machine} st={st} selected={selected} setSelected={setSelected} withMixer={false} bare />}
+            {rack === 'design' && <MySound m={machine} st={st} bare />}
             {rack === 'mixer' && <Mixer m={machine} st={st} />}
             {rack === 'live' && <LiveTools m={machine} st={st} selected={selected} />}
             {rack === 'persona' && <PersonalityMixer m={machine} st={st} bare />}

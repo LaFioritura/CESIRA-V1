@@ -3,6 +3,7 @@
 // DJ filter dips, delay/reverb throws and bass kills before drops. Every move is real automation,
 // and it is mirrored into the agents' timbre so the knobs on screen turn by themselves.
 import { clamp } from './rng.js';
+import { aroundMine } from './mysounds.js';
 
 const KNOBS = {
   'bass.cutoff': { agent: 'bass', key: 'cutoff', label: 'MOOG CUTOFF' },
@@ -26,10 +27,11 @@ export class Performer {
     if (k) return b.agents[k.agent].timbre[k.key] ?? 0;
     return this.values[id] ?? 0;
   }
-  free(id) { const b = this.brain; return b.bar - (b.userTouched[`knob.${id}`] ?? -999) > 32 && b.bar - (b.userTouched[`snd.${(KNOBS[id] || {}).agent}`] ?? -999) > 32; }
+  free(id) { const b = this.brain; if (KNOBS[id] && b.designing === KNOBS[id].agent) return false; return b.bar - (b.userTouched[`knob.${id}`] ?? -999) > 32 && b.bar - (b.userTouched[`snd.${(KNOBS[id] || {}).agent}`] ?? -999) > 32; }
 
   ramp(auto, id, to, bars, why) {
     if (!this.free(id)) return false;
+    if (KNOBS[id]) to = aroundMine(this.brain, KNOBS[id].agent, KNOBS[id].key, to);
     to = clamp(to); const from = this.value(id);
     this.moves.push({ id, from, to, start: this.brain.bar, bars: Math.max(0.25, bars) });
     auto.push({ s: 0, key: id, to, dur: Math.round(bars * 16) });
@@ -37,6 +39,8 @@ export class Performer {
     return true;
   }
   say(msg) { if (msg !== this.last) { this.brain.say('dj', msg); this.last = msg; } }
+
+  drop(agent) { this.moves = this.moves.filter((m) => !KNOBS[m.id] || KNOBS[m.id].agent !== agent); } // hands off this instrument
 
   // mirror ramps into agent timbre each bar so the on-screen knobs move
   tick() {

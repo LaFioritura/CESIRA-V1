@@ -509,3 +509,28 @@ html { background: var(--bg0); }
 .d-rack .rack-body { padding-bottom: 4px; }
 @media (max-height: 900px) and (min-width: 901px) { .d-rack .vfader, .d-rack .vu { height: 56px; } }
 @media (max-height: 780px) and (min-width: 901px) { .d-rack .vfader, .d-rack .vu { height: 40px; } .d-rack .strip .muted { display: none; } }
+
+/* ---------- MY SOUND (sound design) ---------- */
+.ds { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 12px; }
+.ds-edit .btn-row { gap: 5px; margin-bottom: 6px; }
+.ds-from { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.ds .preset-lcd { min-width: 0; width: 128px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box; }
+.ds .btn:disabled { opacity: 0.4; cursor: default; }
+.ds-groups { display: flex; flex-wrap: wrap; gap: 6px; }
+.ds-group { border-radius: 10px; background: rgba(0,0,0,0.25); padding: 4px 6px 5px; border-top: 2px solid var(--c); }
+.ds-group > b, .ds-uses > b { display: block; font-family: var(--f-head); font-weight: 400; font-size: 8px; letter-spacing: 0.5px; margin-bottom: 3px; }
+.ds-group > b { color: var(--c); }
+.ds-group > div { display: flex; flex-wrap: wrap; gap: 2px; }
+.ds-group .knob, .d-rack .ds-group .knob { width: 50px; }
+.d-rack .ds-group .kv { display: block; }
+.ds-lib { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ds-save { display: flex; gap: 5px; }
+.ds-save input { flex: 1; min-width: 0; border: 0; border-radius: 8px; padding: 5px 7px; font-family: var(--f-mono); font-size: 11px; }
+.ds-list { display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; max-height: 74px; overflow-y: auto; font-size: 10px; padding-bottom: 4px; }
+.ds-item { display: inline-flex; gap: 2px; }
+.is-mobile .ds { grid-template-columns: minmax(0, 1fr); }
+.is-mobile .ds-group { flex: 1 1 auto; }
+.is-mobile .ds-save input { font-size: 16px; } /* smaller text makes iPhones zoom the page */
+.is-mobile .ds-list { max-height: 130px; }
+.is-mobile .ds .btn.xs { padding: 6px 9px; font-size: 9px; }
+.rack-tabs .keys { flex: 1 1 0; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the shortcut legend never takes a second line from the panels */

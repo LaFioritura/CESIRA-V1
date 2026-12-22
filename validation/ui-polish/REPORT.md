@@ -16,8 +16,8 @@ New test `npm run test:ui` (`plastic-hell/tests/ui-audit.mjs`). It opens the app
 | 169 views | Before | After |
 |---|---|---|
 | Overlaps | **90** | **0** |
-| Visible scrollbars | **200 areas** (most visible) | **0** |
-| Left column with an inner scrollbar | 6 out of 7 computer sizes (79–205 px cut off) | **0** |
+| Visible scrollbars | not counted separately (200 scrollable areas) | **0** |
+| Left column with an inner scrollbar | 5 out of 7 computer sizes (up to 205 px cut off) | **0** |
 | Computer page scroll / phone sideways scroll | 0 / 0 | 0 / 0 |
 
 ## What was wrong and what changed

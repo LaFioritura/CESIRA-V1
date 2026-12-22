@@ -21,7 +21,7 @@ const SECTION_BIAS = {
   GROOVE: { dry: 1.5, clear: 1.3 }, DEVELOPMENT: { clear: 1.3, natural: 1.2 }, TENSION: { raw: 1.3, dry: 0.8 }, BUILD: { natural: 1.3, dry: 0.5 },
 };
 // a deterministic hash: the colour must not consume the brain's random stream (same seed → same music as before)
-function hash01(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; }
+export function hash01(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; }
 export function pickColour(b, sec) {
   if (b.colourLock && COLOURS[b.colourLock]) return b.colourLock;
   const key = sec.part ? `${b.seed}:${sec.songN}:${sec.part}` : `${b.seed}:${sec.start}`;

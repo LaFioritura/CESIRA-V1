@@ -1,7 +1,8 @@
 // ENGINE B + C host: the musical brain and the performance director live in a Worker,
 // clocked ONLY by audio frames reported by the AudioWorklet. No UI timer ever schedules a note.
 import { Brain } from '../brain/brain.js';
-import { planToEvents, renderBrain } from '../brain/performance.js';
+import { planToEvents, renderBrain, AGENT_IDS } from '../brain/performance.js';
+import { cleanLibrary, MINE_MODES } from '../brain/mysounds.js';
 
 let brain = null; let port = null; let sr = 48000;
 let playing = false; let source = 'brain'; // 'brain' | 'arrangement'
@@ -15,6 +16,9 @@ const GEN = 0.5; // generate next bar this long before it starts
 let stateTimer = 0;
 
 function post(msg, transfer) { self.postMessage(msg, transfer || []); }
+
+function keepMine(list, mode) { brain.mySounds = cleanLibrary(list, AGENT_IDS); if (MINE_MODES.includes(mode)) brain.mineMode = mode; }
+function postMine() { post({ type: 'mySounds', list: brain.mySounds, mode: brain.mineMode }); }
 
 function generateBar(start) {
   let plan;
@@ -101,7 +105,8 @@ function handle(m) {
     case 'init': {
       sr = m.sampleRate; port = m.port;
       port.onmessage = (ev) => { if (ev.data.type === 'tick') { const d = ev.data; if (d.wall >= tickWall) { tickFrame = d.frame; tickWall = d.wall || Date.now(); } try { onTick(nowFrame()); } catch (err) { console.error('[brain tick]', err); post({ type: 'error', message: 'tick: ' + err.message, stack: String(err.stack) }); } } };
-      brain = m.restore ? Brain.restore(m.restore) : new Brain({ seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || 'song' }); // the app writes SONGS by default (FLOW is one click away)
+      brain = m.restore ? Brain.restore(m.restore) : new Brain({ mySounds: m.mySounds && m.mySounds.list, mineMode: m.mySounds && m.mySounds.mode, seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || 'song' }); // the app writes SONGS by default (FLOW is one click away)
+      if (m.restore && m.mySounds) keepMine(m.mySounds.list, m.mySounds.mode); // your sound library lives on the device, not in one session
       port.postMessage({ type: 'seed', value: brain.seed });
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'ready', state: brain.uiState() });
@@ -114,6 +119,7 @@ function handle(m) {
       const out = brain.act(m.action);
       for (const p of out.params) port.postMessage({ type: 'param', ...p });
       if (out.rerender && playing && source === 'brain') applyRerender(brain.rerender(out.rerender));
+      if (/^(mySave|myDelete|mineMode)$/.test(m.action.type)) postMine();
       post({ type: 'acted', id: m.id, log: out.log, snapshot: out.snapshot || null, state: brain.uiState() });
       break;
     }
@@ -124,7 +130,8 @@ function handle(m) {
     }
     case 'serialize': post({ type: 'serialized', id: m.id, data: brain.serialize() }); break;
     case 'restore': {
-      brain = Brain.restore(m.data);
+      const lib = brain ? brain.mySounds : [], mode = brain ? brain.mineMode : 'mix';
+      brain = Brain.restore(m.data); keepMine([...lib, ...brain.mySounds.filter((s) => !lib.some((x) => x.id === s.id))], mode); postMine(); // a project brings its sounds in, and never removes yours
       if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.1 * sr; }
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'state', state: brain.uiState() });
@@ -138,7 +145,7 @@ function handle(m) {
       break;
     }
     case 'reset': {
-      brain = new Brain({ seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || (brain && brain.form) || 'song' });
+      brain = new Brain({ seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || (brain && brain.form) || 'song', mySounds: brain && brain.mySounds, mineMode: brain && brain.mineMode });
       if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.1 * sr; }
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'state', state: brain.uiState() });

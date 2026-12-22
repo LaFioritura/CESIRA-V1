@@ -18,7 +18,7 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 const DESK = [[1920, 1080], [1680, 1050], [1536, 864], [1440, 900], [1366, 768], [1280, 720], [1024, 768]];
 const MOB = [[360, 740, 'phone-s'], [390, 844, 'phone'], [430, 932, 'phone-l'], [768, 1024, 'tablet'], [844, 390, 'phone-land']];
 const TABS = ['DRUM', 'AGENTS', 'ARRANGE', 'MUTATE', 'HARMONY', 'DAW'];
-const RACKS = ['DJ · PERFORMER', 'SOUND LAB', 'MIXER', 'TAP · GESTURE', 'PERSONALITY', 'REC · SAVE'];
+const RACKS = ['DJ · PERFORMER', 'SOUND LAB', 'MY SOUND', 'MIXER', 'TAP · GESTURE', 'PERSONALITY', 'REC · SAVE'];
 const MVIEWS = ['GRID', 'BRAIN', 'MACRO', 'LIVE', 'SOUND', 'REC'];
 
 function measure() {
@@ -88,20 +88,23 @@ async function boot(ctxOpts) {
 }
 const record = async (page, vp, view, end = false) => { if (end) { await page.evaluate(() => window.scrollTo(0, 1e6)); await page.waitForTimeout(150); } const m = await page.evaluate(measure.toString().replace(/^function measure\(\) /, '(() => ') + ')()'); m.vp = vp; m.view = view + (end ? ' @end' : ''); results.push(m); if (end) await page.evaluate(() => window.scrollTo(0, 0)); if (shots) await page.screenshot({ path: `${out}/ui-${vp}-${view.replace(/[^A-Z0-9]+/gi, '_')}.png` }); };
 
-for (const [w, h] of DESK) {
+const jobs = []; // each screen size is independent: three at a time
+for (const [w, h] of DESK) jobs.push(async () => {
   const { ctx, page, errs } = await boot({ viewport: { width: w, height: h } }); const vp = `${w}x${h}`;
   for (const t of TABS) { await page.locator('.tabs:not(.rack-tabs) .tab', { hasText: t }).first().click(); await page.waitForTimeout(250); await record(page, vp, 'tab ' + t); }
   await page.locator('.tabs:not(.rack-tabs) .tab', { hasText: 'DRUM' }).first().click();
   for (const r of RACKS) { await page.getByRole('button', { name: r, exact: true }).click(); await page.waitForTimeout(250); await record(page, vp, 'rack ' + r); }
   if (errs.length) results.push({ vp, view: 'errors', errs }); await ctx.close();
-}
-for (const [w, h, label] of MOB) {
+});
+for (const [w, h, label] of MOB) jobs.push(async () => {
   const { ctx, page, errs } = await boot({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); const vp = `${label}-${w}x${h}`;
   for (const v of MVIEWS) { await page.locator('.m-nav button', { hasText: v }).click(); await page.waitForTimeout(300); await record(page, vp, 'view ' + v); await record(page, vp, 'view ' + v, true);
     if (v === 'GRID') for (const t of TABS.slice(1)) { const b = page.locator('.tabs .tab', { hasText: t }).first(); if (await b.count()) { await b.click(); await page.waitForTimeout(250); await record(page, vp, 'grid ' + t); } } }
   if (errs.length) results.push({ vp, view: 'errors', errs }); await ctx.close();
-}
-fs.writeFileSync(`${out}/ui-audit.json`, JSON.stringify(results, null, 1));
+});
+await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await jobs.shift()(); }));
+results.sort((a, b) => (a.vp < b.vp ? -1 : a.vp > b.vp ? 1 : 0));
+fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(`${out}/ui-audit.json`, JSON.stringify(results, null, 1));
 // summary
 const tot = { overlaps: 0, scroll: 0, pageScroll: 0, clipped: 0 };
 for (const r of results) { if (!r.scrolls) continue; tot.overlaps += r.overlaps.length; tot.scroll += r.scrolls.filter((s) => !s.page).length; tot.bars = (tot.bars || 0) + r.scrolls.filter((s) => !s.page && s.visibleBar > 0).length; tot.pageScroll += (r.page.x > 1 || r.page.y > 1) ? 1 : 0; tot.clipped += r.clipped.length; tot.hidden = (tot.hidden || 0) + r.hiddenAtEnd.length; }

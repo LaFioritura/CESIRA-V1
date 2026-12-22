@@ -495,6 +495,27 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   check('X new seed: a different piece, all settings kept (mode, colour, lead, noise, policy, sound, mixer, macros)', same <= 4 && kept && p('m.distortion') === 0.77 && p('lead.dark') === 0 && p('m.cleanKit') === 0, `${same}/40 identical bars · seed ${r.seed} · ${r.mixMode} ${r.colourLock} ${r.leadStyle} noise ${r.drumNoise} ${r.policy} dist ${r.sound.distortion} bass ${r.mixer.bass.vol} energy ${r.macros.energy}`);
 }
 
+// ---------------------------------------------------------------- TEST Y — MY SOUND: the human's sounds are used while composing, never change the notes, survive everything
+{
+  const { mineBase } = await import('../src/brain/mysounds.js');
+  const design = (b) => { for (const [ag, k, v] of [['kick', 'decay', 0.91], ['bass', 'cutoff', 0.83], ['lead', 'release', 0.95]]) { b.act({ type: 'design', agent: ag }); b.act({ type: 'timbre', agent: ag, key: k, value: v }); b.act({ type: 'mySave', agent: ag, name: ` my  ${ag} ` }); } b.act({ type: 'design', agent: null }); };
+  const lib = (() => { const b = new Brain({ seed: 5 }); design(b); return b.mySounds; })();
+  let diff = 0, bars = 0, used = 0, mixUsed = 0, mixN = 0, off = 0, far = 0; const N = (p) => JSON.stringify(p.notes.map((n) => [n.ag, n.s, n.n, n.v, n.l]));
+  for (const seed of [23, 77, 101]) { const o = { seed, form: 'song', mySounds: lib }; const plain = new Brain({ seed, form: 'song' }), only = new Brain({ ...o, mineMode: 'only' }), mix = new Brain({ ...o, mineMode: 'mix' }), no = new Brain({ ...o, mineMode: 'off' });
+    for (let i = 0; i < 300; i++) { const p = N(plain.nextBar()); for (const b of [only, mix, no]) { bars++; if (N(b.nextBar()) !== p) diff++; }
+      for (const id of ['kick', 'bass', 'lead']) { if (only.agents[id].preset.startsWith('my:')) used++; mixN++; if (mix.agents[id].preset.startsWith('my:')) mixUsed++; if (no.agents[id].preset.startsWith('my:')) off++; }
+      if (Math.abs(only.agents.bass.timbre.cutoff - mineBase(only, 'bass').cutoff) > 0.25) far++; } }
+  check('Y my sound: the machine composes with your sounds and not one note changes', diff === 0 && used === 2700 && off === 0 && mixUsed > mixN * 0.2 && mixUsed < mixN * 0.8, `${diff}/${bars} bars different · ONLY MINE ${used}/2700 · BOTH ${Math.round(100 * mixUsed / mixN)} % · ITS OWN ${off}`);
+  check('Y my sound: the DJ plays around your sound, it does not drag it away', far === 0, `${far}/900 bars with the bass brightness more than 25 points from yours`);
+  const b = new Brain({ seed: 9, form: 'song' }); b.act({ type: 'design', agent: 'bass' }); b.act({ type: 'timbre', agent: 'bass', key: 'cutoff', value: 0.66 }); const t0 = JSON.stringify(b.agents.bass.timbre); for (let i = 0; i < 200; i++) b.nextBar();
+  check('Y my sound: while you sculpt, nobody else moves that instrument', JSON.stringify(b.agents.bass.timbre) === t0, '200 bars');
+  design(b); b.act({ type: 'mineMode', value: 'only' }); const r = Brain.restore(JSON.parse(JSON.stringify(b.serialize()))), n = Brain.reseed(b, 99);
+  b.act({ type: 'mySave', agent: 'kick', name: 'my kick' }); b.act({ type: 'mySave', agent: 'kick', name: '   ' }); b.act({ type: 'myDelete', id: 'my:lead:MY LEAD' }); b.act({ type: 'presetStep', agent: 'lead', dir: 1 });
+  check('Y my sound: survives save, restore and NEW SEED; same name overwrites; delete works; a bank sound after yours is clean', r.mySounds.length === 3 && r.mineMode === 'only' && n.agents.kick.preset === 'my:kick:MY KICK' && n.agents.kick.timbre.decay === 0.91 && b.mySounds.length === 2 && b.agents.lead.timbre.release === 0.5, `${r.mySounds.map((s) => s.name).join(' · ')}`);
+  const bad = new Brain({ seed: 1, mySounds: [null, { agent: 'zzz', name: 'x', params: {} }, { agent: 'kick', name: 'ok', params: { decay: 9, evil: 1, tune: 'a' } }] });
+  check('Y my sound: a broken or foreign library cannot harm the engine', bad.mySounds.length === 1 && bad.mySounds[0].params.decay === 1 && bad.mySounds[0].params.evil === undefined && bad.mySounds[0].params.tune === 0.45, JSON.stringify(bad.mySounds[0].params));
+}
+
 console.log(results.join('\n'));
 console.log(failed ? `\n${failed} FAILED` : '\nALL BRAIN ACCEPTANCE TESTS PASSED');
 process.exit(failed ? 1 : 0);

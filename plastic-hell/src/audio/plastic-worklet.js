@@ -453,7 +453,7 @@ class LeadVoice extends Voice { // 2-op FM + saw, glide · DARK (default): close
     const tp = P.t[10]; const acut = P.ac[10]; const dk = tp.dark ?? 1;
     const ratio = tp.fm < 0.33 ? 1 : tp.fm < 0.66 ? 2 : 3; const idx = (0.5 + tp.fm * 5) * (1 - dk * 0.45);
     const glide = 1 - Math.exp(-1 / ((0.05 + dk * 0.07) * SR)); const ic = decayCoef(0.25 + dk * 0.35);
-    const atk = 1 - Math.exp(-1 / ((0.004 + dk * 0.045 + (tp.attack ?? 0) * (0.3 + dk * 0.2)) * SR)), rel = 1 - Math.exp(-1 / ((0.12 + dk * 0.75) * SR)); const sawL = 0.1 + (tp.wave ?? 0.3) * 0.7 + dk * 0.15;
+    const atk = 1 - Math.exp(-1 / ((0.004 + dk * 0.045 + (tp.attack ?? 0) * (0.3 + dk * 0.2)) * SR)), rel = 1 - Math.exp(-1 / ((0.12 + dk * 0.75) * Math.pow(3, (tp.release ?? 0.5) * 2 - 1) * SR)); /* TAIL: 0.5 = as designed, 0 = a third, 1 = three times */ const sawL = 0.1 + (tp.wave ?? 0.3) * 0.7 + dk * 0.15;
     const cBase = 400 - dk * 150, cRange = 5.5 - dk * 0.9, vRate = 5.5 - dk * 1.3, vDepth = 0.004 + dk * 0.002, vDelay = SR * (0.25 + dk * 0.25);
     for (let i = this.delay; i < n; i++) {
       this.freq += (this.target - this.freq) * glide;

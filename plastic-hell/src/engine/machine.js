@@ -30,6 +30,7 @@ function urlSeed() { try { const v = new URLSearchParams(location.search).get('s
 
 const LS_KEY = 'plastic-hell.session.v1';
 const LS_ID = 'plastic-hell.identity.v1';
+const LS_MY = 'plastic-hell.mysounds.v1'; // the sounds you designed: they outlive sessions, seeds and organisms
 const MAX_CAPTURE_BARS = 2400;
 
 function safeLS(fn, fallback = null) { try { return fn(); } catch { return fallback; } }
@@ -66,7 +67,7 @@ export class Machine {
     const saved = restore ? safeLS(() => JSON.parse(localStorage.getItem(LS_KEY))) : null;
     const identity = safeLS(() => JSON.parse(localStorage.getItem(LS_ID)));
     if (saved && saved.brain) { this.s.daw = saved.daw ? { ...emptyDaw(), ...saved.daw } : emptyDaw(); }
-    this.worker.postMessage({ type: 'init', port: ch.port1, sampleRate: this.sr, restore: saved && saved.brain ? saved.brain : null, seed: urlSeed() ?? Math.floor(Math.random() * 1e9), mix: { destroyer: 1 }, identity: saved ? null : identity }, [ch.port1]);
+    this.worker.postMessage({ type: 'init', port: ch.port1, sampleRate: this.sr, restore: saved && saved.brain ? saved.brain : null, seed: urlSeed() ?? Math.floor(Math.random() * 1e9), mix: { destroyer: 1 }, identity: saved ? null : identity, mySounds: safeLS(() => JSON.parse(localStorage.getItem(LS_MY))) }, [ch.port1]);
     ctx.onstatechange = () => this.set({ audio: ctx.state });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && this.s.playing && ctx.state !== 'running') ctx.resume().catch(() => {}); if (document.visibilityState === 'visible' && this.wantAwake) this.keepAwake(); if (document.visibilityState === 'hidden') this.autosave(); });
     document.addEventListener('pointerdown', () => { if (this.wantAwake && !this.wakeLock) this.keepAwake(); }, { passive: true }); /* some browsers grant the lock only during a tap */
@@ -89,6 +90,7 @@ export class Machine {
       case 'bar': this.onBar(m); break;
       case 'barUpdate': { const b = this.bars.find((x) => x.bar === m.bar && x.source === this.s.source); if (b) b.notes = m.notes; if (this.s.daw.armed && this.s.source === 'brain') this.captureUpdate(m); break; }
       case 'error': console.error('brain error', m.message, m.stack); (this.errors = this.errors || []).push(m); this.toast('Brain hiccup: ' + m.message); this.resolve(m.id, m); break;
+      case 'mySounds': try { localStorage.setItem(LS_MY, JSON.stringify({ list: m.list, mode: m.mode })); } catch (e) { console.warn('sounds not stored', e); this.toast('This device has no room to keep your sound: use SAVE PROJECT'); } break;
       case 'transport': this.set({ playing: m.playing }); break;
       case 'source': this.set({ source: m.source }); break;
       case 'arrangementEnd': this.set({ playing: false }); break;
@@ -128,6 +130,14 @@ export class Machine {
   ramp(key, to, seconds) { if (this.node) this.node.port.postMessage({ type: 'ramp', key, to, dur: Math.round((this.sr || 48000) * seconds) }); }
   fx(key, value, dur = 0) { if (this.node) this.node.port.postMessage({ type: 'param', key, value, dur }); }
   hit(c, n, v = 0.95, steps = 1) { if (!this.node) return; const st = this.s.state; const bpm = st ? st.bpm : 120; this.node.port.postMessage({ type: 'now', list: [{ c, n, v, d: Math.round(this.sr * 60 / bpm / 4 * steps), a: 0, sl: 0 }] }); }
+  // hear a sound on its own: a short phrase in the current key, straight to the engine (works with the music stopped too)
+  tryOut(agent) {
+    if (!this.node) return; const c = AGENT_IDS.indexOf(agent); const st = this.s.state; const root = st ? st.keyRoot || 0 : 0; const q = this.sr * 60 / (st ? st.bpm : 125);
+    const low = 36 + root - (root > 7 ? 12 : 0), mid = low + 24;
+    const P = { kick: [[36, 0, 0.5], [36, 1, 0.5]], snare: [[38, 0, 0.5], [38, 1, 0.5]], hat: [[42, 0, 0.25], [42, 0.5, 0.25], [46, 1, 0.5]], bass: [[low, 0, 0.7], [low, 1, 0.4], [low + 7, 1.5, 0.9]], acid: [[low + 12, 0, 0.3], [low + 24, 0.5, 0.3], [low + 12, 1, 0.5]], stab: [[mid, 0, 0.5], [mid + 7, 0, 0.5], [mid, 1, 0.5]], atmos: [[mid, 0, 3], [mid + 7, 0, 3]], noise: [[60, 0, 1]], fx: [[72, 0, 2]], lead: [[mid, 0, 1], [mid + 7, 1, 2]] }[agent] || [[mid, 0, 0.5], [mid + 7, 0.5, 0.5], [mid, 1, 1]];
+    const go = () => { const f = Math.round(this.ctx.currentTime * this.sr) + 2400; this.node.port.postMessage({ type: 'events', list: P.map(([n, at, len]) => ({ f: f + Math.round(at * q), c, n, v: 0.9, d: Math.round(len * q), a: 0, sl: 0 })) }); };
+    if (this.ctx.state === 'running') go(); else this.ctx.resume().then(go).catch(() => {});
+  }
   noiseHit(kind = 60) { this.node && this.node.port.postMessage({ type: 'now', list: [{ c: 7, n: kind, v: 0.95, d: Math.round(this.sr * 0.4), a: 0, sl: 0 }] }); }
   fxHit(kind = 72) { this.node && this.node.port.postMessage({ type: 'now', list: [{ c: 9, n: kind, v: 1, d: Math.round(this.sr * 1.5), a: 0, sl: 0 }] }); }
 
