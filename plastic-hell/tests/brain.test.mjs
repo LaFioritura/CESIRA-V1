@@ -499,6 +499,8 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
 {
   const { mineBase } = await import('../src/brain/mysounds.js');
   const design = (b) => { for (const [ag, k, v] of [['kick', 'decay', 0.91], ['bass', 'cutoff', 0.83], ['lead', 'release', 0.95]]) { b.act({ type: 'design', agent: ag }); b.act({ type: 'timbre', agent: ag, key: k, value: v }); b.act({ type: 'mySave', agent: ag, name: ` my  ${ag} ` }); } b.act({ type: 'design', agent: null }); };
+  { const b = new Brain({ seed: 3 }); const v = (x) => x.allParams().find((p) => p.key === 'm.fine').value; const d = v(b); b.act({ type: 'grit', value: 'classic' }); const r = Brain.restore(JSON.parse(JSON.stringify(b.serialize()))), n = Brain.reseed(b, 4);
+    check('Z distortion: FINE by default, CLASSIC survives save, restore and NEW SEED', d === 1 && v(b) === 0 && v(r) === 0 && v(n) === 0, `${d} → ${v(b)} · ${v(r)} · ${v(n)}`); }
   const lib = (() => { const b = new Brain({ seed: 5 }); design(b); return b.mySounds; })();
   let diff = 0, bars = 0, used = 0, mixUsed = 0, mixN = 0, off = 0, far = 0; const N = (p) => JSON.stringify(p.notes.map((n) => [n.ag, n.s, n.n, n.v, n.l]));
   for (const seed of [23, 77, 101]) { const o = { seed, form: 'song', mySounds: lib }; const plain = new Brain({ seed, form: 'song' }), only = new Brain({ ...o, mineMode: 'only' }), mix = new Brain({ ...o, mineMode: 'mix' }), no = new Brain({ ...o, mineMode: 'off' });

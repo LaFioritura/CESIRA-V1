@@ -135,6 +135,7 @@ export function SoundLab({ m, st, selected, setSelected, withMixer = true, bare 
         <span className="lcd preset-lcd">{a.preset || '—'}</span>
         <Btn size="xs" c="#fff" onClick={() => m.act({ type: 'presetStep', agent: a.id, dir: 1 })} aria-label="next sound">▶</Btn>
         <Btn size="xs" c="#ff2bd6" onClick={() => m.act({ type: 'presetRandom', agent: a.id })} aria-label="random sound">🎲</Btn>
+        <span className="grit"><b>DISTORTION</b><span>{[['fine', 'FINE', 'clean curves: no digital dirt, the low end does not grind the rest'], ['classic', 'CLASSIC', 'the original, rougher sound']].map(([id, l, t]) => { const on = (st.grit || 'fine') === id; return <Btn key={id} size="xs" c={on ? '#ff7a1a' : '#fff'} on={on} title={t} onClick={() => m.act({ type: 'grit', value: id })}>{l}</Btn>; })}</span></span>
       </div>
       <div className="muted bank-info">{a.presetCount} sounds for {a.name} · bank {st.library ? st.library.sounds : ''} sounds · library {st.library ? st.library.parts : ''} parts</div>
       <div className="knob-grid">

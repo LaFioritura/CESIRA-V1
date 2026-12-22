@@ -534,3 +534,8 @@ html { background: var(--bg0); }
 .is-mobile .ds-list { max-height: 130px; }
 .is-mobile .ds .btn.xs { padding: 6px 9px; font-size: 9px; }
 .rack-tabs .keys { flex: 1 1 0; min-width: 0; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the shortcut legend never takes a second line from the panels */
+.grit { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; white-space: nowrap; } /* DISTORTION: FINE / CLASSIC */
+.grit b { font-family: var(--f-head); font-weight: 400; font-size: 8px; letter-spacing: 0.5px; }
+.grit > span { display: inline-flex; gap: 4px; }
+.is-mobile .grit { margin-left: 0; }
+.is-mobile .grit .btn.xs { padding: 6px 9px; font-size: 9px; }

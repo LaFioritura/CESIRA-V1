@@ -29,6 +29,45 @@ function blep(t, dt) {
   return 0;
 }
 
+// ---------------------------------------------------------------- FINE distortion: every shaper runs at 4x the sample rate
+// The harmonics a distortion creates above the audible range are filtered out instead of folding back as out-of-tune dirt.
+// Two polyphase half-band stages (allpass pairs) up, the curve, the same two down. Latency: a few samples.
+const HB = [0.06029739095712437, 0.21597144456092948, 0.4125907203610563, 0.6043586264658363, 0.7727156537429234, 0.9238861386532906]; // 48k <-> 96k: steep
+const HC = [0.07986642623635751, 0.28382934487410993, 0.5453536510711322, 0.8344118914807379]; // 96k <-> 192k: relaxed
+class Os4 {
+  constructor() { this.u = new Float64Array(8); this.v = new Float64Array(6); this.d = new Float64Array(6); this.e = new Float64Array(8); this.o = new Float64Array(4); }
+  // chains keep [x1, y1 = next x1, ...]: even slots path A, odd slots path B
+  up(x) {
+    const u = this.u; let a = u[0] + (x - u[2]) * HB[0]; u[0] = x; let b = u[2] + (a - u[4]) * HB[2]; u[2] = a; a = u[4] + (b - u[6]) * HB[4]; u[4] = b; u[6] = a;
+    let c = u[1] + (x - u[3]) * HB[1]; u[1] = x; let d = u[3] + (c - u[5]) * HB[3]; u[3] = c; c = u[5] + (d - u[7]) * HB[5]; u[5] = d; u[7] = c;
+    this.up2(a, 0); this.up2(c, 2);
+  }
+  up2(x, i) {
+    const v = this.v; const a = v[0] + (x - v[2]) * HC[0]; v[0] = x; const b = v[2] + (a - v[4]) * HC[2]; v[2] = a; v[4] = b;
+    const c = v[1] + (x - v[3]) * HC[1]; v[1] = x; const d = v[3] + (c - v[5]) * HC[3]; v[3] = c; v[5] = d; this.o[i] = b; this.o[i + 1] = d;
+  }
+  dn2(x0, x1) {
+    const v = this.d; const a = v[0] + (x1 - v[2]) * HC[0]; v[0] = x1; const b = v[2] + (a - v[4]) * HC[2]; v[2] = a; v[4] = b;
+    const c = v[1] + (x0 - v[3]) * HC[1]; v[1] = x0; const d = v[3] + (c - v[5]) * HC[3]; v[3] = c; v[5] = d; return (b + d) * 0.5;
+  }
+  down() {
+    const o = this.o; const x0 = this.dn2(o[0], o[1]), x1 = this.dn2(o[2], o[3]); const u = this.e;
+    let a = u[0] + (x1 - u[2]) * HB[0]; u[0] = x1; let b = u[2] + (a - u[4]) * HB[2]; u[2] = a; a = u[4] + (b - u[6]) * HB[4]; u[4] = b; u[6] = a;
+    let c = u[1] + (x0 - u[3]) * HB[1]; u[1] = x0; let d = u[3] + (c - u[5]) * HB[3]; u[3] = c; c = u[5] + (d - u[7]) * HB[5]; u[5] = d; u[7] = c;
+    return (a + c) * 0.5;
+  }
+  tanh(x, g, k) { this.up(x); const o = this.o; o[0] = tanh(o[0] * g) * k; o[1] = tanh(o[1] * g) * k; o[2] = tanh(o[2] * g) * k; o[3] = tanh(o[3] * g) * k; return this.down(); }
+  // the dry part is mixed INSIDE the trip: outside, the few samples of latency would cancel the highs
+  drive(x, g, k, w) { this.up(x); const o = this.o, d = 1 - w; k *= w; o[0] = tanh(o[0] * g) * k + o[0] * d; o[1] = tanh(o[1] * g) * k + o[1] * d; o[2] = tanh(o[2] * g) * k + o[2] * d; o[3] = tanh(o[3] * g) * k + o[3] * d; return this.down(); }
+  fold(x, g, k) { this.up(x); const o = this.o; o[0] = Math.sin(o[0] * g) * k; o[1] = Math.sin(o[1] * g) * k; o[2] = Math.sin(o[2] * g) * k; o[3] = Math.sin(o[3] * g) * k; return this.down(); }
+  // master: distortion, then asymmetric tape saturation (s = 0: none), in one trip
+  tape(x, dg, dn, s, dry, w) {
+    this.up(x); const o = this.o; const k = 1 / (1 + s * 0.35);
+    for (let i = 0; i < 4; i++) { let y = tanh(o[i] * dg) * dn; if (s > 0) y = tanh(y * (1 + s) + s * 0.12 * y * y) * k; o[i] = w < 1 ? y * w + o[i] * dry * (1 - w) : y; } return this.down();
+  }
+  reset() { this.u.fill(0); this.v.fill(0); this.d.fill(0); this.e.fill(0); }
+}
+
 class SVF { // Simper/Cytomic trapezoidal SVF — stable under modulation
   constructor() { this.ic1 = 0; this.ic2 = 0; this.a1 = 1; this.a2 = 0; this.a3 = 0; this.k = 1; this.lp = 0; this.bp = 0; this.hp = 0; }
   set(fc, res) {
@@ -202,7 +241,7 @@ class BassVoice extends Voice { // MOOG: mono, legato, glide
     this.pop = this.x === 1 ? 1 : 0; this.slapEnv = 1; this.wasOn = true; this.cr = 0;
   }
   render(L, R, n, P) {
-    const tp = P.t[3]; const acut = P.ac[3]; const chaos = P.chaosMod;
+    const tp = P.t[3]; const acut = P.ac[3]; const chaos = P.chaosMod; const fine = P.fine; this.os = this.os || new Os4();
     const wv = tp.wave ?? 0, subL = tp.sub ?? 0.55, envAmt = tp.env ?? 0.55, sus = 0.12;
     const glide = this.slide ? 1 - Math.exp(-1 / ((0.02 + (tp.glide ?? 0.3) * 0.15) * SR)) : 1 - Math.exp(-1 / (0.002 * SR));
     const base = 38 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 8.2);
@@ -243,7 +282,7 @@ class BassVoice extends Voice { // MOOG: mono, legato, glide
         y *= 0.5 + 0.7 * this.slapEnv; this.slapEnv *= slapC;
         if (this.pop > 0.001) { y += (o1 * 0.6 + o2 * 0.4) * this.pop * this.vel * 0.42; this.pop *= popC; }
       }
-      if (model > 0.66) y = Math.sin(y * (1.6 + (tp.drive ?? 0.4) * 3)) * 0.75; // saturated / folded bass
+      if (model > 0.66) { const fg = 1.6 + (tp.drive ?? 0.4) * 3; const y0 = y; if (fine < 1) y = Math.sin(y0 * fg) * 0.75; if (fine > 0) { const z = this.os.fold(y0, fg, 0.75); y = fine < 1 ? y + (z - y) * fine : z; } } // saturated / folded bass
       this.hp = 0.9985 * (this.hp + y - this.hx); this.hx = y; y = this.hp; // DC/rumble guard
       L[i] += y; R[i] += y; this.t++;
       if (!gateOn && this.amp < 0.0004) { this.active = false; this.wasOn = false; break; }
@@ -258,7 +297,7 @@ class AcidVoice extends Voice { // 303-ish
     this.target = mtof(ev.n); if (!this.slide || !this.wasOn) { this.fenv = 1; if (!this.wasOn) this.freq = this.target; } this.wasOn = true; this.cr = 0;
   }
   render(L, R, n, P) {
-    const tp = P.t[4]; const acut = P.ac[4]; const chaos = P.chaosMod;
+    const tp = P.t[4]; const acut = P.ac[4]; const chaos = P.chaosMod; const fine = P.fine; this.os = this.os || new Os4();
     const glide = this.slide ? 1 - Math.exp(-1 / (0.06 * SR)) : 1;
     const accent = this.acc ? 1 : 0;
     const base = 70 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 6.5);
@@ -270,11 +309,11 @@ class AcidVoice extends Voice { // 303-ish
       this.freq += (this.target - this.freq) * glide;
       if ((this.cr++ & 15) === 0) this.f.set(base * Math.pow(this.freq / 110, 0.5) * (1 + envAmt * this.fenv) * Math.pow(2, chaos), clamp(tp.res + accent * 0.1, 0, 0.97)); // key tracking: high lines keep their bite
       const dt = this.freq / SR; this.p += dt; if (this.p >= 1) this.p -= 1;
-      const saw = (2 * this.p - 1 - blep(this.p, dt)) * (1 - (tp.wave ?? 0)) + (this.p < 0.5 ? 0.9 : -0.9) * (tp.wave ?? 0);
+      const saw = (2 * this.p - 1 - blep(this.p, dt)) * (1 - (tp.wave ?? 0)) + ((this.p < 0.5 ? 0.9 : -0.9) + (fine > 0 ? (blep(this.p, dt) - blep((this.p + 0.5) % 1, dt)) * 0.9 * fine : 0)) * (tp.wave ?? 0);
       const gateOn = this.t < this.gate || (this.slide && this.t < this.gate + SR * 0.01);
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? atk : rel);
       const x = this.f.run(saw * 0.8) * this.amp * this.vel * (1 + accent * 0.35);
-      this.hp.run(tanh(x * g * mk) * norm * 0.95); const y = this.hp.hp; // DC guard: the HIGH-pass output (run() returns the low-pass)
+      let xd = fine < 1 ? tanh(x * g * mk) * norm * 0.95 : 0; if (fine > 0) { const z = this.os.tanh(x, g * mk, norm * 0.95); xd += (z - xd) * fine; } this.hp.run(xd); const y = this.hp.hp; // DC guard: the HIGH-pass output (run() returns the low-pass)
       L[i] += y; R[i] += y; this.fenv *= envC; this.t++;
       if (!gateOn && this.amp < 0.0005) { this.active = false; this.wasOn = false; break; }
     }
@@ -316,17 +355,17 @@ class RiffVoice extends Voice { // distorted 3-saw stereo synth
 class StabVoice extends Voice { // pluck chord voice
   init(ev) { this.f = this.f || new SVF(); this.p1 = rinit(); this.p2 = rinit(); this.amp = 1; this.fenv = 1; this.freq = mtof(ev.n); this.cr = 0; this.pan = ((ev.n * 7) % 5 - 2) * 0.18; }
   render(L, R, n, P) {
-    const tp = P.t[6]; const acut = P.ac[6];
+    const tp = P.t[6]; const acut = P.ac[6]; const fine = P.fine; if (!this.os) this.os = new Os4(); if (this.t === 0) this.os.reset();
     const fc = 250 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 5.8); const ac = decayCoef(0.08 + tp.decay * 0.5); const fcC = decayCoef(0.05 + tp.decay * 0.2);
     const lg = Math.sqrt(0.5 - this.pan * 0.5), rg = Math.sqrt(0.5 + this.pan * 0.5);
     for (let i = this.delay; i < n; i++) {
       if ((this.cr++ & 15) === 0) this.f.set(fc * (1 + 5 * this.fenv), tp.res * 0.8);
       const dt = this.freq / SR, dt2 = dt * 1.006;
       this.p1 += dt; if (this.p1 >= 1) this.p1 -= 1; this.p2 += dt2; if (this.p2 >= 1) this.p2 -= 1;
-      const wv = tp.wave ?? 0; const s = ((2 * this.p1 - 1 - blep(this.p1, dt)) + (2 * this.p2 - 1 - blep(this.p2, dt2))) * (1 - wv) + ((this.p1 < 0.5 ? 1 : -1) + (this.p2 < 0.5 ? 1 : -1)) * wv * 0.8;
+      const wv = tp.wave ?? 0; const s = ((2 * this.p1 - 1 - blep(this.p1, dt)) + (2 * this.p2 - 1 - blep(this.p2, dt2))) * (1 - wv) + ((this.p1 < 0.5 ? 1 : -1) + (this.p2 < 0.5 ? 1 : -1) + (fine > 0 && wv > 0 ? (blep(this.p1, dt) - blep((this.p1 + 0.5) % 1, dt) + blep(this.p2, dt2) - blep((this.p2 + 0.5) % 1, dt2)) * fine : 0)) * wv * 0.8;
       const gateOn = this.t < this.gate + SR * 0.03; const atkS = 48 + (tp.attack ?? 0) * SR * 0.08;
       this.f.run(s * 0.45); const y0 = ((tp.ftype ?? 0) > 0.5 ? this.f.bp * 1.5 : this.f.lp) * this.amp * this.vel * (this.t < atkS ? this.t / atkS : 1);
-      const y = tanh(y0 * (2.2 + tp.drive * 2)) * 0.72; // punch: the stab hits like a French chord stab, not a polite pluck
+      const sg = 2.2 + tp.drive * 2; let y = fine < 1 ? tanh(y0 * sg) * 0.72 : 0; if (fine > 0) { const z = this.os.tanh(y0, sg, 0.72); y += (z - y) * fine; } // punch: the stab hits like a French chord stab, not a polite pluck
       L[i] += y * lg; R[i] += y * rg; this.amp *= gateOn ? ac : ac * 0.995; this.fenv *= fcC; this.t++;
       if (this.amp < 0.0006) { this.active = false; break; }
     }
@@ -450,7 +489,7 @@ class FxVoice extends Voice {
 class LeadVoice extends Voice { // 2-op FM + saw, glide · DARK (default): closed filter, soft FM, slow attack, long tail, two detuned saws in stereo
   init(ev) { this.f = this.f || new SVF(); this.f2 = this.f2 || new SVF(); this.pc = 0; this.pm = 0; this.ps = 0; this.ps2 = 0.37; this.amp = 0; this.ienv = 1; this.freq = this.slide && this.freq ? this.freq : mtof(ev.n); this.target = mtof(ev.n); this.cr = 0; this.vib = 0; }
   render(L, R, n, P) {
-    const tp = P.t[10]; const acut = P.ac[10]; const dk = tp.dark ?? 1;
+    const tp = P.t[10]; const acut = P.ac[10]; const dk = tp.dark ?? 1; const fine = P.fine;
     const ratio = tp.fm < 0.33 ? 1 : tp.fm < 0.66 ? 2 : 3; const idx = (0.5 + tp.fm * 5) * (1 - dk * 0.45);
     const glide = 1 - Math.exp(-1 / ((0.05 + dk * 0.07) * SR)); const ic = decayCoef(0.25 + dk * 0.35);
     const atk = 1 - Math.exp(-1 / ((0.004 + dk * 0.045 + (tp.attack ?? 0) * (0.3 + dk * 0.2)) * SR)), rel = 1 - Math.exp(-1 / ((0.12 + dk * 0.75) * Math.pow(3, (tp.release ?? 0.5) * 2 - 1) * SR)); /* TAIL: 0.5 = as designed, 0 = a third, 1 = three times */ const sawL = 0.1 + (tp.wave ?? 0.3) * 0.7 + dk * 0.15;
@@ -462,17 +501,17 @@ class LeadVoice extends Voice { // 2-op FM + saw, glide · DARK (default): close
       const f = this.freq * (1 + vib) * P.bend[10];
       this.pm += f * ratio / SR; if (this.pm > 1) this.pm -= 1;
       this.pc += f / SR; if (this.pc > 1) this.pc -= 1;
-      this.ps += f * 1.004 / SR; if (this.ps > 1) this.ps -= 1;
+      this.ps += f * 1.004 / SR; if (this.ps > 1) this.ps -= 1; const e1 = fine > 0 ? blep(this.ps, f * 1.004 / SR) * fine : 0; /* FINE: rounded saw edges */
       const mod = Math.sin(this.pm * TAU) * idx * (0.3 + this.ienv);
       const core = Math.sin(this.pc * TAU + mod) * (0.75 - sawL * 0.4);
       const gateOn = this.t < this.gate;
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? atk : rel);
       const g = this.amp * this.vel * 0.5;
       if (dk > 0) { /* second saw detuned the other way, each saw on its own side: a wide, slow chorus */
-        this.ps2 += f * 0.9955 / SR; if (this.ps2 > 1) this.ps2 -= 1;
-        const yl = this.f.run(core + (2 * this.ps - 1) * sawL * 0.6) * g * 0.85, yr = this.f2.run(core + (2 * this.ps2 - 1) * sawL * 0.6) * g * 0.85;
+        this.ps2 += f * 0.9955 / SR; if (this.ps2 > 1) this.ps2 -= 1; const e2 = fine > 0 ? blep(this.ps2, f * 0.9955 / SR) * fine : 0;
+        const yl = this.f.run(core + (2 * this.ps - 1 - e1) * sawL * 0.6) * g * 0.85, yr = this.f2.run(core + (2 * this.ps2 - 1 - e2) * sawL * 0.6) * g * 0.85;
         L[i] += yl; R[i] += yr;
-      } else { const s = core + (2 * this.ps - 1) * sawL * 0.6; const y = this.f.run(s) * g; L[i] += y * 0.9; R[i] += y; }
+      } else { const s = core + (2 * this.ps - 1 - e1) * sawL * 0.6; const y = this.f.run(s) * g; L[i] += y * 0.9; R[i] += y; }
       this.ienv *= ic; this.t++;
       if (!gateOn && this.amp < 0.0005) { this.active = false; break; }
     }
@@ -526,6 +565,7 @@ const DLY_SEND = [0, 0.06, 0.04, 0, 0.12, 0.14, 0.2, 0.2, 0.22, 0.3, 0.3];
 const REV_SEND = [0.02, 0.16, 0.06, 0, 0.07, 0.1, 0.22, 0.28, 0.45, 0.5, 0.25];
 
 // ---------------------------------------------------------------- processor
+const FINE_SUB = 0.6; // typical sub level: the half of it that bypasses the master distortion gets the gain the curve gives at this level
 class PlasticProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
@@ -545,6 +585,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.meterAcc = 0; this.meterPeak = 0; this.meterN = 0; this.blocks = 0; this.chLevel = new Float32Array(NCH); this.late = 0; this.maxLate = 0; this.played = 0; this.dropped = 0; this.lateLog = []; this.dropLate = Math.round(SR * 0.05); this.voiceCount = 0;
     this.bpm = 120; this.alive = true; this.nanResets = 0;
     this.P = { t: AG.map(() => ({})), ac: new Float32Array(NCH), bend: new Float32Array(NCH).fill(1), chaosMod: 0, bpm: 120, cleanKit: 0 };
+    this.osCh = AG.map(() => [new Os4(), new Os4()]); this.osMid = [new Os4(), new Os4()]; this.osM = [new Os4(), new Os4()]; this.sub = [0, 0, 0, 0]; this.fine = 1;
     this.fx = { gate: 0, tape: null, gph: 0, silent: 0, sg: 1 };
     // LOW-END INTELLIGENCE + MID IDENTITY state
     this.lo = { bL1: 0, bL2: 0, bR1: 0, bR2: 0, hL1: 0, hL2: 0, hR1: 0, hR2: 0, m1: 0, m2: 0, s1: 0, s2: 0, env: 0, gr: 1 };
@@ -570,7 +611,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
   defaults() {
     const D = {
       'm.distortion': 0.5, 'm.saturation': 0.5, 'm.crush': 0.1, 'm.filter': 0.5, 'm.resonance': 0.35, 'm.feedback': 0.3, 'm.width': 0.55, 'm.chaos': 0.15, 'm.pressure': 0.65, 'm.noise': 0.15,
-      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 1.0, 'auto.level': 0, 'auto.clean': 0, 'auto.wet': 1, 'm.leadCarve': 0, 'm.carveF': 450,
+      'auto.filter': 0, 'auto.reverb': 0.1, 'auto.drive': 0, 'auto.noise': 0, 'auto.delay': 0.1, 'm.master': 1.0, 'auto.level': 0, 'auto.clean': 0, 'auto.wet': 1, 'm.leadCarve': 0, 'm.carveF': 450, 'm.fine': 1,
     };
     const T = {
       kick: { tune: 0.45, decay: 0.5, drive: 0.55, click: 0.5 }, snare: { tune: 0.5, decay: 0.45, drive: 0.4, tone: 0.5 }, hat: { tune: 0.5, decay: 0.4, drive: 0.2, tone: 0.6 },
@@ -612,7 +653,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
   panic() {
     for (const pool of this.pools) for (const v of pool) v.active = false;
     this.delay.clear(); this.rev.clear(); this.djL.reset(); this.djR.reset(); this.djHL.reset(); this.djHR.reset(); this.compEnv = 0; this.limEnv = 0;
-    this.dcL = [0, 0]; this.dcR = [0, 0];
+    this.dcL = [0, 0]; this.dcR = [0, 0]; this.sub.fill(0); for (const o of [...this.osCh.flat(), ...this.osMid, ...this.osM]) o.reset();
   }
 
   stutter(on, steps) {
@@ -672,7 +713,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       if (c >= 3 && cleanC > 0.01 && t.drive !== undefined) t.drive *= 1 - cleanC * 0.8; /* CLEAN colour: the synths' own drive is softened */
     }
     const chaos = P.get('m.chaos'); this.P.bpm = this.bpm;
-    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); // voices read a plain snapshot (no .get inside a voice)
+    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); { const f = P.get('m.fine', 1); this.fine = this.P.fine = f < 0.01 ? 0 : f > 0.99 ? 1 : f; } /* DISTORTION: 0 = CLASSIC, 1 = FINE, in between only while switching (a short crossfade) */ // voices read a plain snapshot (no .get inside a voice)
     // render voices
     let vc = 0;
     for (let c = 0; c < NCH; c++) {
@@ -729,12 +770,22 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const st = this.stut; const tmp = this.tmp;
     let acc = 0, peak = 0;
     for (let c = 0; c < NCH; c++) { let m = 0; const L = this.bufL[c]; for (let i = 0; i < N; i += 8) { const v = Math.abs(L[i]); if (v > m) m = v; } this.chLevel[c] = Math.max(m * vol[c], this.chLevel[c] * 0.9); }
+    const fine = this.fine;
+    if (fine > 0) for (let c = 3; c < NCH; c++) { // FINE channel drive, block by block; it fades in with the knob instead of switching on
+      const d = c === 10 ? drv[c] * (1 + 4 * Math.max(0, (this.P.t[10].drive ?? 0) - 0.4)) : drv[c]; /* LEAD: above 40 DIRT really bites */
+      if (d <= 0.0005 || this.chLevel[c] < 1e-6) continue; const l = this.bufL[c], r = this.bufR[c]; const g = 1 + d * 3.5, k = 0.6 / tanh(g * 0.6), w = Math.min(1, d * 20), g0 = 1 + drv[c] * 3.5, k0 = 0.6 / tanh(g0 * 0.6), on = drv[c] > 0.01; const [a, b] = this.osCh[c];
+      let mono = true; for (let i = 0; i < N; i++) if (l[i] !== r[i]) { mono = false; break; }
+      for (let i = 0; i < N; i++) { const x = l[i], z = a.drive(x, g, k, w); l[i] = fine < 1 ? z * fine + (on ? tanh(x * g0) * k0 : x) * (1 - fine) : z; }
+      if (mono) { r.set(l); b.u.set(a.u); b.v.set(a.v); b.d.set(a.d); b.e.set(a.e); } else for (let i = 0; i < N; i++) { const x = r[i], z = b.drive(x, g, k, w); r[i] = fine < 1 ? z * fine + (on ? tanh(x * g0) * k0 : x) * (1 - fine) : z; }
+    }
+    const cleanG = Math.pow(dg, 0.58) * (1 + (sat > 0.01 ? sat * 1.5 : 0)) / (1 + (sat > 0.01 ? sat * 0.525 : 0)); // CLEAN: same level, no curve
+    const subA = 1 - Math.exp(-TAU * 110 / SR), subK = 0.5, subG2 = tanh(FINE_SUB * dg) * dnorm / FINE_SUB, sS = sat > 0.01 ? sat * 1.5 : 0;
     for (let i = 0; i < N; i++) {
       let L = 0, R = 0, dS = 0, rS = 0, dSR = 0, mL = 0, mR = 0; const sc = this.sc[i];
       for (let c = 0; c < NCH; c++) {
         let l = this.bufL[c][i], r = this.bufR[c][i];
         if (l === 0 && r === 0) continue;
-        if (drv[c] > 0.01) { const g = 1 + drv[c] * 3.5; const nn = 1 / tanh(g * 0.6); l = tanh(l * g) * nn * 0.6; r = tanh(r * g) * nn * 0.6; }
+        if (fine === 0 && drv[c] > 0.01) { const g = 1 + drv[c] * 3.5; const nn = 1 / tanh(g * 0.6); l = tanh(l * g) * nn * 0.6; r = tanh(r * g) * nn * 0.6; }
         if (this.hpOn[c]) { const e = this.eqH[c]; e[0].run(l); l = e[0].hp; e[1].run(r); r = e[1].hp; }
         if (this.lpOn[c]) { const e = this.eqL[c]; l = e[0].run(l); r = e[1].run(r); }
         if (c === 8 && carve > 0.01) { const q = this.scoop; q[0].run(l); l += scoopA * q[0].k * q[0].bp; q[1].run(r); r += scoopA * q[1].k * q[1].bp; }
@@ -752,7 +803,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
         L += l; R += r; if (MID_SEND[c] > 0) { mL += l * MID_SEND[c]; mR += r * MID_SEND[c]; } const dd = this.ds[c]; dS += l * dd; dSR += r * dd; rS += (l + r) * this.rs[c];
       }
       if (midMix > 0.005 && (mL !== 0 || mR !== 0)) { // MID IDENTITY BUS
-        this.midHp[0].run(mL); this.midHp[1].run(mR); let xl = tanh(this.midHp[0].hp * mdg) * mdn, xr = tanh(this.midHp[1].hp * mdg) * mdn;
+        this.midHp[0].run(mL); this.midHp[1].run(mR); let xl = fine < 1 ? tanh(this.midHp[0].hp * mdg) * mdn : 0, xr = fine < 1 ? tanh(this.midHp[1].hp * mdg) * mdn : 0; if (fine > 0) { const zl = this.osMid[0].tanh(this.midHp[0].hp, mdg, mdn), zr = this.osMid[1].tanh(this.midHp[1].hp, mdg, mdn); xl += (zl - xl) * fine; xr += (zr - xr) * fine; }
         this.fm1[0].run(xl); this.fm2[0].run(xl); this.fm1[1].run(xr); this.fm2[1].run(xr);
         xl = xl * (1 - fAmt) + (this.fm1[0].bp * this.fm1[0].k + this.fm2[0].bp * this.fm2[0].k * 0.85) * fAmt * 1.4;
         xr = xr * (1 - fAmt) + (this.fm1[1].bp * this.fm1[1].k + this.fm2[1].bp * this.fm2[1].k * 0.85) * fAmt * 1.4;
@@ -775,8 +826,16 @@ class PlasticProcessor extends AudioWorkletProcessor {
       // DJ filter
       this.djHL.run(this.djL.run(L)); L = this.djHL.hp; this.djHR.run(this.djR.run(R)); R = this.djHR.hp;
       // distortion → saturation (asymmetric tape) → crush
-      L = tanh(L * dg) * dnorm; R = tanh(R * dg) * dnorm;
-      if (sat > 0.01) { const s = sat * 1.5; L = tanh(L * (1 + s) + s * 0.12 * L * L) / (1 + s * 0.35); R = tanh(R * (1 + s) + s * 0.12 * R * R) / (1 + s * 0.35); }
+      let fL = 0, fR = 0;
+      if (fine > 0) { // FINE: half of the sub walks around the distortion (the kick no longer grinds the pads); the CLEAN colour has no curve at all
+        const q = this.sub; q[0] += (L - q[0]) * subA; q[1] += (q[0] - q[1]) * subA; q[2] += (R - q[2]) * subA; q[3] += (q[2] - q[3]) * subA; const bl = q[1] * subK, br = q[3] * subK;
+        const w = 1 - cleanC, sg = subG2 * w + cleanG * cleanC; fL = this.osM[0].tape(L - bl, dg, dnorm, sS, cleanG, w) + bl * sg; fR = this.osM[1].tape(R - br, dg, dnorm, sS, cleanG, w) + br * sg;
+      }
+      if (fine < 1) {
+        L = tanh(L * dg) * dnorm; R = tanh(R * dg) * dnorm;
+        if (sat > 0.01) { const s = sat * 1.5; L = tanh(L * (1 + s) + s * 0.12 * L * L) / (1 + s * 0.35); R = tanh(R * (1 + s) + s * 0.12 * R * R) / (1 + s * 0.35); }
+        if (fine > 0) { L += (fL - L) * fine; R += (fR - R) * fine; }
+      } else { L = fL; R = fR; }
       if (crush > 0.03) { if (++this.crushCnt >= srRed) { this.crushCnt = 0; this.crushHold[0] = Math.round(L * bits) / bits; this.crushHold[1] = Math.round(R * bits) / bits; } L = L * (1 - crush) + this.crushHold[0] * crush; R = R * (1 - crush) + this.crushHold[1] * crush; }
       // DC block
       const yl = L - this.dcL[0] + 0.995 * this.dcL[1]; this.dcL[0] = L; this.dcL[1] = yl; L = yl;
