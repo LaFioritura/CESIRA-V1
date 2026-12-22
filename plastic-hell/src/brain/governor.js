@@ -160,7 +160,7 @@ export class Governor {
     const C = sup.length ? sup[Math.floor(this.h('second') * Math.min(2, sup.length))] : null;
     // the blocks: the second verse is not the first one, the last chorus is the full one
     const Q = genre === 'acid' && !['acid', 'bass'].includes(M) ? PROFILES.techno : G;
-    let table = Q[part] || Q.VERSE; if (b.bar < 4) table = table.filter((r) => /[KHSB]/i.test(r[0])).concat(table).slice(0, Math.max(1, table.filter((r) => /[KHSB]/i.test(r[0])).length)); /* the very first bars are heard at once: they start with a groove, not with a distant pad */ const shapeN = (Math.floor(this.h(`blocks:${part}`) * table.length) + occ) % table.length; const states = table[shapeN];
+    let table = Q[part] || Q.VERSE; if (b.bar < 4) { const beat = table.filter((r) => /[KHS]/i.test(r[0])); if (beat.length) table = beat; } /* the very first bars are heard at once: they start with a beat, not with a lone bass or a distant pad */ const shapeN = (Math.floor(this.h(`blocks:${part}`) * table.length) + occ) % table.length; const states = table[shapeN];
     const nb = Math.max(1, Math.ceil(sec.len / 4)); const blocks = [];
     for (let i = 0; i < nb; i++) blocks.push(states[Math.min(states.length - 1, nb < states.length && part !== 'INTRO' ? Math.round((i * (states.length - 1)) / Math.max(1, nb - 1)) : Math.floor((i * states.length) / nb))]);
     if (sec.isolated) blocks.fill('M');

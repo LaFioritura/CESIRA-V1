@@ -17,6 +17,7 @@ await page.getByText('POWER ON').click();
 await page.waitForFunction(() => window.__plasticHell && window.__plasticHell.s.playing, null, { timeout: 15000 });
 await page.waitForTimeout(6000);
 const meter = await page.evaluate(() => window.__plasticHell.s.meter);
+if (meter) for (let i = 0; i < 30; i++) { meter.rms = Math.max(meter.rms, await page.evaluate(() => window.__plasticHell.s.meter.rms)); await page.waitForTimeout(100); } // the loudest moment in three seconds: one instant can fall between two notes
 ok(meter && meter.rms > 0.005, `audio engine produces sound (rms ${meter && meter.rms.toFixed(4)}, voices ${meter && meter.voices})`);
 ok(meter && meter.late <= Math.max(3, meter.played * 0.05), `scheduler on time (late ${meter && meter.late}/${meter && meter.played} events, max ${meter && meter.maxLateMs} ms)`);
 const st = await page.evaluate(() => window.__plasticHell.s.state);

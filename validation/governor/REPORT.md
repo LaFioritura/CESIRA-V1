@@ -23,14 +23,14 @@ Switch in MASTER ENERGY. GOVERNED is the default, also for sessions saved earlie
 | SONG form, 12 seeds | FREE | GOVERNED |
 |---|---|---|
 | Bars with 6 or more voices (260 bars) | 31 % | 0 % |
-| Bars with 2 voices or fewer (260 bars) | 13 % | 38 % |
-| Notes per bar (260 bars) | 30.3 | 17.8 |
-| Voices in verse / chorus / bridge (260 bars) | 4.9 / 5.7 / 3.6 | 2.7 / 4.2 / 1.2 |
-| Hi-hat bar equal to the one 4 bars before (260 bars) | 38 % | 63 % |
+| Bars with 2 voices or fewer (260 bars) | 13 % | 37 % |
+| Notes per bar (260 bars) | 30.3 | 18.2 |
+| Voices in verse / chorus / bridge (260 bars) | 4.9 / 5.7 / 3.6 | 2.7 / 4.3 / 1.1 |
+| Hi-hat bar equal to the one 4 bars before (260 bars) | 38 % | 58 % |
 | Empty beats (400 bars) | 4 % | 11 % |
 | Parameters equal for every seed and never moved (400 bars) | 97 | 27 |
 
-Rendered with the real engine, level from verse to chorus: about 1.5-3 dB up in the governed songs checked (seeds 3, 8, 12). In FREE it went from 2 dB down to 1 dB up.
+Rendered with the real engine, level from verse to the next chorus: 1.3 to 4.4 dB louder in four governed songs (seeds 3, 8, 12, 16), from 2.1 dB quieter to 1.3 dB louder in three FREE ones (seeds 3, 8, 12).
 
 ## Limits
 
