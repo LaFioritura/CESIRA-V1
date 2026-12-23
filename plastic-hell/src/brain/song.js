@@ -18,6 +18,7 @@ export const GENRES = {
   garage: { label: 'GARAGE', kick: 'broken', snare: 'back', hat: 'garage', bass: ['syncop', 'reverse'], bpm: [128, 134], hook: ['stab', 'riff'] },
   breaks: { label: 'BREAKS', kick: 'broken', snare: 'broken', hat: 'broken', bass: ['syncop', 'octave'], bpm: [124, 132], hook: ['riff', 'lead'] },
   acid: { label: 'ACID', kick: 'four', snare: 'back', hat: 'sixteen', bass: ['rolling', 'reverse'], bpm: [124, 130], hook: ['acid', 'riff'] },
+  electro: { label: 'FRENCH ELECTRO', kick: 'four', snare: 'back', hat: 'offbeat', bass: ['slap', 'octave'], bpm: [108, 124], hook: ['stab', 'riff'] }, // only with STYLE: FRENCH ELECTRO
   downtempo: { label: 'DOWNTEMPO', kick: 'half', snare: 'half', hat: 'swing', bass: ['sustained', 'syncop'], bpm: [112, 120], hook: ['lead', 'stab'] },
 };
 export const GENRE_W = {
@@ -47,16 +48,18 @@ export class SongForm {
     const b = this.brain; const P = b.P; const dom = P.dominant || 'destroyer';
     const gw = { ...(GENRE_W[dom] || GENRE_W.destroyer) }; if (this.lastGenre && gw[this.lastGenre]) gw[this.lastGenre] *= 0.25; // the next song changes genre
     const gov = b.gov && b.gov.on ? b.gov : null; // GOVERNED: the genre also decides the form, the tempo and the feels of the song
-    const genre = rng.weighted(gov ? gov.genreWeights(gw) : gw); const alts = Object.keys(gw).filter((g) => g !== genre);
-    const alt = rng.weighted(Object.fromEntries(alts.map((g) => [g, gw[g] + (g === 'downtempo' ? 0.5 : 0)])));
+    const genre = gov && gov.style === 'electro' ? 'electro' : rng.weighted(gov ? gov.genreWeights(gw) : gw); const alts = Object.keys(gw).filter((g) => g !== genre);
+    const alt = genre === 'electro' ? 'electro' : rng.weighted(Object.fromEntries(alts.map((g) => [g, gw[g] + (g === 'downtempo' ? 0.5 : 0)])));
     let tpl = TEMPLATES[(this.n === 0 ? rng.int(0, 1) : rng.int(0, TEMPLATES.length - 1))];
     const G = GENRES[genre]; let bpm = rng.int(G.bpm[0], G.bpm[1]);
     if (gov) { const f = gov.shape(genre, this.n + 1); tpl = { name: f.name, parts: f.parts }; if (f.bpm) bpm = f.bpm; }
     const en = (id) => b.agents[id] && b.agents[id].enabled;
     const hookW = Object.fromEntries(MEL.filter((id) => en(id) && id !== 'bass').map((id) => [id, ((P.focus[id] ?? 0.3) + 0.05 + (G.hook.includes(id) ? 0.6 : 0) + (id === 'lead' && (P.focus.lead ?? 0) < 0.5 ? -0.2 : 0)) * (id === 'acid' && genre !== 'acid' ? 0.35 : 1)]));
+    if (genre === 'electro') { delete hookW.acid; if (hookW.lead) hookW.lead *= 0.4; } /* this language is bass, chords and a torn riff */
     for (const k of Object.keys(hookW)) if (hookW[k] <= 0) delete hookW[k];
     const hook = Object.keys(hookW).length ? rng.weighted(hookW) : 'riff';
     const verseW = Object.fromEntries(MEL.filter((id) => en(id) && id !== hook).map((id) => [id, id === 'bass' ? 1.4 : (P.focus[id] ?? 0.3) * 0.6]));
+    if (genre === 'electro') { delete verseW.acid; if (verseW.bass) verseW.bass *= 1.5; }
     const verse = Object.keys(verseW).length ? rng.weighted(verseW) : 'bass';
     const parts = tpl.parts.map(([part, len], i) => {
       let feel = 'straight', g = genre, type = PART_TYPE[part];

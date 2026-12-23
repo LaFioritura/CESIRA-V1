@@ -78,7 +78,11 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row gov">
         {[['governed', 'GOVERNED', '#c6ff00', 'one score decides who plays, who rests and where the knobs go'], ['free', 'FREE', '#ffb300', 'every bot decides for itself: the behaviour before the governor']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.gov || 'free') === id} onClick={() => m.act({ type: 'gov', value: id })}>{l}</Btn>)}
       </div>
-      {st.gov === 'governed' && <><div className="zone-title" style={{ marginTop: 10 }}>MELODY</div>
+      {st.gov === 'governed' && <><div className="zone-title" style={{ marginTop: 10 }}>STYLE</div>
+      <div className="btn-row style">
+        {[['electro', 'FRENCH ELECTRO', '#ff2bd6', 'slap bass in front, broken chords, cuts and sudden silence'], ['auto', 'ALL GENRES', '#00e5ff', 'house, techno, disco, garage, breaks, acid, downtempo: as before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.style || 'auto') === id} onClick={() => m.act({ type: 'style', value: id })}>{l}</Btn>)}
+      </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>MELODY</div>
       <div className="btn-row melody">
         {[['written', 'WRITTEN', '#c6ff00', 'whole phrases: an idea, its repeat, its answer and an ending'], ['loops', 'LOOPS', '#ffb300', 'one-bar ideas moved under the chords: the behaviour before the writer']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.melody || 'written') === id} onClick={() => m.act({ type: 'melody', value: id })}>{l}</Btn>)}
       </div></>}
