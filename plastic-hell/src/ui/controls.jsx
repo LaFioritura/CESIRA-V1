@@ -16,7 +16,7 @@ export function usePlayhead(machine, fps = 30) {
   useFrame(() => {
     const now = performance.now(); if (now - last.current < 1000 / fps) return; last.current = now;
     const p = machine.position(); const key = p ? `${p.bar}:${Math.floor(p.step)}` : '';
-    if (key !== lastKey.current) { lastKey.current = key; setPos(p ? { bar: p.bar, step: Math.floor(p.step), frac: p.step, notes: p.b.notes, section: p.b.section } : null); }
+    if (key !== lastKey.current) { lastKey.current = key; setPos(p ? { bar: p.bar, step: Math.floor(p.step), frac: p.step, notes: p.b.notes, section: p.b.section, chord: p.b.chord } : null); }
   }, [machine]);
   return pos;
 }

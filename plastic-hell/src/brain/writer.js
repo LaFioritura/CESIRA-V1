@@ -61,7 +61,7 @@ export function phraseChords(prog) { const cycle = prog.chords.length * prog.bar
 
 // chords by the shortest way: every voice goes to the nearest free note of the next chord
 export function voicing(key, chord, prev, lo, hi, size = 3) {
-  let pcs = chordPcs(key, chord); if (pcs.length > 3 && size <= 3) pcs = pcs.slice(1); /* the bass has the root: three voices say third, fifth and seventh */
+  let pcs = chord.pcs || chordPcs(key, chord); if (pcs.length > 3 && size <= 3) pcs = pcs.slice(1); /* the bass has the root: three voices say third, fifth and seventh */
   const all = []; for (let m = lo; m <= hi; m++) if (pcs.includes(mod12(m))) all.push(m);
   let best = null, cost = 1e9; const mid = (lo + hi) / 2;
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) for (let k = j + 1; k < all.length; k++) {

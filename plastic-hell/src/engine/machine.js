@@ -5,6 +5,7 @@ import { wavFromInt16Chunks, wavFromAudioBuffer } from '../audio/wav.js';
 import { AGENT_IDS } from '../brain/agents.js';
 import { stepFrames, planToEvents } from '../brain/performance.js';
 import { StreamRecorder } from './recorder.js';
+import { composerMethods, loadScore } from '../compose/machine-compose.js';
 // Offline: in the built app the worker and the worklet are read through fetch(), which the offline
 // service worker answers from the copy stored on the device, and started from that copy. Some browsers do
 // not send worker/worklet script requests through the service worker, so this keeps the app playing with
@@ -38,7 +39,7 @@ function safeLS(fn, fallback = null) { try { return fn(); } catch { return fallb
 export class Machine {
   constructor() {
     this.listeners = new Set();
-    this.s = { ready: false, playing: false, state: null, meter: null, audio: 'off', recording: false, recSeconds: 0, daw: emptyDaw(), source: 'brain', toast: null, busy: null };
+    this.s = { ready: false, playing: false, state: null, meter: null, audio: 'off', recording: false, recSeconds: 0, daw: emptyDaw(), source: 'brain', toast: null, busy: null, score: loadScore(), composing: null };
     this.bars = []; // recent bar timing for playheads
     this.recChunks = []; this.recFrames = 0;
     this.pending = new Map(); this.reqId = 1;
@@ -71,7 +72,7 @@ export class Machine {
     ctx.onstatechange = () => this.set({ audio: ctx.state });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && this.s.playing && ctx.state !== 'running') ctx.resume().catch(() => {}); if (document.visibilityState === 'visible' && this.wantAwake) this.keepAwake(); if (document.visibilityState === 'hidden') this.autosave(); });
     document.addEventListener('pointerdown', () => { if (this.wantAwake && !this.wakeLock) this.keepAwake(); }, { passive: true }); /* some browsers grant the lock only during a tap */
-    window.addEventListener('beforeunload', () => this.autosave());
+    window.addEventListener('beforeunload', () => { this.keepScore(); this.autosave(); });
     this.autosaveTimer = setInterval(() => this.autosave(), 30000);
     this.set({ audio: ctx.state, restored: !!(saved && saved.brain) });
   }
@@ -222,10 +223,10 @@ export class Machine {
   }
   playArrangement(from = 0) {
     const arr = this.buildArrangement(); if (!arr.bars.length) { this.toast('Arrangement is empty — arm capture first'); return; }
-    this.worker.postMessage({ type: 'source', source: 'arrangement', arrangement: arr, from, loop: true }); this.play();
+    this.set({ composing: null }); this.worker.postMessage({ type: 'source', source: 'arrangement', arrangement: arr, from, loop: true }); this.play();
   }
-  backToBrain() { this.worker.postMessage({ type: 'source', source: 'brain' }); }
-  playClip(clip) { const arr = this.buildArrangement(this.s.daw, { range: [clip.start, clip.start + clip.len] }); if (!arr.bars.length) return; this.worker.postMessage({ type: 'source', source: 'arrangement', arrangement: arr, from: 0, loop: true }); this.play(); this.toast(`Looping ${clip.len} bars`); }
+  backToBrain() { this.set({ composing: null, noteRec: false }); this.worker.postMessage({ type: 'source', source: 'brain' }); }
+  playClip(clip) { const arr = this.buildArrangement(this.s.daw, { range: [clip.start, clip.start + clip.len] }); if (!arr.bars.length) return; this.set({ composing: null }); this.worker.postMessage({ type: 'source', source: 'arrangement', arrangement: arr, from: 0, loop: true }); this.play(); this.toast(`Looping ${clip.len} bars`); }
   // clips that share source bars are made independent before their notes are edited
   makeUnique(d, ti, clipId) {
     const c = d.tracks[ti].clips.find((x) => x.id === clipId); if (!c) return null;
@@ -275,7 +276,7 @@ export class Machine {
     const r = await this.request({ type: 'forecast', seconds, sampleRate: this.sr || 48000 });
     await this.renderEvents({ events: r.events, autos: r.autos, frames: r.frames, params: r.params }, `plastic-hell-future-${seconds}s-${stamp()}`);
   }
-  async currentParams() { const st = this.s.state; if (!st) return []; const out = [{ key: 'm.fine', value: st.grit === 'classic' ? 0 : 1 }, { key: 'lead.dark', value: st.leadStyle === 'classic' ? 0 : 1 }]; for (const [k, v] of Object.entries(st.sound)) out.push({ key: `m.${k}`, value: v }); for (const a of st.agents) for (const [k, v] of Object.entries(a.timbre)) out.push({ key: `${a.id}.${k}`, value: v }); for (const a of AGENT_IDS) { const m = st.mixer[a]; out.push({ key: `${a}.vol`, value: m.vol }, { key: `${a}.pan`, value: m.pan }, { key: `${a}.dsend`, value: m.dly ?? 0.5 }, { key: `${a}.rsend`, value: m.rev ?? 0.5 }); } return out; }
+  async currentParams() { const st = this.s.state; if (!st) return []; const out = [{ key: 'm.fine', value: st.grit === 'classic' ? 0 : 1 }, { key: 'm.touch', value: st.touch === 'live' ? 1 : 0 }, { key: 'lead.dark', value: st.leadStyle === 'classic' ? 0 : 1 }]; for (const [k, v] of Object.entries(st.sound)) out.push({ key: `m.${k}`, value: v }); for (const a of st.agents) for (const [k, v] of Object.entries(a.timbre)) out.push({ key: `${a.id}.${k}`, value: v }); for (const a of AGENT_IDS) { const m = st.mixer[a]; out.push({ key: `${a}.vol`, value: m.vol }, { key: `${a}.pan`, value: m.pan }, { key: `${a}.dsend`, value: m.dly ?? 0.5 }, { key: `${a}.rsend`, value: m.rev ?? 0.5 }); } return out; }
 
   // ---- persistence
   async serialize() { const r = await this.request({ type: 'serialize' }); return r.data; }
@@ -290,7 +291,7 @@ export class Machine {
   }
   async saveProject() {
     const brain = await this.serialize();
-    download(new Blob([JSON.stringify({ type: 'plastic-hell-project', version: 1, saved: new Date().toISOString(), brain, daw: this.s.daw })], { type: 'application/json' }), `plastic-hell-project-${stamp()}.json`);
+    download(new Blob([JSON.stringify({ type: 'plastic-hell-project', version: 1, saved: new Date().toISOString(), brain, daw: this.s.daw, score: this.s.score })], { type: 'application/json' }), `plastic-hell-project-${stamp()}.json`);
     this.toast('Project saved');
   }
   async loadProject(file) {
@@ -299,6 +300,7 @@ export class Machine {
     if (!o.brain) throw new Error('not a PLASTIC HELL project');
     this.worker.postMessage({ type: 'restore', data: o.brain });
     this.set({ daw: o.daw ? { ...emptyDaw(), ...o.daw, armed: false } : emptyDaw() });
+    if (o.score) this.scoreReplace(o.score);
     this.toast(`Project restored at bar ${o.brain.bar}`);
   }
   async exportIdentity() { const r = await this.request({ type: 'exportIdentity' }); download(new Blob([JSON.stringify(r.data)], { type: 'application/json' }), `plastic-hell-identity-${stamp()}.json`); }
@@ -311,11 +313,13 @@ export class Machine {
   newOrganism(mix) { this.worker.postMessage({ type: 'reset', seed: Math.floor(Math.random() * 1e9), mix, identity: safeLS(() => JSON.parse(localStorage.getItem(LS_ID))) }); this.toast('A new organism wakes up (identity kept)'); }
 }
 
+Object.assign(Machine.prototype, composerMethods({ emptyDaw, compactNote: (n) => compactNote(n), midiFromArrangement, stamp: () => stamp(), download }));
+
 function emptyDaw() {
   return { armed: false, length: 0, bars: [], tracks: AGENT_IDS.map((id) => ({ id, clips: [], mute: false, solo: false, gain: 1 })), sections: [], automation: {}, autoInterp: {}, patterns: [], nextClip: 1, nextPattern: 1 };
 }
-const compactNote = (n) => [n.ag, +n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2), n.a ? 1 : 0, n.sl ? 1 : 0];
-const expandNote = (c, gain = 1) => ({ ag: c[0], s: c[1], n: c[2], v: Math.min(1, c[3] * gain), l: c[4], a: c[5], sl: c[6] });
+const compactNote = (n) => [n.ag, +n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2), n.a ? 1 : 0, n.sl ? 1 : 0, ...(n.x ? [n.x] : [])]; // the last one: how the bass is played (slap…)
+const expandNote = (c, gain = 1) => ({ ag: c[0], s: c[1], n: c[2], v: Math.min(1, c[3] * gain), l: c[4], a: c[5], sl: c[6], ...(c[7] ? { x: c[7] } : {}) });
 function thinPoints(pts) { const out = []; let last = -1; for (const p of pts) { if (p.s - last >= 0.25) { out.push(p); last = p.s; } } return out; }
 export function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 const stamp = () => new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);

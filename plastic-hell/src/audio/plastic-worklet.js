@@ -244,11 +244,11 @@ class BassVoice extends Voice { // MOOG: mono, legato, glide
     const tp = P.t[3]; const acut = P.ac[3]; const chaos = P.chaosMod; const fine = P.fine; this.os = this.os || new Os4();
     const wv = tp.wave ?? 0, subL = tp.sub ?? 0.55, envAmt = tp.env ?? 0.55, sus = 0.12;
     const glide = this.slide ? 1 - Math.exp(-1 / ((0.02 + (tp.glide ?? 0.3) * 0.15) * SR)) : 1 - Math.exp(-1 / (0.002 * SR));
-    const base = 38 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 8.2);
+    const tb = P.touch > 0 ? Math.pow(2, P.touch * (this.vel - 0.8) * 3) : 1; const base = 38 * tb * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 8.2);
     const X = this.x; // articulation: 0 normal · 1 SLAP · 2 REVERSE
     const fdec = X === 1 ? decayCoef(0.035 + (tp.decay ?? 0.45) * 0.12) : decayCoef(0.04 + (tp.decay ?? 0.45) * 0.9); const acc = this.vel > 0.95 ? 1.35 : X === 1 ? 1.25 : 1;
     const popC = decayCoef(0.012), slapC = decayCoef(0.16); const revLen = Math.max(1, this.gate);
-    const drive = 1 + (tp.drive ?? 0.4) * 2.5;
+    const drive = 1 + (tp.drive ?? 0.4) * 2.5 * tb;
     const aAtk = 1 - Math.exp(-1 / (0.0025 * SR)), aRel = 1 - Math.exp(-1 / (0.03 * SR));
     for (let i = this.delay; i < n; i++) {
       this.freq += (this.target - this.freq) * glide;
@@ -329,7 +329,7 @@ class RiffVoice extends Voice { // distorted 3-saw stereo synth
   render(L, R, n, P) {
     const tp = P.t[5]; const acut = P.ac[5]; const chaos = P.chaosMod;
     const det = 0.002 + tp.detune * 0.012; const r = [1 - det, 1 + det, 1, 2.0];
-    const fc = 180 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 6.4); const envC = decayCoef(0.12 + tp.res * 0.1);
+    const tb = P.touch > 0 ? Math.pow(2, P.touch * (this.vel - 0.8) * 4.5) : 1; const fc = 180 * tb * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 6.4); const envC = decayCoef(0.12 + tp.res * 0.1);
     const atk = 1 - Math.exp(-1 / ((0.001 + (tp.attack ?? 0) * 0.25) * SR)), rel = 1 - Math.exp(-1 / ((0.02 + (tp.release ?? 0.2) * 0.6) * SR));
     const a = this.acc ? 1.25 : 1; const wv = tp.wave ?? 0, octL = tp.oct ?? 0.5, bpMode = (tp.ftype ?? 0) > 0.5;
     for (let i = this.delay; i < n; i++) {
@@ -356,7 +356,7 @@ class StabVoice extends Voice { // pluck chord voice
   init(ev) { this.f = this.f || new SVF(); this.p1 = rinit(); this.p2 = rinit(); this.amp = 1; this.fenv = 1; this.freq = mtof(ev.n); this.cr = 0; this.pan = ((ev.n * 7) % 5 - 2) * 0.18; }
   render(L, R, n, P) {
     const tp = P.t[6]; const acut = P.ac[6]; const fine = P.fine; if (!this.os) this.os = new Os4(); if (this.t === 0) this.os.reset();
-    const fc = 250 * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 5.8); const ac = decayCoef(0.08 + tp.decay * 0.5); const fcC = decayCoef(0.05 + tp.decay * 0.2);
+    const tb = P.touch > 0 ? Math.pow(2, P.touch * (this.vel - 0.8) * 4.5) : 1; const fc = 250 * tb * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * 5.8); const ac = decayCoef(0.08 + tp.decay * 0.5); const fcC = decayCoef(0.05 + tp.decay * 0.2);
     const lg = Math.sqrt(0.5 - this.pan * 0.5), rg = Math.sqrt(0.5 + this.pan * 0.5);
     for (let i = this.delay; i < n; i++) {
       if ((this.cr++ & 15) === 0) this.f.set(fc * (1 + 5 * this.fenv), tp.res * 0.8);
@@ -436,10 +436,10 @@ class PadVoice extends Voice {
   init(ev) { this.f = this.f || new SVF(); this.p = [rinit(), rinit(), rinit()]; this.amp = 0; this.freq = mtof(ev.n); this.cr = 0; this.lfo = rinit(); this.pan = ((ev.n * 5) % 7 - 3) / 5; }
   render(L, R, n, P) {
     const tp = P.t[8]; const acut = P.ac[8];
-    const atk = 1 - Math.exp(-1 / ((this.acc ? 2.2 : 0.15 + (tp.attack ?? 0.4) * 1.6) * SR)), rel = 1 - Math.exp(-1 / ((0.3 + (tp.release ?? 0.6) * 2) * SR)); const wv = tp.wave ?? 0;
+    const tb = P.touch > 0 ? Math.pow(2, P.touch * (this.vel - 0.8) * 3) : 1; const atk = 1 - Math.exp(-1 / ((this.acc ? 2.2 : 0.15 + (tp.attack ?? 0.4) * 1.6) * SR)), rel = 1 - Math.exp(-1 / ((0.3 + (tp.release ?? 0.6) * 2) * SR)); const wv = tp.wave ?? 0;
     const lg = Math.sqrt(0.5 - this.pan * 0.5), rg = Math.sqrt(0.5 + this.pan * 0.5);
     for (let i = this.delay; i < n; i++) {
-      if ((this.cr++ & 31) === 0) { this.lfo += 32 * (0.05 + tp.motion * 0.3) / SR; this.f.set(200 * Math.pow(2, clamp(tp.cutoff + acut + Math.sin(this.lfo * TAU) * tp.motion * 0.15, 0, 1) * 6), tp.res * 0.6); }
+      if ((this.cr++ & 31) === 0) { this.lfo += 32 * (0.05 + tp.motion * 0.3) / SR; this.f.set(200 * tb * Math.pow(2, clamp(tp.cutoff + acut + Math.sin(this.lfo * TAU) * tp.motion * 0.15, 0, 1) * 6), tp.res * 0.6); }
       let s = 0;
       for (let k = 0; k < 3; k++) { const dt = this.freq * (k === 0 ? 0.993 : k === 1 ? 1.007 : 0.5) / SR; this.p[k] += dt; if (this.p[k] >= 1) this.p[k] -= 1; s += k === 2 ? Math.sin(this.p[k] * TAU) * 0.6 : (2 * this.p[k] - 1 - blep(this.p[k], dt)) * (1 - wv) + (this.p[k] < 0.5 ? 0.8 : -0.8) * wv; }
       const gateOn = this.t < this.gate;
@@ -493,7 +493,7 @@ class LeadVoice extends Voice { // 2-op FM + saw, glide · DARK (default): close
     const ratio = tp.fm < 0.33 ? 1 : tp.fm < 0.66 ? 2 : 3; const idx = (0.5 + tp.fm * 5) * (1 - dk * 0.45);
     const glide = 1 - Math.exp(-1 / ((0.05 + dk * 0.07) * SR)); const ic = decayCoef(0.25 + dk * 0.35);
     const atk = 1 - Math.exp(-1 / ((0.004 + dk * 0.045 + (tp.attack ?? 0) * (0.3 + dk * 0.2)) * SR)), rel = 1 - Math.exp(-1 / ((0.12 + dk * 0.75) * Math.pow(3, (tp.release ?? 0.5) * 2 - 1) * SR)); /* TAIL: 0.5 = as designed, 0 = a third, 1 = three times */ const sawL = 0.1 + (tp.wave ?? 0.3) * 0.7 + dk * 0.15;
-    const cBase = 400 - dk * 150, cRange = 5.5 - dk * 0.9, vRate = 5.5 - dk * 1.3, vDepth = 0.004 + dk * 0.002, vDelay = SR * (0.25 + dk * 0.25);
+    const tb = P.touch > 0 ? Math.pow(2, P.touch * (this.vel - 0.8) * 3) : 1; const cBase = (400 - dk * 150) * tb, cRange = 5.5 - dk * 0.9, vRate = 5.5 - dk * 1.3, vDepth = 0.004 + dk * 0.002, vDelay = SR * (0.25 + dk * 0.25);
     for (let i = this.delay; i < n; i++) {
       this.freq += (this.target - this.freq) * glide;
       if ((this.cr++ & 15) === 0) { const fc = cBase * Math.pow(2, clamp(tp.cutoff + acut, 0, 1) * cRange) * (dk > 0 ? 0.75 + 0.35 * Math.min(1, this.t / (SR * 0.6)) : 1); this.f.set(fc, tp.res * 0.6); if (dk > 0) this.f2.set(fc, tp.res * 0.6); } /* DARK: the filter opens slowly with the note (a breath, not a pluck) */
@@ -637,6 +637,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       case 'cancel': { const chs = new Set(m.channels); this.events = this.events.filter((e) => !(e.f >= m.from && chs.has(e.c))); break; }
       case 'cancelAll': this.events = this.events.filter((e) => e.f < m.from); this.autos = this.autos.filter((a) => a.f < m.from); break;
       case 'now': { const f = currentFrame + 64; this.addEvents(m.list.map((e) => ({ ...e, f }))); break; }
+      case 'off': for (const v of this.pools[m.c]) if (v.active && v.note === m.n && v.t < v.gate) v.gate = v.t; break; // a key was released
       case 'stutter': this.stutter(m.on, m.steps || 1); break;
       case 'record': this.setRecord(m.on); break;
       case 'panic': this.panic(); break;
@@ -713,7 +714,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       if (c >= 3 && cleanC > 0.01 && t.drive !== undefined) t.drive *= 1 - cleanC * 0.8; /* CLEAN colour: the synths' own drive is softened */
     }
     const chaos = P.get('m.chaos'); this.P.bpm = this.bpm;
-    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); { const f = P.get('m.fine', 1); this.fine = this.P.fine = f < 0.01 ? 0 : f > 0.99 ? 1 : f; } /* DISTORTION: 0 = CLASSIC, 1 = FINE, in between only while switching (a short crossfade) */ // voices read a plain snapshot (no .get inside a voice)
+    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); this.P.touch = clamp(P.get('m.touch', 0), 0, 1); /* TOUCH: how much the velocity opens the sound (0 = it only changes the volume) */ { const f = P.get('m.fine', 1); this.fine = this.P.fine = f < 0.01 ? 0 : f > 0.99 ? 1 : f; } /* DISTORTION: 0 = CLASSIC, 1 = FINE, in between only while switching (a short crossfade) */ // voices read a plain snapshot (no .get inside a voice)
     // render voices
     let vc = 0;
     for (let c = 0; c < NCH; c++) {

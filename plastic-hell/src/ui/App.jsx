@@ -5,6 +5,7 @@ import { DrumGrid, AgentGrid, ArrangementGrid, MutationGrid, HarmonicGrid } from
 import { MySound } from './design.jsx';
 import { Conductor, MasterPanel, PersonalityMixer, SoundLab, Mixer, LivePads, LiveTools, RecordingDeck, Scope, DjDeck } from './panels.jsx';
 import { Daw } from './daw.jsx';
+import { Composer } from '../compose/composer.jsx';
 import { degreeToMidi } from '../brain/theory.js';
 
 const machine = new Machine();
@@ -20,6 +21,8 @@ export default function App() {
   const s = useMachine(machine);
   const mobile = useIsMobile(900);
   const [tab, setTab] = useState('agents'); const tabRef = useRef('agents'); tabRef.current = tab;
+  const [compose, setCompose] = useState(false); const composeRef = useRef(false); composeRef.current = compose; // MACHINE: it writes · COMPOSE: you write
+  const goCompose = (on) => { if (on === composeRef.current) return; setCompose(on); setView('grid'); if (!on && machine.s.composing) machine.backToBrain(); };
   const [rack, setRack] = useState('dj');
   const [view, setView] = useState('grid');
   const [selected, setSelected] = useState('riff');
@@ -28,11 +31,12 @@ export default function App() {
   const st = s.state;
   // in the DAW tab, PLAY (and SPACE) plays the arrangement you captured; everywhere else it plays the brain
   const dawPlays = tab === 'daw' && s.daw.length > 0;
-  const togglePlay = () => { const ms = machine.s; if (ms.playing) return machine.stop(); if (tabRef.current === 'daw' && ms.daw.length > 0 && ms.source === 'brain') return machine.playArrangement(0); return machine.play(); };
+  const togglePlay = () => { const ms = machine.s; if (ms.playing) return machine.stop(); if (composeRef.current) return machine.playScore(ms.lastCompose || 'scene'); if (tabRef.current === 'daw' && ms.daw.length > 0 && ms.source === 'brain') return machine.playArrangement(0); return machine.play(); };
 
   useEffect(() => {
     const onKey = (e) => {
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if (composeRef.current) { if (e.code === 'Space') { e.preventDefault(); togglePlay(); } else machine.composeKey(e, true); return; }
       const NK = 'ASDFGHJK'.indexOf(e.key); const st0 = machine.s.state;
       if (e.shiftKey && NK >= 0) { if (st0 && !e.repeat) machine.hit(5, degreeToMidi({ root: st0.keyRoot, mode: st0.keyMode }, NK, 4), 0.95, 2); return; }
       if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
@@ -47,7 +51,8 @@ export default function App() {
       if (DR[k] && !e.repeat) machine.hit(DR[k][0], DR[k][1]);
 
     };
-    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
+    const offKey = (e) => { if (composeRef.current) machine.composeKey(e, false); };
+    window.addEventListener('keydown', onKey); window.addEventListener('keyup', offKey); return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', offKey); };
   }, [s.playing]);
 
   useEffect(() => { if (!s.toast) return; const t = setTimeout(() => machine.set({ toast: null }), 3200); return () => clearTimeout(t); }, [s.toast]);
@@ -81,13 +86,14 @@ export default function App() {
   );
   const gridTabs = <div className="tabs">{TABS.map(([id, l, c], i) => <Btn key={id} className="tab" size="sm" c={c} on={tab === id} onClick={() => setTab(id)}>{mobile ? l : `${i + 1}·${l}`}</Btn>)}</div>;
   const overlays = <>{s.toast && <div className="toast">{s.toast.msg}</div>}{s.busy && <div className="busy"><span className="pulse">{s.busy}</span></div>}</>;
-  const transport = <Btn size={mobile ? 'sm' : 'big'} c={s.playing ? '#ff2a4f' : '#c6ff00'} on={s.playing} onClick={togglePlay}>{s.playing ? '■ STOP' : dawPlays ? '▶ PLAY DAW' : '▶ PLAY'}</Btn>;
+  const transport = <Btn size={mobile ? 'sm' : 'big'} c={s.playing ? '#ff2a4f' : '#c6ff00'} on={s.playing} onClick={togglePlay}>{s.playing ? '■ STOP' : dawPlays && !compose ? '▶ PLAY DAW' : '▶ PLAY'}</Btn>;
   const lcd = (
     <div className="lcd head-lcd">
       <div className="row"><span className="lbl">BAR</span><span>{pos ? pos.bar : st.bar}</span><span className="lbl">STEP</span><span>{pos ? pos.step + 1 : '-'}</span></div>
-      <div className="row"><span className="lbl">BPM</span><span>{st.bpm.toFixed(1)}</span><span>{st.root} {st.chord}</span></div>
+      <div className="row"><span className="lbl">BPM</span><span>{(s.composing ? s.score.bpm : st.bpm).toFixed(1)}</span><span>{s.composing ? (pos && pos.chord) || '' : `${st.root} ${st.chord}`}</span></div>
     </div>
   );
+  const modeSw = <span className="mode-sw"><Btn size="sm" c="#c6ff00" on={!compose} title="the machine writes and plays" onClick={() => goCompose(false)}>MACHINE</Btn><Btn size="sm" c="#fff04a" on={compose} title="you write the music, with the same instruments" onClick={() => goCompose(true)}>✎ COMPOSE</Btn></span>;
   const resume = s.audio !== 'running' && s.playing && <Btn size="sm" c="#fff04a" className="pulse" onClick={() => machine.ctx.resume()}>RESUME AUDIO</Btn>;
 
   // ------------------------------------------------------------------ MOBILE: one view at a time + bottom nav
@@ -98,12 +104,13 @@ export default function App() {
           <div className="m-logo">PLASTIC<b>HELL</b></div>
           {transport}
           {lcd}
-          <Btn size="sm" c="#c6ff00" onClick={() => machine.newSeed()} aria-label="new seed" title="NEW SEED: a new piece, your settings kept">🎲</Btn>
-          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })} aria-label="snapshot">📸</Btn>
+          {!compose && <><Btn size="sm" c="#c6ff00" onClick={() => machine.newSeed()} aria-label="new seed" title="NEW SEED: a new piece, your settings kept">🎲</Btn>
+          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })} aria-label="snapshot">📸</Btn></>}
         </header>
-        <div className="m-sec"><span className="sticker" style={{ background: st.pcolor }}>{st.personality}</span><span>{st.section && st.section.type} {st.section ? `${st.bar - st.section.start + 1}/${st.section.len}` : ''}</span><span className="muted">{(st.strategy || '').toUpperCase()}</span>{resume}</div>
+        <div className="m-sec"><span className="sticker" style={{ background: st.pcolor }}>{st.personality}</span><span>{st.section && st.section.type} {st.section ? `${st.bar - st.section.start + 1}/${st.section.len}` : ''}</span>{!compose && <span className="muted">{(st.strategy || '').toUpperCase()}</span>}{modeSw}{resume}</div>
         <main className="m-main">
-          {view === 'grid' && <Zone title="CONTROL GRID" className="grid-zone">{gridTabs}<div className="grid-body">{grid}</div></Zone>}
+          {compose && view === 'grid' && <Composer m={machine} s={s} st={st} pos={pos} mobile />}
+          {!compose && view === 'grid' && <Zone title="CONTROL GRID" className="grid-zone">{gridTabs}<div className="grid-body">{grid}</div></Zone>}
           {view === 'brain' && <Conductor st={st} />}
           {view === 'macro' && <><MasterPanel m={machine} st={st} /><PersonalityMixer m={machine} st={st} /></>}
           {view === 'live' && <Zone title="LIVE CONTAMINATION" tag={`target: ${selected.toUpperCase()}`}><LivePads m={machine} st={st} selected={selected} /><div style={{ marginTop: 12 }}><LiveTools m={machine} st={st} selected={selected} /></div></Zone>}
@@ -123,6 +130,7 @@ export default function App() {
         <div className="logo"><div><h1>PLASTIC HELL</h1><small>AUTONOMOUS NOISE COMPOSITION WORKSTATION</small></div><span className="model">PH‑2001</span></div>
         {transport}
         {lcd}
+        {modeSw}
         <div className="d-scope"><Scope m={machine} /></div>
         <div className="d-leds">
           <span><Led c="#c6ff00" lit={s.audio === 'running'} /> AUDIO</span>
@@ -131,21 +139,22 @@ export default function App() {
         </div>
         {resume}
         <div className="btn-row d-quick">
-          <Btn size="sm" c="#c6ff00" title={`a new piece right now, with all your settings (key N)${st.seed !== undefined ? ' · seed ' + st.seed : ''}`} onClick={() => machine.newSeed()}>🎲 NEW SEED</Btn>
+          {!compose && <><Btn size="sm" c="#c6ff00" title={`a new piece right now, with all your settings (key N)${st.seed !== undefined ? ' · seed ' + st.seed : ''}`} onClick={() => machine.newSeed()}>🎲 NEW SEED</Btn>
           <Btn size="sm" c="#ff2bd6" title="a gentle variation of the voice that leads now" onClick={vary}>VARY</Btn>
-          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })}>📸 SNAPSHOT</Btn>
+          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })}>📸 SNAPSHOT</Btn></>}
           {!s.recording ? <Btn size="sm" c="#ff2a4f" onClick={() => machine.startRecording()}>● REC</Btn> : <Btn size="sm" c="#ff2a4f" on className="pulse" onClick={() => machine.stopRecording()}>■ {s.recSeconds.toFixed(0)}s</Btn>}
-          <Btn size="sm" c="#ffffff" onClick={() => { if (confirm('Wake a brand-new organism? (identity tendencies are kept, the performance memory is not)')) machine.newOrganism(st.mix); }}>NEW</Btn>
+          {!compose && <Btn size="sm" c="#ffffff" onClick={() => { if (confirm('Wake a brand-new organism? (identity tendencies are kept, the performance memory is not)')) machine.newOrganism(st.mix); }}>NEW</Btn>}
         </div>
       </header>
 
-      <div className="d-body">
-        <aside className="d-left">
+      <div className={`d-body ${compose ? 'composing' : ''}`}>
+        {!compose && <aside className="d-left">
           <MasterPanel m={machine} st={st} />
           <Zone title="LIVE PADS" tag={`target: ${selected.toUpperCase()}`} className="d-pads"><LivePads m={machine} st={st} selected={selected} /></Zone>
-        </aside>
+        </aside>}
 
-        <Zone title="CONTROL GRID" tag="all views drive the same engine" className="grid-zone d-center" right={gridTabs}>
+        {compose && <Composer m={machine} s={s} st={st} pos={pos} />}
+        {!compose && <><Zone title="CONTROL GRID" tag="all views drive the same engine" className="grid-zone d-center" right={gridTabs}>
           <div className="grid-body">{grid}</div>
         </Zone>
 
@@ -162,7 +171,7 @@ export default function App() {
           </div>
         </section>
 
-        <Conductor st={st} className="d-right" />
+        <Conductor st={st} className="d-right" /></>}
       </div>
       {overlays}
     </div>
