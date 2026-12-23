@@ -3,6 +3,7 @@ import workletUrl from '../audio/plastic-worklet.js?url';
 import brainWorkerUrl from './brain.worker.js?worker&url';
 import { wavFromInt16Chunks, wavFromAudioBuffer } from '../audio/wav.js';
 import { AGENT_IDS } from '../brain/agents.js';
+import { maskParams } from '../brain/masks.js';
 import { stepFrames, planToEvents } from '../brain/performance.js';
 import { StreamRecorder } from './recorder.js';
 import { composerMethods, loadScore } from '../compose/machine-compose.js';
@@ -276,7 +277,7 @@ export class Machine {
     const r = await this.request({ type: 'forecast', seconds, sampleRate: this.sr || 48000 });
     await this.renderEvents({ events: r.events, autos: r.autos, frames: r.frames, params: r.params }, `plastic-hell-future-${seconds}s-${stamp()}`);
   }
-  async currentParams() { const st = this.s.state; if (!st) return []; const out = [{ key: 'm.fine', value: st.grit === 'classic' ? 0 : 1 }, { key: 'm.touch', value: st.touch === 'live' ? 1 : 0 }, { key: 'lead.dark', value: st.leadStyle === 'classic' ? 0 : 1 }]; for (const [k, v] of Object.entries(st.sound)) out.push({ key: `m.${k}`, value: v }); for (const a of st.agents) for (const [k, v] of Object.entries(a.timbre)) out.push({ key: `${a.id}.${k}`, value: v }); for (const a of AGENT_IDS) { const m = st.mixer[a]; out.push({ key: `${a}.vol`, value: m.vol }, { key: `${a}.pan`, value: m.pan }, { key: `${a}.dsend`, value: m.dly ?? 0.5 }, { key: `${a}.rsend`, value: m.rev ?? 0.5 }); } return out; }
+  async currentParams() { const st = this.s.state; if (!st) return []; const out = [{ key: 'm.fine', value: st.grit === 'classic' ? 0 : 1 }, { key: 'm.touch', value: st.touch === 'live' ? 1 : 0 }, ...maskParams(st.mask), { key: 'lead.dark', value: st.leadStyle === 'classic' ? 0 : 1 }]; for (const [k, v] of Object.entries(st.sound)) out.push({ key: `m.${k}`, value: v }); for (const a of st.agents) for (const [k, v] of Object.entries(a.timbre)) out.push({ key: `${a.id}.${k}`, value: v }); for (const a of AGENT_IDS) { const m = st.mixer[a]; out.push({ key: `${a}.vol`, value: m.vol }, { key: `${a}.pan`, value: m.pan }, { key: `${a}.dsend`, value: m.dly ?? 0.5 }, { key: `${a}.rsend`, value: m.rev ?? 0.5 }); } return out; }
 
   // ---- persistence
   async serialize() { const r = await this.request({ type: 'serialize' }); return r.data; }

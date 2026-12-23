@@ -1,7 +1,7 @@
 // COMPOSE — the page where YOU write. The roll never scrolls: a computer shows the whole scene, a phone one bar at a time.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Btn, Zone, AGENT_COLORS } from '../ui/controls.jsx';
-import { SoundLab, Mixer } from '../ui/panels.jsx';
+import { SoundLab, Mixer, MaskBar } from '../ui/panels.jsx';
 import { NOTE_NAMES, MODES, MODE_LABEL, midiToName } from '../brain/theory.js';
 import { TRACKS, TRACK_LABEL, SCENES, STYLES, DRUMS, VIEW, KINDS, addNote, sortNotes, setLen, setKey, setChord, chordLabel, chordNotes, inKey, humanise, propose, proposeChords, harmonise, fillRest, isEmpty, emptyScene } from './score.js';
 
@@ -89,6 +89,7 @@ export function Composer({ m, s, st, pos, mobile }) {
           <span className="cp-tag">SONG</span><span className="cp-order">{score.order.map((x, i) => <Btn key={i} size="xs" c="#ffb300" on={playing && s.composing === 'song' && pos && pos.section && pos.section.at === i} title="tap to remove" aria-label={`remove step ${i + 1}, scene ${x}`} onClick={() => score.order.length > 1 && m.scoreEdit((y) => ({ ...y, order: y.order.filter((_, k) => k !== i) }))}>{x}</Btn>)}</span>
           <Btn size="xs" c="#fff" title="add the scene you are looking at to the end of the song" onClick={() => m.scoreEdit((x) => ({ ...x, order: [...x.order, sid].slice(0, 64) }))}>+ {sid}</Btn>
         </div>
+        {view !== 'notes' && <div className="cp-bar"><span className="cp-tag">SOUND MASK</span><MaskBar m={m} st={st} /></div>}
         {view === 'sound' && <SoundLab m={m} st={st} selected={sel} setSelected={setSel} withMixer={false} bare />}
         {view === 'mix' && <div className="mixer-scroll"><Mixer m={m} st={st} /></div>}
         {view === 'notes' && <>

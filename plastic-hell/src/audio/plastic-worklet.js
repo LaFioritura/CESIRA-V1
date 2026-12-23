@@ -557,6 +557,51 @@ class Reverb { // 8-line FDN, Hadamard feedback, damped
   clear() { for (const l of this.lines) { l.b.fill(0); l.lp = 0; } this.pre.fill(0); }
 }
 
+
+// ---------------------------------------------------------------- SOUND MASKS: one look for the whole piece, 0-100 (a LUT for sound)
+// It sits after the mix, before the final silence and the limiter. With every amount at 0 it is not even called.
+// The level is matched against what comes in (slowly), so the knob changes the character and not the loudness. No hiss is ever added.
+class Mask {
+  constructor() {
+    this.os = [new Os4(), new Os4(), new Os4(), new Os4()]; this.f = Array.from({ length: 10 }, () => new SVF()); this.lo = new Float64Array(4); this.env = 0; this.on = 0; this.go = 0; this.a = [0, 0, 0]; this.mt = 0; this.ei = 0; this.eo = 0; this.g = 1; this.ph = 0; this.ph2 = 0; this.dc = new Float64Array(4);
+    this.n = 2048; this.dl = new Float32Array(this.n); this.dr = new Float32Array(this.n); this.w = 0; this.rev = new Reverb(); this.t = new Float64Array(2); this.out = new Float64Array(2); this.rh = 0; this.rx = 0;
+  }
+  reset() { for (const o of this.os) o.reset(); for (const f of this.f) f.reset(); this.lo.fill(0); this.dc.fill(0); this.env = 0; this.on = 0; this.a.fill(0); this.mt = 0; this.ei = this.eo = this.eh = 0; this.lim = 0; this.g = 1; this.dl.fill(0); this.dr.fill(0); this.rev.clear(); this.rh = this.rx = 0; }
+  // fr = FRENCH (crushed and dirty) · tp = TAPE (warm, soft, slightly alive) · nt = NIGHT (dark and far)
+  block(fr, tp, nt) {
+    this.go = fr + tp + nt > 0.002 ? 1 : 0; if (this.go) { const q = this.a, s = this.on > 0 ? 0.03 : 1; q[0] += (fr - q[0]) * s; q[1] += (tp - q[1]) * s; q[2] += (nt - q[2]) * s; } [fr, tp, nt] = this.a; /* the knob glides; switched off, the last look fades into the plain mix */
+    const k = fr + tp + nt; const n = k > 1 ? 1 / k : 1; this.fr = fr *= n; this.tp = tp *= n; this.nt = nt *= n; const f = this.f; const db = (x) => Math.pow(10, x / 20) - 1;
+    this.thr = Math.pow(10, (-14 - fr * 10.5 - tp * 3) / 20); this.pw = 1 - 1 / (1 + fr * 3.4 + tp * 0.8 + nt * 0.4); this.at = 1 - Math.exp(-1 / ((0.0025 - fr * 0.0018 + tp * 0.012) * SR)); this.re = 1 - Math.exp(-1 / ((0.085 + tp * 0.12) * SR));
+    this.dg = 1 + fr * 7 + tp * 1.6; this.dn = 1 / Math.pow(this.dg, 0.6); this.sub = 1 + fr * 2.6 + tp * 0.8; this.cw = Math.min(1, fr * 3); this.eh = Math.max(this.ei, (this.eh || 0) * (1 - 128 / (SR * 12))); /* the average is remembered through a silence: the first hit after it lands at full weight */ const lim = Math.max(0.02, Math.sqrt(Math.max(this.eh, 1e-7) / 2) * (5.5 - fr * 3.4)); this.lim = this.lim ? this.lim + (lim - this.lim) * 0.05 : 0.5; /* FRENCH: what sticks out of the average is flattened */
+    for (let j = 0; j < 2; j++) { f[j].set(2500, 0.55); f[2 + j].set(72, 0.45); f[4 + j].set(Math.max(1500, 19000 * Math.pow(2, -fr * 0.6 - tp * 1.35 - nt * 2.75)), 0.29); f[6 + j].set(320, 0.3); }
+    this.pres = db(fr * 4.5 - nt * 2.5); this.bump = db(tp * 2.4 + nt * 1.2 + fr * 0.8); this.mid = db(tp * 1 + nt * 1 - fr * 1.5); this.aL = 1 - Math.exp(-TAU * 120 / SR); this.aR = 1 - Math.exp(-TAU * 260 / SR);
+    if (this.ei > 1e-7 && this.eo > 1e-7 && this.ei > this.eh * 0.12) { const g = clamp(Math.sqrt(this.ei / this.eo), 0.3, 3); this.g += (g - this.g) * 0.02; }
+  }
+  run(L, R) {
+    const lo = this.lo, f = this.f; const { fr, tp, nt } = this; const iL = L, iR = R; if (this.go ? this.on < 1 : this.on > 0) this.on = clamp(this.on + (this.go ? 1 : -1) / 1536, 0, 1);
+    const ae = 1 / (SR * 0.8); this.ei += (iL * iL + iR * iR - this.ei) * ae;
+    // pump: one envelope for both sides
+    const d = Math.max(Math.abs(L), Math.abs(R)); this.env += (d - this.env) * (d > this.env ? this.at : this.re); const gr = this.env > this.thr ? Math.pow(this.thr / this.env, this.pw) : 1; L *= gr; R *= gr;
+    // the low end keeps its own soft curve: the kick does not grind the rest
+    lo[0] += (L - lo[0]) * this.aL; lo[1] += (lo[0] - lo[1]) * this.aL; lo[2] += (R - lo[2]) * this.aL; lo[3] += (lo[2] - lo[3]) * this.aL; const m = (lo[1] + lo[3]) * 0.5, bl = lo[1], br = lo[3]; const mono = Math.min(1, fr + tp + nt); const lowM = tanh(m * this.sub * 1.4) / (1.4 * Math.pow(this.sub, 0.7));
+    const drv = Math.min(1, fr + tp), up = 1 / Math.max(0.35, 1 - 0.3 * fr);
+    L = this.os[0].drive((L - bl) * up, this.dg, this.dn, drv); R = this.os[1].drive((R - br) * up, this.dg, this.dn, drv);
+    L += bl * (1 - mono) + lowM * mono; R += br * (1 - mono) + lowM * mono;
+    // tone
+    f[0].run(L); L += this.pres * f[0].k * f[0].bp; f[1].run(R); R += this.pres * f[1].k * f[1].bp; f[2].run(L); L += this.bump * f[2].k * f[2].bp; f[3].run(R); R += this.bump * f[3].k * f[3].bp; f[6].run(L); L += this.mid * f[6].k * f[6].bp; f[7].run(R); R += this.mid * f[7].k * f[7].bp; L = f[4].run(L); R = f[5].run(R);
+    // tape transport and night width: one short moving delay (wow, flutter / slow chorus on the sides)
+    if (tp > 0 || nt > 0) {
+      const w = this.w; this.dl[w] = L; this.dr[w] = R; this.w = (w + 1) & (this.n - 1); this.ph += 0.55 / SR; if (this.ph >= 1) this.ph -= 1; this.ph2 += 6.1 / SR; if (this.ph2 >= 1) this.ph2 -= 1; const mt = this.mt += (Math.min(1, tp * 8) - this.mt) * 0.0008;
+      const s1 = Math.sin(this.ph * TAU), base = SR * 0.0016, dev = tp * SR * (0.0007 * s1 + 0.000035 * Math.sin(this.ph2 * TAU)); const rd = (b, x) => { let p = w - x; if (p < 0) p += this.n; const i = p | 0, q = p - i; return b[i & (this.n - 1)] * (1 - q) + b[(i + 1) & (this.n - 1)] * q; };
+      if (tp > 0) { const x = base + dev; L += (rd(this.dl, x) - L) * mt; R += (rd(this.dr, x) - R) * mt; }
+      if (nt > 0) { const c = SR * 0.011 + SR * 0.0028 * s1, e = SR * 0.014 - SR * 0.0028 * s1; const sd = (rd(this.dl, c) - rd(this.dr, e)) * 0.5; f[8].set(260, 0.1); f[8].run(sd + (rd(this.dl, c) - rd(this.dl, e)) * 0.45); const wd = f[8].hp * nt * 0.75; L += wd; R -= wd;
+        const s = (L + R) * 0.5; this.rh = 0.955 * (this.rh + s - this.rx); this.rx = s; this.rev.run(this.rh * nt * 0.42, 0.9, 0.3, this.t); L = L * (1 - nt * 0.18) + this.t[0]; R = R * (1 - nt * 0.18) + this.t[1]; }
+    }
+    const h = this.dc; const yl = L - h[0] + 0.9985 * h[1]; h[0] = L; h[1] = yl; const yr = R - h[2] + 0.9985 * h[3]; h[2] = R; h[3] = yr; this.eo += (yl * yl + yr * yr - this.eo) * ae;
+    const o = this.on, g = this.g * (1 + fr * 0.16); const cl = this.os[2].drive(yl * g, 1 / this.lim, this.lim, this.cw), cr = this.os[3].drive(yr * g, 1 / this.lim, this.lim, this.cw); this.out[0] = iL * (1 - o) + cl * o; this.out[1] = iR * (1 - o) + cr * o; return this.out;
+  }
+}
+
 const MID_SEND = [0, 0, 0, 0, 0.8, 1, 0.75, 0.55, 0, 0, 0.6]; // parallel mid bus: acid riff stab noise lead
 // formant pairs (Hz) the mid bus morphs through: oh · ah · eh · ee · uh
 const VOWELS = [[520, 880], [760, 1180], [620, 1750], [420, 2250], [480, 1050]];
@@ -653,7 +698,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
 
   panic() {
     for (const pool of this.pools) for (const v of pool) v.active = false;
-    this.delay.clear(); this.rev.clear(); this.djL.reset(); this.djR.reset(); this.djHL.reset(); this.djHR.reset(); this.compEnv = 0; this.limEnv = 0;
+    if (this.mask) this.mask.reset(); this.delay.clear(); this.rev.clear(); this.djL.reset(); this.djR.reset(); this.djHL.reset(); this.djHR.reset(); this.compEnv = 0; this.limEnv = 0;
     this.dcL = [0, 0]; this.dcR = [0, 0]; this.sub.fill(0); for (const o of [...this.osCh.flat(), ...this.osMid, ...this.osM]) o.reset();
   }
 
@@ -768,6 +813,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const scoopA = Math.pow(10, -6 * carve / 20) - 1; if (carve > 0.01) { const cf = P.get('m.carveF', 450); this.scoop[0].set(cf, 0.25); this.scoop[1].set(cf, 0.25); } /* pad scoop: up to −6 dB, broad, centred where the lead (≈420 Hz) or the riff (≈850 Hz) sings */
     const lo = this.lo;
     const master = P.get('m.master', 1.0) * Math.pow(10, (P.get('auto.level') + P.get('m.modegain', 0)) / 20); const ceil = 0.89; const lRel = decayCoef(0.09);
+    const mF = P.get('m.mkFrench', 0), mT = P.get('m.mkTape', 0), mN = P.get('m.mkNight', 0); const masked = mF + mT + mN > 0.002 || (this.mask && this.mask.on > 0); if (masked) (this.mask = this.mask || new Mask()).block(mF, mT, mN); else if (this.mask && this.mask.ei) this.mask.reset();
     const st = this.stut; const tmp = this.tmp;
     let acc = 0, peak = 0;
     for (let c = 0; c < NCH; c++) { let m = 0; const L = this.bufL[c]; for (let i = 0; i < N; i += 8) { const v = Math.abs(L[i]); if (v > m) m = v; } this.chLevel[c] = Math.max(m * vol[c], this.chLevel[c] * 0.9); }
@@ -860,6 +906,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       const tp = this.fx.tape;
       if (tp) { const sp = Math.max(0, 1 - tp.t / tp.dur); tp.pos += sp; L = capRead(CAP.L, tp.pos) * Math.min(1, sp * 3); R = capRead(CAP.R, tp.pos) * Math.min(1, sp * 3); if (++tp.t >= tp.dur) this.fx.tape = null; }
       L *= master; R *= master;
+      if (masked) { const q = this.mask.run(L, R); L = q[0]; R = q[1]; } // SOUND MASK
       // complete silence (planned by the composition director): a 3 ms fade, true digital silence, a 3 ms fade back
       if (this.fx.silent > 0 || this.fx.sg < 1) { const target = this.fx.silent > 0 ? 0 : 1; this.fx.sg += (target - this.fx.sg) * 0.0076; if (target === 0 && this.fx.sg < 1e-4) this.fx.sg = 0; if (target === 1 && this.fx.sg > 0.9999) this.fx.sg = 1; if (this.fx.silent > 0) { this.fx.silent--; if (this.fx.silent > 1 && this.fx.sg < 0.02) { this.delay.clear(); this.rev.clear(); } } L *= this.fx.sg; R *= this.fx.sg; }
       // lookahead peak limiter

@@ -586,3 +586,5 @@ html { background: var(--bg0); }
 /* on a phone the page comes first, the tools after it */
 .is-mobile .cp > * { order: 9; } .is-mobile .cp > .cp-go { order: 1; } .is-mobile .cp > .cp-scenes { order: 2; } .is-mobile .cp > .cp-tracks { order: 3; } .is-mobile .cp > .cp-pages { order: 4; } .is-mobile .cp > .cp-chords { order: 5; } .is-mobile .cp > .cp-roll { order: 6; } .is-mobile .cp > .cp-pen { order: 7; } .is-mobile .cp > .cp-help { order: 8; }
 .cp .cp-chords select.plastic { font-family: var(--f-mono); font-weight: 700; font-size: 12px; } .is-mobile .cp .cp-chords select.plastic { font-size: 15px; }
+/* ---------- SOUND MASK ---------- */
+.maskbar { display: flex; flex-direction: column; gap: 6px; } .cp .maskbar { flex-direction: row; flex-wrap: wrap; align-items: center; } .cp .maskbar .slider { width: 230px; max-width: 100%; }

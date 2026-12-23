@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Btn, Knob, Led, Slider, Zone, HoldPad, AGENT_COLORS, SECTION_COLORS, useFrame } from './controls.jsx';
 import { PERSONALITIES } from '../brain/personalities.js';
+import { MASKS } from '../brain/masks.js';
 
 const pct = (v) => `${Math.round((v || 0) * 100)}`;
 
@@ -52,6 +53,16 @@ export function Conductor({ st, className = '' }) {
 
 // ------------------------------------------------------------------ MASTER ENERGY (brain macros + modes)
 const MACRO_C = { energy: '#ff2bd6', chaos: '#ff2a4f', density: '#00e5ff', aggression: '#ff7a1a', harmony: '#c6ff00', evolution: '#b86bff', repetition: '#5ad1ff', contamination: '#fff04a', noise: '#ff9cf0' };
+// SOUND MASK: one look for the whole piece. At 0 (or NONE) the sound is exactly the one without it.
+export function MaskBar({ m, st }) {
+  const k = st.mask || { id: 'none', amount: 0.6 }; const [v, setV] = useState(null); const amount = v ?? k.amount; const send = (id, a) => m.act({ type: 'mask', value: id ? { id } : { amount: a } });
+  useEffect(() => { if (v !== null && Math.abs(v - k.amount) < 0.001) setV(null); }, [v, k.amount]);
+  return (
+    <div className="maskbar"><div className="btn-row">{MASKS.map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={k.id === id} onClick={() => send(id)}>{l}</Btn>)}</div>
+      {k.id !== 'none' && <Slider label="MASK" value={amount} c={(MASKS.find((x) => x[0] === k.id) || [])[2]} onChange={(x) => { setV(x); send(null, x); }} />}</div>
+  );
+}
+
 export function MasterPanel({ m, st, bare = false }) {
   return (
     <Zone title="MASTER ENERGY" tag="brain macros" bare={bare} className="master">
@@ -62,6 +73,8 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row">
         {[['autonomous', 'AUTO', '#c6ff00'], ['collaborative', 'COLLAB', '#00e5ff'], ['manual', 'MANUAL', '#ffffff'], ['chaos', 'CHAOS', '#ff2a4f']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.mode === id} onClick={() => m.act({ type: 'mode', value: id })}>{l}</Btn>)}
       </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>SOUND MASK</div>
+      <MaskBar m={m} st={st} />
       <div className="zone-title" style={{ marginTop: 10 }}>MIX BEHAVIOUR</div>
       <div className="btn-row">
         {[['clean', 'CLEAN', '#5ad1ff'], ['pushed', 'PUSHED', '#ffb300'], ['destroyed', 'DESTROYED', '#ff2a4f']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.mixMode === id} onClick={() => m.act({ type: 'mixMode', value: id })}>{l}</Btn>)}

@@ -90,7 +90,7 @@ const record = async (page, vp, view, end = false) => { if (end) { await page.ev
 
 const jobs = []; // each screen size is independent: three at a time
 for (const [w, h] of DESK) jobs.push(async () => {
-  const { ctx, page, errs } = await boot({ viewport: { width: w, height: h } }); const vp = `${w}x${h}`;
+  const { ctx, page, errs } = await boot({ viewport: { width: w, height: h } }); const vp = `${w}x${h}`; await page.locator('.maskbar .btn', { hasText: 'FRENCH' }).click();
   for (const t of TABS) { await page.locator('.tabs:not(.rack-tabs) .tab', { hasText: t }).first().click(); await page.waitForTimeout(250); await record(page, vp, 'tab ' + t); }
   await page.locator('.tabs:not(.rack-tabs) .tab', { hasText: 'DRUM' }).first().click();
   for (const r of RACKS) { await page.getByRole('button', { name: r, exact: true }).click(); await page.waitForTimeout(250); await record(page, vp, 'rack ' + r); }
@@ -99,7 +99,7 @@ for (const [w, h] of DESK) jobs.push(async () => {
 });
 for (const [w, h, label] of MOB) jobs.push(async () => {
   const { ctx, page, errs } = await boot({ viewport: { width: w, height: h }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }); const vp = `${label}-${w}x${h}`;
-  for (const v of MVIEWS) { await page.locator('.m-nav button', { hasText: v }).click(); await page.waitForTimeout(300); await record(page, vp, 'view ' + v); await record(page, vp, 'view ' + v, true);
+  for (const v of MVIEWS) { await page.locator('.m-nav button', { hasText: v }).click(); await page.waitForTimeout(300); if (v === 'MACRO') { await page.locator('.maskbar .btn', { hasText: 'FRENCH' }).click(); await page.waitForTimeout(200); } await record(page, vp, 'view ' + v); await record(page, vp, 'view ' + v, true);
     if (v === 'GRID') for (const t of TABS.slice(1)) { const b = page.locator('.tabs .tab', { hasText: t }).first(); if (await b.count()) { await b.click(); await page.waitForTimeout(250); await record(page, vp, 'grid ' + t); } } }
   await page.locator('.m-nav button', { hasText: 'GRID' }).click(); await page.evaluate(() => window.scrollTo(0, 0)); await page.getByRole('button', { name: '✎ COMPOSE' }).click(); await page.waitForTimeout(250); await record(page, vp, 'compose empty'); await record(page, vp, 'compose empty', true); await page.getByRole('button', { name: '✦ FILL THE REST' }).click(); for (const v of ['LEAD', 'DRUMS']) { await page.locator('.cp-name', { hasText: v }).click(); await page.waitForTimeout(200); await record(page, vp, 'compose ' + v); } for (const v of ['SOUND', 'MIX']) { await page.locator('.cp-zone > .zone-title .btn', { hasText: v }).click(); await page.waitForTimeout(200); await record(page, vp, 'compose ' + v); }
   if (errs.length) results.push({ vp, view: 'errors', errs }); await ctx.close();
