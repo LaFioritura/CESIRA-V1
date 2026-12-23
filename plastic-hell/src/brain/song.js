@@ -78,8 +78,9 @@ export class SongForm {
     const progs = { CHORUS: buildProgression(rng, key, P, b.macros.harmony) };
     progs.VERSE = rng.chance(0.4) ? progs.CHORUS : buildProgression(rng, key, P, b.macros.harmony, progs.CHORUS.id);
     progs.BRIDGE = buildProgression(rng, key, P, Math.min(1, b.macros.harmony + 0.3), progs.CHORUS.id);
+    const W = gov && gov.writes() ? gov.harmony(this.n + 1, genre, key) : null; if (W) { Object.assign(progs, W.progs); } /* WRITTEN: chords in the language of the genre */
     this.n++; this.lastGenre = genre;
-    return { n: this.n, template: tpl.name, genre, alt, bpm, hook, verse, parts, progs, key, motifs: {}, started: false };
+    return { ...(W ? { written: true } : {}), n: this.n, template: tpl.name, genre, alt, bpm, hook, verse, parts, progs, key: W ? W.key : key, motifs: {}, started: false };
   }
 
   // ---------------------------------------------------------------- the director asks for the next section
@@ -128,7 +129,7 @@ export class SongForm {
     if (s === this.pend) { this.song = s; this.pend = null; } // the prepared song begins
     const A = b.agents; const can = (id) => b.canModify(id) && A[id].enabled;
     if (!s.started) {
-      s.started = true; b.targetBpm = s.bpm; b.homeProg = s.progs.CHORUS; if (s.n > 1) b.key = s.key;
+      s.started = true; b.targetBpm = s.bpm; b.homeProg = s.progs.CHORUS; if (s.n > 1 || s.written) b.key = s.key;
       // the song is an act: its own energy arc and its own themes
       const songLen = s.parts.reduce((t, p) => t + p.len, 0);
       if (b.intel) { b.intel.acts = (b.intel.acts || 0) + 1; b.intel.act = { n: b.intel.acts, start: b.bar, len: songLen, shape: 'arch', theme: { riff: null, bass: null, prog: s.progs.CHORUS.id } }; }

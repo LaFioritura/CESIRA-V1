@@ -78,6 +78,10 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row gov">
         {[['governed', 'GOVERNED', '#c6ff00', 'one score decides who plays, who rests and where the knobs go'], ['free', 'FREE', '#ffb300', 'every bot decides for itself: the behaviour before the governor']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.gov || 'free') === id} onClick={() => m.act({ type: 'gov', value: id })}>{l}</Btn>)}
       </div>
+      {st.gov === 'governed' && <><div className="zone-title" style={{ marginTop: 10 }}>MELODY</div>
+      <div className="btn-row melody">
+        {[['written', 'WRITTEN', '#c6ff00', 'whole phrases: an idea, its repeat, its answer and an ending'], ['loops', 'LOOPS', '#ffb300', 'one-bar ideas moved under the chords: the behaviour before the writer']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.melody || 'written') === id} onClick={() => m.act({ type: 'melody', value: id })}>{l}</Btn>)}
+      </div></>}
       {st.govState && <div className="help">now {st.govState.now}{st.govState.next ? ` · then ${st.govState.next}` : ''}</div>}
       <div className="zone-title" style={{ marginTop: 10 }}>FORM</div>
       <div className="btn-row">

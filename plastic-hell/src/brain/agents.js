@@ -54,6 +54,7 @@ export class Agent {
     this.intention = 'waiting'; this.history = []; this.repeatCount = 0;
     this.userTouch = null; // {bar, policy, until}
     this.lastNotes = []; this.timbre = {};
+    this.phrase = null; this.now = null; this.ownUntil = 0; // WRITTEN phrases (governor.js)
     this.energy = 0;
   }
 
@@ -146,7 +147,7 @@ export class Agent {
 
   serialize() {
     const o = {};
-    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing', 'role', 'rolePat', 'func', 'drift', 'artic', 'octShift', 'mode', 'env', 'secondary', 'mainHeld', 'contour', 'keepUntil', 'tensionUntil', 'hold', 'planHoldUntil', 'voice', 'carpet']) o[k] = this[k];
+    for (const k of ['enabled', 'locked', 'frozen', 'level', 'style', 'relation', 'pattern', 'motifId', 'styleMotifs', 'response', 'displaceK', 'intention', 'userTouch', 'timbre', 'repeatCount', '_sfp', 'history', 'energy', 'preset', 'voicing', 'role', 'rolePat', 'func', 'drift', 'artic', 'octShift', 'mode', 'env', 'secondary', 'mainHeld', 'contour', 'keepUntil', 'tensionUntil', 'hold', 'planHoldUntil', 'voice', 'carpet', 'phrase', 'now', 'ownUntil']) o[k] = this[k];
     return o;
   }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
