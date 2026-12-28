@@ -16,6 +16,8 @@ import { MIX, MIX_MODES } from '../tuning.js';
 import { writeHarmony, phraseChords, voicings, voicing, lead, answer, handTo, bassBar, retune, toPattern, RANGES } from './writer.js';
 import { nearMine } from './mysounds.js';
 import { GENRES, GENRE_W } from './song.js';
+import { drumBar, accents, together } from './crew.js';
+import { vary, thirds, swell } from './develop.js';
 
 const MEL = ['riff', 'bass', 'acid', 'stab', 'lead'];
 const DRUM_OF = { K: 'kick', S: 'snare', H: 'hat' };
@@ -137,7 +139,7 @@ const OPEN = { INTRO: [-0.18, 0.02], VERSE: [-0.12, 0.04], PRE: [-0.05, 0.2], CH
 const r3 = (x) => +x.toFixed(3);
 
 export class Governor {
-  constructor(brain) { this.brain = brain; this.on = false; this.write = true; this.style = 'auto'; this.cache = new Map(); this.s = null; this.count = {}; this.lines = {}; this.rig = null; this.wrote = {}; this.ramps = []; this.loop = {}; this.rigKey = null; }
+  constructor(brain) { this.brain = brain; this.on = false; this.write = true; this.style = 'auto'; this.crew = false; this.cache = new Map(); this.s = null; this.count = {}; this.lines = {}; this.rig = null; this.wrote = {}; this.ramps = []; this.loop = {}; this.rigKey = null; }
   active() { const b = this.brain; return this.on && b.mode !== 'manual' && !b.freezeAll; }
   h(key) { const b = this.brain; return hash01(`${b.seed}:${b.form === 'song' && b.song.song ? b.song.song.n : b.intel && b.intel.act ? b.intel.act.n : 0}:${key}`); }
   pick(list, key) { return list[Math.min(list.length - 1, Math.floor(this.h(key) * list.length))]; }
@@ -171,10 +173,10 @@ export class Governor {
     const b = this.brain; const done = new Set(); if (!this.writes()) return done; const s = this.s; const w = {};
     for (const id of ['bass', 'acid', 'riff', 'stab', 'lead', 'atmos']) {
       const a = b.agents[id]; if (!by[id] || !a.enabled || !a.level) continue; const mine = v && v[id] && !this.held(id);
-      if (mine && !this.human(id)) { const solo = id === s.C && !v[s.M]; a.phrase = this.phrase(id, solo); }
+      if (mine && !this.human(id)) { const solo = id === s.C && !v[s.M]; a.phrase = this.crew ? this.grow(this.phrase(id, solo), id, bis) : this.phrase(id, solo); }
       else if (mine) a.phrase = null; else if (!a.phrase) continue;
       if (!a.phrase) continue; const i = mine && s.part === 'PRE' && id === s.M && !['bass', 'stab'].includes(id) ? bis % 2 : bis; /* before the chorus only the head of its tune, again and again */
-      let n = this.barOf(a.phrase, i, ctx);
+      let n = this.barOf(a.phrase, i, ctx); if (this.crew && id !== 'atmos' && id !== 'bass') n = swell(n, i, a.phrase.bars.length);
       if (id === 'atmos') { const len = by.atmos.length ? by.atmos[0].l : 0; a.now = toPattern(n, ctx.key, ctx.chord.deg, a.oct, true); if (len) by.atmos = n.map((x) => ({ ...x, l: len, v: by.atmos[0].v, ...(by.atmos[0].a ? { a: 1 } : {}) })); continue; }
       a.now = toPattern(n, ctx.key, ctx.chord.deg, a.oct + (id === 'lead' ? 1 : 0), id === 'stab'); if (id === 'bass') n = this.touchKick(n, by, ctx); w[id] = n; done.add(id);
     }
@@ -308,17 +310,38 @@ export class Governor {
     for (const id of ids) for (const [k, [lo, hi]] of Object.entries(W[id] || {})) { if (b.agents[id].timbre[k] === undefined || b.bar - (b.userTouched[`snd.${id}`] ?? -999) < HOLD_BARS) continue; if (this.brain.mySounds.some((x) => x.id === b.agents[id].preset)) continue; b.setTimbre(id, k, r3(lerp(lo, hi, this.h(`dress:${id}:${k}`)))); }
   }
 
+  // ---------------------------------------------------------------- CREW: musicians who know the genre (crew.js, develop.js)
+  finale() { const b = this.brain; const s = this.s; const song = b.form === 'song' && b.song.song; const sec = b.director.section; return !!song && s.part === 'CHORUS' && s.occ > 0 && sec.partIdx !== undefined && !song.parts.slice(sec.partIdx + 1).some((p) => p.part === 'CHORUS'); } // the last chorus of the song
+  // an idea that comes back is developed: the first time it is stated as it was written, then its second half changes, and the last chorus sings in two voices
+  grow(p, id, bis) {
+    const s = this.s; const again = s.occ * 2 + (bis >= Math.max(8, p.bars.length) ? 1 : 0); const two = this.finale() && bis >= s.len / 2 && ['riff', 'lead'].includes(id) && id === s.M; if (!again || id === 'atmos' || !['VERSE', 'CHORUS', 'BRIDGE'].includes(s.part)) return p;
+    const ck = `grow|${this.brain.seed}|${s.N}|${s.genre}|${s.part}|${id}|${s.M}|${s.C}|${again}|${two}|${JSON.stringify(p.bars)}`; if (this.cache.has(ck)) return this.cache.get(ck);
+    const [lo, hi] = RANGES[id] || RANGES.riff; let bars = vary(p.bars, { key: p.key, chords: p.degs.map((deg) => ({ deg })), lo, hi, seed: `${this.brain.seed}:${s.N}:${s.part}:${id}:${again}`, depth: id === 'bass' ? 1 : Math.min(3, 1 + s.occ), tune: id !== 'stab', ...(id === 'bass' ? { ops: ['pickup', 'breath'] } : {}) }); if (two) bars = bars.map((b) => thirds(b, p.key, lo, hi + 7));
+    const q = { ...p, bars }; if (this.cache.size > 80) this.cache.clear(); this.cache.set(ck, q); return q;
+  }
+  // the drums are written like everything else. Your own beat, a locked drum, a roll or a fill you asked for are left alone
+  drummer(by, ctx, bis, rest) {
+    const done = new Set(); if (!this.crew || !this.writes()) return done; const b = this.brain; const s = this.s; const f = ctx.flags; if (f.kickRoll || f.snareRoll || b.mode === 'chaos' || !['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'OUTRO'].includes(s.part) || !['straight', 'outro', undefined].includes(ctx.section.feel) || (b.agents.noise.role === 'replace' && b.agents.noise.playing)) return done;
+    const bar = drumBar({ seedKey: `${b.seed}:${s.N}`, genre: s.genre, part: s.part, occ: s.occ, bis, len: s.len, rest: !!rest, last: this.finale(), fill: !!f.fill }); const left = ctx.section.feel === 'outro' ? s.len - bis : 99; const stop = Math.min(f.gap || 16, f.dropBeat ? 12 : 16, left === 1 ? 1 : 16); if (left <= 4) { bar.snare = []; bar.hat = []; } /* the song still thins out and ends */ if (!bar) return done;
+    for (const id of ['kick', 'snare', 'hat']) { if (!by[id] || !by[id].length && !this.voices(bis)[id] || !this.can(id) || this.human(id)) continue; by[id] = bar[id].filter((n) => n.s < stop).map((n) => ({ ...n })); done.add(id); } return done;
+  }
+  tutti(bis) { const s = this.s; return s.part === 'CHORUS' && bis % 8 === 3 && bis !== s.len - 1; } // once per phrase, always in the same place
+  hit(by, ctx) {
+    const b = this.brain; const at = this.writes() && b.mode !== 'chaos' && accents({ genre: this.s.genre, seedKey: `${b.seed}:${this.s.N}` }); if (!at) return; const mine = {}; for (const id of ['kick', 'snare', 'hat', 'bass', 'riff', 'stab', 'lead']) if (by[id] && by[id].length && this.can(id) && !this.human(id)) mine[id] = by[id]; if (Object.keys(mine).filter((x) => !DRUM_OF[x[0].toUpperCase()]).length < 2) return;
+    together(mine, at); for (const id of Object.keys(mine)) { by[id] = mine[id]; b.agents[id].lastNotes = mine[id]; } if (!ctx.rerender) b.say('arrange', 'TOGETHER: everybody on the same accents');
+  }
+
   // ---------------------------------------------------------------- the last word on the notes
   gate(by, ctx) {
     const b = this.brain; const s = this.s; if (!s || !ctx.section || ctx.section.id !== s.id) return; const A = b.agents;
     const bis = ctx.barInSection; const v = this.voices(bis); const f = ctx.flags; const special = f.fill || f.gap || f.kickRoll || f.snareRoll || f.dropBeat || f.impact;
     const rest = RESTS[s.rests[bis]] || null; const half = (bis % 4) * 2; const alone = Object.keys(v).length === 1;
-    const written = this.compose(by, ctx, v, bis);
+    const written = this.compose(by, ctx, v, bis); const drummer = this.drummer(by, ctx, bis, rest);
     if (v.atmos && by.atmos && !this.held('atmos')) by.atmos = this.pad(by.atmos, ctx, bis);
     for (const id of ALL) {
       if (!by[id] || this.held(id)) continue; const c = v[id]; if (!c) { by[id] = []; continue; }
       let n = by[id];
-      if (!special && b.mode !== 'chaos' && A[id].pattern && id !== 'atmos' && !written.has(id)) { // a groove is a loop
+      if (!special && b.mode !== 'chaos' && A[id].pattern && id !== 'atmos' && !written.has(id) && !drummer.has(id)) { // a groove is a loop
         const key = [id, c, bis % 4, ctx.chord.deg, ctx.chord.seventh ? 1 : 0, fingerprint(A[id].pattern), A[id].relation, id === 'snare' && s.part === 'PRE' ? bis : ''].join('|');
         if (this.loop[key]) n = this.loop[key].map((x) => ({ ...x })); else this.loop[key] = n.filter((x) => x.n !== 49 || id !== 'hat').map((x) => ({ ...x }));
       }
@@ -330,7 +353,7 @@ export class Governor {
       if (alone && id === 'atmos') n = n.map((x) => ({ ...x, v: Math.max(x.v, 0.72) })); // a pad on its own is the front, not a carpet
       by[id] = n; A[id].lastNotes = n;
     }
-    if (!special) this.cut(by, ctx, bis);
+    if (this.crew && this.tutti(bis) && !rest && !f.fill && !f.gap) this.hit(by, ctx); else if (!special) this.cut(by, ctx, bis);
     // silence is written, never an accident: a bar where nothing starts and nothing rings gets the pad
     const now = ctx.bar * 16; const notes = ALL.flatMap((id) => by[id] || []);
     if (!notes.length && !rest && !f.gap && (this.ring || 0) <= now + 2 && A.atmos.enabled && !this.held('atmos') && b.canModify('atmos')) { by.atmos = this.chord(ctx, 16); A.atmos.lastNotes = by.atmos; b.composer.plan.allowed.add('atmos'); A.atmos.level = 1; }
@@ -418,6 +441,6 @@ export class Governor {
   colourWeights(mode) { return this.on && this.s && mode !== 'destroyed' && this.dirtFactor() ? { ...PROFILES[this.s.genre].colours, ...(this.brain.bar < 32 || !['CHORUS', 'BRIDGE'].includes(this.s.part) ? { raw: 0 } : {}) } : null; }
 
   state() { const s = this.s; if (!this.on || !s) return null; const bis = Math.max(0, this.brain.bar - 1 - s.start); return { genre: s.genre, part: s.part, melody: this.write ? 'written' : 'loops', block: Math.min(s.blocks.length, Math.floor(bis / 4) + 1), of: s.blocks.length, now: this.spell(this.blockAt(bis)), next: s.blocks[Math.floor(bis / 4) + 1] ? this.spell(s.blocks[Math.floor(bis / 4) + 1]) : null }; }
-  serialize() { const { on, write, style, s, count, lines, rig, wrote, ramps, loop, rigKey, ring } = this; return { on, write, style, s, count, lines, rig, wrote, ramps, loop, rigKey, ring }; }
+  serialize() { const { on, write, style, crew, s, count, lines, rig, wrote, ramps, loop, rigKey, ring } = this; return { on, write, style, crew, s, count, lines, rig, wrote, ramps, loop, rigKey, ring }; }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); else this.on = true; } // a session saved before the governor existed: it starts governing at the next bar
 }

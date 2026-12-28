@@ -29,8 +29,8 @@ export const composerMethods = (h) => ({
   },
   // ---- playing it
   scoreBars(what) { return what === 'song' ? songBars(this.s.score) : sceneBars(this.s.score, (this.focus && this.focus.sid) || 'A'); },
-  playScore(what = 'scene') { this.set({ composing: what, lastCompose: what }); this.worker.postMessage({ type: 'source', source: 'arrangement', arrangement: { bars: this.scoreBars(what) }, from: 0, loop: true, clean: true }); return this.play(); },
-  swapScore() { if (this.s.composing && this.worker) this.worker.postMessage({ type: 'swap', arrangement: { bars: this.scoreBars(this.s.composing) } }); },
+  playScore(what = 'scene') { this.set({ composing: what, lastCompose: what }); this.worker.postMessage({ type: 'source', source: 'arrangement', arrangement: { page: true, bars: this.scoreBars(what) }, from: 0, loop: true, clean: true }); return this.play(); },
+  swapScore() { if (this.s.composing && this.worker) this.worker.postMessage({ type: 'swap', arrangement: { page: true, bars: this.scoreBars(this.s.composing) } }); },
   composeFocus(sid, track, vel, oct) { const moved = this.focus && this.focus.sid !== sid; this.focus = { sid, track, vel, oct }; if (moved && this.s.composing === 'scene') this.swapScore(); },
   // ---- hearing and playing notes
   preview(track, n, v = 0.8) { if (this.s.composing && this.s.playing) return; this.hitCh(track, n, v, 0.22); },
@@ -74,7 +74,7 @@ export const composerMethods = (h) => ({
   // ---- taking it out
   scoreToDaw() {
     if (this.s.daw.length && !confirm('The DAW already holds a recording. Replace it with your page?')) return;
-    const bars = songBars(this.s.score); const d = h.emptyDaw(); d.bars = bars.map((b) => ({ bpm: b.bpm, swing: b.swing, notes: b.notes.map(h.compactNote), section: b.section, chord: b.chord, auto: [] })); d.length = bars.length;
+    const bars = songBars(this.s.score); const d = h.emptyDaw(); d.bars = bars.map((b) => ({ bpm: b.bpm, swing: b.swing, notes: b.notes.map(h.compactNote), section: b.section, chord: b.chord, auto: b.auto })); d.length = bars.length;
     bars.forEach((b, i) => d.sections.push({ at: i, type: 'ARR', first: b.section.barInSection === 0 }));
     AGENT_IDS.forEach((_, t) => { let c = null; bars.forEach((b, i) => { if (!b.notes.some((n) => n.ag === t)) { c = null; return; } if (c) c.len++; else { c = { id: d.nextClip++, start: i, src: i, len: 1 }; d.tracks[t].clips.push(c); } }); });
     this.set({ daw: d }); this.toast(`${bars.length} bars sent to the DAW tab (MACHINE → DAW)`);

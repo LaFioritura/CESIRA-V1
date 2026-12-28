@@ -138,3 +138,10 @@ All of it is written from scratch in one self-contained AudioWorklet:
 * **Interventions** can be TEMPORARY (protected until the end of the section), PERSISTENT (become a protected motif and may be reinterpreted by another agent) or LEARNED (go into the identity vocabulary and shift its tendencies, saved across sessions).
 * **DAW:** ARM CAPTURE writes what the brain actually plays into per-agent clip tracks. You can move, duplicate, split or delete clips, and mute, solo or change gain per track. You can also record gesture automation. PLAY ARRANGEMENT performs your edit through the same engine. RENDER WAV and per-track stems are rendered offline, and MIDI export is available.
 * **Recording deck:** REC WAV records live and sample-exact from the audio thread without interrupting anything. RENDER FUTURE clones the brain and renders its next 2 or 5 minutes offline. You can save and load the project as JSON, and export the identity or the patterns.
+
+## CREW (the machine) and movement (COMPOSE)
+
+- **CREW** (MASTER panel, ON for new sessions, saved with the session): `src/brain/crew.js` writes the drums genre by genre (two-bar grooves, a turn every four bars, a fill into the next part, cymbals that grow) and the accents everybody hits together; `src/brain/develop.js` develops an idea that comes back (first half recognisable, second half new, the last chorus in two voices). A locked instrument, your own steps, a roll you asked for are never touched. OFF = the machine as before, note for note.
+- **DRAW** in COMPOSE: FILTER of each sound, FILTER / DIRT / ECHO of the whole mix, one point every half beat; **CUTS** beat by beat (SLICE, ROLL, STICK, STOP). Stored in the scene (`moves`, `cuts`); a page without them is played exactly as before.
+- **✦ VARY** tells your part again with another second half; **✦ CHORUS FROM THIS** writes a chorus from your melody in a free scene.
+- Test: `npm run test:crew`.

@@ -5,6 +5,7 @@
 import { MODES, NOTE_NAMES, degreeToMidi } from '../brain/theory.js';
 import { writeHarmony, lead, answer, bassBar, voicing, RANGES } from '../brain/writer.js';
 import { hash01 } from '../brain/colour.js';
+import { vary, lift } from '../brain/develop.js';
 
 export const AG = { kick: 0, snare: 1, hat: 2, bass: 3, acid: 4, riff: 5, stab: 6, atmos: 8, lead: 10 };
 export const TRACKS = ['drums', 'bass', 'riff', 'stab', 'lead', 'acid', 'atmos'];
@@ -37,8 +38,8 @@ const rootLow = (key, c) => { let n = degreeToMidi(key, c.deg, 2); while (n > 47
 export const sortNotes = (list) => list.slice().sort((a, b) => a.t - b.t || a.n - b.n);
 export function addNote(list, note) { return sortNotes([...list.filter((x) => !(x.t === note.t && x.n === note.n)), { t: note.t, n: note.n, l: Math.max(1, note.l || 1), v: +clamp(note.v ?? 0.8, 0.05, 1).toFixed(2) }]); }
 export function setLen(scene, len) { // longer: the scene is repeated, so nothing you wrote is lost and nothing is left empty; shorter: the second half goes
-  if (len === scene.len) return scene; if (len > scene.len) { const k = scene.len * 16; return { len, chords: [...scene.chords, ...scene.chords].slice(0, len).map((c) => ({ ...c })), tracks: Object.fromEntries(Object.entries(scene.tracks).map(([t, l]) => [t, [...l, ...l.map((n) => ({ ...n, t: n.t + k }))]])) }; }
-  return { len, chords: scene.chords.slice(0, len), tracks: Object.fromEntries(Object.entries(scene.tracks).map(([t, l]) => [t, l.filter((n) => n.t < len * 16).map((n) => ({ ...n, l: Math.min(n.l, len * 16 - n.t) }))])) };
+  if (len === scene.len) return scene; if (len > scene.len) { const k = scene.len * 16; return { len, chords: [...scene.chords, ...scene.chords].slice(0, len).map((c) => ({ ...c })), tracks: Object.fromEntries(Object.entries(scene.tracks).map(([t, l]) => [t, [...l, ...l.map((n) => ({ ...n, t: n.t + k }))]])), ...(scene.moves ? { moves: Object.fromEntries(Object.entries(scene.moves).map(([i, l]) => [i, [...l, ...l]])) } : {}), ...(scene.cuts ? { cuts: Object.fromEntries(Object.entries(scene.cuts).flatMap(([b, x]) => [[b, x], [+b + scene.len * 4, x]])) } : {}) }; }
+  return { len, chords: scene.chords.slice(0, len), tracks: Object.fromEntries(Object.entries(scene.tracks).map(([t, l]) => [t, l.filter((n) => n.t < len * 16).map((n) => ({ ...n, l: Math.min(n.l, len * 16 - n.t) }))])), ...(scene.moves ? { moves: Object.fromEntries(Object.entries(scene.moves).map(([i, l]) => [i, l.slice(0, len * 16 / STEP)])) } : {}), ...(scene.cuts ? { cuts: Object.fromEntries(Object.entries(scene.cuts).filter(([b]) => +b < len * 4)) } : {}) };
 }
 export function setKey(score, key) { // the music moves with the key: same shape, new place
   const d = mod(key.root - score.key.root + 5) - 5; const move = (n) => { const i = MODES[score.key.mode].indexOf(mod(n - score.key.root)); const base = n + d; return i < 0 ? base : base - MODES[score.key.mode][i] + MODES[key.mode][i]; };
@@ -90,10 +91,59 @@ export function harmonise(score, sid) {
     let best = 0, top = -1; for (let d = 0; d < 7; d++) { if (mod(M[(d + 4) % 7] - M[d]) === 6) continue; const p = [0, 2, 4].map((t) => mod(degreeToMidi(key, d + t, 0))); const x = (w[p[0]] * 1.15 + w[p[1]] + w[p[2]]) / tot + (d === 0 && (b === 0 || b === sc.len - 1) ? 0.18 : 0) + ([0, 3, 4, 5].includes(d) ? 0.05 : 0) - (d === prev ? 0.06 : 0); if (x > top) { top = x; best = d; } } prev = best; return { deg: best, kind: 'tri' }; });
 }
 
+// ---------------------------------------------------------------- your idea, developed
+const chordsOf = (sc) => sc.chords.map((c) => ({ deg: c.deg, seventh: false }));
+// the same part told again: the first half stays exactly as you wrote it. k = which variation
+export function varyTrack(score, sid, track, k = 0) {
+  const sc = score.scenes[sid]; const list = sc.tracks[track]; const L = sc.len; if (!list.length) return list;
+  if (track === 'drums') { const at = (L - 1) * 16; const F = ['....x.....o.xxxx', '....x..x..x..x..', '........x.x.xxxx', '....x..oo.x.x.xx']; const f = F[Math.floor(hash01(`${sid}:${k}:fill`) * F.length + k) % F.length]; const sn = [39, 38].find((n) => list.some((x) => x.n === n)) || 38; return sortNotes([...list.filter((n) => n.t < at || (n.t < at + 8 && n.n !== sn) || (n.n === 36 && n.t < at + 10)), ...[...f].flatMap((c, i) => (c === '.' ? [] : [{ t: at + i, n: sn, l: 1, v: c === 'o' ? 0.4 : +(0.7 + i * 0.015).toFixed(2) }]))]); } // the beat stays, the last bar becomes a fill
+  const [lo, hi] = VIEW[track]; const H = Math.floor(L / 2); const bars = toBarList(list, L); const keep = list.filter((n) => n.t < H * 16); if (keep.length && !bars.slice(H).some((b) => b.length)) for (let i = H; i < L; i++) bars[i] = bars[i - H].map((n) => ({ ...n })); /* nothing written there yet: the idea is said again, and then it changes */
+  const make = (q) => vary(bars, { key: score.key, chords: chordsOf(sc), lo, hi, seed: `mine:${sid}:${track}:${k}${q ? `:${q}` : ''}`, depth: 2, tune: ['riff', 'lead', 'acid'].includes(track), ...(track === 'bass' ? { ops: ['pickup', 'breath'] } : {}) });
+  const say = JSON.stringify(list.map((n) => [n.t, n.n])); let out = list; for (let q = 0; q < 8; q++) { out = sortNotes([...keep, ...toList(make(q)).filter((n) => n.t >= H * 16).map((n) => ({ ...n, l: Math.min(n.l, L * 16 - n.t) }))]); if (JSON.stringify(out.map((n) => [n.t, n.n])) !== say) break; } return out; // a press always changes something
+}
+export const voiceOf = (sc) => ['lead', 'riff', 'acid'].find((t) => sc.tracks[t].length) || null;
+// a chorus out of the melody of this scene, into another scene: your tune, higher and easier to remember, with its own chords and a full band
+export function chorusFrom(score, sid, to, k = 0) {
+  const src = score.scenes[sid]; const track = voiceOf(src); if (!track) return null; const L = src.len; const [lo, hi] = VIEW[track]; let s = { ...score, scenes: { ...score.scenes, [to]: { ...emptyScene(L), chords: proposeChords(score, to, k) } } }; s.scenes[to].chords = Array.from({ length: L }, (_, i) => s.scenes[to].chords[i % s.scenes[to].chords.length] || { deg: 0, kind: 'tri' });
+  const up = toList(lift(toBarList(src.tracks[track], L), { key: score.key, chords: chordsOf(s.scenes[to]), lo, hi: Math.min(hi, 81) })).map((n) => ({ ...n, l: Math.min(n.l, L * 16 - n.t) })); const put = (t, l) => { s = { ...s, scenes: { ...s.scenes, [to]: { ...s.scenes[to], tracks: { ...s.scenes[to].tracks, [t]: l } } } }; }; put(track, up);
+  for (const t of ['drums', 'bass', 'stab']) put(t, propose(s, to, t, k)); return s;
+}
+
+// ---------------------------------------------------------------- MOVEMENT: a line drawn with the finger, one point every half beat. 0..1, null = not used
+export const STEP = 2;
+export const LANES = { cut: ['FILTER', 'this sound: down is dark, up is bright'], filter: ['FILTER · ALL', 'the whole mix: down takes the highs away, up takes the lows away'], dirt: ['DIRT · ALL', 'more distortion on the whole mix'], echo: ['ECHO · ALL', 'more echo on the whole mix'] };
+export const REST = { cut: 0.5, filter: 0.5, dirt: 0, echo: 0 }; // where a lane changes nothing
+export const laneId = (kind, track) => (kind === 'cut' ? `cut.${track}` : kind);
+const laneKind = (id) => id.split('.')[0];
+const laneKey = (id) => (id.startsWith('cut.') ? `${id.slice(4)}.acut` : { filter: 'auto.filter', dirt: 'auto.drive', echo: 'auto.delay' }[id]);
+const laneValue = (id, x) => +({ cut: (v) => (v - 0.5) * 0.9, filter: (v) => { const y = (v - 0.5) * 2; return Math.abs(y) < 0.05 ? 0 : y * 0.7; }, dirt: (v) => v * 0.7, echo: (v) => 0.1 + v * 0.9 }[laneKind(id)](x)).toFixed(3);
+export const laneOf = (sc, id) => (sc.moves && sc.moves[id]) || null;
+export function setLane(sc, id, list) { const moves = { ...(sc.moves || {}) }; const flat = !list || list.every((v) => Math.abs(v - REST[laneKind(id)]) < 0.02); if (flat) delete moves[id]; else moves[id] = list; const out = { ...sc, moves }; if (!Object.keys(moves).length) delete out.moves; return out; }
+export const blankLane = (id, len) => new Array(len * 16 / STEP).fill(REST[laneKind(id)]);
+export const laneKeys = (score) => [...new Set(SCENES.flatMap((s) => Object.keys(score.scenes[s].moves || {})))].map((id) => [laneKey(id), laneValue(id, REST[laneKind(id)])]);
+function laneAuto(sc, b, keys) {
+  const out = []; if (!keys.length) return out; const used = new Map(Object.entries(sc.moves || {}).map(([id, l]) => [laneKey(id), [id, l]])); const n = 16 / STEP;
+  for (const [key, rest] of keys) { const u = used.get(key); if (!u) { out.push({ s: 0, key, to: rest, dur: 0 }); continue; } const [id, l] = u; const at = (i) => laneValue(id, l[b * n + i] ?? REST[laneKind(id)]); let was = at(0); out.push({ s: 0, key, to: was, dur: 0 }); for (let i = 1; i < n; i++) { const v = at(i); if (v !== was) out.push({ s: (i - 1) * STEP, key, to: v, dur: STEP }); was = v; } }
+  return out;
+}
+// ---------------------------------------------------------------- CUTS: where the music jumps, beat by beat. Drums go on under SLICE, STICK and ROLL
+export const CUTS = { slice: ['SLICE', 'the start of the bar comes back here'], roll: ['ROLL', 'the first hit of this beat, four times'], stick: ['STICK', 'the whole mix gets stuck'], stop: ['STOP', 'silence for one beat'] };
+export function setCut(sc, beat, kind) { const cuts = { ...(sc.cuts || {}) }; if (!kind || cuts[beat] === kind) delete cuts[beat]; else cuts[beat] = kind; const out = { ...sc, cuts }; if (!Object.keys(cuts).length) delete out.cuts; return out; }
+export function proposeCuts(sc, k = 0) { const L = sc.len; const sets = [{ 7: 'slice', 15: 'stick' }, { 3: 'slice', 7: 'roll', 14: 'slice', 15: 'stop' }, { 7: 'stop', 11: 'slice', 15: 'roll' }, { 6: 'slice', 7: 'slice', 15: 'stick' }]; const p = sets[k % sets.length]; const cuts = {}; for (let q = 0; q < L * 4; q += 16) for (const [b, x] of Object.entries(p)) cuts[q + +b] = x; return { ...sc, cuts }; }
+function cutBar(notes, auto, cuts, b) {
+  for (let q = 0; q < 4; q++) { const kind = cuts[b * 4 + q]; if (!kind) continue; const a = q * 4, z = a + 4; if (kind === 'stick') { auto.push({ s: a, key: 'fx.stutter', to: 2, dur: 0 }, { s: z - 0.05, key: 'fx.stutter', to: 0, dur: 0 }); continue; }
+    const drum = (n) => n.ag < 3; const src = notes.filter((n) => !drum(n)); const from = kind === 'slice' ? (a ? 0 : 8) : a; const len = kind === 'slice' ? 4 : 1; let grab = src.filter((n) => n.s >= from && n.s < from + len); if (kind === 'roll' && !grab.length) { const f = src.filter((n) => n.s >= a && n.s < z); const m = Math.min(...f.map((n) => n.s)); grab = f.filter((n) => n.s === m).map((n) => ({ ...n, s: a })); }
+    if (kind !== 'stop' && !grab.length) continue;
+    notes = notes.flatMap((n) => { const mine = kind === 'stop' || !drum(n); if (!mine) return [n]; if (n.s >= a && n.s < z) return []; return n.s < a && n.s + n.l > a ? [{ ...n, l: Math.max(0.5, a - n.s) }] : [n]; });
+    if (kind === 'slice') notes.push(...grab.map((n) => ({ ...n, s: n.s - from + a, l: Math.min(n.l, z - (n.s - from + a)) }))); if (kind === 'roll') for (let i = 0; i < 4; i++) notes.push(...grab.map((n) => ({ ...n, s: a + i, l: 0.7, v: +clamp(n.v * (0.8 + i * 0.07), 0.05, 1).toFixed(2) }))); }
+  return notes;
+}
+
 // ---------------------------------------------------------------- playing it
 export function sceneBars(score, sid) {
   const sc = score.scenes[sid]; const bars = Array.from({ length: sc.len }, (_, b) => ({ bpm: score.bpm, swing: score.swing, notes: [], auto: [], chord: chordLabel(score.key, sc.chords[b]), section: { type: 'ARR', barInSection: b, len: sc.len, scene: sid } }));
-  for (const t of TRACKS) { if (score.mute[t]) continue; for (const n of sc.tracks[t]) { const b = Math.floor(n.t / 16); if (b >= sc.len) continue; bars[b].notes.push({ ag: t === 'drums' ? DRUM_AG[n.n] ?? 1 : AG[t], s: n.t - b * 16, n: n.n, v: n.v, l: n.l, a: t === 'acid' && n.v > 0.9 ? 1 : 0, sl: 0, ...(t === 'bass' && score.slap ? { x: 1 } : {}) }); } } return bars;
+  for (const t of TRACKS) { if (score.mute[t]) continue; for (const n of sc.tracks[t]) { const b = Math.floor(n.t / 16); if (b >= sc.len) continue; bars[b].notes.push({ ag: t === 'drums' ? DRUM_AG[n.n] ?? 1 : AG[t], s: n.t - b * 16, n: n.n, v: n.v, l: n.l, a: t === 'acid' && n.v > 0.9 ? 1 : 0, sl: 0, ...(t === 'bass' && score.slap ? { x: 1 } : {}) }); } }
+  const keys = laneKeys(score); if (keys.length || sc.cuts) bars.forEach((x, b) => { x.auto = laneAuto(sc, b, keys); if (sc.cuts) x.notes = cutBar(x.notes, x.auto, sc.cuts, b); x.auto.sort((p, q) => p.s - q.s); }); return bars;
 }
 export const songBars = (score) => (score.order.length ? score.order : ['A']).flatMap((s, i) => sceneBars(score, s).map((b) => ({ ...b, section: { ...b.section, at: i } })));
 
@@ -109,6 +159,8 @@ export function fromMachine(plans, info) {
 }
 export function clean(o) { // a score read from a file or from an old session: whatever is wrong is repaired, never trusted
   if (!o || typeof o !== 'object' || !o.scenes) return null; const e = emptyScore(o.key ? { root: +o.key.root || 0, mode: MODES[o.key.mode] ? o.key.mode : 'aeolian', bpm: clamp(+o.bpm || 118, 60, 190), swing: clamp(+o.swing || 0, 0, 0.4) } : {}); e.style = STYLES.includes(o.style) ? o.style : 'electro'; e.slap = !!o.slap; e.mute = { ...(o.mute || {}) }; e.tries = { ...(o.tries || {}) };
-  for (const s of SCENES) { const x = o.scenes[s]; if (!x) continue; const len = x.len === 8 ? 8 : 4; const sc = emptyScene(len); sc.chords = sc.chords.map((c, i) => { const y = (x.chords || [])[i]; return y ? { deg: mod(+y.deg || 0, 7), kind: KINDS[y.kind] ? String(y.kind) : 'tri' } : c; }); for (const t of TRACKS) sc.tracks[t] = sortNotes(((x.tracks || {})[t] || []).filter((n) => n && Number.isFinite(n.t) && Number.isFinite(n.n) && n.t >= 0 && n.t < len * 16).slice(0, 2000).map((n) => ({ t: Math.round(n.t), n: clamp(Math.round(n.n), 12, 108), l: clamp(Math.round(n.l) || 1, 1, 128), v: clamp(+n.v || 0.8, 0.05, 1) }))); e.scenes[s] = sc; }
+  for (const s of SCENES) { const x = o.scenes[s]; if (!x) continue; const len = x.len === 8 ? 8 : 4; const sc = emptyScene(len); sc.chords = sc.chords.map((c, i) => { const y = (x.chords || [])[i]; return y ? { deg: mod(+y.deg || 0, 7), kind: KINDS[y.kind] ? String(y.kind) : 'tri' } : c; }); for (const t of TRACKS) sc.tracks[t] = sortNotes(((x.tracks || {})[t] || []).filter((n) => n && Number.isFinite(n.t) && Number.isFinite(n.n) && n.t >= 0 && n.t < len * 16).slice(0, 2000).map((n) => ({ t: Math.round(n.t), n: clamp(Math.round(n.n), 12, 108), l: clamp(Math.round(n.l) || 1, 1, 128), v: clamp(+n.v || 0.8, 0.05, 1) })));
+    for (const [id, l] of Object.entries(x.moves || {})) { if (!laneKey(id) || (id.startsWith('cut.') ? !VIEW[id.slice(4)] : !LANES[id]) || !Array.isArray(l)) continue; const all = blankLane(id, len).map((d, i) => (Number.isFinite(l[i]) ? +clamp(l[i], 0, 1).toFixed(2) : d)); Object.assign(sc, setLane(sc, id, all)); }
+    const cuts = Object.entries(x.cuts || {}).filter(([b, k]) => CUTS[k] && Number.isInteger(+b) && +b >= 0 && +b < len * 4); if (cuts.length) sc.cuts = Object.fromEntries(cuts); e.scenes[s] = sc; }
   e.order = (Array.isArray(o.order) ? o.order : ['A']).filter((s) => SCENES.includes(s)).slice(0, 64); if (!e.order.length) e.order = ['A']; return e;
 }

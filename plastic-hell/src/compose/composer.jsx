@@ -3,9 +3,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Btn, Zone, AGENT_COLORS } from '../ui/controls.jsx';
 import { SoundLab, Mixer, MaskBar } from '../ui/panels.jsx';
 import { NOTE_NAMES, MODES, MODE_LABEL, midiToName } from '../brain/theory.js';
-import { TRACKS, TRACK_LABEL, SCENES, STYLES, DRUMS, VIEW, KINDS, addNote, sortNotes, setLen, setKey, setChord, chordLabel, chordNotes, inKey, humanise, propose, proposeChords, harmonise, fillRest, isEmpty, emptyScene } from './score.js';
+import { TRACKS, TRACK_LABEL, SCENES, STYLES, DRUMS, VIEW, KINDS, addNote, sortNotes, setLen, setKey, setChord, chordLabel, chordNotes, inKey, humanise, propose, proposeChords, harmonise, fillRest, isEmpty, emptyScene, varyTrack, chorusFrom, voiceOf, LANES, REST, STEP, laneId, laneOf, setLane, blankLane, CUTS, setCut, proposeCuts } from './score.js';
 
-const COL = { ...AGENT_COLORS, drums: '#ff2bd6' }; const KIND_IDS = ['tri', '7', '9', 'sus2', 'sus4']; const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const COL = { ...AGENT_COLORS, drums: '#ff2bd6' }; const KIND_IDS = ['tri', '7', '9', 'sus2', 'sus4']; const clamp = (x, a, b) => Math.max(a, Math.min(b, x)); const LANE_C = { filter: '#5ad1ff', dirt: '#ff7a1a', echo: '#ff9cf0', cuts: '#fff04a' }, CUT_C = { slice: '#c6ff00', roll: '#ffb300', stick: '#00e5ff', stop: '#ff2a4f' };
 const LENS = [[1, '1/16'], [2, '1/8'], [4, '1/4'], [8, '1/2'], [16, '1 BAR']]; const VELS = [[0.45, 'SOFT'], [0.75, 'MID'], [1, 'HARD']];
 const STYLE_LABEL = { electro: 'FRENCH ELECTRO', house: 'HOUSE', disco: 'DISCO', techno: 'TECHNO', garage: 'GARAGE', breaks: 'BREAKS', acid: 'ACID', downtempo: 'DOWNTEMPO' };
 
@@ -15,7 +15,19 @@ function rowsOf(score, sid, track, all, oct, small) {
   for (let n = hi; n >= lo; n--) { const k = inKey(score.key, n); if (all || k || used.has(n)) out.push({ n, l: midiToName(n), k, root: (n - score.key.root) % 12 === 0 }); } return out;
 }
 
-function Roll({ m, score, sid, track, rows, from, count, pen, pos }) {
+// what is under the notes: velocity, a movement drawn with the finger, or the cuts
+function Lane({ m, sc, sid, id, from, count, c }) {
+  const ref = useRef(null); const drag = useRef(null); const [draft, setDraft] = useState(null); const kind = id.split('.')[0]; const P = 16 / STEP, N = count * P, S0 = from * P; const list = draft || laneOf(sc, id) || blankLane(id, sc.len); const mid = REST[kind] > 0;
+  useEffect(() => { setDraft(null); drag.current = null; }, [sc, id, from]);
+  const set = (e) => { const g = drag.current; if (!g) return; const r = ref.current.getBoundingClientRect(); const i = S0 + Math.floor(clamp((e.clientX - r.left) / r.width, 0, 0.9999) * N); let v = clamp(1 - (e.clientY - r.top) / r.height, 0, 1); if (mid && Math.abs(v - 0.5) < 0.07) v = 0.5; const a = g.i ?? i, va = g.v ?? v; const next = g.next.slice(); for (let k = Math.min(a, i); k <= Math.max(a, i); k++) next[k] = +(a === i ? v : va + (v - va) * (k - a) / (i - a)).toFixed(2); g.i = i; g.v = v; g.next = next; setDraft(next); };
+  const up = () => { const g = drag.current; drag.current = null; if (!g) return; m.scoreEdit((x) => ({ ...x, scenes: { ...x.scenes, [sid]: setLane(x.scenes[sid], id, g.next) } })); };
+  return <div className={`cp-vel cp-lane ${mid ? 'mid' : ''}`} style={{ '--c': c }} ref={ref} aria-label={`${LANES[kind][0]}: draw with the finger`} onPointerDown={(e) => { if (e.button) return; e.preventDefault(); ref.current.setPointerCapture(e.pointerId); drag.current = { next: list.slice() }; set(e); }} onPointerMove={set} onPointerUp={up} onPointerCancel={() => { drag.current = null; setDraft(null); }}>{list.slice(S0, S0 + N).map((v, i) => <s key={i} style={{ left: `${i / N * 100}%`, width: `${100 / N}%`, ...(mid ? { bottom: `${Math.min(v, 0.5) * 100}%`, height: `max(2px, ${Math.abs(v - 0.5) * 100}%)` } : { height: `max(2px, ${v * 100}%)` }) }} />)}</div>;
+}
+function Cuts({ m, sc, sid, from, count, kind }) {
+  return <div className="cp-cuts">{Array.from({ length: count * 4 }, (_, i) => { const b = from * 4 + i; const on = sc.cuts && sc.cuts[b]; return <button key={b} type="button" className={`${on ? `on ${on}` : ''} ${i % 4 === 0 ? 'bar' : ''}`} aria-label={`bar ${Math.floor(b / 4) + 1} beat ${b % 4 + 1}: ${on ? CUTS[on][0] : 'no cut'}`} onClick={() => m.scoreEdit((x) => ({ ...x, scenes: { ...x.scenes, [sid]: setCut(x.scenes[sid], b, kind) } }))}>{on ? CUTS[on][0] : ''}</button>; })}</div>;
+}
+
+function Roll({ m, score, sid, track, rows, from, count, pen, pos, low, cutKind }) {
   const ref = useRef(null); const drag = useRef(null); const [draft, setDraft] = useState(null); const list = draft || score.scenes[sid].tracks[track]; const S0 = from * 16, N = count * 16, end = score.scenes[sid].len * 16; const c = COL[track];
   useEffect(() => { const el = ref.current; const f = () => {}; el.addEventListener('click', f); return () => el.removeEventListener('click', f); }, []); // phones move a finger to the nearest clickable thing: without this, step 1 went to the key beside it
   useEffect(() => { setDraft(null); drag.current = null; }, [score, sid, track, from]);
@@ -46,14 +58,15 @@ function Roll({ m, score, sid, track, rows, from, count, pen, pos }) {
         {list.map((n) => { const i = idx.get(n.n); const a = Math.max(n.t, S0), z = Math.min(n.t + n.l, S0 + N); if (i === undefined || z <= a) return null; return <s key={`${n.t}:${n.n}`} style={{ left: `${(a - S0) / N * 100}%`, width: `${(z - a) / N * 100}%`, top: `${i / rows.length * 100}%`, height: `${100 / rows.length}%`, opacity: 0.35 + n.v * 0.65 }} />; })}
         {head >= 0 && head < N && <em style={{ left: `${head / N * 100}%`, width: `${100 / N}%` }} />}
       </div>
-      <span className="cp-vl">VELOCITY</span>
-      <div className="cp-vel" ref={vel} onPointerDown={(e) => { vel.current.setPointerCapture(e.pointerId); const base = score.scenes[sid].tracks[track]; velDrag.current = { base, next: base }; setV(e); }} onPointerMove={(e) => velDrag.current && setV(e)} onPointerUp={velUp} onPointerCancel={velUp} aria-label="velocity: drag the bars">{steps.map(([t, v]) => <s key={t} style={{ left: `${(t - S0) / N * 100}%`, width: `${100 / N}%`, height: `${v * 100}%` }} />)}</div>
+      <span className="cp-vl">{low === 'vel' ? 'VELOCITY' : low === 'cuts' ? 'CUTS' : LANES[low][0].replace(' · ALL', '')}</span>
+      {low === 'cuts' ? <Cuts m={m} sc={score.scenes[sid]} sid={sid} from={from} count={count} kind={cutKind} /> : low !== 'vel' ? <Lane m={m} sc={score.scenes[sid]} sid={sid} id={laneId(low, track)} from={from} count={count} c={low === 'cut' ? c : LANE_C[low]} /> :
+      <div className="cp-vel" ref={vel} onPointerDown={(e) => { vel.current.setPointerCapture(e.pointerId); const base = score.scenes[sid].tracks[track]; velDrag.current = { base, next: base }; setV(e); }} onPointerMove={(e) => velDrag.current && setV(e)} onPointerUp={velUp} onPointerCancel={velUp} aria-label="velocity: drag the bars">{steps.map(([t, v]) => <s key={t} style={{ left: `${(t - S0) / N * 100}%`, width: `${100 / N}%`, height: `${v * 100}%` }} />)}</div>}
     </div>
   );
 }
 
 export function Composer({ m, s, st, pos, mobile }) {
-  const score = s.score; const [sid, setSid] = useState('A'); const [track, setTrack] = useState('bass'); const [pen, setPen] = useState({ len: 2, vel: 0.75, chord: false }); const [all, setAll] = useState(false); const [oct, setOct] = useState(0); const [bar, setBar] = useState(0); const [view, setView] = useState('notes'); const [sel, setSel] = useState('bass');
+  const score = s.score; const [sid, setSid] = useState('A'); const [track, setTrack] = useState('bass'); const [pen, setPen] = useState({ len: 2, vel: 0.75, chord: false }); const [all, setAll] = useState(false); const [oct, setOct] = useState(0); const [bar, setBar] = useState(0); const [view, setView] = useState('notes'); const [sel, setSel] = useState('bass'); const [low0, setLow] = useState('vel'); const [cutKind, setCutKind] = useState('slice'); const low = low0 === 'cut' && track === 'drums' ? 'vel' : low0;
   const sc = score.scenes[sid]; const list = sc.tracks[track]; const c = COL[track]; const from = mobile ? Math.min(bar, sc.len - 1) : 0, count = mobile ? 1 : sc.len; const rows = useMemo(() => rowsOf(score, sid, track, all, oct, mobile), [score, sid, track, all, oct, mobile]);
   const playing = s.playing && s.composing; const agent = track === 'drums' ? null : st.agents.find((a) => a.id === track);
   useEffect(() => { m.composeFocus(sid, track, pen.vel, oct); }, [m, sid, track, pen.vel, oct]);
@@ -62,8 +75,10 @@ export function Composer({ m, s, st, pos, mobile }) {
   const doPropose = () => m.scoreEdit((x) => { const k = next(`${sid}.${track}`); return bump({ ...x, scenes: { ...x.scenes, [sid]: { ...sc, tracks: { ...sc.tracks, [track]: propose(x, sid, track, k) } } } }, `${sid}.${track}`); });
   const setScene = (fn) => m.scoreEdit((x) => ({ ...x, scenes: { ...x.scenes, [sid]: fn(x.scenes[sid], x) } }));
   const chordsFrom = () => { const h = harmonise(score, sid); if (!h) return m.toast('Write a melody first (LEAD, RIFF or ACID): the chords are found under it'); setScene((x) => ({ ...x, chords: h })); };
+  const voice = voiceOf(sc); const redo = (key, fn) => m.scoreEdit((x) => { const s2 = fn(x, x.tries[key] || 0); return s2 ? bump(s2, key) : x; }); const orig = useRef({});
+  const doVary = () => { const key = `${sid}.${track}.vary`; const o = orig.current[key]; const base = o && o.made === list ? o.base : list; let made = null; redo(key, (x, k) => { made = varyTrack({ ...x, scenes: { ...x.scenes, [sid]: { ...sc, tracks: { ...sc.tracks, [track]: base } } } }, sid, track, k); return { ...x, scenes: { ...x.scenes, [sid]: { ...x.scenes[sid], tracks: { ...x.scenes[sid].tracks, [track]: made } } } }; }); orig.current[key] = { base, made }; }; // every press is another variation of what YOU wrote, not a variation of a variation
   const count2 = (sx, t) => score.scenes[sx].tracks[t].length; const sceneFull = (x) => TRACKS.some((t) => count2(x, t));
-  const free = SCENES.find((x) => x !== sid && !sceneFull(x));
+  const free = SCENES.find((x) => x !== sid && !sceneFull(x)); const chorusTo = sid !== 'B' && !sceneFull('B') ? 'B' : free;
   const sel2 = (label, value, on, opts, w) => <label className="cp-sel"><i>{label}</i><select className="plastic" aria-label={label} value={value} style={{ width: w }} onChange={(e) => on(e.target.value)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>;
   const settings = <>
           <span className="cp-step"><Btn size="xs" c="#fff" aria-label="slower" onClick={() => m.scoreEdit((x) => ({ ...x, bpm: Math.max(60, x.bpm - 1) }))}>−</Btn><b>{score.bpm} BPM</b><Btn size="xs" c="#fff" aria-label="faster" onClick={() => m.scoreEdit((x) => ({ ...x, bpm: Math.min(190, x.bpm + 1) }))}>+</Btn></span>
@@ -98,6 +113,8 @@ export function Composer({ m, s, st, pos, mobile }) {
             <Btn size="sm" c={c} title="the machine writes this instrument around what is already on the page. Press again for another idea" onClick={doPropose}>✦ PROPOSE {TRACK_LABEL[track]}</Btn>
             <Btn size="sm" c="#b86bff" title="your notes stay: the machine writes only the instruments that are still empty in this scene" onClick={() => m.scoreEdit((x) => bump(fillRest(x, sid, x.tries[`${sid}.all`] || 0), `${sid}.all`))}>✦ FILL THE REST</Btn>
             <Btn size="xs" c="#fff" disabled={!list.length} title="stronger and softer notes, like a hand" onClick={() => m.editTrack(sid, track, (l) => humanise(l, `${Date.now()}`))}>HUMAN TOUCH</Btn>
+            <Btn size="xs" c="#b86bff" disabled={!list.length} title={track === 'drums' ? 'your beat stays, the last bar becomes a fill. Press again for another one' : 'your idea told again: the first half stays as you wrote it, the second half changes. Press again for another one'} onClick={doVary}>✦ VARY</Btn>
+            <Btn size="xs" c="#b86bff" disabled={!voice || !chorusTo} title="your melody becomes a chorus in a free scene: higher, easier to remember, with its own chords, drums, bass and stabs. This scene is not touched" onClick={() => { redo(`${chorusTo}.chorus`, (x, k) => chorusFrom(x, sid, chorusTo, k)); setSid(chorusTo); setBar(0); pickTrack(voice); }}>✦ CHORUS FROM THIS{chorusTo ? ` → ${chorusTo}` : ''}</Btn>
             {track !== 'drums' && <><Btn size="xs" c="#fff" disabled={!list.length} onClick={() => m.editTrack(sid, track, (l) => sortNotes(l.map((n) => ({ ...n, n: Math.max(12, n.n - 12) }))))}>OCT −</Btn><Btn size="xs" c="#fff" disabled={!list.length} onClick={() => m.editTrack(sid, track, (l) => sortNotes(l.map((n) => ({ ...n, n: Math.min(108, n.n + 12) }))))}>OCT +</Btn></>}
             {track === 'bass' && <Btn size="xs" c="#00e5ff" on={score.slap} title="slap: the string is hit; off: the sound as designed" onClick={() => m.scoreEdit((x) => ({ ...x, slap: !x.slap }))}>SLAP</Btn>}
             <Btn size="xs" c="#ff2a4f" disabled={!list.length} onClick={() => m.editTrack(sid, track, () => [])}>CLEAR</Btn>
@@ -113,7 +130,10 @@ export function Composer({ m, s, st, pos, mobile }) {
           <div className="cp-chords"><span>CHORDS</span>{sc.chords.slice(from, from + count).map((ch, i) => { const b = from + i; return <div key={b} className={pos && m.s.composing && pos.section && pos.section.scene === sid && pos.section.barInSection === b ? 'now' : ''}>
             <select className="plastic" aria-label={`chord of bar ${b + 1}`} value={ch.deg} onChange={(e) => { const nc = { ...ch, deg: +e.target.value }; m.scoreEdit((x) => setChord(x, sid, b, nc)); m.previewChord(nc); }}>{[0, 1, 2, 3, 4, 5, 6].map((d) => <option key={d} value={d}>{chordLabel(score.key, { deg: d, kind: 'tri' })}</option>)}</select>
             <select className="plastic" aria-label={`colour of the chord of bar ${b + 1}`} value={ch.kind} onChange={(e) => { const nc = { ...ch, kind: e.target.value }; m.scoreEdit((x) => setChord(x, sid, b, nc)); m.previewChord(nc); }}>{KIND_IDS.map((k) => <option key={k} value={k}>{KINDS[k][0] || '·'}</option>)}</select></div>; })}</div>
-          <Roll m={m} score={score} sid={sid} track={track} rows={rows} from={from} count={count} pen={pen} pos={pos} />
+          <div className="cp-bar cp-low"><span className="cp-tag">DRAW</span>{[['vel', 'VELOCITY', 'how hard every note is played'], ...Object.entries(LANES).map(([k, [l, t]]) => [k, l, t]), ['cuts', '✂ CUTS', 'where the music jumps']].filter(([k]) => k !== 'cut' || track !== 'drums').map(([k, l, t]) => { const used = k === 'cuts' ? !!sc.cuts : k !== 'vel' && !!laneOf(sc, laneId(k, track)); return <Btn key={k} size="xs" c={k === 'vel' ? '#fff' : k === 'cut' ? c : LANE_C[k]} title={t} on={low === k} className={used ? 'used' : ''} onClick={() => setLow(k)}>{l}</Btn>; })}
+            {low === 'cuts' ? <><span className="cp-tag">TAP A BEAT WITH</span>{Object.entries(CUTS).map(([k, [l, t]]) => <Btn key={k} size="xs" c={CUT_C[k]} title={t} on={cutKind === k} onClick={() => setCutKind(k)}>{l}</Btn>)}<Btn size="xs" c="#b86bff" title="the machine places the cuts. Press again for another idea" onClick={() => redo(`${sid}.cuts`, (x, k) => ({ ...x, scenes: { ...x.scenes, [sid]: proposeCuts(x.scenes[sid], k) } }))}>✦ PLACE THEM</Btn><Btn size="xs" c="#ff2a4f" disabled={!sc.cuts} onClick={() => setScene((x) => { const y = { ...x }; delete y.cuts; return y; })}>NO CUTS</Btn></> : low !== 'vel' && <Btn size="xs" c="#ff2a4f" disabled={!laneOf(sc, laneId(low, track))} title="back to no movement" onClick={() => setScene((x) => setLane(x, laneId(low, track), null))}>FLAT</Btn>}
+          </div>
+          <Roll low={low} cutKind={cutKind} m={m} score={score} sid={sid} track={track} rows={rows} from={from} count={count} pen={pen} pos={pos} />
           <div className="cp-bar cp-foot">
             <Btn size="xs" c="#b86bff" title="a progression in this key, in the chosen style" onClick={() => m.scoreEdit((x) => bump({ ...x, scenes: { ...x.scenes, [sid]: { ...x.scenes[sid], chords: proposeChords(x, sid, x.tries[`${sid}.chords`] || 0) } } }, `${sid}.chords`))}>✦ PROPOSE CHORDS</Btn>
             <Btn size="xs" c="#b86bff" title="the chords that fit the melody you wrote" onClick={chordsFrom}>CHORDS FROM MY MELODY</Btn>
