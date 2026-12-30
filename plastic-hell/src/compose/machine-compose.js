@@ -1,4 +1,5 @@
 // What COMPOSE needs from the machine: the page (with undo), playing it, writing what you play, MIDI, export.
+import { BODIES } from '../library/bodies.js';
 import { AGENT_IDS } from '../brain/agents.js';
 import { AG, DRUMS, VIEW, addNote, chordNotes, clean, emptyScore, fromMachine, isEmpty, sceneBars, scaleNotes, songBars } from './score.js';
 const LS = 'plastic-hell.score.v1'; const DRUM_CH = Object.fromEntries(DRUMS.map(([n, , id]) => [n, AG[id]])); const KEYS = 'asdfghjkl', SHARP = { w: 0, e: 1, r: 2, t: 3, y: 4, u: 5, i: 6, o: 7 };
@@ -33,6 +34,7 @@ export const composerMethods = (h) => ({
   swapScore() { if (this.s.composing && this.worker) this.worker.postMessage({ type: 'swap', arrangement: { page: true, bars: this.scoreBars(this.s.composing) } }); },
   composeFocus(sid, track, vel, oct) { const moved = this.focus && this.focus.sid !== sid; this.focus = { sid, track, vel, oct }; if (moved && this.s.composing === 'scene') this.swapScore(); },
   // ---- hearing and playing notes
+  async nextBody(agent, dir) { const list = [0, ...BODIES[agent.id]]; const i = list.indexOf(agent.body || 0); await this.act({ type: 'body', agent: agent.id, value: list[(i + dir + list.length) % list.length] }); if (!(this.s.composing && this.s.playing)) this.tryOut(agent.id); },
   preview(track, n, v = 0.8) { if (this.s.composing && this.s.playing) return; this.hitCh(track, n, v, 0.22); },
   previewChord(c) { if (this.s.composing && this.s.playing) return; for (const n of chordNotes(this.s.score.key, c)) this.hitCh('stab', n, 0.75, 0.6); },
   hitCh(track, n, v, sec) { if (!this.node) return; if (this.ctx.state !== 'running') this.ctx.resume(); this.node.port.postMessage({ type: 'now', list: [{ c: chOf(track, n), n, v, d: Math.round(this.sr * sec), a: 0, sl: 0, ...(track === 'bass' && this.s.score.slap ? { x: 1 } : {}) }] }); },

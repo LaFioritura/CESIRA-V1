@@ -2,6 +2,7 @@
 // Choosing one never consumes the composition's random numbers: same seed, same notes, your timbre.
 import { hash01 } from './colour.js';
 import { clamp } from './rng.js';
+import { BODIES } from '../library/bodies.js';
 
 export const MINE_MODES = ['off', 'mix', 'only']; // the machine uses: its own sounds · both · only mine (for the instruments that have one)
 export const MAX_PER_AGENT = 24;
@@ -24,7 +25,7 @@ export function cleanLibrary(list, agentIds) {
   const out = new Map();
   for (const s of Array.isArray(list) ? list : []) {
     const name = cleanName(s && s.name); if (!name || !agentIds.includes(s.agent) || !s.params || typeof s.params !== 'object') continue;
-    const snd = makeSound(s.agent, name, s.params); if ([...out.values()].filter((x) => x.agent === s.agent).length < MAX_PER_AGENT) out.set(snd.id, snd);
+    const snd = makeSound(s.agent, name, s.params); if (Number.isInteger(s.syn) && (BODIES[s.agent] || []).includes(s.syn)) snd.syn = s.syn; if ([...out.values()].filter((x) => x.agent === s.agent).length < MAX_PER_AGENT) out.set(snd.id, snd);
   }
   return [...out.values()];
 }

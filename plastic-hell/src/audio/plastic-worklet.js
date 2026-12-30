@@ -338,7 +338,7 @@ class RiffVoice extends Voice { // distorted 3-saw stereo synth
       let s0 = 0, s1 = 0, s2 = 0;
       for (let k = 0; k < 4; k++) {
         const dt = this.freq * P.bend[5] * r[k] / SR; this.p[k] += dt; if (this.p[k] >= 1) this.p[k] -= 1;
-        const saw = 2 * this.p[k] - 1 - blep(this.p[k], dt); const sq = this.p[k] < 0.5 ? 1 : -1;
+        const saw = 2 * this.p[k] - 1 - blep(this.p[k], dt); let sq = this.p[k] < 0.5 ? 1 : -1; if (P.hd && wv > 0) sq += blep(this.p[k], dt) - blep((this.p[k] + 0.5) % 1, dt); /* HD: rounded edges */
         const v = k === 3 ? saw * octL : saw * (1 - wv) + sq * wv * 0.85;
         if (k === 0) s0 = v; else if (k === 1) s1 = v; else if (k === 2) s2 = v; else s2 += v * 0.6;
       }
@@ -442,7 +442,7 @@ class PadVoice extends Voice {
     for (let i = this.delay; i < n; i++) {
       if ((this.cr++ & 31) === 0) { this.lfo += 32 * (0.05 + tp.motion * 0.3) / SR; this.f.set(200 * tb * Math.pow(2, clamp(tp.cutoff + acut + Math.sin(this.lfo * TAU) * tp.motion * 0.15, 0, 1) * 6), tp.res * 0.6); }
       let s = 0;
-      for (let k = 0; k < 3; k++) { const dt = this.freq * (k === 0 ? 0.993 : k === 1 ? 1.007 : 0.5) / SR; this.p[k] += dt; if (this.p[k] >= 1) this.p[k] -= 1; s += k === 2 ? Math.sin(this.p[k] * TAU) * 0.6 : (2 * this.p[k] - 1 - blep(this.p[k], dt)) * (1 - wv) + (this.p[k] < 0.5 ? 0.8 : -0.8) * wv; }
+      for (let k = 0; k < 3; k++) { const dt = this.freq * (k === 0 ? 0.993 : k === 1 ? 1.007 : 0.5) / SR; this.p[k] += dt; if (this.p[k] >= 1) this.p[k] -= 1; s += k === 2 ? Math.sin(this.p[k] * TAU) * 0.6 : (2 * this.p[k] - 1 - blep(this.p[k], dt)) * (1 - wv) + ((this.p[k] < 0.5 ? 0.8 : -0.8) + (P.hd && wv > 0 ? (blep(this.p[k], dt) - blep((this.p[k] + 0.5) % 1, dt)) * 0.8 : 0)) * wv; }
       const gateOn = this.t < this.gate;
       this.amp += ((gateOn ? 1 : 0) - this.amp) * (gateOn ? atk : rel);
       const y = this.f.run(s * 0.4) * this.amp * this.vel;
@@ -518,6 +518,79 @@ class LeadVoice extends Voice { // 2-op FM + saw, glide · DARK (default): close
     }
     this.delay = 0;
   }
+}
+
+// ---------------------------------------------------------------- BODIES: other ways to make a sound (SOUNDS: NEW). 0 = the voice as designed above.
+// Each one is calculated here, no samples: FM tines, drawbars, a plucked string, a synced oscillator, a voice made of formants.
+const VOX = [[730, 1090, 2440], [570, 840, 2410], [300, 870, 2240], [530, 1840, 2480], [270, 2290, 3010]]; // a o u e i
+const TALK = [[1, 0, 3], [2, 1, 0], [0, 4, 3], [1, 3, 4], [4, 0, 1]]; // how the mouth moves during a note
+const ORGAN = [[0.5, 0.55], [1, 1], [1.5, 0.45], [2, 0.6], [3, 0.35], [4, 0.28]];
+const BODY_GAIN = { 3: { 12: 1.216 }, 5: { 1: 0.479, 2: 1.216, 3: 0.550, 4: 0.556, 8: 0.610, 9: 1.175, 10: 0.537, 11: 0.479 }, 6: { 1: 0.479, 2: 1.175, 3: 0.556, 4: 0.661, 5: 0.861, 8: 0.724, 9: 1.047, 11: 0.575 }, 8: { 3: 0.367, 5: 0.495, 6: 0.403, 7: 0.339 }, 10: { 1: 0.327, 3: 0.427, 6: 0.403, 7: 0.295, 8: 0.417, 10: 0.427, 11: 0.407 } }; // measured: each body is as loud as the voice it replaces
+function sawAt(q, k, dt) { let p = q[k] + dt; if (p >= 1) p -= 1; q[k] = p; return 2 * p - 1 - blep(p, dt); }
+function bodyStart(v, ev, sy) { // called after start(): legato notes of the bass keep the string ringing
+  const legato = v.ch === 3 && v.slide && v.sy === sy && v.y && v.y.a > 0.05;
+  if (!v.y) v.y = { p: new Float64Array(8), f: [new SVF(), new SVF(), new SVF(), new SVF(), new SVF(), new SVF()], buf: null, w: 0, len: 0, z: 0, a: 0, e: 1, e2: 1, lfo: 0, fr: 0, cr: 0, dc: 0, dx: 0 };
+  const y = v.y; y.fr = mtof(ev.n); y.cr = 0; v.sy = sy; if (legato) { y.len = SR / y.fr; return; }
+  for (let k = 0; k < 8; k++) y.p[k] = rinit(); for (const f of y.f) f.reset(); y.a = 0; y.e = 1; y.e2 = 1; y.lfo = rinit(); y.dc = 0; y.dx = 0; y.z = 0; y.w = 0;
+  if (sy === 1 || sy === 7) y.p.fill(0);
+  if (sy === 9 || sy === 12) { // the string: a burst as long as one period, softer in the fingers, brighter when slapped
+    if (!y.buf) y.buf = new Float32Array(Math.ceil(SR / 24)); const n = Math.min(y.buf.length - 2, Math.floor(SR / y.fr)); y.len = SR / y.fr; const soft = v.x === 1 ? 0.95 : sy === 9 ? 0.75 : 0.35; let z = 0, m = 0;
+    for (let i = 0; i < n; i++) { z += (rinit() * 2 - 1 - z) * soft; y.buf[i] = z; m += z; } m /= n; const pick = Math.max(1, Math.floor(n * 0.18)); let pk = 1e-6; for (let i = n - 1; i >= 0; i--) { y.buf[i] -= m; if (i >= pick) y.buf[i] -= y.buf[i - pick] * 0.7; pk = Math.max(pk, Math.abs(y.buf[i])); } for (let i = 0; i < n; i++) y.buf[i] /= pk; y.w = n;
+  }
+}
+function bodyRender(v, L, R, n, P) {
+  const ch = v.ch, tp = P.t[ch], y = v.y, q = y.p, sy = v.sy, dk = ch === 10 ? tp.dark ?? 1 : 0;
+  const tb = P.touch > 0 ? P.touch * (v.vel - 0.8) * 0.5 : 0; const b = clamp((tp.cutoff ?? 0.5) + P.ac[ch] + tb - dk * 0.08, 0, 1); const res = tp.res ?? 0.3, drive = tp.drive ?? 0.3;
+  const f0 = y.fr * P.bend[ch], dt = f0 / SR; const struck = sy === 1 || sy === 2 || sy === 7 || sy === 9 || sy === 12;
+  const atkS = ch === 8 ? (v.acc ? 2.2 : 0.15 + (tp.attack ?? 0.4) * 1.6) : ch === 10 ? 0.004 + dk * 0.04 + (tp.attack ?? 0) * 0.35 : ch === 5 ? 0.002 + (tp.attack ?? 0) * 0.25 : 0.002 + (ch === 6 ? (tp.attack ?? 0) * 0.08 : 0);
+  const relS = ch === 8 ? 0.3 + (tp.release ?? 0.6) * 2 : ch === 10 ? (0.12 + dk * 0.6) * Math.pow(3, (tp.release ?? 0.5) * 2 - 1) : ch === 5 ? 0.02 + (tp.release ?? 0.2) * 0.5 : ch === 3 ? 0.03 : 0.05 + (tp.decay ?? 0.35) * 0.12;
+  const atk = 1 - Math.exp(-1 / ((struck && ch !== 8 ? Math.min(atkS, 0.002) : atkS) * SR)), rel = 1 - Math.exp(-1 / (relS * SR));
+  const long = ch === 8 || ch === 10; const dec = tp.decay ?? 0.4; const eC = decayCoef(ch === 6 ? 0.18 + dec * 0.9 : long ? 2.2 : 0.9), e2C = decayCoef(sy === 1 ? 0.05 : sy === 10 ? 0.12 + dec * 0.4 : 0.16);
+  const pan = ch === 5 || ch === 3 || ch === 10 ? 0 : ((v.note * 7) % 5 - 2) * 0.16; const lg = Math.sqrt(0.5 - pan * 0.5) * 1.414, rg = Math.sqrt(0.5 + pan * 0.5) * 1.414; const gain = BODY_GAIN[ch][sy] * v.vel; const f = y.f;
+  const dg = 1 + drive * 2.2, dn = 1 / tanh(dg * 0.7) * 0.7; const vibOn = ch === 10 || sy === 6; const lfoR = (sy === 3 ? 6.3 : sy === 1 ? 4.6 : ch === 10 ? 4.6 : 0.5) / SR;
+  const strD = sy === 9 ? 0.5 - b * 0.3 : v.x === 1 ? 0.12 : 0.42 - b * 0.3, strG = sy === 9 ? Math.pow(0.001, 1 / (f0 * (0.25 + (tp.release ?? 0.2) * 0.8 + b * 0.6))) : Math.pow(0.001, 1 / (f0 * (1.2 + dec * 2.5)));
+  for (let i = v.delay; i < n; i++) {
+    const on = v.t < v.gate; y.a += ((on ? 1 : 0) - y.a) * (on ? atk : rel); y.lfo += lfoR; if (y.lfo >= 1) y.lfo -= 1;
+    if ((y.cr & 15) === 0) { // slow part: filters
+      const tt = v.t / SR; const wob = Math.sin(y.lfo * TAU); y.wob = wob; y.vib = vibOn ? 1 + wob * (sy === 6 ? 0.002 : 0.004) * Math.min(1, tt * 2) : 1;
+      if (sy === 2) { f[0].set(700 * Math.pow(2, b * 3.4) * (0.5 + 1.2 * y.e2), 0.35 + res * 0.4); f[1].set(Math.max(180, f0 * 0.9), 0.15); }
+      else if (sy === 4 || sy === 6 || sy === 8) {
+        const w = TALK[v.note % 5]; const x = sy === 8 ? clamp(tt / Math.max(0.12, Math.min(0.7, v.gate / SR)), 0, 0.999) * 2 : sy === 4 ? clamp(tt / 0.18, 0, 0.999) : 0.5 + 0.49 * Math.sin(tt * 0.9 + v.note); const j = Math.floor(x), m = x - j; const A = VOX[sy === 6 ? j : w[j]], B = VOX[sy === 6 ? j + 1 : w[j + 1]]; const up = 0.92 + b * 0.24;
+        for (let k = 0; k < 3; k++) f[k].set((A[k] + (B[k] - A[k]) * m) * up, k === 0 ? 0.86 : 0.91);
+      } else if (sy === 5) { const fc = 500 * Math.pow(2, b * 4); f[0].set(fc, 0.1); f[1].set(fc * 1.04, 0.1); }
+      else if (sy === 9) { f[0].set(1600 * Math.pow(2, b * 1.7), 0.25); f[1].set(110, 0.2); }
+      else if (sy === 10) f[0].set(700 * Math.pow(2, b * 3.8), res * 0.5);
+      else if (sy === 11) { const up = Math.min(1, tt / 0.045), e = up * (0.45 + 0.55 * y.e); f[0].set(260 * Math.pow(2, b * 3.2 + e * 2 * (0.6 + v.vel * 0.5)), 0.15 + res * 0.3); f[1].set(270 * Math.pow(2, b * 3.2 + e * 2 * (0.6 + v.vel * 0.5)), 0.15 + res * 0.3); }
+      else if (sy === 12) f[0].set(500 * Math.pow(2, b * 4 + (v.x === 1 ? 1.2 : 0)), 0.15);
+    } y.cr++;
+    const d = dt * y.vib; let l = 0, r = 0;
+    if (sy === 1) { // E.PIANO: a soft hammer on a tine; harder = brighter
+      q[0] += d; if (q[0] >= 1) q[0] -= 1; q[1] += d * 14; if (q[1] >= 1) q[1] -= Math.floor(q[1]); const m = Math.sin(q[0] * TAU) * (0.25 + b * 1.5 * v.vel) * (0.35 + 0.65 * y.e);
+      const s = (Math.sin(q[0] * TAU + m) + Math.sin(q[1] * TAU) * y.e2 * 0.22 * v.vel * (0.4 + b)) * y.e; const t = tanh(s * dg) * dn; l = t * (1 + 0.22 * y.wob); r = t * (1 - 0.22 * y.wob);
+    } else if (sy === 2) { // CLAV: two thin pulses, a filter that closes fast
+      const a = sawAt(q, 0, d); let p2 = q[0] + 0.17; if (p2 >= 1) p2 -= 1; const pw = a - (2 * p2 - 1 - blep(p2, d)); f[0].run(pw * 0.7); f[1].run(f[0].lp * 0.7 + f[0].bp * 0.6); l = r = tanh(f[1].hp * dg) * dn * y.e * (0.35 + 0.65 * y.e2);
+    } else if (sy === 3) { // ORGAN: drawbars, key click, a slow rotor
+      let s = 0; for (let k = 0; k < 6; k++) { q[k] += d * ORGAN[k][0]; if (q[k] >= 1) q[k] -= 1; s += Math.sin(q[k] * TAU) * ORGAN[k][1] * (k > 2 ? 0.35 + b * 1.1 : 1); } if (v.t < SR * 0.004) s += (rinit() * 2 - 1) * 0.5 * (1 - v.t / (SR * 0.004)); const e = ch === 6 ? 0.45 + 0.55 * y.e : 1; const t = tanh(s * 0.42 * dg) * dn * e; l = t * (1 + 0.2 * y.wob); r = t * (1 - 0.2 * y.wob);
+    } else if (sy === 4 || sy === 6 || sy === 8) { // a throat (saws) and a mouth (three formants)
+      const s0 = sawAt(q, 0, d * 0.996), s1 = sawAt(q, 1, d * 1.004); let s = s0 + s1; if (sy === 8) s = tanh(s * (1.4 + drive * 2)) + sawAt(q, 2, d * 0.5) * 0.5; else s += sawAt(q, 2, d) * 0.7;
+      f[0].run(s); f[1].run(s); f[2].run(s); const e = ch === 6 ? y.e : sy === 4 ? 0.4 + 0.6 * y.e : 1; const lo = f[0].lp * 0.16; const a = f[0].bp * f[0].k, c = f[1].bp * f[1].k, g = f[2].bp * f[2].k * 0.55; l = (a + c * 1.1 + g * 0.6 + lo) * e; r = (a + c * 0.7 + g * 1.2 + lo) * e;
+    } else if (sy === 5) { // STRINGS: four bows, two on each side, and the octave
+      const a = sawAt(q, 0, d * 0.9955) + sawAt(q, 1, d * 1.0062), c = sawAt(q, 2, d * 1.0045) + sawAt(q, 3, d * 0.9938), o = sawAt(q, 4, d * 2.003) * 0.45; f[0].run((a + o) * 0.4); f[1].run((c + o) * 0.4); const e = ch === 6 ? y.e : 1; l = f[0].lp * e; r = f[1].lp * e;
+    } else if (sy === 7) { // GLASS: a bell that breathes
+      q[0] += d; if (q[0] >= 1) q[0] -= 1; q[1] += d * 4; if (q[1] >= 1) q[1] -= Math.floor(q[1]); q[2] += d * 2.004; if (q[2] >= 1) q[2] -= 1; const m = Math.sin(q[1] * TAU) * (0.2 + b * 1.3) * (0.25 + 0.75 * y.e * y.e); const s = Math.sin(q[0] * TAU + m), h = Math.sin(q[2] * TAU + m * 0.5) * 0.3 * y.e; l = (s + h) * (0.3 + 0.7 * y.e); r = (s - h * 0.6) * (0.3 + 0.7 * y.e);
+    } else if (sy === 9 || sy === 12) { // a string
+      const buf = y.buf, N = buf.length; let pos = y.w - (y.len / P.bend[ch] - strD); if (pos < 0) pos += N; const i0 = pos | 0, fr = pos - i0; const x = buf[i0] + (buf[(i0 + 1) % N] - buf[i0]) * fr; const o = (x * (1 - strD) + y.z * strD) * strG; y.z = x; buf[y.w] = o; if (++y.w >= N) y.w = 0;
+      if (sy === 9) { const t = tanh((x * 1.2) * (1.5 + drive * 9)); f[0].run(t); f[1].run(f[0].lp); l = r = f[1].hp * 0.8; } else { q[0] += d; if (q[0] >= 1) q[0] -= 1; f[0].run(x); l = r = tanh((f[0].lp * (v.x === 1 ? 1.5 : 1.15) + Math.sin(q[0] * TAU) * 0.5 * (tp.sub ?? 0.5) * y.e) * dg) * dn; }
+    } else if (sy === 10) { // SYNC: a second oscillator dragged by the first; the bite follows the envelope
+      const ratio = 1.05 + (0.6 + b * 2.6) * (0.25 + 0.75 * y.e2); q[0] += d; if (q[0] >= 1) { q[0] -= 1; q[1] = q[0] * ratio; q[2] = ratio - Math.floor(ratio); } else { q[1] += d * ratio; if (q[1] >= 1) q[1] -= Math.floor(q[1]); }
+      const ds = d * ratio; const s = 2 * q[1] - 1 - (q[0] < d ? blep(q[0], d) * q[2] : q[0] > 1 - d ? blep(q[0], d) * q[2] : blep(q[1], ds)); f[0].run((s + sawAt(q, 3, d * 1.006) * 0.5) * 0.7); const t = tanh(f[0].lp * dg) * dn; l = r = t * (ch === 6 ? y.e : 1);
+    } else { // BRASS: the lips open a few hundredths after the breath
+      const sc = 1 - 0.02 * Math.exp(-v.t / (SR * 0.025)); const a = sawAt(q, 0, d * sc * 0.997), c = sawAt(q, 1, d * sc * 1.003), m = sawAt(q, 2, d * sc); f[0].run((a + m) * 0.5); f[1].run((c + m) * 0.5); const e = ch === 6 ? y.e : 1; l = tanh(f[0].lp * dg) * dn * e; r = tanh(f[1].lp * dg) * dn * e;
+    }
+    const g = y.a * gain; L[i] += l * lg * g; R[i] += r * rg * g; y.e *= eC; y.e2 *= e2C; v.t++;
+    if ((!on && y.a < 0.0005) || (y.e < 0.0004 && struck)) { v.active = false; y.a = 0; break; }
+  }
+  v.delay = 0;
 }
 
 const TKEYS = ['dark', 'tune', 'decay', 'drive', 'click', 'tone', 'cutoff', 'res', 'env', 'detune', 'crush', 'motion', 'size', 'fm', 'pitch', 'snap', 'wave', 'sub', 'glide', 'oct', 'attack', 'release', 'ftype', 'model', 'layer'];
@@ -612,6 +685,24 @@ const REV_SEND = [0.02, 0.16, 0.06, 0, 0.07, 0.1, 0.22, 0.28, 0.45, 0.5, 0.25];
 
 // ---------------------------------------------------------------- processor
 const FINE_SUB = 0.6; // typical sub level: the half of it that bypasses the master distortion gets the gain the curve gives at this level
+// ---------------------------------------------------------------- HD: the finished mix in full width (QUALITY: HD). Off = not called at all.
+// Width is added only to the SIDE of the picture: in mono, or in the bass, nothing changes.
+const WIDE = [0, 0, 0.1, 0, 0.35, 0.8, 1, 0.5, 1.1, 0.4, 0.8], ROOM = [0, 0.55, 0.5, 0, 0, 0.1, 0.15, 0.1, 0, 0.1, 0]; // chorus and early reflections, per instrument
+class Hd {
+  constructor() { this.n = 1; while (this.n < SR * 0.05) this.n <<= 1; this.b = new Float32Array(this.n); this.r = new Float32Array(this.n); this.w = 0; this.ph = 0; this.t = [0, 0, 0, 0]; this.dt = [0, 0, 0, 0]; this.h1 = 0; this.h2 = 0; this.ap = [142, 107, 379, 277].map((x) => { const L = Math.round(x * SR / 29761); return { b: new Float32Array(L), w: 0, L }; }); this.m = [new SVF(), new SVF()]; this.s = [0, 0]; this.hp = 1 - Math.exp(-TAU * 260 / SR); this.sh = 1 - Math.exp(-TAU * 5200 / SR); this.fx = [0.0113, 0.0197, 0.0271, 0.0353].map((x) => Math.round(x * SR)); }
+  block(N) { this.ph += N / SR; const at = (c, d, f, o) => (c + d * Math.sin(this.ph * TAU * f + o)) * 0.001 * SR; const g = [at(7, 1.9, 0.31, 0), at(13.5, 2.3, 0.23, 2), at(19, 2.1, 0.37, 4), at(26, 2.6, 0.19, 1)]; for (let k = 0; k < 4; k++) { if (!this.t[k]) this.t[k] = g[k]; this.dt[k] = (g[k] - this.t[k]) / N; } this.m[0].set(230, 0.45); this.m[1].set(230, 0.45); }
+  side(x, r) { // what goes to the left with a plus and to the right with a minus
+    const M = this.n - 1, b = this.b, w = this.w; b[w] = x; this.r[w] = r; let s = 0;
+    for (let k = 0; k < 4; k++) { this.t[k] += this.dt[k]; const p = this.t[k], i = p | 0, f = p - i; const a = b[(w - i) & M]; s += (a + (b[(w - i - 1) & M] - a) * f) * (k & 1 ? -1 : 1); }
+    const q = this.r, F = this.fx; s = s * 0.5 + (q[(w - F[0]) & M] - q[(w - F[1]) & M]) * 0.7 + (q[(w - F[2]) & M] - q[(w - F[3]) & M]) * 0.4; this.w = (w + 1) & M;
+    this.h1 += (s - this.h1) * this.hp; s -= this.h1; this.h2 += (s - this.h2) * this.hp; return s - this.h2; // no width under 260 Hz: the bass stays in the middle
+  }
+  diffuse(x) { for (const a of this.ap) { const y = a.b[a.w]; const v = x - y * 0.62; a.b[a.w] = v; if (++a.w >= a.L) a.w = 0; x = y + v * 0.62; } return x; } // a denser room: no separate echoes at the start of the tail
+  tone(x, c, h) { const m = this.m[c]; m.run(x); x += -0.24 * h * m.k * m.bp; this.s[c] += (x - this.s[c]) * this.sh; return x + (x - this.s[c]) * 0.62 * h; } // less mud at 230 Hz, more air on top
+  clear() { this.b.fill(0); this.r.fill(0); for (const a of this.ap) a.b.fill(0); for (const m of this.m) m.reset(); this.s = [0, 0]; this.h1 = this.h2 = 0; }
+}
+const HD_GAIN = 1.02;
+
 class PlasticProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
@@ -640,6 +731,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.vol = new Float32Array(NCH); this.ds = new Float32Array(NCH); this.rs = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
     this.eqH = AG.map(() => [new SVF(), new SVF()]); this.eqL = AG.map(() => [new SVF(), new SVF()]); this.hpOn = new Uint8Array(NCH); this.lpOn = new Uint8Array(NCH); this.rvHp = 0; this.rvX = 0;
     this.tkeys = AG.map((a) => TKEYS.map((k) => [k, `${a}.${k}`])); this.ckeys = AG.map((a) => ({ acut: `${a}.acut`, vol: `${a}.vol`, pan: `${a}.pan`, drive: `${a}.drive`, ds: `${a}.dsend`, rs: `${a}.rsend`, hp: `${a}.hp`, lp: `${a}.lp`, ag: `${a}.again` }));
+    this.synKeys = AG.map((a) => `${a}.syn`); this.hd = null;
     this.defaults();
     this.schedPort = null;
     this.port.onmessage = (e) => this.onMsg(e.data, true);
@@ -699,7 +791,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
 
   panic() {
     for (const pool of this.pools) for (const v of pool) v.active = false;
-    if (this.mask) this.mask.reset(); this.delay.clear(); this.rev.clear(); this.djL.reset(); this.djR.reset(); this.djHL.reset(); this.djHR.reset(); this.compEnv = 0; this.limEnv = 0;
+    if (this.mask) this.mask.reset(); if (this.hd) this.hd.clear(); this.delay.clear(); this.rev.clear(); this.djL.reset(); this.djR.reset(); this.djHL.reset(); this.djHR.reset(); this.compEnv = 0; this.limEnv = 0;
     this.dcL = [0, 0]; this.dcR = [0, 0]; this.sub.fill(0); for (const o of [...this.osCh.flat(), ...this.osMid, ...this.osM]) o.reset();
   }
 
@@ -734,7 +826,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     else if (ch === 2 && e.n === 42) { for (const o of pool) if (o.active && o.note === 46) o.env *= 0.15; v = pool.find((x) => !x.active); }
     else v = pool.find((x) => !x.active);
     if (!v) { v = pool[0]; for (const x of pool) if (x.t > v.t) v = x; }
-    v.start(e, delay);
+    v.start(e, delay); const sp = this.params.p.get(this.synKeys[ch]), sy = sp ? Math.round(sp.t) : 0; if (sy > 0 && BODY_GAIN[ch] && BODY_GAIN[ch][sy]) bodyStart(v, e, sy); else if (v.sy) { v.sy = 0; if (ch === 3) { v.wasOn = false; v.init(e); } } // which body plays this note
   }
 
   process(inputs, outputs) {
@@ -759,13 +851,14 @@ class PlasticProcessor extends AudioWorkletProcessor {
       this.P.ac[c] = P.get(this.ckeys[c].acut, 0); this.P.bend[c] = Math.pow(2, P.get(AG[c] + '.bend', 0) / 12);
       if (c >= 3 && cleanC > 0.01 && t.drive !== undefined) t.drive *= 1 - cleanC * 0.8; /* CLEAN colour: the synths' own drive is softened */
     }
+    const hdx = P.p.get('m.hd'), hd = hdx && hdx.v > 0.001 ? Math.min(1, hdx.v) : 0; this.P.hd = hd > 0.5; if (hd > 0) (this.hd = this.hd || new Hd()).block(N); const H = this.hd, hdG = 1 + (HD_GAIN - 1) * hd;
     const chaos = P.get('m.chaos'); this.P.bpm = this.bpm;
     this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); this.P.touch = clamp(P.get('m.touch', 0), 0, 1); /* TOUCH: how much the velocity opens the sound (0 = it only changes the volume) */ { const f = P.get('m.fine', 1); this.fine = this.P.fine = f < 0.01 ? 0 : f > 0.99 ? 1 : f; } /* DISTORTION: 0 = CLASSIC, 1 = FINE, in between only while switching (a short crossfade) */ // voices read a plain snapshot (no .get inside a voice)
     // render voices
     let vc = 0;
     for (let c = 0; c < NCH; c++) {
       const L = this.bufL[c], R = this.bufR[c]; L.fill(0); R.fill(0);
-      for (const v of this.pools[c]) if (v.active) { try { v.render(L, R, N, this.P); } catch (err) { v.active = false; if (!this.voiceErr) { this.voiceErr = true; this.port.postMessage({ type: 'voiceError', ch: c, message: String(err && err.message) }); } } vc++; } // one broken voice must never kill the engine
+      for (const v of this.pools[c]) if (v.active) { try { if (v.sy) bodyRender(v, L, R, N, this.P); else v.render(L, R, N, this.P); } catch (err) { v.active = false; if (!this.voiceErr) { this.voiceErr = true; this.port.postMessage({ type: 'voiceError', ch: c, message: String(err && err.message) }); } } vc++; } // one broken voice must never kill the engine
     }
     this.voiceCount = vc;
     // sidechain envelope from kick triggers
@@ -829,7 +922,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     const cleanG = Math.pow(dg, 0.58) * (1 + (sat > 0.01 ? sat * 1.5 : 0)) / (1 + (sat > 0.01 ? sat * 0.525 : 0)); // CLEAN: same level, no curve
     const subA = 1 - Math.exp(-TAU * 110 / SR), subK = 0.5, subG2 = tanh(FINE_SUB * dg) * dnorm / FINE_SUB, sS = sat > 0.01 ? sat * 1.5 : 0;
     for (let i = 0; i < N; i++) {
-      let L = 0, R = 0, dS = 0, rS = 0, dSR = 0, mL = 0, mR = 0; const sc = this.sc[i];
+      let L = 0, R = 0, dS = 0, rS = 0, dSR = 0, mL = 0, mR = 0, wS = 0, wR = 0; const sc = this.sc[i];
       for (let c = 0; c < NCH; c++) {
         let l = this.bufL[c][i], r = this.bufR[c][i];
         if (l === 0 && r === 0) continue;
@@ -848,7 +941,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
         }
         const gl = vol[c] * duck;
         l *= gl * pl[c] * 1.414; r *= gl * pr[c] * 1.414;
-        L += l; R += r; if (MID_SEND[c] > 0) { mL += l * MID_SEND[c]; mR += r * MID_SEND[c]; } const dd = this.ds[c]; dS += l * dd; dSR += r * dd; rS += (l + r) * this.rs[c];
+        L += l; R += r; if (hd > 0) { wS += (l + r) * WIDE[c]; wR += (l + r) * ROOM[c]; } if (MID_SEND[c] > 0) { mL += l * MID_SEND[c]; mR += r * MID_SEND[c]; } const dd = this.ds[c]; dS += l * dd; dSR += r * dd; rS += (l + r) * this.rs[c];
       }
       if (midMix > 0.005 && (mL !== 0 || mR !== 0)) { // MID IDENTITY BUS
         this.midHp[0].run(mL); this.midHp[1].run(mR); let xl = fine < 1 ? tanh(this.midHp[0].hp * mdg) * mdn : 0, xr = fine < 1 ? tanh(this.midHp[1].hp * mdg) * mdn : 0; if (fine > 0) { const zl = this.osMid[0].tanh(this.midHp[0].hp, mdg, mdn), zr = this.osMid[1].tanh(this.midHp[1].hp, mdg, mdn); xl += (zl - xl) * fine; xr += (zr - xr) * fine; }
@@ -857,9 +950,10 @@ class PlasticProcessor extends AudioWorkletProcessor {
         xr = xr * (1 - fAmt) + (this.fm1[1].bp * this.fm1[1].k + this.fm2[1].bp * this.fm2[1].k * 0.85) * fAmt * 1.4;
         L += xl * midMix; R += xr * midMix;
       }
+      if (hd > 0) { const s = H.side(wS, wR) * hd * 0.38; L += s; R -= s; }
       this.delay.run(dS * dlySend, dSR * dlySend, dTime, fb, tmp); L += tmp[0] * 0.7; R += tmp[1] * 0.7;
       this.rvHp = rvA * (this.rvHp + rS - this.rvX); this.rvX = rS;
-      this.rev.run(this.rvHp * 0.5 * revSend, revG, damp, tmp); L += tmp[0]; R += tmp[1];
+      this.rev.run(hd > 0 ? this.rvHp * 0.5 * revSend * (1 - hd) + H.diffuse(this.rvHp * 0.5 * revSend) * hd : this.rvHp * 0.5 * revSend, revG, damp, tmp); L += tmp[0]; R += tmp[1];
       // capture the machine's own sound for the NOISE engine's chop/grain resampling
       CAP.L[CAP.w] = L; CAP.R[CAP.w] = R; if (++CAP.w >= CAP.n) CAP.w = 0;
       // noise bed (pinkish)
@@ -895,6 +989,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       L *= gr * makeup; R *= gr * makeup;
       // width (M/S)
       const M = (L + R) * 0.5, S = (L - R) * 0.5 * width; L = M + S; R = M - S;
+      if (hd > 0) { L = H.tone(L, 0, hd) * hdG; R = H.tone(R, 1, hd) * hdG; }
       // stutter / beat repeat
       if (st.on || st.fade > 0) {
         if (st.cap) { st.buf[st.w * 2] = L; st.buf[st.w * 2 + 1] = R; if (++st.w >= st.len) st.cap = false; }

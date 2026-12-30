@@ -1,4 +1,5 @@
 // COMPOSE — the page where YOU write. The roll never scrolls: a computer shows the whole scene, a phone one bar at a time.
+import { BODIES, BODY_NAMES } from '../library/bodies.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { means, Btn, Zone, AGENT_COLORS } from '../ui/controls.jsx';
 import { SoundLab, Mixer, MaskBar } from '../ui/panels.jsx';
@@ -119,6 +120,7 @@ export function Composer({ m, s, st, pos, mobile }) {
             {track === 'bass' && <Btn size="xs" c="#00e5ff" on={score.slap} title="slap: the string is hit; off: the sound as designed" onClick={() => m.scoreEdit((x) => ({ ...x, slap: !x.slap }))}>SLAP</Btn>}
             <Btn size="xs" c="#ff2a4f" disabled={!list.length} onClick={() => m.editTrack(sid, track, () => [])}>CLEAR</Btn>
             {(agent ? [[agent.id, agent.preset || '—']] : ['kick', 'snare', 'hat'].map((id) => [id, id.toUpperCase()])).map(([id, l]) => <span key={id} className="cp-step"><Btn size="xs" c="#fff" aria-label={`previous ${id} sound`} onClick={() => m.nextSound(id, -1)}>◀</Btn><b className="cp-snd">{l}</b><Btn size="xs" c="#fff" aria-label={`next ${id} sound`} onClick={() => m.nextSound(id, 1)}>▶</Btn></span>)}
+            {agent && BODIES[agent.id] && <span className="cp-step"><Btn size="xs" c="#fff" aria-label="previous instrument" title="another instrument plays these notes" onClick={() => m.nextBody(agent, -1)}>◀</Btn><b className="cp-snd">{BODY_NAMES[agent.body]}</b><Btn size="xs" c="#fff" aria-label="next instrument" title="another instrument plays these notes" onClick={() => m.nextBody(agent, 1)}>▶</Btn></span>}
           </div>
           <div className="cp-bar cp-pen">
             <span className="cp-tag">PEN</span>{track !== 'drums' && <><Btn size="xs" c={c} on={!pen.chord} onClick={() => setPen({ ...pen, chord: false })}>NOTE</Btn><Btn size="xs" c={c} on={pen.chord} title="one tap writes the whole chord of that bar" onClick={() => setPen({ ...pen, chord: true })}>CHORD</Btn>{LENS.map(([v, l]) => <Btn key={v} size="xs" c="#fff" on={pen.len === v} onClick={() => setPen({ ...pen, len: v })}>{l}</Btn>)}</>}

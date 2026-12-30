@@ -139,6 +139,12 @@ All of it is written from scratch in one self-contained AudioWorklet:
 * **DAW:** ARM CAPTURE writes what the brain actually plays into per-agent clip tracks. You can move, duplicate, split or delete clips, and mute, solo or change gain per track. You can also record gesture automation. PLAY ARRANGEMENT performs your edit through the same engine. RENDER WAV and per-track stems are rendered offline, and MIDI export is available.
 * **Recording deck:** REC WAV records live and sample-exact from the audio thread without interrupting anything. RENDER FUTURE clones the brain and renders its next 2 or 5 minutes offline. You can save and load the project as JSON, and export the identity or the patterns.
 
+## QUALITY: HD / CLASSIC and SOUNDS: NEW / CLASSIC
+
+- **QUALITY HD** (`m.hd`): width added only to the side of the picture (chorus and early reflections, nothing under 260 Hz, the mono sum is untouched), a denser reverb, less mud at 230 Hz, more air, rounded square waves. CLASSIC = the engine as it was, sample by sample.
+- **SOUNDS NEW** (`<agent>.syn`, `src/library/bodies.js`): electric piano, clav, organ, vox, strings, choir, glass, talkbox, guitar, sync, brass, string bass, all calculated. The machine picks them song by song from seed, song number and character, never from the composition's random numbers: the notes are the same with NEW and CLASSIC. By hand: the menu in SOUND LAB, or the second pair of arrows in COMPOSE.
+- Test: `npm run test:quality`.
+
 ## AUDIO: SAFE / FAST
 
 SAFE (default, in MASTER) keeps about 60 ms of sound ready, so a busy device does not make it crackle; keys played by hand answer a little later. FAST asks for the shortest delay, as before. The choice is kept on the device and starts at the next load. Notes and sound are the same in both. Test: `npm run test:audio`.

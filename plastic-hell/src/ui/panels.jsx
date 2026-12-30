@@ -1,3 +1,4 @@
+import { BODIES, BODY_NAMES } from '../library/bodies.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { Btn, Knob, Led, Slider, Zone, HoldPad, AGENT_COLORS, SECTION_COLORS, useFrame } from './controls.jsx';
 import { PERSONALITIES } from '../brain/personalities.js';
@@ -123,6 +124,14 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row">
         {[[false, 'OFF · CLEAN KIT', '#5ad1ff'], [true, 'ON', '#ff7a1a']].map(([v, l, c]) => <Btn key={l} size="sm" c={c} on={!!st.drumNoise === v} onClick={() => m.act({ type: 'drumNoise', value: v })}>{l}</Btn>)}
       </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>QUALITY</div>
+      <div className="btn-row hd">
+        {[['on', 'HD', '#c6ff00', 'the mix in full width: real stereo, less mud, more air, a denser room'], ['off', 'CLASSIC', '#ffb300', 'the mix as it was before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={!!st.hd === (id === 'on')} onClick={() => m.act({ type: 'hd', value: id })}>{l}</Btn>)}
+      </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>SOUNDS</div>
+      <div className="btn-row bank">
+        {[['on', 'NEW', '#c6ff00', 'every song also picks electric piano, clav, organ, strings, choir, talkbox, guitar, brass. The notes do not change'], ['off', 'CLASSIC', '#ffb300', 'only the sounds the machine was born with']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={!!st.bank === (id === 'on')} onClick={() => m.act({ type: 'bank', value: id })}>{l}</Btn>)}
+      </div>
       <div className="zone-title" style={{ marginTop: 10 }}>AUDIO</div>
       <div className="btn-row audio">
         {[['safe', 'SAFE', '#c6ff00', 'more sound kept ready: it does not crackle when the device is busy. Keys played by hand answer a little later'], ['fast', 'FAST', '#ffb300', 'the shortest delay, to play by hand: as before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={m.s.audioMode === id} onClick={() => m.setAudioMode(id)}>{l}</Btn>)}
@@ -179,6 +188,7 @@ export function SoundLab({ m, st, selected, setSelected, withMixer = true, bare 
         <span className="lcd preset-lcd">{a.preset || '—'}</span>
         <Btn size="xs" c="#fff" onClick={() => m.act({ type: 'presetStep', agent: a.id, dir: 1 })} aria-label="next sound">▶</Btn>
         <Btn size="xs" c="#ff2bd6" onClick={() => m.act({ type: 'presetRandom', agent: a.id })} aria-label="random sound" title="random sound">?</Btn>
+        {BODIES[a.id] && <select className="plastic bodies" aria-label="instrument" title="how this part makes its sound: AUTO = the machine chooses, song by song" value={st.bank ? a.bodyPick : 0} onChange={(e) => m.act({ type: 'body', agent: a.id, value: e.target.value === 'auto' ? 'auto' : +e.target.value })}>{['auto', 0, ...BODIES[a.id]].map((b) => <option key={b} value={b}>{b === 'auto' ? `AUTO${st.bank && a.bodyPick === 'auto' ? ` · ${BODY_NAMES[a.body]}` : ''}` : BODY_NAMES[b]}</option>)}</select>}
         <span className="grit"><b>DISTORTION</b><span>{[['fine', 'FINE', 'clean curves: no digital dirt, the low end does not grind the rest'], ['classic', 'CLASSIC', 'the original, rougher sound']].map(([id, l, t]) => { const on = (st.grit || 'fine') === id; return <Btn key={id} size="xs" c={on ? '#ff7a1a' : '#fff'} on={on} title={t} onClick={() => m.act({ type: 'grit', value: id })}>{l}</Btn>; })}</span></span>
       </div>
       <div className="muted bank-info">{a.presetCount} sounds for {a.name} · bank {st.library ? st.library.sounds : ''} sounds · library {st.library ? st.library.parts : ''} parts</div>
