@@ -38,12 +38,12 @@ export const composerMethods = (h) => ({
   hitCh(track, n, v, sec) { if (!this.node) return; if (this.ctx.state !== 'running') this.ctx.resume(); this.node.port.postMessage({ type: 'now', list: [{ c: chOf(track, n), n, v, d: Math.round(this.sr * sec), a: 0, sl: 0, ...(track === 'bass' && this.s.score.slap ? { x: 1 } : {}) }] }); },
   liveOn(track, n, v = 0.8) {
     if (!this.node) return; this.held = this.held || new Map(); const key = `${track}:${n}`; if (this.held.has(key)) return;
-    this.held.set(key, { pos: this.s.composing && this.s.playing ? this.position() : null, v, f: this.ctx.currentTime }); this.hitCh(track, n, v, track === 'drums' ? 0.12 : 20);
+    this.held.set(key, { pos: this.s.composing && this.s.playing ? this.position() : null, v, f: this.clock() }); this.hitCh(track, n, v, track === 'drums' ? 0.12 : 20);
   },
   liveOff(track, n) {
     const key = `${track}:${n}`; const g = this.held && this.held.get(key); if (!g) return; this.held.delete(key); if (track !== 'drums') this.node.port.postMessage({ type: 'off', c: chOf(track, n), n });
     const sec = g.pos && g.pos.b.section; if (!this.s.noteRec || !sec || !sec.scene) return;
-    const len = this.s.score.scenes[sec.scene].len * 16, step = 60 / this.s.score.bpm / 4; const t = Math.round(sec.barInSection * 16 + g.pos.step) % len; const l = track === 'drums' ? 1 : Math.max(1, Math.round((this.ctx.currentTime - g.f) / step));
+    const len = this.s.score.scenes[sec.scene].len * 16, step = 60 / this.s.score.bpm / 4; const t = Math.round(sec.barInSection * 16 + g.pos.step) % len; const l = track === 'drums' ? 1 : Math.max(1, Math.round((this.clock() - g.f) / step));
     this.editTrack(sec.scene, track, (list) => addNote(list, { t, n, l: Math.min(l, len - t), v: g.v }));
   },
   setNoteRec(on) { this.set({ noteRec: on }); if (on) { this.toast('Play A S D F G H J K L, the note names or a MIDI keyboard: it is written on the page'); if (!this.s.playing || !this.s.composing) this.playScore('scene'); } },

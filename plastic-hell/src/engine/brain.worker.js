@@ -16,6 +16,7 @@ const moved = new Set(); // what a page of COMPOSE has moved: it goes back to it
 function still(keep = null) { for (const k of [...moved]) { if (keep && keep.has(k)) continue; moved.delete(k); const rest = NEUTRAL.find((p) => p.key === k); port.postMessage({ type: 'param', key: k, value: rest ? rest.value : 0 }); } }
 const bars = []; // {bar, start, frames, events, autos, sentE, sentA}
 const LOOK = 0.2; // seconds of note dispatch lookahead
+let reserve = 0; // SAFE audio: the engine works further ahead, so everything is sent a little earlier and a change lands a little later (0 = FAST, as before)
 const GEN = 0.5; // generate next bar this long before it starts
 let stateTimer = 0;
 
@@ -40,7 +41,7 @@ function generateBar(start) {
 }
 
 function dispatch(frame) {
-  const horizon = frame + LOOK * sr;
+  const horizon = frame + (LOOK + reserve) * sr;
   for (const b of bars) {
     const evs = []; while (b.sentE < b.events.length && b.events[b.sentE].f < horizon) evs.push(b.events[b.sentE++]);
     const aus = []; while (b.sentA < b.autos.length && b.autos[b.sentA].f < horizon) aus.push(b.autos[b.sentA++]);
@@ -54,11 +55,11 @@ function onTick(frame) {
   if (!playing) return;
   // recovery: the audio clock jumped (suspension, throttling) — resynchronise instead of bursting
   if (frame > nextBarFrame + sr * 1.5 && bars.length) {
-    nextBarFrame = frame + 0.05 * sr; bars.length = 0;
+    nextBarFrame = frame + (0.05 + reserve) * sr; bars.length = 0;
     port.postMessage({ type: 'cancelAll', from: 0 });
     if (brain) brain.say('brain', 'Audio clock interruption detected — resynchronised without losing musical state');
   }
-  if (!bars.length && nextBarFrame < frame + 0.03 * sr) nextBarFrame = frame + 0.06 * sr; // never schedule into the past
+  if (!bars.length && nextBarFrame < frame + (0.03 + reserve) * sr) nextBarFrame = frame + (0.06 + reserve) * sr; // never schedule into the past
   let guard = 0;
   while (frame + GEN * sr >= nextBarFrame && guard++ < 4) { const e = generateBar(nextBarFrame); if (!e) return; nextBarFrame += e.frames; }
   dispatch(frame);
@@ -69,15 +70,15 @@ function onTick(frame) {
 function applyRerender(r) {
   if (!r || !bars.length) return;
   const b = bars[bars.length - 1]; if (b.bar !== r.bar) return;
-  lastFrame = nowFrame(); const cutoff = Math.max(b.start, lastFrame + 0.04 * sr);
+  lastFrame = nowFrame(); const cutoff = Math.max(b.start, lastFrame + (0.04 + reserve) * sr);
   const chs = new Set(r.agents);
   port.postMessage({ type: 'cancel', from: cutoff, channels: r.agents });
   const fresh = planToEvents({ ...b.plan, notes: r.notes, auto: [] }, b.start, sr).events.filter((e) => e.f >= cutoff);
   const kept = b.events.filter((e) => !chs.has(e.c) || e.f < cutoff);
   b.events = kept.concat(fresh).sort((x, y) => x.f - y.f);
-  b.sentE = b.events.findIndex((e) => e.f >= Math.max(cutoff, lastFrame + LOOK * sr)); if (b.sentE < 0) b.sentE = b.events.length;
+  b.sentE = b.events.findIndex((e) => e.f >= Math.max(cutoff, lastFrame + (LOOK + reserve) * sr)); if (b.sentE < 0) b.sentE = b.events.length;
   // anything between cutoff and the sent horizon must be sent now (it was cancelled)
-  const now = b.events.filter((e) => e.f >= cutoff && e.f < lastFrame + LOOK * sr);
+  const now = b.events.filter((e) => e.f >= cutoff && e.f < lastFrame + (LOOK + reserve) * sr);
   if (now.length) port.postMessage({ type: 'events', list: now });
   b.plan = { ...b.plan, notes: b.plan.notes.filter((n) => !chs.has(n.ag)).concat(r.notes) };
   post({ type: 'barUpdate', bar: b.bar, notes: b.plan.notes });
@@ -85,7 +86,7 @@ function applyRerender(r) {
 
 function startPlay() {
   if (playing) return; playing = true; bars.length = 0;
-  lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.15 * sr;
+  lastFrame = nowFrame(); nextBarFrame = lastFrame + (0.15 + reserve) * sr;
   if (source === 'brain' && brain) for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
   post({ type: 'transport', playing });
 }
@@ -107,7 +108,7 @@ self.onmessage = (e) => {
 function handle(m) {
   switch (m.type) {
     case 'init': {
-      sr = m.sampleRate; port = m.port;
+      sr = m.sampleRate; port = m.port; reserve = m.reserve || 0;
       port.onmessage = (ev) => { if (ev.data.type === 'tick') { const d = ev.data; if (d.wall >= tickWall) { tickFrame = d.frame; tickWall = d.wall || Date.now(); } try { onTick(nowFrame()); } catch (err) { console.error('[brain tick]', err); post({ type: 'error', message: 'tick: ' + err.message, stack: String(err.stack) }); } } };
       brain = m.restore ? Brain.restore(m.restore) : new Brain({ mySounds: m.mySounds && m.mySounds.list, mineMode: m.mySounds && m.mySounds.mode, seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || 'song', gov: m.gov || 'governed', style: m.style || 'electro', crew: 'on', pen: 'on', touch: 'live' }); // the app writes SONGS by default (FLOW is one click away)
       if (m.restore && m.restore.gov && m.restore.gov.pen === undefined) { brain.act({ type: 'pen', value: 'on' }); if (!brain.gov.crew) brain.act({ type: 'crew', value: 'on' }); } // a session saved before the SONGWRITER: the part that is playing ends, then the new way of writing starts (once; both switches stay yours)
@@ -138,21 +139,21 @@ function handle(m) {
     case 'restore': {
       const lib = brain ? brain.mySounds : [], mode = brain ? brain.mineMode : 'mix';
       brain = Brain.restore(m.data); keepMine([...lib, ...brain.mySounds.filter((s) => !lib.some((x) => x.id === s.id))], mode); postMine(); // a project brings its sounds in, and never removes yours
-      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.1 * sr; }
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + (0.1 + reserve) * sr; }
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'state', state: brain.uiState() });
       break;
     }
     case 'newSeed': {
       brain = Brain.reseed(brain, m.seed, m.identity);
-      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.1 * sr; }
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + (0.1 + reserve) * sr; }
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'state', state: brain.uiState() });
       break;
     }
     case 'reset': {
       brain = new Brain({ seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || (brain && brain.form) || 'song', gov: m.gov || (brain && !brain.gov.on ? 'free' : 'governed'), melody: brain && !brain.gov.write ? 'loops' : 'written', style: m.style || (brain ? brain.gov.style : 'electro'), crew: !brain || brain.gov.crew ? 'on' : 'off', pen: !brain || brain.gov.pen ? 'on' : 'off', touch: brain ? brain.touchMode : 'live', mask: brain ? brain.mask : null, mySounds: brain && brain.mySounds, mineMode: brain && brain.mineMode });
-      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.1 * sr; }
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + (0.1 + reserve) * sr; }
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'state', state: brain.uiState() });
       break;
@@ -162,7 +163,7 @@ function handle(m) {
     case 'source': {
       if (m.source === 'brain' && arrangement && !arrangement.page) for (const b of arrangement.bars) for (const a of b.auto || []) if (/\.acut$|^auto\.(filter|drive|delay)$/.test(a.key)) moved.add(a.key); // a page sent to the DAW moves the same things
       source = m.source; if (m.arrangement) arrangement = m.arrangement; arrPos = m.from || 0; arrLoop = m.loop !== false;
-      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.08 * sr; }
+      if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + (0.08 + reserve) * sr; }
       still(); if (m.clean) for (const p of [...NEUTRAL, ...brain.allParams()]) port.postMessage({ type: 'param', ...p }); // COMPOSE starts from the sounds as designed: nothing the machine was doing (filters, kills, fades) stays on your page
       if (source === 'brain' && brain) { brain.mixGain = {}; for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p }); } // the brain takes its mixer back
       post({ type: 'source', source });

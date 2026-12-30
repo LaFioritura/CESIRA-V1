@@ -156,6 +156,7 @@ class SnareVoice extends Voice {
       this.hp.set(this.kind === 37 ? 600 : 300, 0.1); this.cr = 1;
       this.bodyC = decayCoef(0.06 + dec * 0.06); this.noiseC = decayCoef(this.kind === 39 ? 0.12 + dec * 0.35 : this.kind === 37 ? 0.05 + dec * 0.15 : 0.08 + dec * 0.25);
     }
+    if (this.kind !== 38 && this.nenv < 1e-5) { for (let i = this.delay; i < n; i++) rnd(); this.t += n - this.delay; this.delay = 0; return; } // a clap / perc that has faded out (-100 dB) costs nothing; it keeps its place and its random numbers, so everything else plays exactly as before
     for (let i = this.delay; i < n; i++) {
       const tt = this.t / SR; let s = 0;
       if (this.kind === 38) { // snare: two pitched body oscillators + filtered noise (+ clap bursts & metal ring by LAYER)

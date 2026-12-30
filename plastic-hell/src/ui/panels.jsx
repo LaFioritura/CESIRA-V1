@@ -69,7 +69,7 @@ export function MasterPanel({ m, st, bare = false }) {
   return (
     <Zone title="MASTER ENERGY" bare={bare} className="master">
       <div className="knob-grid">
-        {Object.keys(MACRO_C).map((k) => <Knob key={k} label={k.toUpperCase()} title={MACRO_T[k]} value={st.macros[k]} c={MACRO_C[k]} onChange={(v) => m.act({ type: 'macro', key: k, value: v })} />)}
+        {Object.keys(MACRO_C).map((k) => <Knob key={k} label={k.toUpperCase()} title={MACRO_T[k]} value={st.macros[k]} def={(st.macroRest || {})[k] ?? 0.5} c={MACRO_C[k]} onChange={(v) => m.act({ type: 'macro', key: k, value: v })} />)}
       </div>
       <div className="zone-title" style={{ marginTop: 10 }}>MODE</div>
       <div className="btn-row">
@@ -122,6 +122,10 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="zone-title" style={{ marginTop: 10 }}>NOISE</div>
       <div className="btn-row">
         {[[false, 'OFF · CLEAN KIT', '#5ad1ff'], [true, 'ON', '#ff7a1a']].map(([v, l, c]) => <Btn key={l} size="sm" c={c} on={!!st.drumNoise === v} onClick={() => m.act({ type: 'drumNoise', value: v })}>{l}</Btn>)}
+      </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>AUDIO</div>
+      <div className="btn-row audio">
+        {[['safe', 'SAFE', '#c6ff00', 'more sound kept ready: it does not crackle when the device is busy. Keys played by hand answer a little later'], ['fast', 'FAST', '#ffb300', 'the shortest delay, to play by hand: as before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={m.s.audioMode === id} onClick={() => m.setAudioMode(id)}>{l}</Btn>)}
       </div>
       <div className="zone-title" style={{ marginTop: 10 }}>YOUR EDITS</div>
       <div className="btn-row">

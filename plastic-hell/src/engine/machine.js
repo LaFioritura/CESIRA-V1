@@ -30,6 +30,8 @@ async function makeBrainWorker() {
 // a reproducible session: ?seed=1234 in the URL starts the organism from that seed (validation renders)
 function urlSeed() { try { const v = new URLSearchParams(location.search).get('seed'); return v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) >>> 0 : null; } catch { return null; } }
 
+const LS_AUDIO = 'plastic-hell.audio.v1'; // SAFE: a bigger reserve of sound ready to play · FAST: the shortest delay
+const SAFE_RESERVE = 0.06; // seconds
 const LS_KEY = 'plastic-hell.session.v1';
 const LS_ID = 'plastic-hell.identity.v1';
 const LS_MY = 'plastic-hell.mysounds.v1'; // the sounds you designed: they outlive sessions, seeds and organisms
@@ -40,7 +42,7 @@ function safeLS(fn, fallback = null) { try { return fn(); } catch { return fallb
 export class Machine {
   constructor() {
     this.listeners = new Set();
-    this.s = { ready: false, playing: false, state: null, meter: null, audio: 'off', recording: false, recSeconds: 0, daw: emptyDaw(), source: 'brain', toast: null, busy: null, score: loadScore(), composing: null };
+    this.s = { ready: false, playing: false, state: null, meter: null, audio: 'off', recording: false, recSeconds: 0, daw: emptyDaw(), source: 'brain', toast: null, busy: null, score: loadScore(), composing: null, audioMode: safeLS(() => localStorage.getItem(LS_AUDIO)) === 'fast' ? 'fast' : 'safe' };
     this.bars = []; // recent bar timing for playheads
     this.recChunks = []; this.recFrames = 0;
     this.pending = new Map(); this.reqId = 1;
@@ -54,7 +56,8 @@ export class Machine {
 
   async boot({ restore = true } = {}) {
     if (this.ctx) return;
-    const ctx = new AudioContext({ latencyHint: 'interactive' });
+    let ctx; this.safe = this.s.audioMode === 'safe';
+    try { ctx = new AudioContext({ latencyHint: this.safe ? SAFE_RESERVE : 'interactive' }); } catch { this.safe = false; ctx = new AudioContext({ latencyHint: 'interactive' }); }
     this.ctx = ctx; this.sr = ctx.sampleRate;
     await addWorklet(ctx);
     this.node = new AudioWorkletNode(ctx, 'plastic-hell', { numberOfInputs: 0, outputChannelCount: [2] });
@@ -69,7 +72,7 @@ export class Machine {
     const saved = restore ? safeLS(() => JSON.parse(localStorage.getItem(LS_KEY))) : null;
     const identity = safeLS(() => JSON.parse(localStorage.getItem(LS_ID)));
     if (saved && saved.brain) { this.s.daw = saved.daw ? { ...emptyDaw(), ...saved.daw } : emptyDaw(); }
-    this.worker.postMessage({ type: 'init', port: ch.port1, sampleRate: this.sr, restore: saved && saved.brain ? saved.brain : null, seed: urlSeed() ?? Math.floor(Math.random() * 1e9), mix: { destroyer: 1 }, identity: saved ? null : identity, mySounds: safeLS(() => JSON.parse(localStorage.getItem(LS_MY))) }, [ch.port1]);
+    this.worker.postMessage({ type: 'init', port: ch.port1, sampleRate: this.sr, reserve: this.safe ? Math.min(0.15, Math.max(0.03, (ctx.baseLatency || 0) * 1.5)) : 0, restore: saved && saved.brain ? saved.brain : null, seed: urlSeed() ?? Math.floor(Math.random() * 1e9), mix: { destroyer: 1 }, identity: saved ? null : identity, mySounds: safeLS(() => JSON.parse(localStorage.getItem(LS_MY))) }, [ch.port1]);
     ctx.onstatechange = () => this.set({ audio: ctx.state });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && this.s.playing && ctx.state !== 'running') ctx.resume().catch(() => {}); if (document.visibilityState === 'visible' && this.wantAwake) this.keepAwake(); if (document.visibilityState === 'hidden') this.autosave(); });
     document.addEventListener('pointerdown', () => { if (this.wantAwake && !this.wakeLock) this.keepAwake(); }, { passive: true }); /* some browsers grant the lock only during a tap */
@@ -109,7 +112,15 @@ export class Machine {
   }
 
   // ---- clocks for the UI (derived from the audio clock, never from UI timers)
-  nowFrame() { if (!this.ctx) return 0; const lat = (this.ctx.outputLatency || 0) + (this.ctx.baseLatency || 0); return (this.ctx.currentTime - lat) * this.sr; }
+  nowFrame() { if (!this.ctx) return 0; const lat = (this.ctx.outputLatency || 0) + (this.ctx.baseLatency || 0); return (this.clock() - lat) * this.sr; }
+  // with a big reserve the audio clock moves in jumps of 60 ms: between two jumps it is continued with the computer's clock
+  clock() {
+    const c = this.ctx.currentTime; if (!this.safe || this.ctx.state !== 'running') { this.clk = null; return c; }
+    const w = performance.now() / 1000, d = c - w; const k = this.clk;
+    if (!k || d > k.off || d < k.off - 0.5) this.clk = { off: d, w }; else { k.off = Math.max(d, k.off - (w - k.w) * 0.002); k.w = w; }
+    return w + this.clk.off;
+  }
+  setAudioMode(v) { try { localStorage.setItem(LS_AUDIO, v); } catch { /* only for this visit */ } this.set({ audioMode: v }); if (this.ctx && this.safe !== (v === 'safe')) this.toast(`${v === 'safe' ? 'SAFE' : 'FAST'} starts the next time you open or reload the page`); }
   position() {
     const f = this.nowFrame();
     for (let i = this.bars.length - 1; i >= 0; i--) { const b = this.bars[i]; if (f >= b.start) { const step = (f - b.start) / (b.frames / 16); return { bar: b.bar, step: Math.min(15.999, step), b }; } }

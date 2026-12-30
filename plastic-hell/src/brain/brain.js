@@ -28,7 +28,7 @@ import { Governor, HOLD_BARS } from './governor.js';
 import { DESIGN, MAX_PER_AGENT, MINE_MODES, cleanLibrary, cleanName, isMine, makeSound, nearMine, pickMine } from './mysounds.js';
 import { colourAuto, COLOURS } from './colour.js';
 import { darkLead } from './leadvoice.js';
-import { bend, turn } from './knobs.js';
+import { bend, turn, REST } from './knobs.js';
 import { SOUNDS, SOUND_COUNT, pickSound, stepSound } from '../library/sounds.js';
 import { LIBRARY_COUNT } from '../library/index.js';
 
@@ -1297,7 +1297,7 @@ export class Brain {
       act: this.intel.act ? { n: this.intel.act.n, roman: roman(this.intel.act.n), start: this.intel.act.start, len: this.intel.act.len, shape: this.intel.act.shape, theme: this.intel.act.theme } : null,
       targetEnergy: this.intel.targetEnergy(this.bar), energy: this.evaluator.actualEnergy, tension: ctx ? ctx.tension : 0,
       dims: this.evaluator.dims, signals: this.evaluator.lastSignals, staleBars: this.staleBars, tolerance: this.repetitionTolerance(), hypnotic: this.isHypnotic(),
-      macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain,
+      macros: this.macros, macroRest: { ...REST, chaos: this.P.chaos, density: this.P.density, aggression: this.P.aggression }, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain,
       library: { parts: LIBRARY_COUNT, sounds: SOUND_COUNT }, dj: this.performer.state(), djLast: this.performer.last, themes: this.obsession.state(), anti: this.anti.state(), conflicts: this.conflicts.state(), plan: this.composer.state(), negotiation: this.negotiation.state(), human: { log: (this.humanLog || []).slice(-8).map((h) => ({ n: h.n, bar: h.bar, type: h.type, target: h.target, cls: h.cls, snap: h.snap, responses: h.responses.length })), motifs: this.humanMotifs() }, noiseRole: this.agents.noise.role || null, acidFunc: this.agents.acid.level > 0 ? this.agents.acid.func || null : null, sources: this.sources.stats, relations: Object.entries(this.rel || {}).map(([id, r]) => ({ id, mode: r.mode, target: r.target, changed: this.relStats[id] || 0, human: !!r.human })), tensionPlan: this.tension.plan ? { target: this.tension.plan.target, steps: this.tension.plan.steps } : null, tensionBoost: +this.tension.boost.toFixed(2),
       gov: this.gov.on ? 'governed' : 'free', melody: this.gov.write ? 'written' : 'loops', style: this.gov.style, crew: !!this.gov.crew, pen: !!this.gov.pen, touch: this.touchMode, mask: this.mask, govState: this.gov.state(), grit: this.grit || 'fine', mySounds: this.mySounds.map((s) => ({ id: s.id, agent: s.agent, name: s.name })), mineMode: this.mineMode,
       agents: AGENT_IDS.map((id) => { const a = this.agents[id]; const snd = a.preset && (isMine(a.preset) ? this.mySounds : SOUNDS[id] || []).find((x) => x.id === a.preset); return { id, name: a.name, preset: snd ? snd.name : null, presetId: a.preset || null, presetCount: (SOUNDS[id] || []).length, lib: a.phrase ? null : a.pattern && a.pattern.lib, enabled: a.enabled, locked: a.locked, frozen: a.frozen, level: a.level, style: a.style, relation: a.relation, motifId: a.motifId, intention: a.intention, pattern: a.phrase && a.now ? a.now : a.pattern, timbre: a.timbre, energy: a.energy, repeat: a.repeatCount, touched: a.userTouch ? { policy: a.userTouch.policy, until: a.userTouch.until } : null, notes: a.lastNotes.map((n) => [+n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2)]) }; }),

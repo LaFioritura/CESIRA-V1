@@ -139,6 +139,10 @@ All of it is written from scratch in one self-contained AudioWorklet:
 * **DAW:** ARM CAPTURE writes what the brain actually plays into per-agent clip tracks. You can move, duplicate, split or delete clips, and mute, solo or change gain per track. You can also record gesture automation. PLAY ARRANGEMENT performs your edit through the same engine. RENDER WAV and per-track stems are rendered offline, and MIDI export is available.
 * **Recording deck:** REC WAV records live and sample-exact from the audio thread without interrupting anything. RENDER FUTURE clones the brain and renders its next 2 or 5 minutes offline. You can save and load the project as JSON, and export the identity or the patterns.
 
+## AUDIO: SAFE / FAST
+
+SAFE (default, in MASTER) keeps about 60 ms of sound ready, so a busy device does not make it crackle; keys played by hand answer a little later. FAST asks for the shortest delay, as before. The choice is kept on the device and starts at the next load. Notes and sound are the same in both. Test: `npm run test:audio`.
+
 ## SONGWRITER
 
 - MASTER panel, ON for new sessions, saved with the session. `src/brain/songwriter.js`: eight characters (ANTHEM, SLAP FUNK, ORGAN DRAMA, STOMP, NIGHT DISCO, SLOW BURN, CUT-UP, NIGHT RACE), each with its own tempo, chords, drums, bass, theme and form; all eight pass before one returns. One two-bar theme per song: hinted in the intro, answered in the verse, whole in the chorus (a sentence of eight or sixteen bars with one highest point and a landing), slow in the bridge.
