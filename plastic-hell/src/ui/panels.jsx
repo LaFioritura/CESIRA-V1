@@ -93,6 +93,10 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row touch">
         {[['live', 'LIVE', '#fff04a', 'a note played harder is brighter, not only louder'], ['flat', 'FLAT', '#ffb300', 'velocity only changes the volume, as before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.touch || 'flat') === id} onClick={() => m.act({ type: 'touch', value: id })}>{l}</Btn>)}
       </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>SONGWRITER</div>
+      <div className="btn-row pen">
+        {[['on', 'ON', '#c6ff00', 'every song has its own character, tempo, chords and one theme that is said, developed and closed. Works with STYLE: FRENCH ELECTRO. A new song starts at the end of the phrase'], ['off', 'OFF', '#ffb300', 'the machine as it was before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={!!st.pen === (id === 'on')} onClick={() => m.act({ type: 'pen', value: id })}>{l}</Btn>)}
+      </div>
       <div className="zone-title" style={{ marginTop: 10 }}>CREW</div>
       <div className="btn-row crew">
         {[['on', 'ON', '#c6ff00', 'a drummer and a band who know the genre: written grooves and fills, ideas that develop, everybody together on the accents'], ['off', 'OFF', '#ffb300', 'the machine as it was before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={!!st.crew === (id === 'on')} onClick={() => m.act({ type: 'crew', value: id })}>{l}</Btn>)}

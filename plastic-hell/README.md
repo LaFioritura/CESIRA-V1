@@ -139,6 +139,14 @@ All of it is written from scratch in one self-contained AudioWorklet:
 * **DAW:** ARM CAPTURE writes what the brain actually plays into per-agent clip tracks. You can move, duplicate, split or delete clips, and mute, solo or change gain per track. You can also record gesture automation. PLAY ARRANGEMENT performs your edit through the same engine. RENDER WAV and per-track stems are rendered offline, and MIDI export is available.
 * **Recording deck:** REC WAV records live and sample-exact from the audio thread without interrupting anything. RENDER FUTURE clones the brain and renders its next 2 or 5 minutes offline. You can save and load the project as JSON, and export the identity or the patterns.
 
+## SONGWRITER
+
+- MASTER panel, ON for new sessions, saved with the session. `src/brain/songwriter.js`: eight characters (ANTHEM, SLAP FUNK, ORGAN DRAMA, STOMP, NIGHT DISCO, SLOW BURN, CUT-UP, NIGHT RACE), each with its own tempo, chords, drums, bass, theme and form; all eight pass before one returns. One two-bar theme per song: hinted in the intro, answered in the verse, whole in the chorus (a sentence of eight or sixteen bars with one highest point and a landing), slow in the bridge.
+- It works with STYLE: FRENCH ELECTRO. With ALL GENRES the machine writes as before. OFF = the machine as before, note for note.
+- A session saved before it existed turns SONGWRITER and CREW on once, at the end of the phrase.
+- COMPOSE uses the same author: PROPOSE, PROPOSE CHORDS, FILL. Each press is another character; the same press number in two scenes belongs to the same song.
+- Test: `npm run test:songwriter`.
+
 ## CREW (the machine) and movement (COMPOSE)
 
 - **CREW** (MASTER panel, ON for new sessions, saved with the session): `src/brain/crew.js` writes the drums genre by genre (two-bar grooves, a turn every four bars, a fill into the next part, cymbals that grow) and the accents everybody hits together; `src/brain/develop.js` develops an idea that comes back (first half recognisable, second half new, the last chorus in two voices). A locked instrument, your own steps, a roll you asked for are never touched. OFF = the machine as before, note for note.

@@ -109,8 +109,10 @@ function handle(m) {
     case 'init': {
       sr = m.sampleRate; port = m.port;
       port.onmessage = (ev) => { if (ev.data.type === 'tick') { const d = ev.data; if (d.wall >= tickWall) { tickFrame = d.frame; tickWall = d.wall || Date.now(); } try { onTick(nowFrame()); } catch (err) { console.error('[brain tick]', err); post({ type: 'error', message: 'tick: ' + err.message, stack: String(err.stack) }); } } };
-      brain = m.restore ? Brain.restore(m.restore) : new Brain({ mySounds: m.mySounds && m.mySounds.list, mineMode: m.mySounds && m.mySounds.mode, seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || 'song', gov: m.gov || 'governed', style: m.style || 'electro', crew: 'on', touch: 'live' }); // the app writes SONGS by default (FLOW is one click away)
+      brain = m.restore ? Brain.restore(m.restore) : new Brain({ mySounds: m.mySounds && m.mySounds.list, mineMode: m.mySounds && m.mySounds.mode, seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || 'song', gov: m.gov || 'governed', style: m.style || 'electro', crew: 'on', pen: 'on', touch: 'live' }); // the app writes SONGS by default (FLOW is one click away)
+      if (m.restore && m.restore.gov && m.restore.gov.pen === undefined) { brain.act({ type: 'pen', value: 'on' }); if (!brain.gov.crew) brain.act({ type: 'crew', value: 'on' }); } // a session saved before the SONGWRITER: the part that is playing ends, then the new way of writing starts (once; both switches stay yours)
       if (m.restore && m.mySounds) keepMine(m.mySounds.list, m.mySounds.mode); // your sound library lives on the device, not in one session
+      if (brain.gov.pen) try { const w = Brain.restore(JSON.parse(JSON.stringify(brain.serialize()))); for (let i = 0; i < 12; i++) w.nextBar(); } catch { /* only a rehearsal */ } // a copy writes the first bars and is thrown away: the first song is ready to be written fast when PLAY is pressed
       port.postMessage({ type: 'seed', value: brain.seed });
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'ready', state: brain.uiState() });
@@ -149,7 +151,7 @@ function handle(m) {
       break;
     }
     case 'reset': {
-      brain = new Brain({ seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || (brain && brain.form) || 'song', gov: m.gov || (brain && !brain.gov.on ? 'free' : 'governed'), melody: brain && !brain.gov.write ? 'loops' : 'written', style: m.style || (brain ? brain.gov.style : 'electro'), crew: !brain || brain.gov.crew ? 'on' : 'off', touch: brain ? brain.touchMode : 'live', mask: brain ? brain.mask : null, mySounds: brain && brain.mySounds, mineMode: brain && brain.mineMode });
+      brain = new Brain({ seed: m.seed, mix: m.mix, identity: m.identity, form: m.form || (brain && brain.form) || 'song', gov: m.gov || (brain && !brain.gov.on ? 'free' : 'governed'), melody: brain && !brain.gov.write ? 'loops' : 'written', style: m.style || (brain ? brain.gov.style : 'electro'), crew: !brain || brain.gov.crew ? 'on' : 'off', pen: !brain || brain.gov.pen ? 'on' : 'off', touch: brain ? brain.touchMode : 'live', mask: brain ? brain.mask : null, mySounds: brain && brain.mySounds, mineMode: brain && brain.mineMode });
       if (playing) { bars.length = 0; port.postMessage({ type: 'cancelAll', from: 0 }); lastFrame = nowFrame(); nextBarFrame = lastFrame + 0.1 * sr; }
       for (const p of brain.allParams()) port.postMessage({ type: 'param', ...p });
       post({ type: 'state', state: brain.uiState() });

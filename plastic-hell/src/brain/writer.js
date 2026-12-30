@@ -156,7 +156,10 @@ export function toPattern(notes, key, deg, oct, chords = false) {
 
 // ---------------------------------------------------------------- bass and pad: written against the chord that really sounds (a chord forced by the human is followed)
 export function bassBar(o, i, chord, next, singing) {
-  const r = rngOf(`${o.seedKey}:bass:${o.part}`); const B = BASS[o.genre]; const a = r.pick(B.a), f = r.pick(B.f), f2 = r.pick(B.f); const cell = i % 4 === 3 ? f : singing && i % 4 === 1 ? f2 : a;
+  const r = rngOf(`${o.seedKey}:bass:${o.part}`); const B = BASS[o.genre]; const a = r.pick(B.a), f = r.pick(B.f), f2 = r.pick(B.f); const cell = i % 4 === 3 ? f : singing && i % 4 === 1 ? f2 : a; return bassCell(cell, o, chord, next);
+}
+// one bar of bass from its shorthand, against the chord and the one that follows
+export function bassCell(cell, o, chord, next) {
   const low = (deg) => { let m = degreeToMidi(o.key, deg, 1); while (m > 40) m -= 12; while (m < 28) m += 12; return m; }; const R = low(chord.deg), root = degreeToMidi(o.key, chord.deg, 1); const rel = (d) => R + degreeToMidi(o.key, chord.deg + d, 1) - root;
   return cell.split(' ').map((t) => { const [, s, w, l] = t.match(/^(\d+)([ROFTSNr])(?:\/(\d+))?$/); let n = { R, r: R, O: R + 12, F: rel(4), T: rel(2), S: rel(-1) }[w]; if (w === 'N') { if (!next || next.deg === chord.deg) n = rel(4); else { const g = low(next.deg); const x = [next.deg - 1, next.deg + 1].map(low).map((m) => (Math.abs(m - g) > 6 ? m + Math.sign(g - m) * 12 : m)); n = Math.abs(x[0] - R) < Math.abs(x[1] - R) ? x[0] : x[1]; } } while (n < 28) n += 12; if (w === 'r') return { s: +s, n, l: 0.4, v: 0.45 }; /* ghost note: felt, not heard */ return { s: +s, n, l: +(l || 1) * 0.92, v: +s % 4 === 0 || w === 'R' && +s === 2 ? 0.95 : w === 'O' ? 0.82 : 0.86 }; });
 }

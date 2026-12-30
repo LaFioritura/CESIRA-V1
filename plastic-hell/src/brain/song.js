@@ -9,6 +9,8 @@
 // When a song ends, a new one starts (new genre, tempo, key and material): a SET of songs, not one endless track.
 // The parts map onto the existing section types, so the Composition Director, the mixer and the agents keep working.
 import { buildProgression } from './theory.js';
+import { hash01 } from './colour.js';
+import { CHARACTERS } from './songwriter.js';
 
 // genre = drum styles + bass style + tempo range (+ a preferred hook voice)
 export const GENRES = {
@@ -57,10 +59,11 @@ export class SongForm {
     const hookW = Object.fromEntries(MEL.filter((id) => en(id) && id !== 'bass').map((id) => [id, ((P.focus[id] ?? 0.3) + 0.05 + (G.hook.includes(id) ? 0.6 : 0) + (id === 'lead' && (P.focus.lead ?? 0) < 0.5 ? -0.2 : 0)) * (id === 'acid' && genre !== 'acid' ? 0.35 : 1)]));
     if (genre === 'electro') { delete hookW.acid; if (hookW.lead) hookW.lead *= 0.4; } /* this language is bass, chords and a torn riff */
     for (const k of Object.keys(hookW)) if (hookW[k] <= 0) delete hookW[k];
-    const hook = Object.keys(hookW).length ? rng.weighted(hookW) : 'riff';
+    let hook = Object.keys(hookW).length ? rng.weighted(hookW) : 'riff';
     const verseW = Object.fromEntries(MEL.filter((id) => en(id) && id !== hook).map((id) => [id, id === 'bass' ? 1.4 : (P.focus[id] ?? 0.3) * 0.6]));
     if (genre === 'electro') { delete verseW.acid; if (verseW.bass) verseW.bass *= 1.5; }
-    const verse = Object.keys(verseW).length ? rng.weighted(verseW) : 'bass';
+    let verse = Object.keys(verseW).length ? rng.weighted(verseW) : 'bass';
+    const who = gov ? gov.who(this.n + 1, genre) : null; if (who) { const H = CHARACTERS[who].hook.filter(en); if (H.length) hook = H[Math.floor(hash01(`${b.seed}:${this.n + 1}:hook`) * H.length)]; verse = en('bass') && hash01(`${b.seed}:${this.n + 1}:verse`) < (['slapfunk', 'stomp', 'cutup', 'race'].includes(who) ? 0.85 : 0.35) ? 'bass' : hook; }
     const parts = tpl.parts.map(([part, len], i) => {
       let feel = 'straight', g = genre, type = PART_TYPE[part];
       if (part === 'VERSE' && rng.chance(0.25)) feel = 'half';
@@ -83,7 +86,7 @@ export class SongForm {
     progs.BRIDGE = buildProgression(rng, key, P, Math.min(1, b.macros.harmony + 0.3), progs.CHORUS.id);
     const W = gov && gov.writes() ? gov.harmony(this.n + 1, genre, key) : null; if (W) { Object.assign(progs, W.progs); } /* WRITTEN: chords in the language of the genre */
     this.n++; this.lastGenre = genre;
-    return { ...(W ? { written: true } : {}), n: this.n, template: tpl.name, genre, alt, bpm, hook, verse, parts, progs, key: W ? W.key : key, motifs: {}, started: false };
+    return { ...(W ? { written: true } : {}), ...(who ? { character: who } : {}), n: this.n, template: tpl.name, genre, alt, bpm, hook, verse, parts, progs, key: W ? W.key : key, motifs: {}, started: false };
   }
 
   // ---------------------------------------------------------------- the director asks for the next section
@@ -132,7 +135,7 @@ export class SongForm {
     if (s === this.pend) { this.song = s; this.pend = null; } // the prepared song begins
     const A = b.agents; const can = (id) => b.canModify(id) && A[id].enabled;
     if (!s.started) {
-      s.started = true; b.targetBpm = s.bpm; b.homeProg = s.progs.CHORUS; if (s.n > 1 || s.written) b.key = s.key;
+      s.started = true; b.targetBpm = s.bpm; if (s.character) b.bpm = s.bpm; /* the tempo of a song starts with the song: it does not slide through it */ b.homeProg = s.progs.CHORUS; if (s.n > 1 || s.written) b.key = s.key;
       // the song is an act: its own energy arc and its own themes
       const songLen = s.parts.reduce((t, p) => t + p.len, 0);
       if (b.intel) { b.intel.acts = (b.intel.acts || 0) + 1; b.intel.act = { n: b.intel.acts, start: b.bar, len: songLen, shape: 'arch', theme: { riff: null, bass: null, prog: s.progs.CHORUS.id } }; }
@@ -141,7 +144,7 @@ export class SongForm {
         for (const id of MEL) if (A[id]) A[id].styleMotifs = {};
         for (const id of MEL) if (can(id)) { const ctx = b.contextForBar(); const p = A[id].generate(rng, ctx, id === 'bass' ? rng.pick(GENRES[s.genre].bass) : A[id].style); if (!p) continue; A[id].planHoldUntil = 0; const m = b.memory.addMotif({ kind: A[id].motifKind(), agent: id, pattern: p, bar: b.bar }); A[id].setPattern(p, m.id, b, `song ${s.n} begins`); }
       }
-      b.say('song', `SONG ${s.n} · ${GENRES[s.genre].label} · ${s.bpm} BPM · ${s.template} (${s.parts.map((p) => PART_NAMES[p.part]).join(' → ')}) · hook ${A[s.hook].name} · verse ${A[s.verse].name}`);
+      b.say('song', `SONG ${s.n} · ${s.character ? CHARACTERS[s.character].label : GENRES[s.genre].label} · ${s.bpm} BPM · ${s.template} (${s.parts.map((p) => PART_NAMES[p.part]).join(' → ')}) · hook ${A[s.hook].name} · verse ${A[s.verse].name}`);
     }
     b.prog = s.progs[sec.part] || s.progs.CHORUS; sec.prog = b.prog.id;
     b.composer.contrastFrom = null; // the song decides what comes back (the hook, the verse), not the club-form contrast/return logic
