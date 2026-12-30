@@ -79,26 +79,26 @@ export function AgentGrid({ m, st, pos, selected, setSelected }) {
           const active = ns.some((n) => Math.abs(n.s - step) < 0.6);
           const pitches = ns.map((n) => n.n); const lo = Math.min(...pitches, 200), hi = Math.max(...pitches, 0);
           return (
-            <div key={a.id} className={`agent ${a.enabled && a.level ? '' : 'silent'} ${fg.has(a.id) ? 'fg' : ''}`} style={{ '--c': c, outline: selected === a.id ? '2px dashed #fff' : undefined }} onClick={() => setSelected(a.id)}>
+            <div key={a.id} className={`agent ${a.enabled && a.level ? '' : 'silent'} ${fg.has(a.id) ? 'fg' : ''} ${selected === a.id ? 'sel' : ''}`} style={{ '--c': c }} onClick={() => setSelected(a.id)}>
               {a.touched && <span className="badge">{a.touched.policy.toUpperCase()}</span>}
-              <h3><Led c={c} lit={active && a.enabled && a.level > 0} />{a.name}{fg.has(a.id) && <span className="sticker" style={{ fontSize: 7 }}>LEAD</span>}</h3>
-              <div className="meta" title={`part: ${a.lib || a.style || '-'} · sound: ${a.preset || '-'}`}>{a.lib ? <b>“{a.lib}”</b> : a.style ? <b>{a.style}</b> : '—'} · <span style={{ color: AGENT_COLORS[a.id] }}>{a.preset || ''}</span> · {a.relation.toUpperCase()} · {a.motifId || 'no motif'} {a.repeat > 8 ? `· loop ${a.repeat}` : ''}<br />{a.intention}</div>
+              <h3><Led c={c} lit={active && a.enabled && a.level > 0} />{a.name}{fg.has(a.id) && <span className="sticker">LEAD</span>}</h3>
+              <div className="meta" title={`part: ${a.lib || a.style || '-'} · sound: ${a.preset || '-'}`}>{a.lib ? <b>“{a.lib}”</b> : a.style ? <b>{a.style}</b> : '—'} · <span>{a.preset || ''}</span> · {a.relation.toUpperCase()} · {a.motifId || 'no motif'} {a.repeat > 8 ? `· loop ${a.repeat}` : ''}<br />{a.intention}</div>
               <div className="energy-bar"><i style={{ width: `${Math.round(a.energy * 100)}%` }} /></div>
               <div className="roll">
                 {ns.map((n, i) => <i key={i} style={{ left: `${(n.s / 16) * 100}%`, width: `${Math.max(2, ((n.l || 1) / 16) * 100)}%`, top: hi > lo ? `${(1 - (n.n - lo) / (hi - lo)) * 80 + 6}%` : '45%' }} />)}
                 {step >= 0 && <span className="ph" style={{ left: `${(step / 16) * 100}%` }} />}
               </div>
               <div className="btn-row" onClick={(e) => e.stopPropagation()}>
-                <span className="seg">{['OFF', 'BG', 'FG'].map((l, i) => <Btn key={l} size="xs" c={c} on={a.level === i} onClick={() => m.act({ type: 'agent', agent: a.id, prop: 'level', value: i })}>{l}</Btn>)}</span>
+                <span className="seg">{['OFF', 'BG', 'FG'].map((l, i) => <Btn key={l} size="xs" c={i ? c : undefined} title={['silent', 'in the background', 'in front'][i]} on={a.level === i} onClick={() => m.act({ type: 'agent', agent: a.id, prop: 'level', value: i })}>{l}</Btn>)}</span>
                 <Btn size="xs" c={a.enabled ? '#c6ff00' : '#555'} onClick={() => m.act({ type: 'agent', agent: a.id, prop: 'enabled', value: !a.enabled })}>{a.enabled ? 'ON' : 'OFF'}</Btn>
-                <Btn size="xs" c="#fff" on={a.locked} onClick={() => m.act({ type: 'agent', agent: a.id, prop: 'locked', value: !a.locked })}>LOCK</Btn>
-                <Btn size="xs" c="#5ad1ff" on={a.frozen} onClick={() => m.act({ type: 'agent', agent: a.id, prop: 'frozen', value: !a.frozen })}>FRZ</Btn>
+                <Btn size="xs" title="keep this pattern: the machine may not change it" on={a.locked} onClick={() => m.act({ type: 'agent', agent: a.id, prop: 'locked', value: !a.locked })}>LOCK</Btn>
+                <Btn size="xs" title="freeze everything this instrument does" on={a.frozen} onClick={() => m.act({ type: 'agent', agent: a.id, prop: 'frozen', value: !a.frozen })}>FRZ</Btn>
               </div>
               <div className="btn-row" style={{ marginTop: 5 }} onClick={(e) => e.stopPropagation()}>
                 <Btn size="xs" c="#ff2bd6" onClick={() => m.act({ type: 'mutate', target: a.id, mtype: 'chaos', intensity: 0.5 })}>MUTATE</Btn>
                 <Btn size="xs" c="#ff2a4f" onClick={() => m.act({ type: 'destroy', agent: a.id })}>DESTROY</Btn>
                 <Btn size="xs" c="#b86bff" onClick={() => m.act({ type: 'reverse', agent: a.id })}>REV</Btn>
-                <Btn size="xs" c="#fff04a" onClick={() => m.act({ type: 'keep', agent: a.id })}>KEEP</Btn>
+                <Btn size="xs" title="remember this idea and use it again" onClick={() => m.act({ type: 'keep', agent: a.id })}>KEEP</Btn>
                 <RelationCycler m={m} a={a} />
                 <RelCycler m={m} st={st} a={a} />
                 {a.touched && <Btn size="xs" c="#c6ff00" onClick={() => m.act({ type: 'release', agent: a.id })}>RELEASE</Btn>}
@@ -106,14 +106,14 @@ export function AgentGrid({ m, st, pos, selected, setSelected }) {
             </div>
           );
         })}
-        <div className="agent" style={{ '--c': '#ffffff' }}>
+        <div className="agent" style={{ '--c': '#1b1d1b' }}>
           <h3><Led c="#fff" lit />ARRANGER</h3>
           <div className="meta"><b>{st.strategy}</b><br />{st.section ? `${st.section.type} ${st.bar - st.section.start + 1}/${st.section.len}` : ''} · next {st.queue[0] ? st.queue[0].type : '?'}<br />{st.scheduled.slice(0, 2).map((s) => `bar ${s.bar}: ${s.msg}`).join(' · ')}</div>
           <div className="energy-bar"><i style={{ width: `${Math.round(st.energy * 100)}%` }} /></div>
           <div className="btn-row"><Btn size="xs" c="#fff" onClick={() => m.act({ type: 'mutate', target: 'arrangement', mtype: 'structural', intensity: 0.3 })}>REPLAN</Btn><Btn size="xs" c="#ff2bd6" onClick={() => m.act({ type: 'extend', bars: 8 })}>HOLD +8</Btn></div>
         </div>
       </div>
-      <div className="help">Click a card to select the agent for the SOUND LAB, HARMONIC GRID, TAP and swap actions. OFF/BG/FG sets presence (the brain may re-decide after your protection window), LOCK keeps the pattern, FRZ freezes all behaviour, KEEP saves the idea into the identity vocabulary.</div>
+      <div className="help">Click a card to choose the instrument: its other keys appear, and SOUND LAB, HARMONY, TAP and PADS work on it. OFF/BG/FG sets presence (the brain may re-decide after your protection window), LOCK keeps the pattern, FRZ freezes all behaviour, KEEP saves the idea into the identity vocabulary.</div>
     </div>
   );
 }
@@ -175,7 +175,7 @@ export function MutationGrid({ m, st }) {
   return (
     <div>
       <div className="btn-row" style={{ marginBottom: 10 }}>
-        <Btn size="huge" c="#ff2bd6" className="wiggle" onClick={() => go('all', 'chaos')}>MUTATE</Btn>
+        <Btn size="huge" c="#ff2bd6" onClick={() => go('all', 'chaos')}>MUTATE</Btn>
         <Btn size="big" c="#c6ff00" disabled={!st.undoDepth} onClick={() => m.act({ type: 'undo' })}>UNDO ({st.undoDepth})</Btn>
         <div style={{ flex: 1, minWidth: 200 }}><Slider label="INTENSITY" value={I} onChange={setI} c="#ff2bd6" /></div>
       </div>

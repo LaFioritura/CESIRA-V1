@@ -12,10 +12,10 @@ export function Conductor({ st, className = '' }) {
   const sec = st.section || {}; const bis = st.bar - (sec.start || 0) + 1;
   const dims = ['rhythm', 'harmony', 'motif', 'variation', 'spectrum', 'density', 'repetition', 'contrast', 'trajectory', 'identity'];
   return (
-    <Zone title="MUSICAL BRAIN" tag="the conductor" className={`conductor ${className}`} right={<span className="sticker" style={{ background: st.pcolor }}>{st.personality}</span>}>
+    <Zone title="MUSICAL BRAIN" className={`conductor ${className}`} right={<span className="sticker">{st.personality}</span>}>
       <div className="lcd dark">
         <div className="row"><span className="lbl">INTENT</span><span>{(st.strategy || '').toUpperCase()}</span></div>
-        <div className="mid" style={{ color: SECTION_COLORS[sec.type] }}>{sec.type} <span style={{ fontSize: 17 }}>{bis}/{sec.len} · ACT {st.act && st.act.roman}</span></div>
+        <div className="mid" style={{ color: SECTION_COLORS[sec.type] }}>{sec.type} <span style={{ fontSize: 15 }}>{bis}/{sec.len} · ACT {st.act && st.act.roman}</span></div>
         <div className="row"><span className="lbl">PURPOSE</span><span>{sec.purpose}</span></div>
         <div className="row"><span className="lbl">LEAD</span><span>{(sec.fg || []).map((x) => x.toUpperCase()).join(' + ') || '—'}</span></div>
         {st.song && <div className="row"><span className="lbl">SONG</span><span>{st.song.n} · {st.song.part}{st.song.feel && st.song.feel !== 'straight' ? ` · ${st.song.feel === 'half' ? 'TEMPO DISTESO' : st.song.feel === 'stop' ? 'TEMPO INTERROTTO' : 'FINALE'}` : ''} · {st.song.partGenre || st.song.genre}</span></div>}
@@ -65,7 +65,7 @@ export function MaskBar({ m, st }) {
 
 export function MasterPanel({ m, st, bare = false }) {
   return (
-    <Zone title="MASTER ENERGY" tag="brain macros" bare={bare} className="master">
+    <Zone title="MASTER ENERGY" bare={bare} className="master">
       <div className="knob-grid">
         {Object.keys(MACRO_C).map((k) => <Knob key={k} label={k.toUpperCase()} value={st.macros[k]} c={MACRO_C[k]} onChange={(v) => m.act({ type: 'macro', key: k, value: v })} />)}
       </div>
@@ -79,7 +79,7 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row">
         {[['clean', 'CLEAN', '#5ad1ff'], ['pushed', 'PUSHED', '#ffb300'], ['destroyed', 'DESTROYED', '#ff2a4f']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.mixMode === id} onClick={() => m.act({ type: 'mixMode', value: id })}>{l}</Btn>)}
       </div>
-      <div className="zone-title" style={{ marginTop: 10 }}>COLOUR {st.colour && !st.colourLock ? <span style={{ opacity: 0.6 }}>· now {st.colour.toUpperCase()}</span> : null}</div>
+      <div className="zone-title" style={{ marginTop: 10 }}>COLOUR {st.colour && !st.colourLock ? <span className="tag">{st.colour}</span> : null}</div>
       <div className="btn-row">
         {[[null, 'AUTO', '#c6ff00'], ['dry', 'DRY', '#ffffff'], ['clear', 'CLEAR', '#5ad1ff'], ['wide', 'WIDE', '#b86bff'], ['raw', 'RAW', '#ff2a4f']].map(([id, l, c]) => <Btn key={l} size="sm" c={c} on={(st.colourLock || null) === id} onClick={() => m.act({ type: 'colour', value: id })}>{l}</Btn>)}
       </div>
@@ -117,7 +117,7 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row">
         {[[false, 'OFF · CLEAN KIT', '#5ad1ff'], [true, 'ON', '#ff7a1a']].map(([v, l, c]) => <Btn key={l} size="sm" c={c} on={!!st.drumNoise === v} onClick={() => m.act({ type: 'drumNoise', value: v })}>{l}</Btn>)}
       </div>
-      <div className="zone-title" style={{ marginTop: 10 }}>INTERVENTIONS ARE</div>
+      <div className="zone-title" style={{ marginTop: 10 }}>YOUR EDITS</div>
       <div className="btn-row">
         {[['temporary', 'TEMP', '#ffb300'], ['persistent', 'PERSIST', '#ff2bd6'], ['learned', 'LEARNED', '#b86bff']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.policy === id} onClick={() => m.act({ type: 'policy', value: id })}>{l}</Btn>)}
       </div>
@@ -168,7 +168,7 @@ export function SoundLab({ m, st, selected, setSelected, withMixer = true, bare 
         <Btn size="xs" c="#fff" onClick={() => m.act({ type: 'presetStep', agent: a.id, dir: -1 })} aria-label="previous sound">◀</Btn>
         <span className="lcd preset-lcd">{a.preset || '—'}</span>
         <Btn size="xs" c="#fff" onClick={() => m.act({ type: 'presetStep', agent: a.id, dir: 1 })} aria-label="next sound">▶</Btn>
-        <Btn size="xs" c="#ff2bd6" onClick={() => m.act({ type: 'presetRandom', agent: a.id })} aria-label="random sound">🎲</Btn>
+        <Btn size="xs" c="#ff2bd6" onClick={() => m.act({ type: 'presetRandom', agent: a.id })} aria-label="random sound" title="random sound">?</Btn>
         <span className="grit"><b>DISTORTION</b><span>{[['fine', 'FINE', 'clean curves: no digital dirt, the low end does not grind the rest'], ['classic', 'CLASSIC', 'the original, rougher sound']].map(([id, l, t]) => { const on = (st.grit || 'fine') === id; return <Btn key={id} size="xs" c={on ? '#ff7a1a' : '#fff'} on={on} title={t} onClick={() => m.act({ type: 'grit', value: id })}>{l}</Btn>; })}</span></span>
       </div>
       <div className="muted bank-info">{a.presetCount} sounds for {a.name} · bank {st.library ? st.library.sounds : ''} sounds · library {st.library ? st.library.parts : ''} parts</div>
@@ -182,15 +182,15 @@ export function SoundLab({ m, st, selected, setSelected, withMixer = true, bare 
 
 export function Mixer({ m, st }) {
   const vus = useRef([]);
-  useFrame(() => { const met = m.s.meter; if (!met) return; met.ch.forEach((v, i) => { const el = vus.current[i]; if (el) el.style.height = `${Math.min(100, Math.sqrt(v) * 110)}%`; }); }, [m]);
+  useFrame(() => { const met = m.s.meter; if (!met) return; met.ch.forEach((v, i) => { const el = vus.current[i]; if (el) el.style.transform = `scaleY(${Math.min(1, Math.sqrt(v) * 1.1).toFixed(2)})`; }); }, [m]);
   return (
     <div className="mixer">
       {st.agents.map((a, i) => {
         const mx = st.mixer[a.id];
         return (
-          <div className="strip" key={a.id}>
-            <span className="nm" style={{ color: AGENT_COLORS[a.id] }}>{a.name}</span>
-            <span className="muted" title="automatic gain set by the brain's mix engineer (on top of your fader)" style={{ fontFamily: 'var(--f-lcd)', fontSize: 13 }}>{st.mixGain && st.mixGain[a.id] ? `A${st.mixGain[a.id] > 0 ? '+' : ''}${st.mixGain[a.id]}` : 'A 0'}</span>
+          <div className="strip" key={a.id} style={{ '--c': AGENT_COLORS[a.id] }}>
+            <span className="nm">{a.name}</span>
+            <span className="muted" title="automatic gain set by the brain's mix engineer (on top of your fader)" >{st.mixGain && st.mixGain[a.id] ? `A${st.mixGain[a.id] > 0 ? '+' : ''}${st.mixGain[a.id]}` : 'A 0'}</span>
             <div style={{ display: 'flex', gap: 3 }}>
               <input className="vfader" type="range" min="0" max="1" step="0.01" value={mx.vol} aria-label={`${a.name} volume`} onChange={(e) => m.act({ type: 'mix', agent: a.id, prop: 'vol', value: Number(e.target.value) })} />
               <div className="vu"><b ref={(el) => { vus.current[i] = el; }} /></div>
@@ -216,9 +216,9 @@ export function LivePads({ m, st, selected }) {
   const sel = st.agents.find((a) => a.id === selected) || st.agents[0];
   return (
     <div className="pads">
-      <HoldPad label="STUTTER ⅟16" sub="hold" c="#ff2bd6" onDown={() => m.stutter(true, 1)} onUp={() => m.stutter(false)} />
-      <HoldPad label="STUTTER ⅛" sub="hold" c="#ff4f8b" onDown={() => m.stutter(true, 2)} onUp={() => m.stutter(false)} />
-      <HoldPad label="REPEAT ¼" sub="hold" c="#b86bff" onDown={() => m.stutter(true, 4)} onUp={() => m.stutter(false)} />
+      <HoldPad label="STUTTER 1/16" sub="hold" c="#ff2bd6" onDown={() => m.stutter(true, 1)} onUp={() => m.stutter(false)} />
+      <HoldPad label="STUTTER 1/8" sub="hold" c="#ff4f8b" onDown={() => m.stutter(true, 2)} onUp={() => m.stutter(false)} />
+      <HoldPad label="REPEAT 1/4" sub="hold" c="#b86bff" onDown={() => m.stutter(true, 4)} onUp={() => m.stutter(false)} />
       <HoldPad label="INTERRUPT" sub="cut + impact" c="#ff2a4f" onDown={() => m.act({ type: 'interrupt', step: (m.position() || { step: 8 }).step + 0.5 })} />
       <HoldPad label="NOISE" sub="burst" c="#ff7a1a" onDown={() => m.noiseHit(60)} />
       <HoldPad label="METAL" sub="industrial hit" c="#ffb300" onDown={() => m.noiseHit(62)} />
@@ -288,7 +288,7 @@ export function RecordingDeck({ m, s, st, bare = false }) {
   return (
     <Zone title="RECORDING DECK" tag="nothing stops" bare={bare} className="rec-deck">
       <div className="rec-col">
-      <Btn className="snapshot-btn" size="huge" c="#fff04a" onClick={() => m.act({ type: 'snapshot', label: label || undefined })}>📸 SNAPSHOT</Btn>
+      <Btn className="snapshot-btn" size="huge" c="#fff04a" onClick={() => m.act({ type: 'snapshot', label: label || undefined })}>SNAPSHOT</Btn>
       <input placeholder="name the moment (optional)" value={label} onChange={(e) => setLabel(e.target.value)} style={{ width: '100%', marginTop: 8, padding: 6, borderRadius: 8, border: 0, fontFamily: 'var(--f-mono)' }} />
       <div className="snaplist">
         {st.snapshots.slice().reverse().map((x) => (
@@ -321,18 +321,16 @@ export function RecordingDeck({ m, s, st, bare = false }) {
 
 // ------------------------------------------------------------------ SCOPE
 export function Scope({ m }) {
-  const ref = useRef(null);
+  const ref = useRef(null); const buf = useRef(null); const last = useRef(0);
   useFrame(() => {
-    const cv = ref.current; const an = m.analyser; if (!cv || !an) return;
-    const g = cv.getContext('2d'); const w = (cv.width = cv.clientWidth * 2), h = (cv.height = cv.clientHeight * 2);
-    const f = new Uint8Array(an.frequencyBinCount); an.getByteFrequencyData(f);
-    const t = new Uint8Array(an.fftSize); an.getByteTimeDomainData(t);
-    g.fillStyle = '#08120c'; g.fillRect(0, 0, w, h);
-    const bars = 64; for (let i = 0; i < bars; i++) { const k = Math.floor(Math.pow(i / bars, 2) * f.length * 0.7); const v = f[k] / 255; g.fillStyle = `hsl(${300 - i * 3}, 100%, ${40 + v * 30}%)`; g.fillRect((i / bars) * w, h - v * h, w / bars - 2, v * h); }
-    g.strokeStyle = '#7dff9a'; g.lineWidth = 3; g.beginPath(); for (let i = 0; i < t.length; i += 4) { const x = (i / t.length) * w, y = (t[i] / 255) * h; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
-    const met = m.s.meter; if (met) { g.fillStyle = '#7dff9a'; g.font = '22px VT323'; g.fillText(`RMS ${(20 * Math.log10(met.rms + 1e-9)).toFixed(1)} dB  PK ${met.peak.toFixed(2)}  VOICES ${met.voices}  LATE ${met.late}`, 10, 24); }
+    const cv = ref.current; const an = m.analyser; const now = performance.now(); if (!cv || !an || now - last.current < 32) return; last.current = now; // 30 pictures a second are enough
+    const W = cv.clientWidth, h = 44; if (cv.width !== W) { cv.width = W; cv.height = h; } if (!W) return;
+    const g = cv.getContext('2d', { alpha: false }); const b = (buf.current = buf.current || { f: new Uint8Array(an.frequencyBinCount), t: new Uint8Array(an.fftSize) }); an.getByteFrequencyData(b.f); an.getByteTimeDomainData(b.t);
+    g.fillStyle = '#1a1c1b'; g.fillRect(0, 0, W, h); g.fillStyle = '#555b57'; const bars = 48; for (let i = 0; i < bars; i++) { const v = b.f[Math.floor(Math.pow(i / bars, 2) * b.f.length * 0.7)] / 255; g.fillRect(Math.round(i / bars * W), h - v * h, Math.max(1, W / bars - 2), v * h); }
+    g.strokeStyle = '#eceee6'; g.lineWidth = 1.5; g.beginPath(); const st = Math.max(1, Math.floor(b.t.length / W)); for (let i = 0; i < b.t.length; i += st) { const x = i / b.t.length * W, y = b.t[i] / 255 * h; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke();
+    const k = m.s.meter; if (k && k.peak > 0.93) { g.fillStyle = '#e8481c'; g.fillRect(W - 6, 0, 6, h); }
   }, [m]);
-  return <canvas ref={ref} className="scope" />;
+  return <canvas ref={ref} className="scope" title="the sound going out; red at the right edge: almost too loud" />;
 }
 
 // ------------------------------------------------------------------ DJ DECK — the PERFORMER's knobs (they move by themselves)

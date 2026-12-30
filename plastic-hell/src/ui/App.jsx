@@ -1,12 +1,15 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { memo, useEffect, useState, useRef } from 'react';
 import { Machine } from '../engine/machine.js';
-import { Btn, Zone, useMachine, usePlayhead, useIsMobile, Led } from './controls.jsx';
+import { Btn, Zone, useMachine, usePlayhead, useIsMobile, Led, Wordmark } from './controls.jsx';
 import { DrumGrid, AgentGrid, ArrangementGrid, MutationGrid, HarmonicGrid } from './grids.jsx';
-import { MySound } from './design.jsx';
-import { Conductor, MasterPanel, PersonalityMixer, SoundLab, Mixer, LivePads, LiveTools, RecordingDeck, Scope, DjDeck } from './panels.jsx';
+import { MySound as MySound0 } from './design.jsx';
+import * as P from './panels.jsx';
 import { Daw } from './daw.jsx';
 import { Composer } from '../compose/composer.jsx';
 import { degreeToMidi } from '../brain/theory.js';
+
+// the playhead moves many times a second: panels that do not show it are redrawn only when their own data changes
+const [MySound, Conductor, MasterPanel, PersonalityMixer, SoundLab, Mixer, LivePads, LiveTools, RecordingDeck, Scope, DjDeck] = [MySound0, P.Conductor, P.MasterPanel, P.PersonalityMixer, P.SoundLab, P.Mixer, P.LivePads, P.LiveTools, P.RecordingDeck, P.Scope, P.DjDeck].map((x) => memo(x));
 
 const machine = new Machine();
 // VARY: a gentle variation of the voice that leads now (it used to scramble all eleven voices at once)
@@ -62,15 +65,12 @@ export default function App() {
 
   if (!st) {
     return (
-      <div className="boot">
-        <div className="egg">
-          <span className="sticker wiggle">ALTERNATIVE 2001 · PH-2001</span>
-          <div className="logo" style={{ justifyContent: 'center', margin: '18px 0' }}><h1>PLASTIC<br />HELL</h1></div>
-          <p>An autonomous noise-composition organism. Eleven electronic musicians and one conductor share a brain, a memory and a bad attitude. It already wants to make music — you are the other musician in the room.</p>
-          <Btn size="huge" c="#c6ff00" onClick={power} disabled={booting}>{booting ? 'WAKING UP…' : '⏻ POWER ON'}</Btn>
-          <p className="muted" style={{ fontSize: 10 }}>Everything runs inside this browser tab: Web Audio + AudioWorklet synthesis, a local composition brain in a worker. No cloud, no API, no samples downloaded.</p>
-        </div>
-      </div>
+      <div className="boot"><div className="boot-in">
+        <Wordmark as="h1" />
+        <p>A sampler with a band inside. Eleven electronic musicians and one conductor write and play whole songs; you can steer them, or write the music yourself.</p>
+        <Btn size="huge" className="go" onClick={power} disabled={booting}>{booting ? 'STARTING…' : '⏻ POWER ON'}</Btn>
+        <p className="muted">Everything runs in this browser tab. No cloud, no samples.</p>
+      </div></div>
     );
   }
 
@@ -86,7 +86,7 @@ export default function App() {
   );
   const gridTabs = <div className="tabs">{TABS.map(([id, l, c], i) => <Btn key={id} className="tab" size="sm" c={c} on={tab === id} onClick={() => setTab(id)}>{mobile ? l : `${i + 1}·${l}`}</Btn>)}</div>;
   const overlays = <>{s.toast && <div className="toast">{s.toast.msg}</div>}{s.busy && <div className="busy"><span className="pulse">{s.busy}</span></div>}</>;
-  const transport = <Btn size={mobile ? 'sm' : 'big'} c={s.playing ? '#ff2a4f' : '#c6ff00'} on={s.playing} onClick={togglePlay}>{s.playing ? '■ STOP' : dawPlays && !compose ? '▶ PLAY DAW' : '▶ PLAY'}</Btn>;
+  const transport = <Btn size={mobile ? 'sm' : 'big'} className="go" on={s.playing} onClick={togglePlay}>{s.playing ? '■ STOP' : dawPlays && !compose ? '▶ PLAY DAW' : '▶ PLAY'}</Btn>;
   const lcd = (
     <div className="lcd head-lcd">
       <div className="row"><span className="lbl">BAR</span><span>{pos ? pos.bar : st.bar}</span><span className="lbl">STEP</span><span>{pos ? pos.step + 1 : '-'}</span></div>
@@ -101,13 +101,13 @@ export default function App() {
     return (
       <div className="m-app">
         <header className="m-head">
-          <div className="m-logo">PLASTIC<b>HELL</b></div>
+          <Wordmark />
           {transport}
           {lcd}
-          {!compose && <><Btn size="sm" c="#c6ff00" onClick={() => machine.newSeed()} aria-label="new seed" title="NEW SEED: a new piece, your settings kept">🎲</Btn>
-          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })} aria-label="snapshot">📸</Btn></>}
+          {!compose && <><Btn size="sm" c="#c6ff00" onClick={() => machine.newSeed()} aria-label="new seed" title="NEW SEED: a new piece, your settings kept">NEW</Btn>
+          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })} aria-label="snapshot">SNAP</Btn></>}
         </header>
-        <div className="m-sec"><span className="sticker" style={{ background: st.pcolor }}>{st.personality}</span><span>{st.section && st.section.type} {st.section ? `${st.bar - st.section.start + 1}/${st.section.len}` : ''}</span>{!compose && <span className="muted">{(st.strategy || '').toUpperCase()}</span>}{modeSw}{resume}</div>
+        <div className="m-sec"><span className="sticker">{st.personality}</span><span>{st.section && st.section.type} {st.section ? `${st.bar - st.section.start + 1}/${st.section.len}` : ''}</span>{!compose && <span className="muted">{(st.strategy || '').toUpperCase()}</span>}{modeSw}{resume}</div>
         <main className="m-main">
           {compose && view === 'grid' && <Composer m={machine} s={s} st={st} pos={pos} mobile />}
           {!compose && view === 'grid' && <Zone title="CONTROL GRID" className="grid-zone">{gridTabs}<div className="grid-body">{grid}</div></Zone>}
@@ -127,7 +127,7 @@ export default function App() {
   return (
     <div className="d-app">
       <header className="d-head">
-        <div className="logo"><div><h1>PLASTIC HELL</h1><small>AUTONOMOUS NOISE COMPOSITION WORKSTATION</small></div><span className="model">PH‑2001</span></div>
+        <Wordmark />
         {transport}
         {lcd}
         {modeSw}
@@ -139,9 +139,9 @@ export default function App() {
         </div>
         {resume}
         <div className="btn-row d-quick">
-          {!compose && <><Btn size="sm" c="#c6ff00" title={`a new piece right now, with all your settings (key N)${st.seed !== undefined ? ' · seed ' + st.seed : ''}`} onClick={() => machine.newSeed()}>🎲 NEW SEED</Btn>
+          {!compose && <><Btn size="sm" c="#c6ff00" title={`a new piece right now, with all your settings (key N)${st.seed !== undefined ? ' · seed ' + st.seed : ''}`} onClick={() => machine.newSeed()}>NEW SEED</Btn>
           <Btn size="sm" c="#ff2bd6" title="a gentle variation of the voice that leads now" onClick={vary}>VARY</Btn>
-          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })}>📸 SNAPSHOT</Btn></>}
+          <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })}>SNAPSHOT</Btn></>}
           {!s.recording ? <Btn size="sm" c="#ff2a4f" onClick={() => machine.startRecording()}>● REC</Btn> : <Btn size="sm" c="#ff2a4f" on className="pulse" onClick={() => machine.stopRecording()}>■ {s.recSeconds.toFixed(0)}s</Btn>}
           {!compose && <Btn size="sm" c="#ffffff" onClick={() => { if (confirm('Wake a brand-new organism? (identity tendencies are kept, the performance memory is not)')) machine.newOrganism(st.mix); }}>NEW</Btn>}
         </div>
@@ -150,16 +150,15 @@ export default function App() {
       <div className={`d-body ${compose ? 'composing' : ''}`}>
         {!compose && <aside className="d-left">
           <MasterPanel m={machine} st={st} />
-          <Zone title="LIVE PADS" tag={`target: ${selected.toUpperCase()}`} className="d-pads"><LivePads m={machine} st={st} selected={selected} /></Zone>
         </aside>}
 
         {compose && <Composer m={machine} s={s} st={st} pos={pos} />}
-        {!compose && <><Zone title="CONTROL GRID" tag="all views drive the same engine" className="grid-zone d-center" right={gridTabs}>
+        {!compose && <><Zone title="CONTROL GRID" className="grid-zone d-center" right={gridTabs}>
           <div className="grid-body">{grid}</div>
         </Zone>
 
         <section className="zone d-rack">
-          <div className="tabs rack-tabs">{RACK.map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={rack === id} onClick={() => setRack(id)}>{l}</Btn>)}<span className="muted keys">SPACE play · N new seed · S snap · M vary · F fill · T tap · 1–6 grids</span></div>
+          <div className="tabs rack-tabs" title="keys: SPACE play · N new seed · S snap · M vary · F fill · T tap · 1–6 grids">{RACK.map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={rack === id} onClick={() => setRack(id)}>{l}</Btn>)}<span className="muted keys">SPACE play · N new seed · S snap · M vary · F fill · T tap · 1–6 grids</span></div>
           <div className="rack-body">
             {rack === 'dj' && <DjDeck m={machine} st={st} />}
             {rack === 'sound' && <SoundLab m={machine} st={st} selected={selected} setSelected={setSelected} withMixer={false} bare />}
@@ -171,7 +170,7 @@ export default function App() {
           </div>
         </section>
 
-        <Conductor st={st} className="d-right" /></>}
+        <aside className="d-right"><Conductor st={st} /><Zone title="PADS" tag={`on ${selected.toUpperCase()}`} className="d-pads"><LivePads m={machine} st={st} selected={selected} /></Zone></aside></>}
       </div>
       {overlays}
     </div>

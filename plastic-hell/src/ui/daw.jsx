@@ -76,7 +76,7 @@ function DawTimeline({ m, s, st, sel, setSel, onEdit }) {
           })}
           <div className="dtrack autolane"><div className="th">AUTOMATION {autoKeys.length > 0 && <select className="plastic" value={ak} onChange={(e) => setAutoKey(e.target.value)}>{autoKeys.map((k) => <option key={k}>{k}</option>)}</select>}</div>
             <div className="dlane" style={{ width, height: 38 }}>
-              {ak && <svg width={width} height="38" style={{ position: 'absolute', left: 0, top: 0 }}><polyline fill="none" stroke="#fff04a" strokeWidth="2" points={(d.automation[ak] || []).map((p) => `${p.at * zoom},${36 - p.v * 34}`).join(' ')} /></svg>}
+              {ak && <svg width={width} height="38" style={{ position: 'absolute', left: 0, top: 0 }}><polyline fill="none" stroke="#eceee6" strokeWidth="2" points={(d.automation[ak] || []).map((p) => `${p.at * zoom},${36 - p.v * 34}`).join(' ')} /></svg>}
               {!autoKeys.length && <span className="muted" style={{ fontSize: 9, paddingLeft: 6 }}>arm capture + REC GESTURE, then move knobs</span>}
             </div>
           </div>

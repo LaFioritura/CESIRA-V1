@@ -51,7 +51,7 @@ export function MySound({ m, st, bare = false }) {
           </div>
           <div className="ds-groups">
             {GROUPS.map(([g, c], gi) => { const ks = keys.filter((k) => (WHERE[k] ?? 1) === gi); return ks.length ? (
-              <div className="ds-group" key={g} style={{ '--c': c }}><b>{g}</b><div>
+              <div className="ds-group" key={g}><b>{g}</b><div>
                 {ks.map((k) => { const [label, fmt] = (NAMES[id] && NAMES[id][k]) || [k.toUpperCase()]; return <Knob key={id + k} small size={46} label={label} fmt={fmt} value={shown(k) ?? 0.5} def={orig.current ? orig.current[k] ?? 0.5 : val[k] ?? 0.5} c={c} onChange={(v) => turn(k, v)} />; })}
               </div></div>) : null; })}
           </div>

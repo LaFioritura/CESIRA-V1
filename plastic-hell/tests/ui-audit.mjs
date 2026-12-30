@@ -75,7 +75,8 @@ function measure() {
   // content that stays hidden under a fixed bar even at the end of the scroll
   const hiddenAtEnd = [];
   const se = document.scrollingElement; const maxY = se.scrollHeight - se.clientHeight; const atEnd = se.scrollTop >= maxY - 1;
-  if (atEnd) for (const bar of new Set(atoms.map((a) => a.f).filter(Boolean))) { const q = bar.getBoundingClientRect(); for (const A of atoms) if (!A.f && A.v.y2 > q.top + 2 && A.v.y1 < q.bottom - 2 && A.v.x2 > q.left && A.v.x1 < q.right) hiddenAtEnd.push({ el: name(A.e), zone: zoneOf(A.e), bar: name(bar) }); }
+  const atStart = se.scrollTop <= 1; // a bar at the bottom may hide nothing at the end of the page, a bar at the top nothing at its start (what slides under it while scrolling comes back)
+  for (const bar of new Set(atoms.map((a) => a.f).filter(Boolean))) { const q = bar.getBoundingClientRect(); if (!((q.top + q.bottom) / 2 > H / 2 ? atEnd : atStart)) continue; for (const A of atoms) if (!A.f && A.v.y2 > q.top + 2 && A.v.y1 < q.bottom - 2 && A.v.x2 > q.left && A.v.x1 < q.right) hiddenAtEnd.push({ el: name(A.e), zone: zoneOf(A.e), bar: name(bar) }); }
   return { page, scrolls, overlaps, knobs, clipped, hiddenAtEnd, atoms: atoms.length };
 }
 

@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore, useCallback } from 'react';
 
-export const AGENT_COLORS = { kick: '#ff2bd6', snare: '#ffb300', hat: '#c6ff00', bass: '#00e5ff', acid: '#a6ff4d', riff: '#ff4f8b', stab: '#b86bff', noise: '#ff7a1a', atmos: '#5ad1ff', fx: '#fff04a', lead: '#ff9cf0' };
-export const SECTION_COLORS = { INTRO: '#5ad1ff', GROOVE: '#c6ff00', DEVELOPMENT: '#a6ff4d', BUILD: '#ffb300', TENSION: '#ff7a1a', DROP: '#ff2bd6', BREAKDOWN: '#8a8aff', RELEASE: '#ff4f8b', VALLEY: '#6fd6c0', BURST: '#ff2a4f', ARR: '#ffffff' };
+export const AGENT_COLORS = { kick: '#ec6040', snare: '#f0a63c', hat: '#dccb50', bass: '#67a4dc', acid: '#a0be50', riff: '#ea8196', stab: '#ab94d6', noise: '#c0925f', atmos: '#6fb9b1', fx: '#cbc7b6', lead: '#eab0ca' };
+export const SECTION_COLORS = { INTRO: '#8fb6c4', GROOVE: '#a3bb62', DEVELOPMENT: '#7fb58b', BUILD: '#e6b14e', TENSION: '#e18a48', DROP: '#e8583a', BREAKDOWN: '#9da0cf', RELEASE: '#df8fa0', VALLEY: '#83b8ac', BURST: '#d9607a', ARR: '#e4e5df' };
+// colour is information: only these colours reach a key. Everything else asked for is drawn neutral; red marks what stops, records or throws away.
+const MEANS = new Set([...Object.values(AGENT_COLORS), ...Object.values(SECTION_COLORS)]); export const means = (...cs) => cs.forEach((c) => MEANS.add(c)); const HOT = '#ff2a4f';
 
 export function useMachine(machine) {
   return useSyncExternalStore(useCallback((cb) => machine.subscribe(cb), [machine]), () => machine.get());
@@ -22,11 +24,12 @@ export function usePlayhead(machine, fps = 30) {
 }
 
 export function Btn({ c, on, children, className = '', size, ...rest }) {
-  return <button type="button" className={`btn ${size || ''} ${on ? 'on' : ''} ${className}`} style={c ? { '--c': c } : undefined} {...rest}>{children}</button>;
+  const tint = MEANS.has(c);
+  return <button type="button" className={`btn ${size || ''} ${on ? 'on' : ''} ${tint ? 'tint' : c === HOT ? 'hot' : ''} ${className}`} style={tint ? { '--c': c } : undefined} {...rest}>{children}</button>;
 }
-export function Led({ c = '#c6ff00', lit }) { return <span className={`led ${lit ? 'lit' : ''}`} style={{ '--c': c }} />; }
+export function Led({ c = '#e8481c', lit }) { return <span className={`led ${lit ? 'lit' : ''}`} style={{ '--c': MEANS.has(c) ? c : c === HOT || c === '#e8481c' ? '#e8481c' : '#5b5f59' }} />; }
 
-export function Knob({ label, value = 0, onChange, c = '#ff2bd6', size = 52, def = 0.5, fmt, small }) {
+export function Knob({ label, value = 0, onChange, c, size = 44, def = 0.5, fmt, small }) {
   const ref = useRef(null); const drag = useRef(null);
   const v = Math.max(0, Math.min(1, value));
   const onDown = (e) => { e.preventDefault(); ref.current.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, v }; };
@@ -36,18 +39,14 @@ export function Knob({ label, value = 0, onChange, c = '#ff2bd6', size = 52, def
   useEffect(() => { const el = ref.current; if (!el) return; el.addEventListener('wheel', onWheel, { passive: false }); return () => el.removeEventListener('wheel', onWheel); });
   const a0 = -135, a = a0 + v * 270; const r = size / 2;
   const arc = (from, to, rad) => { const p = (deg) => { const t = (deg - 90) * Math.PI / 180; return [r + rad * Math.cos(t), r + rad * Math.sin(t)]; }; const [x1, y1] = p(from), [x2, y2] = p(to); return `M${x1},${y1} A${rad},${rad} 0 ${to - from > 180 ? 1 : 0} 1 ${x2},${y2}`; };
-  const gid = `kg${label}`.replace(/\W/g, '');
+  const t = (a - 90) * Math.PI / 180, cap = r - 7;
   return (
     <div className={`knob ${small ? 'sm' : ''}`}>
       <svg ref={ref} width={size} height={size} viewBox={`0 0 ${size} ${size}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onDoubleClick={() => onChange && onChange(def)} role="slider" aria-label={label} aria-valuenow={Math.round(v * 100)}>
-        <defs>
-          <radialGradient id={gid} cx="35%" cy="28%" r="75%"><stop offset="0" stopColor="#fff" /><stop offset="0.35" stopColor={c} /><stop offset="1" stopColor="#1a0030" /></radialGradient>
-        </defs>
-        <path d={arc(a0, 135, r - 3)} stroke="rgba(0,0,0,0.45)" strokeWidth="5" fill="none" strokeLinecap="round" />
-        {v > 0.005 && <path d={arc(a0, a, r - 3)} stroke={c} strokeWidth="5" fill="none" strokeLinecap="round" style={{ filter: `drop-shadow(0 0 3px ${c})` }} />}
-        <circle cx={r} cy={r} r={Math.max(1, r - 9)} fill={`url(#${gid})`} stroke="rgba(255,255,255,0.6)" strokeWidth="1.5" />
-        <circle cx={r} cy={r} r={Math.max(0, r - 15)} fill="rgba(255,255,255,0.12)" />
-        <line x1={r} y1={r} x2={r + (r - 13) * Math.cos((a - 90) * Math.PI / 180)} y2={r + (r - 13) * Math.sin((a - 90) * Math.PI / 180)} stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
+        <path d={arc(a0, 135, r - 2)} stroke="#a3a69e" strokeWidth="3" fill="none" />
+        {v > 0.005 && <path d={arc(a0, a, r - 2)} stroke="#e8481c" strokeWidth="3" fill="none" />}
+        <circle cx={r} cy={r} r={Math.max(1, cap)} fill={MEANS.has(c) ? c : '#1b1d1b'} stroke="#1b1d1b" strokeWidth="1.5" />
+        <line x1={r + cap * 0.3 * Math.cos(t)} y1={r + cap * 0.3 * Math.sin(t)} x2={r + (cap - 1) * Math.cos(t)} y2={r + (cap - 1) * Math.sin(t)} stroke={MEANS.has(c) ? '#1b1d1b' : '#fff'} strokeWidth="2.5" />
       </svg>
       <div className="kl">{label}</div>
       <div className="kv">{fmt ? fmt(v) : Math.round(v * 100)}</div>
@@ -57,13 +56,15 @@ export function Knob({ label, value = 0, onChange, c = '#ff2bd6', size = 52, def
 
 export function Slider({ label, value, onChange, min = 0, max = 1, step = 0.01, c, fmt }) {
   return (
-    <label className="slider" style={c ? { '--c': c } : undefined}>
+    <label className="slider">
       <span className="sl">{label}</span>
       <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
       <span className="sv">{fmt ? fmt(value) : Math.round(value * 100)}</span>
     </label>
   );
 }
+
+export function Wordmark({ as: T = 'span' }) { return <T className="wordmark" aria-label="PLASTIC HELL"><b>PLASTIC</b><i>HELL</i></T>; }
 
 export function Zone({ title, tag, right, children, className = '', style, bare = false }) {
   if (bare) return <div className={`zone-bare ${className}`} style={style}>{children}</div>;
@@ -85,7 +86,7 @@ export function useIsMobile(bp = 900) {
 export function HoldPad({ label, sub, c, onDown, onUp }) {
   const [d, setD] = useState(false);
   return (
-    <button type="button" className={`pad ${d ? 'down' : ''}`} style={{ '--c': c }}
+    <button type="button" className={`pad ${d ? 'down' : ''}`} 
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setD(true); onDown && onDown(); }}
       onPointerUp={() => { setD(false); onUp && onUp(); }} onPointerCancel={() => { setD(false); onUp && onUp(); }}>
       {label}{sub && <small>{sub}</small>}

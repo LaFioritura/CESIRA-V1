@@ -1,11 +1,11 @@
 // COMPOSE — the page where YOU write. The roll never scrolls: a computer shows the whole scene, a phone one bar at a time.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Btn, Zone, AGENT_COLORS } from '../ui/controls.jsx';
+import { means, Btn, Zone, AGENT_COLORS } from '../ui/controls.jsx';
 import { SoundLab, Mixer, MaskBar } from '../ui/panels.jsx';
 import { NOTE_NAMES, MODES, MODE_LABEL, midiToName } from '../brain/theory.js';
 import { TRACKS, TRACK_LABEL, SCENES, STYLES, DRUMS, VIEW, KINDS, addNote, sortNotes, setLen, setKey, setChord, chordLabel, chordNotes, inKey, humanise, propose, proposeChords, harmonise, fillRest, isEmpty, emptyScene, varyTrack, chorusFrom, voiceOf, LANES, REST, STEP, laneId, laneOf, setLane, blankLane, CUTS, setCut, proposeCuts } from './score.js';
 
-const COL = { ...AGENT_COLORS, drums: '#ff2bd6' }; const KIND_IDS = ['tri', '7', '9', 'sus2', 'sus4']; const clamp = (x, a, b) => Math.max(a, Math.min(b, x)); const LANE_C = { filter: '#5ad1ff', dirt: '#ff7a1a', echo: '#ff9cf0', cuts: '#fff04a' }, CUT_C = { slice: '#c6ff00', roll: '#ffb300', stick: '#00e5ff', stop: '#ff2a4f' };
+const COL = { ...AGENT_COLORS, drums: AGENT_COLORS.kick }; const KIND_IDS = ['tri', '7', '9', 'sus2', 'sus4']; const clamp = (x, a, b) => Math.max(a, Math.min(b, x)); const LANE_C = { filter: '#8cc4dd', dirt: '#e2935a', echo: '#c3a9dc' }, CUT_C = { slice: '#b9cf62', roll: '#f2b457', stick: '#7fc3c9', stop: '#ee7358' }; means(...Object.values(CUT_C));
 const LENS = [[1, '1/16'], [2, '1/8'], [4, '1/4'], [8, '1/2'], [16, '1 BAR']]; const VELS = [[0.45, 'SOFT'], [0.75, 'MID'], [1, 'HARD']];
 const STYLE_LABEL = { electro: 'FRENCH ELECTRO', house: 'HOUSE', disco: 'DISCO', techno: 'TECHNO', garage: 'GARAGE', breaks: 'BREAKS', acid: 'ACID', downtempo: 'DOWNTEMPO' };
 
@@ -24,7 +24,7 @@ function Lane({ m, sc, sid, id, from, count, c }) {
   return <div className={`cp-vel cp-lane ${mid ? 'mid' : ''}`} style={{ '--c': c }} ref={ref} aria-label={`${LANES[kind][0]}: draw with the finger`} onPointerDown={(e) => { if (e.button) return; e.preventDefault(); ref.current.setPointerCapture(e.pointerId); drag.current = { next: list.slice() }; set(e); }} onPointerMove={set} onPointerUp={up} onPointerCancel={() => { drag.current = null; setDraft(null); }}>{list.slice(S0, S0 + N).map((v, i) => <s key={i} style={{ left: `${i / N * 100}%`, width: `${100 / N}%`, ...(mid ? { bottom: `${Math.min(v, 0.5) * 100}%`, height: `max(2px, ${Math.abs(v - 0.5) * 100}%)` } : { height: `max(2px, ${v * 100}%)` }) }} />)}</div>;
 }
 function Cuts({ m, sc, sid, from, count, kind }) {
-  return <div className="cp-cuts">{Array.from({ length: count * 4 }, (_, i) => { const b = from * 4 + i; const on = sc.cuts && sc.cuts[b]; return <button key={b} type="button" className={`${on ? `on ${on}` : ''} ${i % 4 === 0 ? 'bar' : ''}`} aria-label={`bar ${Math.floor(b / 4) + 1} beat ${b % 4 + 1}: ${on ? CUTS[on][0] : 'no cut'}`} onClick={() => m.scoreEdit((x) => ({ ...x, scenes: { ...x.scenes, [sid]: setCut(x.scenes[sid], b, kind) } }))}>{on ? CUTS[on][0] : ''}</button>; })}</div>;
+  return <div className="cp-cuts">{Array.from({ length: count * 4 }, (_, i) => { const b = from * 4 + i; const on = sc.cuts && sc.cuts[b]; return <button key={b} type="button" style={on ? { '--c': CUT_C[on] } : undefined} className={`${on ? `on ${on}` : ''} ${i % 4 === 0 ? 'bar' : ''}`} aria-label={`bar ${Math.floor(b / 4) + 1} beat ${b % 4 + 1}: ${on ? CUTS[on][0] : 'no cut'}`} onClick={() => m.scoreEdit((x) => ({ ...x, scenes: { ...x.scenes, [sid]: setCut(x.scenes[sid], b, kind) } }))}>{on ? CUTS[on][0] : ''}</button>; })}</div>;
 }
 
 function Roll({ m, score, sid, track, rows, from, count, pen, pos, low, cutKind }) {
@@ -87,7 +87,7 @@ export function Composer({ m, s, st, pos, mobile }) {
           {sel2('SWING', Math.round(score.swing * 100), (v) => m.scoreEdit((x) => ({ ...x, swing: +v / 100 })), [...new Set([0, 6, 12, 18, 24, 30, Math.round(score.swing * 100)])].sort((a, b) => a - b).map((v) => [v, v ? `${v}%` : 'NONE']), 62)}
   </>;
   return (
-    <Zone title="COMPOSE" tag="the music is yours" className="cp-zone" right={<div className="btn-row">{[['notes', 'NOTES'], ['sound', 'SOUND'], ['mix', 'MIX']].map(([id, l]) => <Btn key={id} size="xs" c="#fff04a" on={view === id} onClick={() => setView(id)}>{l}</Btn>)}</div>}>
+    <Zone title="COMPOSE" className="cp-zone" right={<div className="btn-row">{[['notes', 'NOTES'], ['sound', 'SOUND'], ['mix', 'MIX']].map(([id, l]) => <Btn key={id} size="xs" c="#fff04a" on={view === id} onClick={() => setView(id)}>{l}</Btn>)}</div>}>
       <div className="cp">
         <div className="cp-bar cp-go">
           <Btn size="sm" c="#c6ff00" on={playing && s.composing === 'scene'} onClick={() => (playing && s.composing === 'scene' ? m.stop() : m.playScore('scene'))}>{playing && s.composing === 'scene' ? '■' : '▶'} SCENE {sid}</Btn>

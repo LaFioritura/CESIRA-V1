@@ -145,3 +145,7 @@ All of it is written from scratch in one self-contained AudioWorklet:
 - **DRAW** in COMPOSE: FILTER of each sound, FILTER / DIRT / ECHO of the whole mix, one point every half beat; **CUTS** beat by beat (SLICE, ROLL, STICK, STOP). Stored in the scene (`moves`, `cuts`); a page without them is played exactly as before.
 - **✦ VARY** tells your part again with another second half; **✦ CHORUS FROM THIS** writes a chorus from your melody in a free scene.
 - Test: `npm run test:crew`.
+
+## Look
+
+A sampler: grey casing, dark screens, neutral keys (dark = chosen). Colour only carries information: the eleven instruments, the sections, the cuts, REC. `Btn` in `src/ui/controls.jsx` enforces it: a colour that is not in `MEANS` is ignored. No blur, glow or gradient on moving parts, and panels that do not show the playhead are not redrawn with it: about half the drawing work of the previous look.

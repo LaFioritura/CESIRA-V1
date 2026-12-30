@@ -31,7 +31,7 @@ export function PianoRoll({ m, s, st, sel }) {
   return (
     <div>
       <div className="btn-row" style={{ marginBottom: 6 }}>
-        <span className="sticker" style={{ background: color }}>{agent.toUpperCase()} · bars {clip.start}–{clip.start + clip.len}</span>
+        <span className="sticker" style={{ background: color, color: '#1b1d1b' }}>{agent.toUpperCase()} · bars {clip.start}–{clip.start + clip.len}</span>
         <Btn size="sm" c="#c6ff00" onClick={() => m.playClip(clip)}>▶ LOOP CLIP</Btn>
         <Btn size="sm" c="#fff" onClick={() => all((n) => [n[0], Math.round(n[1]), n[2], n[3], n[4], n[5], n[6]])}>QUANTIZE 1/16</Btn>
         <Btn size="sm" c="#fff" onClick={() => all((n) => [n[0], n[1], n[2], Math.min(1, +(n[3] + 0.1).toFixed(2)), n[4], n[5], n[6]])}>VEL +</Btn>
@@ -83,8 +83,8 @@ export function AutomationEditor({ m, s }) {
       <div className="daw" onPointerMove={move} onPointerUp={() => { drag.current = null; }}>
         <svg width={W} height={H} className="autosvg" onPointerDown={add} role="img" aria-label={`automation ${key}`}>
           {Array.from({ length: Math.ceil(len / 4) + 1 }, (_, i) => <line key={i} x1={i * 4 * zoom} x2={i * 4 * zoom} y1={0} y2={H} stroke="rgba(255,255,255,0.1)" />)}
-          {pts.length > 0 && <path d={path} fill="none" stroke="#fff04a" strokeWidth="2" />}
-          {pts.map((p, i) => <circle key={i} cx={p.at * zoom} cy={(1 - p.v) * H} r="6" fill="#ff2bd6" stroke="#fff" onPointerDown={(e) => { e.stopPropagation(); drag.current = { i: (d.automation[key] || []).indexOf(p), svg: e.currentTarget.ownerSVGElement }; }} onDoubleClick={() => m.dawUpdate((dd) => { dd.automation[key] = (dd.automation[key] || []).filter((q) => !(q.at === p.at && q.v === p.v)); })} />)}
+          {pts.length > 0 && <path d={path} fill="none" stroke="#eceee6" strokeWidth="2" />}
+          {pts.map((p, i) => <circle key={i} cx={p.at * zoom} cy={(1 - p.v) * H} r="6" fill="#e8481c" stroke="#fff" onPointerDown={(e) => { e.stopPropagation(); drag.current = { i: (d.automation[key] || []).indexOf(p), svg: e.currentTarget.ownerSVGElement }; }} onDoubleClick={() => m.dawUpdate((dd) => { dd.automation[key] = (dd.automation[key] || []).filter((q) => !(q.at === p.at && q.v === p.v)); })} />)}
         </svg>
       </div>
     </div>
@@ -139,10 +139,10 @@ export function AudioView({ m, s }) {
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
   useFrame(() => {
     const c = cv.current; if (!c || !rec) return; const g = c.getContext('2d'); const w = (c.width = c.clientWidth * 2), h = (c.height = 240);
-    g.fillStyle = '#08120c'; g.fillRect(0, 0, w, h); const pk = rec.peaks; const n = pk.length / 2;
-    g.fillStyle = '#7dff9a'; for (let x = 0; x < w; x++) { const i = Math.floor((x / w) * n) * 2; const lo = pk[i] || 0, hi = pk[i + 1] || 0; g.fillRect(x, h / 2 - hi * h / 2, 1, Math.max(1, (hi - lo) * h / 2)); }
-    if (selR) { g.fillStyle = 'rgba(255,43,214,0.25)'; g.fillRect(selR[0] / rec.seconds * w, 0, (selR[1] - selR[0]) / rec.seconds * w, h); }
-    const a = audio.current; if (a && !a.paused) { g.fillStyle = '#fff04a'; g.fillRect(a.currentTime / rec.seconds * w, 0, 3, h); }
+    g.fillStyle = '#1a1c1b'; g.fillRect(0, 0, w, h); const pk = rec.peaks; const n = pk.length / 2;
+    g.fillStyle = '#eceee6'; for (let x = 0; x < w; x++) { const i = Math.floor((x / w) * n) * 2; const lo = pk[i] || 0, hi = pk[i + 1] || 0; g.fillRect(x, h / 2 - hi * h / 2, 1, Math.max(1, (hi - lo) * h / 2)); }
+    if (selR) { g.fillStyle = 'rgba(232,72,28,0.4)'; g.fillRect(selR[0] / rec.seconds * w, 0, (selR[1] - selR[0]) / rec.seconds * w, h); }
+    const a = audio.current; if (a && !a.paused) { g.fillStyle = '#e8481c'; g.fillRect(a.currentTime / rec.seconds * w, 0, 3, h); }
   }, [rec, selR]);
   if (!rec) return <div className="help">Record something with ● REC (top bar or REC · SAVE). The recording streams to disk; its waveform appears here for playback and trimming.</div>;
   const toSec = (e) => { const r = e.currentTarget.getBoundingClientRect(); return Math.max(0, Math.min(rec.seconds, ((e.clientX - r.left) / r.width) * rec.seconds)); };

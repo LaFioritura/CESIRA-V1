@@ -5,8 +5,8 @@
   "start_url": "/plastic-hell/",
   "scope": "/plastic-hell/",
   "display": "standalone",
-  "background_color": "#12051f",
-  "theme_color": "#12051f",
+  "background_color": "#c9cbc5",
+  "theme_color": "#c9cbc5",
   "icons": [
     { "src": "/plastic-hell/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "/plastic-hell/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
