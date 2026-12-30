@@ -149,3 +149,21 @@ All of it is written from scratch in one self-contained AudioWorklet:
 ## Look
 
 A sampler: grey casing, dark screens, neutral keys (dark = chosen). Colour only carries information: the eleven instruments, the sections, the cuts, REC. `Btn` in `src/ui/controls.jsx` enforces it: a colour that is not in `MEANS` is ignored. No blur, glow or gradient on moving parts, and panels that do not show the playhead are not redrawn with it: about half the drawing work of the previous look.
+
+## The knobs of MASTER ENERGY
+Where a knob rests nothing is touched. Moved, it bends the finished bar (`src/brain/knobs.js`), so it is heard within a bar or two; what you wrote yourself is never bent.
+
+| knob | up | down |
+|---|---|---|
+| ENERGY | louder, more hats | calm, few hats, no ghost notes |
+| CHAOS | notes jump an octave or slip by a sixteenth | nobody cuts the bar |
+| DENSITY | one more voice | fewer voices |
+| AGGRESSION | short and hard | long and soft |
+| HARMONY | sevenths and ninths | bare fifths |
+| EVOLUTION | ideas change from the first time | ideas come back as they were |
+| REPETITION | one or two bars in a loop | more changes |
+| CONTAMINATION | an idea of yours stays longer | it is let go sooner |
+| NOISE | more room for noise, from the next section | less |
+
+In HARMONY, `WRITE` lets you press the chords of your own progression one after the other (it works on a phone too).
+Tests: `npm run test:knobs`, `npm run test:press` (every control on a computer and on a phone, pressed for real).

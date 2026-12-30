@@ -29,7 +29,7 @@ export function Btn({ c, on, children, className = '', size, ...rest }) {
 }
 export function Led({ c = '#e8481c', lit }) { return <span className={`led ${lit ? 'lit' : ''}`} style={{ '--c': MEANS.has(c) ? c : c === HOT || c === '#e8481c' ? '#e8481c' : '#5b5f59' }} />; }
 
-export function Knob({ label, value = 0, onChange, c, size = 44, def = 0.5, fmt, small }) {
+export function Knob({ label, value = 0, onChange, c, size = 44, def = 0.5, fmt, small, title }) {
   const ref = useRef(null); const drag = useRef(null);
   const v = Math.max(0, Math.min(1, value));
   const onDown = (e) => { e.preventDefault(); ref.current.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, v }; };
@@ -41,7 +41,7 @@ export function Knob({ label, value = 0, onChange, c, size = 44, def = 0.5, fmt,
   const arc = (from, to, rad) => { const p = (deg) => { const t = (deg - 90) * Math.PI / 180; return [r + rad * Math.cos(t), r + rad * Math.sin(t)]; }; const [x1, y1] = p(from), [x2, y2] = p(to); return `M${x1},${y1} A${rad},${rad} 0 ${to - from > 180 ? 1 : 0} 1 ${x2},${y2}`; };
   const t = (a - 90) * Math.PI / 180, cap = r - 7;
   return (
-    <div className={`knob ${small ? 'sm' : ''}`}>
+    <div className={`knob ${small ? 'sm' : ''}`} title={title}>
       <svg ref={ref} width={size} height={size} viewBox={`0 0 ${size} ${size}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onDoubleClick={() => onChange && onChange(def)} role="slider" aria-label={label} aria-valuenow={Math.round(v * 100)}>
         <path d={arc(a0, 135, r - 2)} stroke="#a3a69e" strokeWidth="3" fill="none" />
         {v > 0.005 && <path d={arc(a0, a, r - 2)} stroke="#e8481c" strokeWidth="3" fill="none" />}

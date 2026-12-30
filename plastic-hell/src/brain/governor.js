@@ -18,6 +18,7 @@ import { nearMine } from './mysounds.js';
 import { GENRES, GENRE_W } from './song.js';
 import { drumBar, accents, together } from './crew.js';
 import { vary, thirds, swell } from './develop.js';
+import { turn } from './knobs.js';
 
 const MEL = ['riff', 'bass', 'acid', 'stab', 'lead'];
 const DRUM_OF = { K: 'kick', S: 'snare', H: 'hat' };
@@ -176,7 +177,7 @@ export class Governor {
       if (mine && !this.human(id)) { const solo = id === s.C && !v[s.M]; a.phrase = this.crew ? this.grow(this.phrase(id, solo), id, bis) : this.phrase(id, solo); }
       else if (mine) a.phrase = null; else if (!a.phrase) continue;
       if (!a.phrase) continue; const i = mine && s.part === 'PRE' && id === s.M && !['bass', 'stab'].includes(id) ? bis % 2 : bis; /* before the chorus only the head of its tune, again and again */
-      let n = this.barOf(a.phrase, i, ctx); if (this.crew && id !== 'atmos' && id !== 'bass') n = swell(n, i, a.phrase.bars.length);
+      const loop = id === 'atmos' ? 0 : turn(b, 'repetition'); let n = this.barOf(a.phrase, loop > 0.7 ? i % 1 : loop > 0.2 ? i % 2 : i, ctx); /* REPETITION up: one or two bars of the phrase, hypnotic */ if (this.crew && id !== 'atmos' && id !== 'bass') n = swell(n, i, a.phrase.bars.length);
       if (id === 'atmos') { const len = by.atmos.length ? by.atmos[0].l : 0; a.now = toPattern(n, ctx.key, ctx.chord.deg, a.oct, true); if (len) by.atmos = n.map((x) => ({ ...x, l: len, v: by.atmos[0].v, ...(by.atmos[0].a ? { a: 1 } : {}) })); continue; }
       a.now = toPattern(n, ctx.key, ctx.chord.deg, a.oct + (id === 'lead' ? 1 : 0), id === 'stab'); if (id === 'bass') n = this.touchKick(n, by, ctx); w[id] = n; done.add(id);
     }
@@ -298,7 +299,7 @@ export class Governor {
   // ---------------------------------------------------------------- FRENCH ELECTRO: the cut. The machine samples itself: a slice of the bar comes back, or the whole mix sticks
   cutAt(bis) { const s = this.s; if (s.genre !== 'electro' || !['VERSE', 'CHORUS', 'PRE'].includes(s.part) || bis % 2 === 0 || s.rests[bis]) return null; return this.pick(bis % 4 === 3 ? ['slice', 'stick', 'half', 'roll'] : [null, null, 'half', 'slice'], `cut:${s.part}:${bis % 8}`); } // same place, same cut: it is part of the riff
   cut(by, ctx, bis) {
-    const b = this.brain; const how = this.cutAt(bis); if (!how || b.mode === 'chaos') return; if (how === 'stick') { if (!ctx.rerender) b.pendingAuto.push({ s: 12, key: 'fx.stutter', to: 2, dur: 0 }, { s: 15.95, key: 'fx.stutter', to: 0, dur: 0 }); return; }
+    const b = this.brain; const how = this.cutAt(bis); if (!how || b.mode === 'chaos' || turn(b, 'chaos') < -0.4) return; /* CHAOS down: nobody cuts the bar */ if (how === 'stick') { if (!ctx.rerender) b.pendingAuto.push({ s: 12, key: 'fx.stutter', to: 2, dur: 0 }, { s: 15.95, key: 'fx.stutter', to: 0, dur: 0 }); return; }
     const copy = (n, from, len, to) => n.filter((x) => x.s >= from && x.s < from + len).map((x) => ({ ...x, s: x.s - from + to, l: Math.min(x.l || 1, len - (x.s - from)) }));
     for (const id of ['bass', 'riff', 'stab', 'lead', 'acid']) { const n = by[id]; if (!n || !n.length || this.held(id) || this.human(id)) continue;
       const head = n.filter((x) => x.s < (how === 'half' ? 8 : how === 'roll' ? 12 : 8)).map((x) => ({ ...x, l: Math.min(x.l || 1, (how === 'roll' ? 12 : 8) - x.s) })); const out = how === 'half' ? [...head, ...copy(n, 0, 8, 8)] : how === 'slice' ? [...head, ...[8, 11, 14].flatMap((t) => copy(n, 0, Math.min(3, 16 - t), t))] : [...head, ...[12, 13, 14, 15].flatMap((t) => copy(n, 0, 1, t))];
@@ -314,9 +315,9 @@ export class Governor {
   finale() { const b = this.brain; const s = this.s; const song = b.form === 'song' && b.song.song; const sec = b.director.section; return !!song && s.part === 'CHORUS' && s.occ > 0 && sec.partIdx !== undefined && !song.parts.slice(sec.partIdx + 1).some((p) => p.part === 'CHORUS'); } // the last chorus of the song
   // an idea that comes back is developed: the first time it is stated as it was written, then its second half changes, and the last chorus sings in two voices
   grow(p, id, bis) {
-    const s = this.s; const again = s.occ * 2 + (bis >= Math.max(8, p.bars.length) ? 1 : 0); const two = this.finale() && bis >= s.len / 2 && ['riff', 'lead'].includes(id) && id === s.M; if (!again || id === 'atmos' || !['VERSE', 'CHORUS', 'BRIDGE'].includes(s.part)) return p;
+    const s = this.s; const evo = turn(this.brain, 'evolution'); if (evo < -0.4) return p; /* EVOLUTION down: the idea comes back as it was written; up: it changes from the first time, and more */ const more = evo > 0.7 ? 2 : evo > 0.3 ? 1 : 0; const again = s.occ * 2 + (bis >= Math.max(8, p.bars.length) ? 1 : 0) + more; const two = this.finale() && bis >= s.len / 2 && ['riff', 'lead'].includes(id) && id === s.M; if (!again || id === 'atmos' || !['VERSE', 'CHORUS', 'BRIDGE'].includes(s.part)) return p;
     const ck = `grow|${this.brain.seed}|${s.N}|${s.genre}|${s.part}|${id}|${s.M}|${s.C}|${again}|${two}|${JSON.stringify(p.bars)}`; if (this.cache.has(ck)) return this.cache.get(ck);
-    const [lo, hi] = RANGES[id] || RANGES.riff; let bars = vary(p.bars, { key: p.key, chords: p.degs.map((deg) => ({ deg })), lo, hi, seed: `${this.brain.seed}:${s.N}:${s.part}:${id}:${again}`, depth: id === 'bass' ? 1 : Math.min(3, 1 + s.occ), tune: id !== 'stab', ...(id === 'bass' ? { ops: ['pickup', 'breath'] } : {}) }); if (two) bars = bars.map((b) => thirds(b, p.key, lo, hi + 7));
+    const [lo, hi] = RANGES[id] || RANGES.riff; let bars = vary(p.bars, { key: p.key, chords: p.degs.map((deg) => ({ deg })), lo, hi, seed: `${this.brain.seed}:${s.N}:${s.part}:${id}:${again}`, depth: id === 'bass' ? 1 : Math.min(3, 1 + s.occ + more), tune: id !== 'stab', ...(id === 'bass' ? { ops: ['pickup', 'breath'] } : {}) }); if (two) bars = bars.map((b) => thirds(b, p.key, lo, hi + 7));
     const q = { ...p, bars }; if (this.cache.size > 80) this.cache.clear(); this.cache.set(ck, q); return q;
   }
   // the drums are written like everything else. Your own beat, a locked drum, a roll or a fill you asked for are left alone

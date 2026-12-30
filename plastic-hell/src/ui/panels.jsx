@@ -53,6 +53,8 @@ export function Conductor({ st, className = '' }) {
 
 // ------------------------------------------------------------------ MASTER ENERGY (brain macros + modes)
 const MACRO_C = { energy: '#ff2bd6', chaos: '#ff2a4f', density: '#00e5ff', aggression: '#ff7a1a', harmony: '#c6ff00', evolution: '#b86bff', repetition: '#5ad1ff', contamination: '#fff04a', noise: '#ff9cf0' };
+const MACRO_T = { energy: 'up: louder, more hats · down: calm, few hats, no ghost notes', chaos: 'up: notes jump and slip · down: nobody cuts the bar', density: 'how many instruments play together', aggression: 'up: short and hard · down: long and soft', harmony: 'up: richer chords (7th, 9th) · down: bare fifths',
+  evolution: 'up: ideas change from the first time · down: they come back as they were', repetition: 'up: one or two bars in a loop · down: more changes', contamination: 'how much the machine takes from what YOU play: it works after you touch a pattern', noise: 'how much room noise gets, from the next section' };
 // SOUND MASK: one look for the whole piece. At 0 (or NONE) the sound is exactly the one without it.
 export function MaskBar({ m, st }) {
   const k = st.mask || { id: 'none', amount: 0.6 }; const [v, setV] = useState(null); const amount = v ?? k.amount; const send = (id, a) => m.act({ type: 'mask', value: id ? { id } : { amount: a } });
@@ -67,7 +69,7 @@ export function MasterPanel({ m, st, bare = false }) {
   return (
     <Zone title="MASTER ENERGY" bare={bare} className="master">
       <div className="knob-grid">
-        {Object.keys(MACRO_C).map((k) => <Knob key={k} label={k.toUpperCase()} value={st.macros[k]} c={MACRO_C[k]} onChange={(v) => m.act({ type: 'macro', key: k, value: v })} />)}
+        {Object.keys(MACRO_C).map((k) => <Knob key={k} label={k.toUpperCase()} title={MACRO_T[k]} value={st.macros[k]} c={MACRO_C[k]} onChange={(v) => m.act({ type: 'macro', key: k, value: v })} />)}
       </div>
       <div className="zone-title" style={{ marginTop: 10 }}>MODE</div>
       <div className="btn-row">

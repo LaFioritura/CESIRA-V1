@@ -28,6 +28,7 @@ import { Governor, HOLD_BARS } from './governor.js';
 import { DESIGN, MAX_PER_AGENT, MINE_MODES, cleanLibrary, cleanName, isMine, makeSound, nearMine, pickMine } from './mysounds.js';
 import { colourAuto, COLOURS } from './colour.js';
 import { darkLead } from './leadvoice.js';
+import { bend, turn } from './knobs.js';
 import { SOUNDS, SOUND_COUNT, pickSound, stepSound } from '../library/sounds.js';
 import { LIBRARY_COUNT } from '../library/index.js';
 
@@ -569,7 +570,7 @@ export class Brain {
     for (const p of this.pendingParams.splice(0)) auto[this.gov.on ? 'unshift' : 'push']({ s: 0, key: p.key, to: p.value, dur: 0 });
     if (this.gov.active()) this.gov.finish(auto);
     const notes = [];
-    for (const id of AGENT_IDS) for (const n of (id === 'lead' && this.leadStyle !== 'classic' ? darkLead(byAgent[id], ctx) : byAgent[id]) || []) notes.push({ ...n, ag: AGENT_INDEX[id] }); /* DARK LEAD: voiced after the brain has decided */
+    for (const id of AGENT_IDS) for (const n of bend(this, id, id === 'lead' && this.leadStyle !== 'classic' ? darkLead(byAgent[id], ctx) : byAgent[id], ctx) || []) notes.push({ ...n, ag: AGENT_INDEX[id] }); /* DARK LEAD: voiced after the brain has decided */
     { const carve = this.leadStyle !== 'classic' && (byAgent.lead || []).length > 0 ? 1 : (byAgent.riff || []).length > 0 ? (sec.orch && sec.orch.fg[0] === 'riff' ? 0.8 : 0.5) : 0; /* the riff gets room too: more when it leads */ if (carve !== (this.leadCarve || 0)) { auto.push({ s: 0, key: 'm.leadCarve', to: carve, dur: carve ? 2 : 16 }); if (carve) auto.push({ s: 0, key: 'm.carveF', to: carve === 1 ? 420 : 850, dur: 0 }); this.leadCarve = carve; } } /* the pad makes room for the dark lead (they share a register) */
     const plan = {
       bar: this.bar, bpm: this.bpm, swing: this.swing, notes, auto,
@@ -732,7 +733,7 @@ export class Brain {
     this.bar = savedBar; this.lastCtx = ctx;
     const ids = RENDER_ORDER.slice(RENDER_ORDER.indexOf(start));
     const notes = [];
-    for (const id of ids) for (const n of (id === 'lead' && this.leadStyle !== 'classic' ? darkLead(byAgent[id], ctx) : byAgent[id]) || []) notes.push({ ...n, ag: AGENT_INDEX[id] });
+    for (const id of ids) for (const n of bend(this, id, id === 'lead' && this.leadStyle !== 'classic' ? darkLead(byAgent[id], ctx) : byAgent[id], ctx) || []) notes.push({ ...n, ag: AGENT_INDEX[id] });
     return { bar: ctx.bar, agents: ids.map((id) => AGENT_INDEX[id]), notes };
   }
 
@@ -944,11 +945,13 @@ export class Brain {
   }
 
   // ------------------------------------------------------------ human contamination
+  // a TEMPORARY idea lives until the section ends. COLLAB and CONTAMINATION up keep it longer, CONTAMINATION down lets it go sooner
+  stay(sec) { const end = sec.start + sec.len; const c = turn(this, 'contamination'); const left = Math.max(1, end - this.bar); return (c < 0 ? this.bar + Math.max(1, Math.round(left * (1 + c))) : end + Math.round(c * 16)) + (this.mode === 'collaborative' ? 16 : 0); }
   touch(id, kind, before) {
     const a = this.agents[id]; const policy = this.policy;
     const span = Math.round((16 + this.macros.contamination * 48) * (this.mode === 'collaborative' ? 2 : this.mode === 'autonomous' ? 0.75 : 1));
     const sec = this.director.section;
-    a.userTouch = { bar: this.bar, policy, until: policy === 'temporary' ? sec.start + sec.len : this.bar + span };
+    a.userTouch = { bar: this.bar, policy, until: policy === 'temporary' ? this.stay(sec) : this.bar + span };
     this.userTouched[id] = this.bar;
     if (!a.pattern) return;
     const sim = this.memory.findSimilar(a.pattern, a.motifKind(), a.motifId);

@@ -205,7 +205,8 @@ export function HarmonicGrid({ m, st, pos, selected, setSelected }) {
   const sel = MEL_AG.includes(selected) ? selected : 'riff';
   const key = { root: st.keyRoot, mode: st.keyMode };
   const scale = MODES[key.mode];
-  const [prog, setProg] = useState([]);
+  const [prog, setProg] = useState([]); const [writing, setWriting] = useState(false);
+  const forced = st.forcedChord && st.forcedChord.until > st.bar ? st.forcedChord.deg : null; const lit = forced ?? st.chordDeg; // a chord you force lights up at once, not at the next bar
   const agIdx = Object.fromEntries(st.agents.map((a, i) => [a.id, i]));
   const agent = st.agents[agIdx[sel]];
   const baseOct = AG_OCT[sel];
@@ -232,11 +233,12 @@ export function HarmonicGrid({ m, st, pos, selected, setSelected }) {
           <div className="btn-row">{Object.keys(MODES).map((md) => <Btn key={md} size="xs" c="#00e5ff" on={st.keyMode === md} onClick={() => m.act({ type: 'key', mode: md })}>{md.toUpperCase()}</Btn>)}</div>
         </div>
       </div>
-      <div className="zone-title">FORCE CHORD (4 bars) <span className="tag">click to override · build a progression below</span></div>
+      <div className="zone-title">{writing ? 'WRITE A PROGRESSION' : 'FORCE CHORD (4 bars)'} <span className="tag">{writing ? 'press the chords in order, then APPLY' : 'press to override · WRITE makes your own progression'}</span></div>
       <div className="chords" style={{ marginBottom: 8 }}>
-        {[0, 1, 2, 3, 4, 5, 6].map((d) => <Btn key={d} size="sm" c={st.chordDeg === d ? '#c6ff00' : '#ffffff'} on={st.chordDeg === d} onClick={() => m.act({ type: 'chord', deg: d, bars: 4 })} onContextMenu={(e) => { e.preventDefault(); setProg([...prog, d].slice(-8)); }}>{chordName(key, { deg: d })}</Btn>)}
-        <span className="muted" style={{ alignSelf: 'center' }}>right-click to write: {prog.map((d) => chordName(key, { deg: d })).join('–') || '…'}</span>
-        <Btn size="sm" c="#ff2bd6" disabled={prog.length < 2} onClick={() => { m.act({ type: 'progression', degs: prog, barsPer: 1 }); setProg([]); }}>APPLY PROGRESSION</Btn>
+        {[0, 1, 2, 3, 4, 5, 6].map((d) => <Btn key={d} size="sm" c={lit === d ? '#c6ff00' : '#ffffff'} on={lit === d} onClick={() => (writing ? setProg([...prog, d].slice(-8)) : m.act({ type: 'chord', deg: d, bars: 4 }))} onContextMenu={(e) => { e.preventDefault(); setProg([...prog, d].slice(-8)); }}>{chordName(key, { deg: d })}</Btn>)}
+        <Btn size="sm" c="#fff04a" on={writing} title="write your own progression: press the chords one after the other" onClick={() => { if (writing) setProg([]); setWriting(!writing); }}>WRITE</Btn>
+        {(writing || prog.length > 0) && <span className="muted" style={{ alignSelf: 'center' }}>{prog.map((d) => chordName(key, { deg: d })).join('–') || '…'}</span>}
+        <Btn size="sm" c="#ff2bd6" disabled={prog.length < 2} onClick={() => { m.act({ type: 'progression', degs: prog, barsPer: 1 }); setProg([]); setWriting(false); }}>APPLY PROGRESSION</Btn>
         <Btn size="sm" c="#ff7a1a" onClick={() => m.act({ type: 'mutate', target: 'harmony', mtype: 'harmonic', intensity: 0.85 })}>MODULATE</Btn>
       </div>
       <div className="btn-row" style={{ marginBottom: 6 }}>
@@ -253,7 +255,7 @@ export function HarmonicGrid({ m, st, pos, selected, setSelected }) {
                 const mine = cellAt(d, s);
                 const other = notes.find((n) => Math.floor(n.s) === s && mod(n.n, 12) === pc && st.agents[n.ag].id !== sel);
                 const c = mine ? AGENT_COLORS[sel] : other ? AGENT_COLORS[st.agents[other.ag].id] : null;
-                return <button type="button" key={s} className={`hcell ${chordPcs.includes(pc) ? 'ct' : ''} ${s % 4 === 0 ? 'beat' : ''} ${s === step ? 'ph' : ''} ${mine ? 'sel' : ''}`} onClick={() => edit(d, s)}>{c && <i style={{ '--c': c, opacity: mine ? 1 : 0.35 }} />}</button>;
+                return <button type="button" key={s} aria-label={`${midiToName(midi)} step ${s + 1}`} className={`hcell ${chordPcs.includes(pc) ? 'ct' : ''} ${s % 4 === 0 ? 'beat' : ''} ${s === step ? 'ph' : ''} ${mine ? 'sel' : ''}`} onClick={() => edit(d, s)}>{c && <i style={{ '--c': c, opacity: mine ? 1 : 0.35 }} />}</button>;
               })}
             </div>
           );
