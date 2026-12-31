@@ -40,9 +40,11 @@ export const SHADOWS = {
     forms: [[['INTRO', 6], ['VERSE', 12], ['CHORUS', 10], ['VERSE', 7], ['CHORUS', 14], ['BRIDGE', 6], ['CHORUS', 12], ['OUTRO', 6]], [['INTRO', 4], ['VERSE', 10], ['PRE', 5], ['CHORUS', 14], ['BRIDGE', 9], ['CHORUS', 14], ['OUTRO', 7]]] },
 };
 export const DARK = Object.keys(SHADOWS);
-// MIXED: one song in the light, one in the dark. Which comes first depends on the seed
-export const isDark = (seed, n, mood) => mood === 'dark' || (mood === 'mixed' && (n + Math.floor(hash01(`${seed}:night`) * 2)) % 2 === 0);
-export const darkOf = (seed, n, mood) => DARK[(Math.floor(hash01(`${seed}:shadow`) * DARK.length) + (mood === 'mixed' ? Math.ceil(n / 2) - 1 : n - 1) * 5) % DARK.length];
+// MIXED: two songs in the light, one in the dark. Where the dark one falls depends on the seed
+const nightAt = (seed) => Math.floor(hash01(`${seed}:night`) * 3); const nights = (seed, n) => Math.floor((n + nightAt(seed)) / 3); // how many dark songs up to this one
+export const lightAt = (seed, n) => n - nights(seed, n);
+export const isDark = (seed, n, mood) => mood === 'dark' || (mood === 'mixed' && (n + nightAt(seed)) % 3 === 0);
+export const darkOf = (seed, n, mood) => DARK[(Math.floor(hash01(`${seed}:shadow`) * DARK.length) + (mood === 'mixed' ? nights(seed, n) - 1 : n - 1) * 5) % DARK.length];
 
 // ---------------------------------------------------------------- harmony. Only degrees that are minor, or that weigh down (bII, VI, the V of the harmonic minor). Nothing diminished, no III
 const GLOOM = {
@@ -82,8 +84,8 @@ function tune(o0) {
   if (o.part === 'PRE') { let t = 0, gap = Math.max(12, T.P), k = 0; const h = Math.min(3, T.notes.length); while (t < end - 12) { say(t, Math.floor(k / 3), { head: gap < 6 ? 1 : h, soft: 0.75 + (0.2 * t) / end }); t += gap; gap = Math.max(3, gap - 1); k++; } return toBars(out, o.L); } // the idea comes back sooner and sooner
   let t0 = 0; const list = phrases(o.L, r);
   list.forEach((n, k) => {
-    const span = n * 16; const sag = T.sags[(k + (k ? o.occ || 0 : 0)) % 4]; const much = { CHORUS: C.long ? 0.86 : 0.74, VERSE: k % 2 ? 0.3 : 0.5, INTRO: 0.1, OUTRO: 0.5 - 0.2 * k }[o.part] ?? 0.6; const soft = { CHORUS: 1, VERSE: 0.86, INTRO: 0.74, OUTRO: 0.8 - 0.1 * k }[o.part] ?? 0.9; let pos = 0, j = 0;
-    while (j === 0 || pos + T.P <= span * much) { if (pos + 4 > span) break; say(t0 + pos, sag + (j % 4 === 3 ? -1 : 0), { soft, head: o.part === 'INTRO' ? 3 : 0, skip: j % 3 === 2 ? T.tooth : -1 }); pos += T.P; j++; }
+    const span = n * 16; const sag = T.sags[(k + (k ? o.occ || 0 : 0)) % 4]; const much = { CHORUS: C.long ? 0.9 : 0.84, VERSE: k % 2 ? 0.45 : 0.62, INTRO: 0.1, OUTRO: 0.5 - 0.2 * k }[o.part] ?? 0.6; const soft = { CHORUS: 1, VERSE: 0.86, INTRO: 0.74, OUTRO: 0.8 - 0.1 * k }[o.part] ?? 0.9; let pos = 0, j = 0; const arc = o.part === 'CHORUS' ? (k % 2 ? [0, 2, 3, 1] : [0, 0, 2, -1]) : o.part === 'VERSE' && k % 2 ? [0, 1, 0, -2] : [0, 0, 0, -1]; /* the idea is said, then it climbs and falls back: a melody, not a loop */
+    while (j === 0 || pos + T.P <= span * much) { if (pos + 4 > span) break; say(t0 + pos, sag + arc[j % 4], { soft, head: o.part === 'INTRO' ? 3 : 0, skip: j % 3 === 2 ? T.tooth : -1 }); pos += T.P; j++; }
     if (o.part !== 'INTRO' && pos < span - 5) rest(t0 + pos, Math.min(span - pos - 3, C.long ? 14 : 9), sag - 1, 0.8 * soft, k === list.length - 1); t0 += span;
   });
   return toBars(out, o.L);
@@ -116,7 +118,7 @@ export function playDark(o) { const bars = o.role === 'M' ? (o.id === 'stab' ? u
 // ---------------------------------------------------------------- who plays. Fewer people than in the light, and the drums can go away in the middle of a chorus
 export function darkness(part, { occ, last, bassLeads, len, key, first, name }) {
   const pick = (list) => list[Math.floor(hash01(`${key}:cast:${part}`) * list.length)]; const V = bassLeads ? 'C' : 'M';
-  const T = { INTRO: first ? ['KBMP', 'KSBM'] : pick([['PB', 'KBM'], ['PM', 'KSBP'], ['KBP', 'KSBM']]), VERSE: pick(occ ? [['KSB', `KSB${V}`, `KSHB${V}`, 'BP'], [`KB${V}`, `KSHB${V}`, 'KSHBA', `KSB${V}`]] : [[`KSB${V}`, 'KSBP', `KSHB${V}P`], ['KSBP', `BP${V}`, `KSB${V}`, `KSHB${V}`]]), PRE: ['PB', 'PBM'],
-    CHORUS: last ? ['KSHBMC', 'KSHBAM', 'BMP', 'KSHBAMC'] : pick([['KSHBM', 'KSHBAM', 'BMP', 'KSHBAM'], ['KSBMP', 'BMC', 'KSHBMC', 'KSHBAM'], ['KSHBM', 'KSBMC', 'KSHBAM']]), BRIDGE: pick([['PM', 'PBM'], ['PB', 'PMC'], ['PM', 'KBM']]), OUTRO: pick([['KSBM', 'BP'], ['KBM', 'PB']]) }[part] || ['KSB'];
+  const T = { INTRO: first ? ['KBMP', 'KSBM'] : pick([['PB', 'KBM'], ['PM', 'KSBP'], ['KBP', 'KSBM']]), VERSE: pick(occ ? [[`KSB${V}`, `KSHB${V}`, `KSHBA${V}`, 'KSBP'], [`KB${V}`, `KSHB${V}`, `KSHBA`, `KSHB${V}A`]] : [[`KSB${V}`, `KSHB${V}`, `KSHB${V}P`], ['KSBP', `KSHB${V}`, `KSHBP`, `KSHB${V}A`]]), PRE: ['PB', 'PBM'],
+    CHORUS: last ? ['KSHBMC', 'KSHBAM', 'KSHBMP', 'KSHBAMC'] : pick([['KSHBMC', 'KSHBAM', 'KSHBMP', 'KSHBAM'], ['KSHBMP', 'KSBMC', 'KSHBMC', 'KSHBAM'], ['KSHBAM', 'KSHBMC', 'KSHBAMC']]), BRIDGE: pick([['PM', 'PBM'], ['PB', 'PMC'], ['PM', 'KBM']]), OUTRO: pick([['KSHBM', 'KBP'], ['KSBM', 'PBM']]) }[part] || ['KSB'];
   const nb = Math.max(1, Math.ceil(len / 4)); return Array.from({ length: nb }, (_, i) => T[nb === 1 ? 0 : Math.min(T.length - 1, Math.floor((i * T.length) / nb))]).map((x) => (SHADOWS[name].long && !/[PA]/.test(x) ? `${x}P` : x)); // a slow song always has something that rings
 }

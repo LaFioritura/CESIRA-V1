@@ -203,7 +203,7 @@ export class Governor {
   // ---------------------------------------------------------------- a song is shaped by its genre (called while it is being written)
   genreWeights(w) { return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, Math.sqrt(v)])); } // the taste of the personality still counts, but every genre gets its turn
   shape(genre, n) {
-    const c = this.who(n, genre); if (c) return songForm(c, `${this.brain.seed}:${n}`); const G = PROFILES[genre]; const k = `${this.brain.seed}:${n}:form`; const [name, parts] = G.forms[Math.floor(hash01(k) * G.forms.length)];
+    const c = this.who(n, genre); if (c) return songForm(c, `${this.brain.seed}:${n}`, this.mood); const G = PROFILES[genre]; const k = `${this.brain.seed}:${n}:form`; const [name, parts] = G.forms[Math.floor(hash01(k) * G.forms.length)];
     const bpm = G.bpm ? Math.round(lerp(G.bpm[0], G.bpm[1], hash01(k + 'bpm'))) : null; return { name, parts, bpm };
   }
   feelFor(genre, part, feel) { if (this.pen && this.write && genre === 'electro') return part === 'OUTRO' ? 'outro' : 'straight'; // half time and stop time only where the genre speaks that language
@@ -247,7 +247,7 @@ export class Governor {
     if (nextPart === 'CHORUS') rests[sec.len - 1] = this.pick(G.breath, `breath:${occ}`); else if (part !== 'OUTRO' && part !== 'INTRO') { const k = this.pick(G.rests, `end:${sec.start}`); if (k !== 'none') rests[sec.len - 1] = k; }
     const sings = part === 'CHORUS';
     const mask = { M: this.pick(sings ? G.sing : G.main, `mask:${part}`), B: this.pick(G.bass, `bass:${part}`) }; mask.C = [...mask.M].map((x) => (x === '1' ? '0' : '1')).join(''); if (!mask.C.includes('1')) mask.C = '00010001';
-    if (dna) { mask.M = mask.B = mask.C = '11111111'; for (const k of Object.keys(rests)) if (+k !== sec.len - 1) delete rests[k]; if (nextPart !== 'CHORUS') delete rests[sec.len - 1]; else rests[sec.len - 1] = this.h(`breath:${occ}`) < 0.5 ? 'half' : 'beat4'; if (CHARACTERS[dna].dark && ['VERSE', 'CHORUS'].includes(part) && sec.len > 8 && this.h(`hole:${part}`) < 0.6) rests[this.pick([4, 6, 8], `hole:${part}:at`)] = this.pick(['half', 'beat4'], `hole:${part}:how`); /* in the dark the floor can go away where nobody expects it */ } /* the sentence has its own rests */
+    if (dna) { mask.M = mask.B = mask.C = '11111111'; for (const k of Object.keys(rests)) if (+k !== sec.len - 1) delete rests[k]; if (nextPart !== 'CHORUS') delete rests[sec.len - 1]; else rests[sec.len - 1] = this.h(`breath:${occ}`) < 0.5 ? 'half' : 'beat4'; if (CHARACTERS[dna].dark && ['VERSE', 'CHORUS'].includes(part) && sec.len > 8 && this.h(`hole:${part}`) < 0.35) rests[this.pick([4, 6, 8], `hole:${part}:at`)] = this.pick(['half', 'beat4'], `hole:${part}:how`); /* in the dark the floor can go away where nobody expects it */ } /* the sentence has its own rests */
     this.s = { id: sec.id, start: sec.start, len: sec.len, genre, part, occ, M, C: C2, blocks, rests, mask, N, ...(dna ? { song: dna, A: A2, last } : {}) };
     this.loop = {}; sec.pending = [];
     Object.assign(plan, { open: false, protagonist: M, supporters: C2 ? [C2] : [], timeline: [], spaces: [], carpet: true, foundation: blocks.some((x) => /b/i.test(x)) });
@@ -404,8 +404,8 @@ export class Governor {
       for (const [k, x] of Object.entries(want)) { const key = `mix.${id}.${k}`; const base = { dly: MIX.dly, rev: MIX.rev, vol: MIX.vol, pan: MIX.pan }[k][id] ?? 0; if (touched[key] !== undefined || !this.mine(key, M[k], base)) continue; M[k] = x; this.wrote[key] = x; }
       rig.hp[id] = MIX.hp[id] ? Math.round(MIX.hp[id] * u(`hp:${id}`, 0.8, 1.25)) : 0; rig.lp[id] = MIX.lp[id] ? Math.round(MIX.lp[id] * u(`lp:${id}`, 0.7, 1.2)) : 0;
     }
-    this.rig = rig; if (song || !first) b.swing = touched.swing === undefined ? r3(G.swing) : b.swing;
-    for (const k of Object.keys(rig.sound)) this.knob(k, rig.sound[k] * (k === 'distortion' ? 0 : 1), 0, auto, true);
+    this.rig = rig; if (song || !first) b.swing = touched.swing === undefined ? r3(clamp(G.swing + (b.rolled?.swing || 0), 0, 0.3)) : b.swing;
+    for (const k of Object.keys(rig.sound)) this.knob(k, k === 'distortion' ? b.rolled?.distortion || 0 : k === 'crush' ? b.rolled ? b.sound.crush : 0 : rig.sound[k], 0, auto, true);
     if (!first) b.choosePalette(['kick', 'snare', 'hat', 'bass', 'riff', 'stab', 'lead', 'acid', 'atmos'], `${GENRES[genre].label}, a new song`); else this.dress(ALL); // a new song has its own sounds
     auto.push(...b.mixParams(), ...b.mixModeParams(), { key: 'm.reverbHp', value: rig.reverbHp });
     b.say('mix', `RIG of this ${song ? 'song' : 'act'}: ${GENRES[genre].label} · distortion ${Math.round(rig.sound.distortion * 100)} · warmth ${Math.round(rig.sound.saturation * 100)} · width ${Math.round(rig.sound.width * 100)} · echo ×${G.space.dly} · room ×${G.space.rev}`);
@@ -434,10 +434,10 @@ export class Governor {
   }
   knobs(sec, G, part) {
     const b = this.brain; const s = this.s; const K = PART_KNOBS[part] || PART_KNOBS.VERSE; const out = b.pendingAuto; const R = this.rig.sound; const bars = K.slow ? sec.len : 0.5; const moved = [];
-    for (const k of KNOBS) { const [mul, add] = K[k]; const lift = k === 'distortion' && part === 'CHORUS' && !s.occ ? 0.5 : 1; /* the first chorus keeps something for the last one */ const to = clamp(R[k] * mul * lift + add); if (this.free(k) && Math.abs((b.sound[k] ?? 0) - to) > 0.03) moved.push(`${k} ${Math.round((b.sound[k] ?? 0) * 100)}→${Math.round(to * 100)}`); this.knob(k, to, bars, out); }
+    for (const k of KNOBS) { const [mul, add] = K[k]; const lift = k === 'distortion' && part === 'CHORUS' && !s.occ ? 0.5 : 1; /* the first chorus keeps something for the last one */ const to = clamp(R[k] * mul * lift + add + (k === 'distortion' ? (b.rolled?.distortion || 0) * 0.5 : 0)); if (this.free(k) && Math.abs((b.sound[k] ?? 0) - to) > 0.03) moved.push(`${k} ${Math.round((b.sound[k] ?? 0) * 100)}→${Math.round(to * 100)}`); this.knob(k, to, bars, out); }
     // the signature gesture of house, disco and techno: the whole mix opens during the verse
-    if (part === 'VERSE' && this.free('filter') && this.h(`sweep:${s.occ}`) < 0.6) { b.sound.filter = G.filter; out.push({ s: 0, key: 'm.filter', to: G.filter, dur: 4 }); this.ramps = this.ramps.filter((r) => r.k !== 'filter'); const n = Math.min(sec.len, 8); out.push({ s: 0, key: 'm.filter', to: 0.5, dur: n * 16 }); this.ramps.push({ k: 'filter', from: G.filter, to: 0.5, start: b.bar, bars: n }); moved.push(`filter ${Math.round(G.filter * 100)}→50`); }
-    else this.knob('filter', 0.5, 0.5, out);
+    if (part === 'VERSE' && this.free('filter') && this.h(`sweep:${s.occ}`) < 0.6) { b.sound.filter = G.filter; out.push({ s: 0, key: 'm.filter', to: G.filter, dur: 4 }); this.ramps = this.ramps.filter((r) => r.k !== 'filter'); const n = Math.min(sec.len, 8); out.push({ s: 0, key: 'm.filter', to: b.rolled?.filter ?? 0.5, dur: n * 16 }); this.ramps.push({ k: 'filter', from: G.filter, to: b.rolled?.filter ?? 0.5, start: b.bar, bars: n }); moved.push(`filter ${Math.round(G.filter * 100)}→50`); }
+    else this.knob('filter', b.rolled?.filter ?? 0.5, 0.5, out);
     const shade = s.song && CHARACTERS[s.song].dark ? 0.08 : 0; const [from, to] = (OPEN[part] || OPEN.VERSE).map((x) => x - shade); for (const id of new Set([s.M, s.C])) if (['riff', 'lead', 'acid'].includes(id)) this.timbre(id, 'cutoff', from, to, sec.len, out);
     this.timbre('atmos', 'cutoff', from * 0.7, to * 0.7, sec.len, out); if (s.M === 'riff') this.timbre('riff', 'release', part === 'BRIDGE' ? 0.25 : part === 'VERSE' ? -0.08 : 0, part === 'BRIDGE' ? 0.35 : 0.05, sec.len, out);
     this.timbre('snare', 'decay', part === 'CHORUS' ? 0.06 : -0.05, part === 'PRE' ? 0.2 : 0, sec.len, out);

@@ -7,6 +7,7 @@ import { answer, voicing, RANGES } from '../brain/writer.js';
 import { CHARACTERS, play, songChords } from '../brain/songwriter.js';
 import { drumBar } from '../brain/crew.js';
 import { hash01 } from '../brain/colour.js';
+import { acidIdea, voiceIdea, bassIdea, stabIdea, padIdea, drumIdea } from './ideas.js';
 import { vary, lift } from '../brain/develop.js';
 
 export const AG = { kick: 0, snare: 1, hat: 2, bass: 3, acid: 4, riff: 5, stab: 6, atmos: 8, lead: 10 };
@@ -74,7 +75,15 @@ const idea = (score, k) => { const P = POOL[score.style] || POOL.electro; return
 const toList = (bars) => sortNotes(bars.flatMap((b, i) => b.map((n) => ({ t: i * 16 + Math.round(n.s), n: n.n, l: Math.max(1, Math.round(n.l + 0.15)), v: +clamp(n.v, 0.05, 1).toFixed(2) }))));
 const toBarList = (list, len) => Array.from({ length: len }, (_, b) => list.filter((n) => n.t >= b * 16 && n.t < (b + 1) * 16).map((n) => ({ s: n.t - b * 16, n: n.n, l: n.l, v: n.v })));
 // one track, written around what is on the page. k = which idea (every PROPOSE is another one)
-export function propose(score, sid, track, k = 0) {
+export function propose(score, sid, track, k = 0) { // two presses out of three are ideas that belong to the instrument (ideas.js), the others come from the songwriter
+  const others = ['lead', 'riff', 'acid'].filter((t) => t !== track && score.scenes[sid].tracks[t].length); const only = track === 'atmos' || (others.length && ['lead', 'riff', 'acid'].includes(track)); // here the songwriter has one idea and no more
+  return k > 0 && (only || k % 3) ? own(score, sid, track, k, others[0]) : songIdea(score, sid, track, k);
+}
+function own(score, sid, track, k, other) {
+  const sc = score.scenes[sid]; const L = sc.len; const key = score.key; const o = { key, chords: sc.chords, L, k: k - 1, seed: `idea:${sid}:${track}:${score.style}:${k}`, other: other ? toBarList(sc.tracks[other], L) : null }; const make = { drums: () => drumIdea({ ...o, style: score.style }), bass: () => bassIdea(o), acid: () => (other && k % 3 === 0 ? voiceIdea({ ...o, id: track }) : acidIdea(o)), stab: () => stabIdea({ ...o, chord: (b, prev) => chordNotes(key, sc.chords[b], prev) }), atmos: () => padIdea({ ...o, low: (b) => rootLow(key, sc.chords[b]), pitches: (b) => chordPitches(key, sc.chords[b]) }) }[track];
+  if (!make && !other) return songIdea(score, sid, track, k); return sortNotes(make ? make() : voiceIdea({ ...o, id: track }));
+}
+function songIdea(score, sid, track, k) {
   const sc = score.scenes[sid]; const key = score.key; const L = sc.len; const chords = sc.chords.map((c) => ({ deg: c.deg, seventh: c.kind === '7' || c.kind === '9' })); const seedKey = `mine:${sid}:${k}`;
   const me = idea(score, k); const part = PART[sid];
   if (track === 'drums') { // the drummer of that character: two-bar groove, a turn, a fill at the end. Every fourth idea is the plain beat of the style
@@ -92,7 +101,7 @@ export function propose(score, sid, track, k = 0) {
 }
 // each scene has its own cast: a verse is thin, the chorus is full, the bridge breathes. It never piles up everything it can.
 const CAST = { A: ['drums', 'bass', 'riff'], B: ['drums', 'bass', 'riff', 'stab'], C: ['atmos', 'bass', 'lead'], D: ['drums', 'bass', 'lead', 'stab'] };
-export function fillRest(score, sid, k = 0) { let s = score; for (const t of CAST[sid]) { const sc = s.scenes[sid]; if (sc.tracks[t].length) continue; s = { ...s, scenes: { ...s.scenes, [sid]: { ...sc, tracks: { ...sc.tracks, [t]: propose(s, sid, t, k) } } } }; } return s; }
+export function fillRest(score, sid, k = 0) { let s = score; for (const t of CAST[sid]) { const sc = s.scenes[sid]; if (sc.tracks[t].length) continue; s = { ...s, scenes: { ...s.scenes, [sid]: { ...sc, tracks: { ...sc.tracks, [t]: songIdea(s, sid, t, k) } } } }; } return s; } // one song: everybody takes the same idea
 export function proposeChords(score, sid, k = 0) { const me = idea(score, k); const eight = songChords(me.name, score.key.mode, PART[sid], `${me.seedKey}${sid === 'D' ? ':D' : ''}`); const four = new Set(eight.slice(0, 4).map((c) => c.deg)).size > 2 ? eight.slice(0, 4) : [0, 2, 4, 6].map((i) => eight[i]); const M = MODES[score.key.mode]; const L = score.scenes[sid].len; const list = L <= 4 ? four : eight; const colour = hash01(`mine:${sid}:${k}:c`); const dim = (d) => mod(M[(d + 4) % 7] - M[d]) === 6; return Array.from({ length: L }, (_, i) => { const deg = list[i % list.length].deg; return { deg: dim(deg) ? (deg + 5) % 7 : deg, kind: colour > 0.66 ? '7' : colour > 0.5 && i % 4 === 3 ? 'sus4' : 'tri' }; }); }
 // chords for a melody you wrote: for every bar the triad that contains most of it (long and strong notes count more), moving when it can
 export function harmonise(score, sid) {
@@ -116,7 +125,7 @@ export const voiceOf = (sc) => ['lead', 'riff', 'acid'].find((t) => sc.tracks[t]
 export function chorusFrom(score, sid, to, k = 0) {
   const src = score.scenes[sid]; const track = voiceOf(src); if (!track) return null; const L = src.len; const [lo, hi] = VIEW[track]; let s = { ...score, scenes: { ...score.scenes, [to]: { ...emptyScene(L), chords: proposeChords(score, to, k) } } }; s.scenes[to].chords = Array.from({ length: L }, (_, i) => s.scenes[to].chords[i % s.scenes[to].chords.length] || { deg: 0, kind: 'tri' });
   const up = toList(lift(toBarList(src.tracks[track], L), { key: score.key, chords: chordsOf(s.scenes[to]), lo, hi: Math.min(hi, 81) })).map((n) => ({ ...n, l: Math.min(n.l, L * 16 - n.t) })); const put = (t, l) => { s = { ...s, scenes: { ...s.scenes, [to]: { ...s.scenes[to], tracks: { ...s.scenes[to].tracks, [t]: l } } } }; }; put(track, up);
-  for (const t of ['drums', 'bass', 'stab']) put(t, propose(s, to, t, k)); return s;
+  for (const t of ['drums', 'bass', 'stab']) put(t, songIdea(s, to, t, k)); return s;
 }
 
 // ---------------------------------------------------------------- MOVEMENT: a line drawn with the finger, one point every half beat. 0..1, null = not used
@@ -152,7 +161,7 @@ function cutBar(notes, auto, cuts, b) {
 // ---------------------------------------------------------------- playing it
 export function sceneBars(score, sid) {
   const sc = score.scenes[sid]; const bars = Array.from({ length: sc.len }, (_, b) => ({ bpm: score.bpm, swing: score.swing, notes: [], auto: [], chord: chordLabel(score.key, sc.chords[b]), section: { type: 'ARR', barInSection: b, len: sc.len, scene: sid } }));
-  for (const t of TRACKS) { if (score.mute[t]) continue; for (const n of sc.tracks[t]) { const b = Math.floor(n.t / 16); if (b >= sc.len) continue; bars[b].notes.push({ ag: t === 'drums' ? DRUM_AG[n.n] ?? 1 : AG[t], s: n.t - b * 16, n: n.n, v: n.v, l: n.l, a: t === 'acid' && n.v > 0.9 ? 1 : 0, sl: 0, ...(t === 'bass' && score.slap ? { x: 1 } : {}) }); } }
+  for (const t of TRACKS) { if (score.mute[t]) continue; for (const n of sc.tracks[t]) { const b = Math.floor(n.t / 16); if (b >= sc.len) continue; bars[b].notes.push({ ag: t === 'drums' ? DRUM_AG[n.n] ?? 1 : AG[t], s: n.t - b * 16, n: n.n, v: n.v, l: n.l, a: t === 'acid' && n.v > 0.9 ? 1 : 0, sl: t === 'acid' && sc.tracks.acid.some((x) => x.t < n.t && x.t + x.l > n.t) ? 1 : 0, /* ACID: a note that runs into the next one slides */ ...(t === 'bass' && score.slap ? { x: 1 } : {}) }); } }
   const keys = laneKeys(score); if (keys.length || sc.cuts) bars.forEach((x, b) => { x.auto = laneAuto(sc, b, keys); if (sc.cuts) x.notes = cutBar(x.notes, x.auto, sc.cuts, b); x.auto.sort((p, q) => p.s - q.s); }); return bars;
 }
 export const songBars = (score) => (score.order.length ? score.order : ['A']).flatMap((s, i) => sceneBars(score, s).map((b) => ({ ...b, section: { ...b.section, at: i } })));

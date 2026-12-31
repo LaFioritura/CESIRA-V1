@@ -160,8 +160,17 @@ SAFE (default, in MASTER) keeps about 60 ms of sound ready, so a busy device doe
 ## SNARE
 MASTER → SNARE: **DRUM** (default: a snare with a body, less rattle, no clap bursts, no ghost hits, short rolls) or **CLASSIC** (as before: close to a clap). COMPOSE proposes snares; the CLAP lane stays for your hand. Test: `npm run test:snare`.
 
+## NEW SEED
+A new piece and every knob turned by the seed: big knobs, sounds, performer, faders, swing, the amount of the mask (`rollKnobs` in `brain.js`, always inside musical limits). What stays: the switches in MASTER, mute and solo, the personality, the instruments you chose. Kick, snare and bass stay in the centre. Test: `npm run test:newseed`.
+
+## MORE IDEAS
+- PROPOSE (COMPOSE): the first press is the songwriter; after that every instrument also has its own ways of having ideas (`compose/ideas.js`), next to what is already on the page. FILL THE REST and CHORUS FROM THIS still give everybody the same song.
+- ACID in COMPOSE: a note that runs into the next one slides. By hand it can be played by CLAV, TALKBOX, GUITAR, SYNC, BRASS.
+- BASS: four basses with strings (STRING, PICK, UPRIGHT, FRETLESS). SOUNDS: CLASSIC keeps the analog one.
+- Tempo: with MOOD MIXED or DARK two songs out of three may run faster (up to 150). MOOD: CLASSIC keeps the old tempos. Test: `npm run test:ideas`.
+
 ## MOOD
-MASTER → MOOD: **MIXED** (default: one song in the light, one in the dark), **DARK** (only dark), **CLASSIC** (the songs as they were, bar by bar). It works with SONGWRITER ON and STYLE: FRENCH ELECTRO. A change starts a new song at the end of the phrase.
+MASTER → MOOD: **MIXED** (default: two songs in the light, one in the dark), **DARK** (only dark), **CLASSIC** (the songs as they were, bar by bar). It works with SONGWRITER ON and STYLE: FRENCH ELECTRO. A change starts a new song at the end of the phrase.
 - Six dark characters in `src/brain/shadows.js`, apart from the other eight: IRON, CRYPT, VERTIGO, LIMP, REQUIEM, PANIC.
 - Dark: minor, phrygian and harmonic keys, chords that stay at home or sink (no relative major), lower tunes, endings that do not land.
 - Irregular: ideas of 7, 10, 11, 13… steps that fall each time on another place of the bar, uneven phrases, parts of 5 to 14 bars, grooves of three bars, holes.

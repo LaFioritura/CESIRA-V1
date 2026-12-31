@@ -486,13 +486,13 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
 // ---------------------------------------------------------------- TEST X — NEW SEED: a new piece at once, every setting kept
 {
   const b = new Brain({ seed: 23, form: 'song' }); b.act({ type: 'mixMode', value: 'clean' }); b.act({ type: 'colour', value: 'wide' }); b.act({ type: 'leadStyle', value: 'classic' }); b.act({ type: 'drumNoise', value: true }); b.act({ type: 'policy', value: 'persistent' });
-  b.act({ type: 'sound', key: 'distortion', value: 0.77 }); b.act({ type: 'mix', agent: 'bass', prop: 'vol', value: 0.33 }); b.act({ type: 'macro', key: 'energy', value: 0.81 });
+  b.act({ type: 'sound', key: 'distortion', value: 0.77 }); b.act({ type: 'mix', agent: 'bass', prop: 'vol', value: 0.33 }); b.act({ type: 'macro', key: 'energy', value: 0.99 }); b.act({ type: 'mix', agent: 'hat', prop: 'mute', value: true });
   const before = []; for (let i = 0; i < 40; i++) before.push(JSON.stringify(b.nextBar().notes.map((n) => [n.ag, n.s, n.n])));
   const r = Brain.reseed(b, 4242); const after = []; for (let i = 0; i < 40; i++) after.push(JSON.stringify(r.nextBar().notes.map((n) => [n.ag, n.s, n.n])));
   const same = before.filter((x, i) => x === after[i]).length;
-  const kept = r.seed === 4242 && r.form === 'song' && r.mixMode === 'clean' && r.colourLock === 'wide' && r.leadStyle === 'classic' && r.drumNoise === true && r.policy === 'persistent' && r.sound.distortion === 0.77 && r.mixer.bass.vol === 0.33 && r.macros.energy === 0.81 && r.bar === 40;
+  const kept = r.seed === 4242 && r.form === 'song' && r.mixMode === 'clean' && r.colourLock === 'wide' && r.leadStyle === 'classic' && r.drumNoise === true && r.policy === 'persistent' && r.mixer.hat.mute === true && r.sound.distortion !== 0.77 && r.mixer.bass.vol > 0.33 && r.macros.energy < 0.9 && r.bar === 40;
   const pr = r.allParams(); const p = (k) => (pr.find((x) => x.key === k) || {}).value;
-  check('X new seed: a different piece, all settings kept (mode, colour, lead, noise, policy, sound, mixer, macros)', same <= 4 && kept && p('m.distortion') === 0.77 && p('lead.dark') === 0 && p('m.cleanKit') === 0, `${same}/40 identical bars · seed ${r.seed} · ${r.mixMode} ${r.colourLock} ${r.leadStyle} noise ${r.drumNoise} ${r.policy} dist ${r.sound.distortion} bass ${r.mixer.bass.vol} energy ${r.macros.energy}`);
+  check('X new seed: a different piece, the switches and mutes kept, every knob turned by the seed', same <= 4 && kept && p('m.distortion') === r.sound.distortion && p('lead.dark') === 0 && p('m.cleanKit') === 0, `${same}/40 identical bars · seed ${r.seed} · ${r.mixMode} ${r.colourLock} ${r.leadStyle} noise ${r.drumNoise} ${r.policy} dist ${r.sound.distortion} bass ${r.mixer.bass.vol} energy ${r.macros.energy}`);
 }
 
 // ---------------------------------------------------------------- TEST Y — MY SOUND: the human's sounds are used while composing, never change the notes, survive everything

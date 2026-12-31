@@ -10,7 +10,7 @@ import { hash01 } from './colour.js';
 import { chordPcs, degreeToMidi, MODES } from './theory.js';
 import { voicing, bassCell, RANGES } from './writer.js';
 import { thirds } from './develop.js';
-import { SHADOWS, isDark, darkOf, darkChords, darkness, playDark } from './shadows.js';
+import { SHADOWS, lightAt, isDark, darkOf, darkChords, darkness, playDark } from './shadows.js';
 
 const mod12 = (n) => ((n % 12) + 12) % 12; const r3 = (x) => +x.toFixed(3);
 const rngOf = (key) => new Rng(Math.floor(hash01(key) * 4294967295) + 1);
@@ -70,8 +70,10 @@ export const CHARACTERS = {
 export const NAMES = Object.keys(CHARACTERS); // the eight in the light
 Object.assign(CHARACTERS, SHADOWS); // the dark ones are found by name, but nobody meets them unless MOOD says so
 // the songs of a session walk through all the characters before one returns
-export const characterOf = (seed, n, mood) => isDark(seed, n, mood) ? darkOf(seed, n, mood) : mood === 'mixed' ? characterOf(seed, Math.ceil(n / 2)) : NAMES[(Math.floor(hash01(`${seed}:character`) * NAMES.length) + (n - 1) * 3) % NAMES.length];
-export function songForm(name, key) { const C = CHARACTERS[name]; return { name: C.label.toLowerCase(), parts: C.forms[C.dark ? Math.floor(hash01(`${key}:form`) * C.forms.length) : 0].map((x) => x.slice()), bpm: Math.round(C.bpm[0] + (C.bpm[1] - C.bpm[0]) * hash01(`${key}:bpm`)) }; }
+export const characterOf = (seed, n, mood) => isDark(seed, n, mood) ? darkOf(seed, n, mood) : mood === 'mixed' ? characterOf(seed, lightAt(seed, n)) : NAMES[(Math.floor(hash01(`${seed}:character`) * NAMES.length) + (n - 1) * 3) % NAMES.length];
+// MOOD: MIXED and DARK also have a wider tempo: two songs out of three may run. CLASSIC keeps the old one
+const RUN = { anthem: [120, 134], slapfunk: [114, 126], organ: [122, 138], stomp: [108, 124], disco: [118, 130], slow: [94, 106], cutup: [114, 130], race: [134, 150], iron: [110, 126], vertigo: [130, 146], panic: [126, 144], limp: [92, 106] };
+export function songForm(name, key, mood) { const C = CHARACTERS[name]; const fast = (mood === 'mixed' || mood === 'dark') && RUN[name] && hash01(`${key}:run`) < 0.67 ? RUN[name] : C.bpm; return { name: C.label.toLowerCase(), parts: C.forms[C.dark ? Math.floor(hash01(`${key}:form`) * C.forms.length) : 0].map((x) => x.slice()), bpm: Math.round(fast[0] + (fast[1] - fast[0]) * hash01(`${key}:bpm`)) }; }
 
 // chords of a song. A diminished chord becomes the chord a third below, which contains it
 const dimSafe = (mode, d) => { const M = MODES[mode]; return mod12(M[(d + 4) % 7] - M[d]) === 6 ? (d + 5) % 7 : d; };

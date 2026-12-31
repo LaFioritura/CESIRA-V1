@@ -5,8 +5,8 @@ const mk = (seed, mood, o = {}) => new Brain({ seed, form: 'song', gov: 'governe
 const line = (p, id) => p.notes.filter((n) => n.ag === AG[id]).map((n) => `${Math.round(n.s)}:${n.n % 12}`).sort().join();
 { // ---- who comes when
   ok(NAMES.length === 8 && !NAMES.some((x) => DARK.includes(x)), 'the eight songs in the light are still eight'); let half = true, all = true, first = 0;
-  for (let s = 0; s < 40; s++) { const l = Array.from({ length: 12 }, (_, i) => DARK.includes(characterOf(s, i + 1, 'mixed'))); if (l.some((x, i) => i && x === l[i - 1])) half = false; if (l[0]) first++; if (new Set(Array.from({ length: 6 }, (_, i) => characterOf(s, i + 1, 'dark'))).size !== 6 || new Set(Array.from({ length: 12 }, (_, i) => characterOf(s, i + 1, 'mixed')).filter((x) => DARK.includes(x))).size !== 6) all = false; }
-  ok(half && first > 10 && first < 30, 'MIXED: one in the light, one in the dark', `${first} of 40 seeds start in the dark`); ok(all, 'six dark songs, six dark characters, before one returns');
+  for (let s = 0; s < 40; s++) { const l = Array.from({ length: 12 }, (_, i) => DARK.includes(characterOf(s, i + 1, 'mixed'))); for (let i = 0; i < 12; i += 3) if (l.slice(i, i + 3).filter(Boolean).length !== 1) half = false; if (l[0]) first++; if (new Set(Array.from({ length: 6 }, (_, i) => characterOf(s, i + 1, 'dark'))).size !== 6 || new Set(Array.from({ length: 18 }, (_, i) => characterOf(s, i + 1, 'mixed')).filter((x) => DARK.includes(x))).size !== 6) all = false; }
+  ok(half && first > 5 && first < 24, 'MIXED: two in the light, one in the dark', `${first} of 40 seeds start in the dark`); ok(all, 'six dark songs, six dark characters, before one returns');
   let n = 0, same = 0; for (let seed = 1; seed <= 3; seed++) { const a = mk(seed), b = mk(seed, 'classic'); for (let i = 0; i < 90; i++) { n++; if (J(a.nextBar()) === J(b.nextBar())) same++; } } ok(same === n, 'CLASSIC: the machine as it was', `${same}/${n}`);
 }
 { // ---- dark

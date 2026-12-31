@@ -525,30 +525,32 @@ class LeadVoice extends Voice { // 2-op FM + saw, glide · DARK (default): close
 const VOX = [[730, 1090, 2440], [570, 840, 2410], [300, 870, 2240], [530, 1840, 2480], [270, 2290, 3010]]; // a o u e i
 const TALK = [[1, 0, 3], [2, 1, 0], [0, 4, 3], [1, 3, 4], [4, 0, 1]]; // how the mouth moves during a note
 const ORGAN = [[0.5, 0.55], [1, 1], [1.5, 0.45], [2, 0.6], [3, 0.35], [4, 0.28]];
-const BODY_GAIN = { 3: { 12: 1.216 }, 5: { 1: 0.479, 2: 1.216, 3: 0.550, 4: 0.556, 8: 0.610, 9: 1.175, 10: 0.537, 11: 0.479 }, 6: { 1: 0.479, 2: 1.175, 3: 0.556, 4: 0.661, 5: 0.861, 8: 0.724, 9: 1.047, 11: 0.575 }, 8: { 3: 0.367, 5: 0.495, 6: 0.403, 7: 0.339 }, 10: { 1: 0.327, 3: 0.427, 6: 0.403, 7: 0.295, 8: 0.417, 10: 0.427, 11: 0.407 } }; // measured: each body is as loud as the voice it replaces
+// four basses with strings: how bright the finger is, where it plucks, how fast the string is damped, how long it rings, how open it is
+const STR = { 13: { soft: 0.92, pick: 0.09, d: 0.2, ring: 1.1, fc: 1000 }, 14: { soft: 0.2, pick: 0.3, d: 0.44, ring: 0.42, fc: 420 }, 15: { soft: 0.5, pick: 0.22, d: 0.3, ring: 1.7, fc: 520 } };
+const BODY_GAIN = { 3: { 12: 1.216, 13: 1.4, 14: 1.4, 15: 1.35 }, 4: { 2: 2.4, 8: 1.6, 9: 1.8, 10: 1.1, 11: 1.1 }, 5: { 1: 0.479, 2: 1.216, 3: 0.550, 4: 0.556, 8: 0.610, 9: 1.175, 10: 0.537, 11: 0.479 }, 6: { 1: 0.479, 2: 1.175, 3: 0.556, 4: 0.661, 5: 0.861, 8: 0.724, 9: 1.047, 11: 0.575 }, 8: { 3: 0.367, 5: 0.495, 6: 0.403, 7: 0.339 }, 10: { 1: 0.327, 3: 0.427, 6: 0.403, 7: 0.295, 8: 0.417, 10: 0.427, 11: 0.407 } }; // measured: each body is as loud as the voice it replaces
 function sawAt(q, k, dt) { let p = q[k] + dt; if (p >= 1) p -= 1; q[k] = p; return 2 * p - 1 - blep(p, dt); }
 function bodyStart(v, ev, sy) { // called after start(): legato notes of the bass keep the string ringing
-  const legato = v.ch === 3 && v.slide && v.sy === sy && v.y && v.y.a > 0.05;
+  const legato = (v.ch === 3 || v.ch === 4) && v.slide && v.sy === sy && v.y && v.y.a > 0.05;
   if (!v.y) v.y = { p: new Float64Array(8), f: [new SVF(), new SVF(), new SVF(), new SVF(), new SVF(), new SVF()], buf: null, w: 0, len: 0, z: 0, a: 0, e: 1, e2: 1, lfo: 0, fr: 0, cr: 0, dc: 0, dx: 0 };
   const y = v.y; y.fr = mtof(ev.n); y.cr = 0; v.sy = sy; if (legato) { y.len = SR / y.fr; return; }
   for (let k = 0; k < 8; k++) y.p[k] = rinit(); for (const f of y.f) f.reset(); y.a = 0; y.e = 1; y.e2 = 1; y.lfo = rinit(); y.dc = 0; y.dx = 0; y.z = 0; y.w = 0;
   if (sy === 1 || sy === 7) y.p.fill(0);
-  if (sy === 9 || sy === 12) { // the string: a burst as long as one period, softer in the fingers, brighter when slapped
-    if (!y.buf) y.buf = new Float32Array(Math.ceil(SR / 24)); const n = Math.min(y.buf.length - 2, Math.floor(SR / y.fr)); y.len = SR / y.fr; const soft = v.x === 1 ? 0.95 : sy === 9 ? 0.75 : 0.35; let z = 0, m = 0;
-    for (let i = 0; i < n; i++) { z += (rinit() * 2 - 1 - z) * soft; y.buf[i] = z; m += z; } m /= n; const pick = Math.max(1, Math.floor(n * 0.18)); let pk = 1e-6; for (let i = n - 1; i >= 0; i--) { y.buf[i] -= m; if (i >= pick) y.buf[i] -= y.buf[i - pick] * 0.7; pk = Math.max(pk, Math.abs(y.buf[i])); } for (let i = 0; i < n; i++) y.buf[i] /= pk; y.w = n;
+  if (sy === 9 || sy >= 12) { const T = STR[sy]; // the string: a burst as long as one period, softer in the fingers, brighter when slapped
+    if (!y.buf) y.buf = new Float32Array(Math.ceil(SR / 24)); const n = Math.min(y.buf.length - 2, Math.floor(SR / y.fr)); y.len = SR / y.fr; const soft = T ? (v.x === 1 ? T.soft * 0.6 + 0.38 : T.soft) : v.x === 1 ? 0.95 : sy === 9 ? 0.75 : 0.35; /* slapped, each bass is brighter but still itself */ let z = 0, m = 0;
+    for (let i = 0; i < n; i++) { z += (rinit() * 2 - 1 - z) * soft; y.buf[i] = z; m += z; } m /= n; const pick = Math.max(1, Math.floor(n * (T ? T.pick : 0.18))); let pk = 1e-6; for (let i = n - 1; i >= 0; i--) { y.buf[i] -= m; if (i >= pick) y.buf[i] -= y.buf[i - pick] * 0.7; pk = Math.max(pk, Math.abs(y.buf[i])); } for (let i = 0; i < n; i++) y.buf[i] /= pk; y.w = n;
   }
 }
 function bodyRender(v, L, R, n, P) {
   const ch = v.ch, tp = P.t[ch], y = v.y, q = y.p, sy = v.sy, dk = ch === 10 ? tp.dark ?? 1 : 0;
   const tb = P.touch > 0 ? P.touch * (v.vel - 0.8) * 0.5 : 0; const b = clamp((tp.cutoff ?? 0.5) + P.ac[ch] + tb - dk * 0.08, 0, 1); const res = tp.res ?? 0.3, drive = tp.drive ?? 0.3;
-  const f0 = y.fr * P.bend[ch], dt = f0 / SR; const struck = sy === 1 || sy === 2 || sy === 7 || sy === 9 || sy === 12;
+  const f0 = y.fr * P.bend[ch], dt = f0 / SR; const struck = sy === 1 || sy === 2 || sy === 7 || sy === 9 || sy >= 12; const T = STR[sy];
   const atkS = ch === 8 ? (v.acc ? 2.2 : 0.15 + (tp.attack ?? 0.4) * 1.6) : ch === 10 ? 0.004 + dk * 0.04 + (tp.attack ?? 0) * 0.35 : ch === 5 ? 0.002 + (tp.attack ?? 0) * 0.25 : 0.002 + (ch === 6 ? (tp.attack ?? 0) * 0.08 : 0);
   const relS = ch === 8 ? 0.3 + (tp.release ?? 0.6) * 2 : ch === 10 ? (0.12 + dk * 0.6) * Math.pow(3, (tp.release ?? 0.5) * 2 - 1) : ch === 5 ? 0.02 + (tp.release ?? 0.2) * 0.5 : ch === 3 ? 0.03 : 0.05 + (tp.decay ?? 0.35) * 0.12;
   const atk = 1 - Math.exp(-1 / ((struck && ch !== 8 ? Math.min(atkS, 0.002) : atkS) * SR)), rel = 1 - Math.exp(-1 / (relS * SR));
   const long = ch === 8 || ch === 10; const dec = tp.decay ?? 0.4; const eC = decayCoef(ch === 6 ? 0.18 + dec * 0.9 : long ? 2.2 : 0.9), e2C = decayCoef(sy === 1 ? 0.05 : sy === 10 ? 0.12 + dec * 0.4 : 0.16);
-  const pan = ch === 5 || ch === 3 || ch === 10 ? 0 : ((v.note * 7) % 5 - 2) * 0.16; const lg = Math.sqrt(0.5 - pan * 0.5) * 1.414, rg = Math.sqrt(0.5 + pan * 0.5) * 1.414; const gain = BODY_GAIN[ch][sy] * v.vel; const f = y.f;
-  const dg = 1 + drive * 2.2, dn = 1 / tanh(dg * 0.7) * 0.7; const vibOn = ch === 10 || sy === 6; const lfoR = (sy === 3 ? 6.3 : sy === 1 ? 4.6 : ch === 10 ? 4.6 : 0.5) / SR;
-  const strD = sy === 9 ? 0.5 - b * 0.3 : v.x === 1 ? 0.12 : 0.42 - b * 0.3, strG = sy === 9 ? Math.pow(0.001, 1 / (f0 * (0.25 + (tp.release ?? 0.2) * 0.8 + b * 0.6))) : Math.pow(0.001, 1 / (f0 * (1.2 + dec * 2.5)));
+  const pan = ch === 5 || ch === 3 || ch === 4 || ch === 10 ? 0 : ((v.note * 7) % 5 - 2) * 0.16; const lg = Math.sqrt(0.5 - pan * 0.5) * 1.414, rg = Math.sqrt(0.5 + pan * 0.5) * 1.414; const gain = BODY_GAIN[ch][sy] * v.vel; const f = y.f;
+  const dg = 1 + drive * 2.2, dn = 1 / tanh(dg * 0.7) * 0.7; const vibOn = ch === 10 || sy === 6 || sy === 15; const lfoR = (sy === 3 ? 6.3 : sy === 1 ? 4.6 : ch === 10 ? 4.6 : 0.5) / SR;
+  const strD = sy === 9 ? 0.5 - b * 0.3 : T ? T.d * (1.3 - b * 0.8) * (v.x === 1 ? 0.6 : 1) : v.x === 1 ? 0.12 : 0.42 - b * 0.3, strG = sy === 9 ? Math.pow(0.001, 1 / (f0 * (0.25 + (tp.release ?? 0.2) * 0.8 + b * 0.6))) : Math.pow(0.001, 1 / (f0 * (1.2 + dec * 2.5) * (T ? T.ring : 1)));
   for (let i = v.delay; i < n; i++) {
     const on = v.t < v.gate; y.a += ((on ? 1 : 0) - y.a) * (on ? atk : rel); y.lfo += lfoR; if (y.lfo >= 1) y.lfo -= 1;
     if ((y.cr & 15) === 0) { // slow part: filters
@@ -561,6 +563,7 @@ function bodyRender(v, L, R, n, P) {
       else if (sy === 9) { f[0].set(1600 * Math.pow(2, b * 1.7), 0.25); f[1].set(110, 0.2); }
       else if (sy === 10) f[0].set(700 * Math.pow(2, b * 3.8), res * 0.5);
       else if (sy === 11) { const up = Math.min(1, tt / 0.045), e = up * (0.45 + 0.55 * y.e); f[0].set(260 * Math.pow(2, b * 3.2 + e * 2 * (0.6 + v.vel * 0.5)), 0.15 + res * 0.3); f[1].set(270 * Math.pow(2, b * 3.2 + e * 2 * (0.6 + v.vel * 0.5)), 0.15 + res * 0.3); }
+      else if (T) f[0].set(Math.min(9000, T.fc * Math.pow(2, b * 3.4 + (v.x === 1 ? 1 : 0) + (tp.env ?? 0.4) * 1.6 * (sy === 15 ? 1 - y.e2 : y.e2))), 0.1 + res * 0.55); /* the RES and ENV knobs work too; the fretless opens after the attack */
       else if (sy === 12) f[0].set(500 * Math.pow(2, b * 4 + (v.x === 1 ? 1.2 : 0)), 0.15);
     } y.cr++;
     const d = dt * y.vib; let l = 0, r = 0;
@@ -578,8 +581,8 @@ function bodyRender(v, L, R, n, P) {
       const a = sawAt(q, 0, d * 0.9955) + sawAt(q, 1, d * 1.0062), c = sawAt(q, 2, d * 1.0045) + sawAt(q, 3, d * 0.9938), o = sawAt(q, 4, d * 2.003) * 0.45; f[0].run((a + o) * 0.4); f[1].run((c + o) * 0.4); const e = ch === 6 ? y.e : 1; l = f[0].lp * e; r = f[1].lp * e;
     } else if (sy === 7) { // GLASS: a bell that breathes
       q[0] += d; if (q[0] >= 1) q[0] -= 1; q[1] += d * 4; if (q[1] >= 1) q[1] -= Math.floor(q[1]); q[2] += d * 2.004; if (q[2] >= 1) q[2] -= 1; const m = Math.sin(q[1] * TAU) * (0.2 + b * 1.3) * (0.25 + 0.75 * y.e * y.e); const s = Math.sin(q[0] * TAU + m), h = Math.sin(q[2] * TAU + m * 0.5) * 0.3 * y.e; l = (s + h) * (0.3 + 0.7 * y.e); r = (s - h * 0.6) * (0.3 + 0.7 * y.e);
-    } else if (sy === 9 || sy === 12) { // a string
-      const buf = y.buf, N = buf.length; let pos = y.w - (y.len / P.bend[ch] - strD); if (pos < 0) pos += N; const i0 = pos | 0, fr = pos - i0; const x = buf[i0] + (buf[(i0 + 1) % N] - buf[i0]) * fr; const o = (x * (1 - strD) + y.z * strD) * strG; y.z = x; buf[y.w] = o; if (++y.w >= N) y.w = 0;
+    } else if (sy === 9 || sy >= 12) { // a string
+      const buf = y.buf, N = buf.length; let pos = y.w - (y.len / P.bend[ch] / (sy === 15 ? y.vib : 1) - strD); if (pos < 0) pos += N; const i0 = pos | 0, fr = pos - i0; const x = buf[i0] + (buf[(i0 + 1) % N] - buf[i0]) * fr; const o = (x * (1 - strD) + y.z * strD) * strG; y.z = x; buf[y.w] = o; if (++y.w >= N) y.w = 0;
       if (sy === 9) { const t = tanh((x * 1.2) * (1.5 + drive * 9)); f[0].run(t); f[1].run(f[0].lp); l = r = f[1].hp * 0.8; } else { q[0] += d; if (q[0] >= 1) q[0] -= 1; f[0].run(x); l = r = tanh((f[0].lp * (v.x === 1 ? 1.5 : 1.15) + Math.sin(q[0] * TAU) * 0.5 * (tp.sub ?? 0.5) * y.e) * dg) * dn; }
     } else if (sy === 10) { // SYNC: a second oscillator dragged by the first; the bite follows the envelope
       const ratio = 1.05 + (0.6 + b * 2.6) * (0.25 + 0.75 * y.e2); q[0] += d; if (q[0] >= 1) { q[0] -= 1; q[1] = q[0] * ratio; q[2] = ratio - Math.floor(ratio); } else { q[1] += d * ratio; if (q[1] >= 1) q[1] -= Math.floor(q[1]); }
@@ -826,7 +829,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     else if (ch === 2 && e.n === 42) { for (const o of pool) if (o.active && o.note === 46) o.env *= 0.15; v = pool.find((x) => !x.active); }
     else v = pool.find((x) => !x.active);
     if (!v) { v = pool[0]; for (const x of pool) if (x.t > v.t) v = x; }
-    v.start(e, delay); const sp = this.params.p.get(this.synKeys[ch]), sy = sp ? Math.round(sp.t) : 0; if (sy > 0 && BODY_GAIN[ch] && BODY_GAIN[ch][sy]) bodyStart(v, e, sy); else if (v.sy) { v.sy = 0; if (ch === 3) { v.wasOn = false; v.init(e); } } // which body plays this note
+    v.start(e, delay); const sp = this.params.p.get(this.synKeys[ch]), sy = sp ? Math.round(sp.t) : 0; if (sy > 0 && BODY_GAIN[ch] && BODY_GAIN[ch][sy]) bodyStart(v, e, sy); else if (v.sy) { v.sy = 0; if (ch === 3 || ch === 4) { v.wasOn = false; v.init(e); } } // which body plays this note
   }
 
   process(inputs, outputs) {
