@@ -87,7 +87,7 @@ export function mutate(brain, { target = 'all', type = 'chaos', intensity = 0.5 
     return out;
   }
   if (target === 'arrangement' || (target === 'all' && type === 'structural' && rng.chance(0.35))) {
-    const d = brain.director;
+    const d = brain.director; if (brain.piece.on) { brain.piece.another('ARRANGEMENT'); out.push('ARRANGEMENT: this piece is left, another one begins'); return out; }
     if (I < 0.5) { d.replan(rng); out.push(`ARRANGEMENT: upcoming sections re-planned → ${d.queue.map((s) => s.type).join(' → ')}`); }
     else { brain.cutSection(rng.pick(['TENSION', 'BREAKDOWN', 'BURST', 'DROP'])); out.push(`ARRANGEMENT: section cut short → ${d.queue[0].type}`); }
     return out;

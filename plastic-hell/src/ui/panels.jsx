@@ -19,6 +19,7 @@ export function Conductor({ st, className = '' }) {
         <div className="mid" style={{ color: SECTION_COLORS[sec.type] }}>{sec.type} <span style={{ fontSize: 15 }}>{bis}/{sec.len} · ACT {st.act && st.act.roman}</span></div>
         <div className="row"><span className="lbl">PURPOSE</span><span>{sec.purpose}</span></div>
         <div className="row"><span className="lbl">LEAD</span><span>{(sec.fg || []).map((x) => x.toUpperCase()).join(' + ') || '—'}</span></div>
+        {st.piece && <div className="row"><span className="lbl">PIECE</span><span>{st.piece.n} · {st.piece.label} · {st.piece.part} · {st.piece.meter}{st.piece.steps ? ` (${st.piece.steps})` : ''}</span></div>}
         {st.song && <div className="row"><span className="lbl">SONG</span><span>{st.song.n} · {st.song.part}{st.song.feel && st.song.feel !== 'straight' ? ` · ${st.song.feel === 'half' ? 'TEMPO DISTESO' : st.song.feel === 'stop' ? 'TEMPO INTERROTTO' : 'FINALE'}` : ''} · {st.song.partGenre || st.song.genre}</span></div>}
         {st.plan && <div className="row"><span className="lbl">PLAN</span><span>{st.plan.protagonist.toUpperCase()}{st.plan.supporters.length ? ` + ${st.plan.supporters.join(', ')}` : ' alone'} · noise {st.plan.noise} · {st.plan.motif}{st.plan.transition !== 'none' ? ` · exit ${st.plan.transition}` : ''}</span></div>}
       </div>
@@ -66,6 +67,11 @@ export function MaskBar({ m, st }) {
   );
 }
 
+// the number of the piece: write the same one on the phone and on the computer and you hear the same music
+export function SeedBox({ m, seed }) {
+  const [v, setV] = useState(null); const go = () => { const n = parseInt(v, 10); setV(null); if (v !== null && Number.isFinite(n) && n !== seed) m.newSeed(n); };
+  return <label className="seed" title="the number of this piece. Write the same number on another device: same piece, same notes, same knobs">seed <input inputMode="numeric" aria-label="seed" maxLength={9} value={v ?? seed ?? ''} onFocus={(e) => e.target.select()} onChange={(e) => setV(e.target.value.replace(/\D/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter') { go(); e.target.blur(); } if (e.key === 'Escape') { setV(null); } }} onBlur={go} /></label>;
+}
 export function MasterPanel({ m, st, bare = false }) {
   return (
     <Zone title="MASTER ENERGY" bare={bare} className="master">
@@ -119,10 +125,11 @@ export function MasterPanel({ m, st, bare = false }) {
         {[['written', 'WRITTEN', '#c6ff00', 'whole phrases: an idea, its repeat, its answer and an ending'], ['loops', 'LOOPS', '#ffb300', 'one-bar ideas moved under the chords: the behaviour before the writer']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.melody || 'written') === id} onClick={() => m.act({ type: 'melody', value: id })}>{l}</Btn>)}
       </div></>}
       {st.govState && <div className="help">now {st.govState.now}{st.govState.next ? ` · then ${st.govState.next}` : ''}</div>}
-      <div className="zone-title" style={{ marginTop: 10 }}>FORM</div>
+      <div className="zone-title form-title" style={{ marginTop: 10 }}>FORM <SeedBox m={m} seed={st.seed} /></div>
       <div className="btn-row">
-        {[['song', 'SONG', '#c6ff00'], ['flow', 'FLOW', '#00e5ff']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={(st.form || 'flow') === id} onClick={() => m.act({ type: 'form', value: id })}>{l}</Btn>)}
+        {[['piece', 'PIECE', '#ff2bd6', 'a written piece: one idea is born, grows, breaks and ends. Opening, odd measures, tempo that moves, silence'], ['song', 'SONG', '#c6ff00', 'verses and choruses, as before'], ['flow', 'FLOW', '#00e5ff', 'one long club form, as before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.form || 'flow') === id} onClick={() => m.act({ type: 'form', value: id })}>{l}</Btn>)}
       </div>
+      {st.piece && <div className="help">PIECE {st.piece.n} · {st.piece.label} · {st.piece.bpm} BPM · <b>{st.piece.part}</b> {st.piece.meter}{st.piece.of ? ` · part ${st.piece.i + 1} of ${st.piece.of}` : ''}</div>}
       {st.song && <div className="help">SONG {st.song.n} · {st.song.genre} · {st.song.bpm} BPM · <b>{st.song.part}</b>{st.song.feel && st.song.feel !== 'straight' ? ` (${st.song.feel === 'half' ? 'tempo disteso' : st.song.feel === 'stop' ? 'tempo interrotto' : 'finale'})` : ''}{st.song.partGenre && st.song.partGenre !== st.song.genre ? ` · ${st.song.partGenre}` : ''}<br />{st.song.parts.map((p, i) => i === st.song.at ? `[${p}]` : p).join(' → ')}</div>}
       <div className="zone-title" style={{ marginTop: 10 }}>NOISE</div>
       <div className="btn-row">

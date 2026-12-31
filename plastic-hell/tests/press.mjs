@@ -39,7 +39,7 @@ async function sweep(p, where, sel, mobile) {
   }
 }
 const D = { viewport: { width: 1440, height: 900 } }, M = { ...devices['iPhone 13'] }; const TAB = (p, t) => p.locator('.tabs:not(.rack-tabs) .tab', { hasText: t }).first().click(); const RACK = (p, t) => p.locator('.rack-tabs .btn', { hasText: t }).click(); const NAV = (p, t) => p.locator('.m-nav button', { hasText: t }).click(); const COMP = async (p) => { await p.getByRole('button', { name: '✎ COMPOSE' }).click(); await p.getByRole('button', { name: '✦ FILL THE REST' }).click(); await p.waitForTimeout(200); };
-const capture = (p) => p.evaluate(async () => { const m = window.__plasticHell; m.arm(true); await new Promise((r) => setTimeout(r, 6500)); m.arm(false); });
+const capture = (p) => p.evaluate(async () => { const m = window.__plasticHell; m.act({ type: 'section', sectionType: 'DROP', when: 'now' }); await new Promise((r) => setTimeout(r, 2500)); m.arm(true); await new Promise((r) => setTimeout(r, 6500)); /* from a full part: an opening may have a single voice */ m.arm(false); });
 const jobs = [
   async () => { const p = await open('pc settings', D); await sweep(p, 'PC left', '.d-left'); await sweep(p, 'PC pads', '.d-pads'); await sweep(p, 'PC header', '.d-head'); await p.context().close(); },
   async () => { const p = await open('pc grids', D); for (const t of ['DRUM', 'ARRANGE', 'HARMONY']) { await TAB(p, t); await sweep(p, `PC ${t}`, '.d-center .grid-body'); } await p.context().close(); },

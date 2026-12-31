@@ -67,7 +67,7 @@ export default function App() {
     return (
       <div className="boot"><div className="boot-in">
         <Wordmark as="h1" />
-        <p>A sampler with a band inside. Eleven electronic musicians and one conductor write and play whole songs; you can steer them, or write the music yourself.</p>
+        <p>A sampler with a band inside. Eleven electronic musicians and one conductor write and play whole pieces of music; you can steer them, or write the music yourself.</p>
         <Btn size="huge" className="go" onClick={power} disabled={booting}>{booting ? 'STARTING…' : '⏻ POWER ON'}</Btn>
         <p className="muted">Everything runs in this browser tab. No cloud, no samples.</p>
       </div></div>
@@ -107,7 +107,7 @@ export default function App() {
           {!compose && <><Btn size="sm" c="#c6ff00" onClick={() => machine.newSeed()} aria-label="new seed" title="NEW SEED: a new piece, every knob changes, your switches stay">NEW</Btn>
           <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })} aria-label="snapshot">SNAP</Btn></>}
         </header>
-        <div className="m-sec"><span className="sticker">{st.personality}</span><span>{st.section && st.section.type} {st.section ? `${st.bar - st.section.start + 1}/${st.section.len}` : ''}</span>{!compose && <span className="muted">{(st.strategy || '').toUpperCase()}</span>}{modeSw}{resume}</div>
+        <div className="m-sec"><span className="sticker">{st.personality}</span><span>{st.piece ? `${st.piece.part} ${st.piece.meter}` : st.section && st.section.type} {st.section ? `${st.bar - st.section.start + 1}/${st.section.len}` : ''}</span>{!compose && <span className="muted">{(st.strategy || '').toUpperCase()}</span>}{modeSw}{resume}</div>
         <main className="m-main">
           {compose && view === 'grid' && <Composer m={machine} s={s} st={st} pos={pos} mobile />}
           {!compose && view === 'grid' && <Zone title="CONTROL GRID" className="grid-zone">{gridTabs}<div className="grid-body">{grid}</div></Zone>}
@@ -139,7 +139,7 @@ export default function App() {
         </div>
         {resume}
         <div className="btn-row d-quick">
-          {!compose && <><Btn size="sm" c="#c6ff00" title={`a new piece right now: every knob changes, your switches stay (key N)${st.seed !== undefined ? ' · seed ' + st.seed : ''}`} onClick={() => machine.newSeed()}>NEW SEED</Btn>
+          {!compose && <><P.SeedBox m={machine} seed={st.seed} /><Btn size="sm" c="#c6ff00" title={`a new piece right now: every knob changes, your switches stay (key N)${st.seed !== undefined ? ' · seed ' + st.seed : ''}`} onClick={() => machine.newSeed()}>NEW SEED</Btn>
           <Btn size="sm" c="#ff2bd6" title="a gentle variation of the voice that leads now" onClick={vary}>VARY</Btn>
           <Btn size="sm" c="#fff04a" onClick={() => machine.act({ type: 'snapshot' })}>SNAPSHOT</Btn></>}
           {!s.recording ? <Btn size="sm" c="#ff2a4f" onClick={() => machine.startRecording()}>● REC</Btn> : <Btn size="sm" c="#ff2a4f" on className="pulse" onClick={() => machine.stopRecording()}>■ {s.recSeconds.toFixed(0)}s</Btn>}

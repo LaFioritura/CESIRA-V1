@@ -160,6 +160,18 @@ SAFE (default, in MASTER) keeps about 60 ms of sound ready, so a busy device doe
 ## SNARE
 MASTER → SNARE: **DRUM** (default: a snare with a body, less rattle, no clap bursts, no ghost hits, short rolls) or **CLASSIC** (as before: close to a clap). COMPOSE proposes snares; the CLAP lane stays for your hand. Test: `npm run test:snare`.
 
+## PIECE
+
+MASTER → FORM: **PIECE** (default), **SONG** (verses and choruses, exactly as before), **FLOW** (one long club form, exactly as before).
+
+- A piece is written whole before it is played (`src/brain/piece.js`) and performed bar by bar (`src/brain/pieceform.js`). One idea of a few notes is born in the opening, speaks, meets a second idea, is squeezed, peaks and goes home. Then silence, then another piece.
+- Six plans (IGNITION, TRIPTYCH, MACHINE, COLLAPSE, SPIRAL, DIALOGUE) and five openings. Meters: 4/4, 7/8, 5/4, 3/4, 9/8, 11/8, 5/8, 13/8, with measures that are shorter or longer on purpose. The tempo moves between parts.
+- The transport still counts sixteen steps: the music is written on one long line and cut afterwards, so the grid, the DAW, MIDI and COMPOSE work as before. BAR on the display is sixteen steps, not a measure of the piece.
+- Your hands: what you edit plays until the end of the part, then the piece goes on. The section pads go to the part that does that job. EXTEND and FREEZE go round on whole measures.
+- **seed** (next to NEW SEED; on the phone in MACRO → FORM): the same number is the same piece on every device. Your own saved sounds and switches still belong to the device.
+- A session saved before PIECE switches to it once; after that FORM stays where you put it.
+- `npm run test:piece` checks the composition: an opening that grows, the idea that returns, the peak, the ending, the meters, the variety, the same seed twice.
+
 ## NEW SEED
 A new piece and every knob turned by the seed: big knobs, sounds, performer, faders, swing, the amount of the mask (`rollKnobs` in `brain.js`, always inside musical limits). What stays: the switches in MASTER, mute and solo, the personality, the instruments you chose. Kick, snare and bass stay in the centre. Test: `npm run test:newseed`.
 

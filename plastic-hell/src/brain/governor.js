@@ -143,7 +143,7 @@ const r3 = (x) => +x.toFixed(3);
 export class Governor {
   constructor(brain) { this.brain = brain; this.on = false; this.write = true; this.style = 'auto'; this.crew = false; this.pen = false; this.mood = undefined; this.cache = new Map(); this.s = null; this.count = {}; this.lines = {}; this.rig = null; this.wrote = {}; this.ramps = []; this.loop = {}; this.rigKey = null; }
   active() { const b = this.brain; return this.on && b.mode !== 'manual' && !b.freezeAll; }
-  h(key) { const b = this.brain; return hash01(`${b.seed}:${b.form === 'song' && b.song.song ? b.song.song.n : b.intel && b.intel.act ? b.intel.act.n : 0}:${key}`); }
+  h(key) { const b = this.brain; return hash01(`${b.seed}:${b.form === 'song' && b.song.song ? b.song.song.n : b.form === 'piece' ? `p${b.piece.n}` : b.intel && b.intel.act ? b.intel.act.n : 0}:${key}`); }
   pick(list, key) { return list[Math.min(list.length - 1, Math.floor(this.h(key) * list.length))]; }
   held(id) { return this.brain.composer.humanHeld(id); }
   can(id) { const b = this.brain; return b.agents[id].enabled && b.canModify(id) && !this.held(id); }
@@ -447,7 +447,7 @@ export class Governor {
   finish(auto) {
     const b = this.brain; const dirt = this.dirtFactor() && this.rig ? this.rig.dirt : 1;
     if (dirt < 1) for (const a of auto) if (a.key === 'auto.drive' && !a.gesture) a.to = r3(a.to * dirt * 0.7);
-    for (const a of auto) if (a.key === 'auto.level' && a.to < 0 && !a.gesture) a.to = r3(a.to * 0.4); // fewer voices are already quieter: no need to turn the calm parts down twice
+    for (const a of auto) if (a.key === 'auto.level' && a.to < 0 && !a.gesture && !a.w) a.to = r3(a.to * 0.4); // fewer voices are already quieter: no need to turn the calm parts down twice
     this.ramps = this.ramps.filter((r) => {
       const p = clamp((b.bar - r.start + 1) / r.bars); const x = r3(r.from + (r.to - r.from) * p);
       if (r.k) { if (!this.free(r.k)) return false; b.sound[r.k] = x; } else { const T = b.agents[r.id].timbre; const w = this.wrote[r.key]; if (!w || Math.abs(w.now - T[r.t]) > 0.0015) return false; T[r.t] = x; w.now = x; }
