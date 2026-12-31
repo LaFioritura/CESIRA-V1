@@ -1283,7 +1283,7 @@ export class Brain {
 
   serialize() {
     return {
-      type: 'plastic-hell-brain', version: 1, pieces: 1, seed: this.seed, rng: this.rng.state, renderRng: this.renderRng.state,
+      type: 'plastic-hell-brain', version: 1, pieces: 2, seed: this.seed, rng: this.rng.state, renderRng: this.renderRng.state,
       bar: this.bar, bpm: this.bpm, targetBpm: this.targetBpm, swing: this.swing, key: this.key, prog: this.prog, homeProg: this.homeProg,
       macros: this.macros, sound: this.sound, mixer: this.mixer, mixGain: this.mixGain, mixMode: this.mixMode, drumNoise: this.drumNoise, colourLock: this.colourLock || null, leadStyle: this.leadStyle || 'dark', grit: this.grit || 'fine', touch: this.touchMode, mask: this.mask, ...(this.rolled ? { rolled: this.rolled } : {}), hd: this.hd, bank: this.bank, snr: this.snr, bodyPick: this.bodyPick, gov: this.gov.serialize(), mySounds: this.mySounds, mineMode: this.mineMode, mode: this.mode, policy: this.policy, mix: this.mix, balance: 2,
       agents: Object.fromEntries(AGENT_IDS.map((id) => [id, this.agents[id].serialize()])),
