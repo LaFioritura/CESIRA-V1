@@ -63,7 +63,7 @@ export class SongForm {
     const verseW = Object.fromEntries(MEL.filter((id) => en(id) && id !== hook).map((id) => [id, id === 'bass' ? 1.4 : (P.focus[id] ?? 0.3) * 0.6]));
     if (genre === 'electro') { delete verseW.acid; if (verseW.bass) verseW.bass *= 1.5; }
     let verse = Object.keys(verseW).length ? rng.weighted(verseW) : 'bass';
-    const who = gov ? gov.who(this.n + 1, genre) : null; if (who) { const H = CHARACTERS[who].hook.filter(en); if (H.length) hook = H[Math.floor(hash01(`${b.seed}:${this.n + 1}:hook`) * H.length)]; verse = en('bass') && hash01(`${b.seed}:${this.n + 1}:verse`) < (['slapfunk', 'stomp', 'cutup', 'race'].includes(who) ? 0.85 : 0.35) ? 'bass' : hook; }
+    const who = gov ? gov.who(this.n + 1, genre) : null; if (who) { const H = CHARACTERS[who].hook.filter(en); if (H.length) hook = H[Math.floor(hash01(`${b.seed}:${this.n + 1}:hook`) * H.length)]; verse = en('bass') && hash01(`${b.seed}:${this.n + 1}:verse`) < (CHARACTERS[who].bassLed ?? (['slapfunk', 'stomp', 'cutup', 'race'].includes(who) ? 0.85 : 0.35)) ? 'bass' : hook; }
     const parts = tpl.parts.map(([part, len], i) => {
       let feel = 'straight', g = genre, type = PART_TYPE[part];
       if (part === 'VERSE' && rng.chance(0.25)) feel = 'half';

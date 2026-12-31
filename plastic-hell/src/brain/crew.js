@@ -39,14 +39,37 @@ export const KIT = {
     CHORUS: [{ k: ['X......x..X.....', 'X..o...x..X.....'], s: ['....S..s....S...', '....S..s....S..s'], h: ['R.o.R.o.R.o.R.o.', 'R.o.R.o.R.o.R.O.'], up: ['R.oxR.o.R.oxR.o.', 'R.oxR.o.R.oxR.O.'] }],
     turn: { k: 'X......x..x.....', s: '....S..s....S.s.' }, fill: [{ k: 'X.........x.....', s: '....S.......S.ss' }, { k: 'X...............', s: '....S.....s.S...' }] },
 };
+// the kits of the dark songs (MOOD): grooves of three bars, first beats that are missing, a hat that counts in fives. No turn: they go round on their own
+export const NIGHT = {
+  iron: {
+    VERSE: [{ k: ['X.....X...X.....', 'X..X......X.....', '..X...X..X......'], s: ['....S.......S...', '....S.......S...', '....S......S....'], h: ['................', '................', '..............O.'], up: ['x.....x.....x...', '..x.....x.....x.', '....x.....x...O.'] }],
+    CHORUS: [{ k: ['X..X..X..X..X...', 'X..X..X...X.x...', 'X..X..X..X....x.'], s: ['....S.......S...', '....S.......S...', '....S......S....'], h: ['x.....x.....x...', '..x.....x.....x.', '....x.....x...O.'], up: ['R.....R.....R...', '..R.....R.....R.', '....R.....R...O.'] }],
+    fill: [{ k: 'X..X..X.........', s: '........S..S..S.' }, { k: 'X.....X.........', s: '....S.....S..SS.' }] },
+  doom: {
+    VERSE: [{ k: ['X...............', '......x...X.....', 'X......x........'], s: ['........S.......', '........S.......', '........S.....s.'], h: ['x.....o.....x...', '..o.....x.....o.', '....x.....o.....'], up: ['R.....R.....R...', '..R.....R.....R.', '....R.....R.....'] }, { k: ['X.........x.....', 'X...............', '..X.......X.....'], s: ['........S.......', '........S....s..', '........S.......'], h: ['x...o...x...o...', 'x...o...x...o...', 'x...o...x.....O.'], up: ['x.o.x.o.x.o.x.o.', 'x.o.x.o.x.o.x.o.', 'x.o.x.o.x.o...O.'] }],
+    CHORUS: [{ k: ['X.....x...X.....', 'X.........x..X..', '...X...X..X.....'], s: ['........S.......', '........S.......', '........S....s..'], h: ['R...R...R...R...', 'R...R...R...R...', 'R...R...R.....O.'], up: ['R...R.o.R...R.o.', 'R...R.o.R...R.o.', 'R...R.o.R.....O.'] }],
+    fill: [{ k: 'X...............', s: '........S.....S.' }, { k: 'X.....X.........', s: '........S..S.S..' }] },
+  limp: {
+    VERSE: [{ k: ['X....x.....X....', '..X......X......', 'X....X......x...'], s: ['....S........S..', '....S.......S...', '.....S......S...'], h: ['x..x..x..x..x..x', '..x..x..x..x..x.', '.x..x..x..x...O.'], up: ['x..x..x..x..x..x', '..x..x..x..x..x.', '.x..x..x..x...O.'] }],
+    CHORUS: [{ k: ['X....x.....X..x.', '..X..X...X......', 'X....X......X...'], s: ['....S........S..', '....S..s....S...', '.....S...s..S...'], h: ['R..R..R..R..R..R', '..R..R..R..R..R.', '.R..R..R..R...O.'], up: ['R.xR.xR.xR.xR.xR', '..R.xR.xR.xR.xR.', '.R.xR.xR.xR...O.'] }],
+    fill: [{ k: 'X....X..........', s: '....S.....S..S..' }, { k: 'X...............', s: '.....S..S..S....' }] },
+  vertigo: {
+    VERSE: [{ k: ['X...X...X...X...', 'X...X...X...X...', 'X...X...X.......'], s: ['................', '............s...', '..........s..s..'], h: ['x....x....x....x', '....x....x....x.', '...x....x....x..'], up: ['O....x....O....x', '....O....x....O.', '...x....O....x..'] }],
+    CHORUS: [{ k: ['X...X...X...X...', 'X...X...X...X..x', 'X...X...X..X....'], s: ['............S...', '............S...', '..........S..S..'], h: ['O....O....O....O', '....O....O....O.', '...O....O....O..'], up: ['R.R..O.R..O.R..O', '.R..O.R..O.R..O.', 'R..O.R..O.R..O..'] }],
+    fill: [{ k: 'X...X...X.......', s: '..........S..S.S' }, { k: 'X...X...........', s: '.....S....S....S' }] },
+  panic: {
+    VERSE: [{ k: ['X..X..X.....X...', '..X...X..X......', 'X..X..X.....x..X'], s: ['....S.......S...', '....S.....S.....', '....S.......S...'], h: ['................', 'x....x....x....x', '................'], up: ['x....x....x....x', '....x....x....x.', '...x....x....O..'] }],
+    CHORUS: [{ k: ['X..X..X..X..X...', 'X...X...X..X..X.', 'X..X..X...X.X...'], s: ['....S.......S...', '....S.......S...', '....S.....S.....'], h: ['x....x....x....x', '....x....x....x.', '...x....x....O..'], up: ['O....x....O....x', '....x....O....x.', '...O....x....O..'] }],
+    fill: [{ k: 'X..X..X.........', s: '........S.S..S.S' }, { k: 'X...............', s: '....S..S..S..S..' }] },
+};
 const VK = { X: 1, x: 0.82, o: 0.5 }, VS = { S: 0.92, s: 0.34 }, VH = { X: 0.85, x: 0.68, o: 0.4, O: 0.72, R: 0.62 };
 const pick = (list, key) => list[Math.min(list.length - 1, Math.floor(hash01(key) * list.length))];
 const read = (str, f) => { const out = []; for (let i = 0; i < 16; i++) { const c = str[i]; if (c !== '.' && c !== undefined) out.push(f(c, i)); } return out; };
 // one bar of drums. o = { seedKey, genre, part, occ, bis, len, rest (a silence is written here), last (the last chorus), fill }
 export function drumBar(o) {
-  const K = KIT[o.genre]; if (!K) return null; const loud = ['CHORUS'].includes(o.part); const fam = K[loud ? 'CHORUS' : 'VERSE']; const g = fam[(Math.floor(hash01(`${o.seedKey}:kit:${loud}`) * fam.length) + (loud ? 0 : o.occ)) % fam.length]; // the second verse has another groove, the chorus is always recognised
-  const last = o.bis === o.len - 1, turn = o.bis % 4 === 3; const two = o.bis % 2; let k = g.k[two], s = g.s[two]; const high = o.bis >= o.len / 2 && o.part !== 'INTRO' || loud && o.last; let h = (high ? g.up : g.h)[two];
-  if ((last && !o.rest) || o.fill) { const f = pick(K.fill, `${o.seedKey}:fill:${o.part}:${o.occ}:${last ? 'end' : o.bis}`); k = f.k; s = f.s; h = h.slice(0, 8) + '........'; } else if (turn && !o.rest) { const t = K.turn; k = loud || !['electro', 'breaks'].includes(o.genre) ? t.k : k; s = t.s; }
+  const K = KIT[o.genre] || NIGHT[o.genre]; if (!K) return null; const loud = ['CHORUS'].includes(o.part); const fam = K[loud ? 'CHORUS' : 'VERSE']; const g = fam[(Math.floor(hash01(`${o.seedKey}:kit:${loud}`) * fam.length) + (loud ? 0 : o.occ)) % fam.length]; // the second verse has another groove, the chorus is always recognised
+  const last = o.bis === o.len - 1, turn = o.bis % 4 === 3; const two = o.bis % g.k.length; let k = g.k[two], s = g.s[two]; const high = o.bis >= o.len / 2 && o.part !== 'INTRO' || loud && o.last; let h = (high ? g.up : g.h)[two];
+  if ((last && !o.rest) || o.fill) { const f = pick(K.fill, `${o.seedKey}:fill:${o.part}:${o.occ}:${last ? 'end' : o.bis}`); k = f.k; s = f.s; h = h.slice(0, 8) + '........'; } else if (turn && !o.rest && K.turn) { const t = K.turn; k = loud || !['electro', 'breaks'].includes(o.genre) ? t.k : k; s = t.s; }
   const hat = read(h, (c, i) => ({ s: i, n: c === 'O' ? 46 : c === 'R' ? 51 : 42, v: VH[c] * (i % 4 === 2 ? 1.06 : 1), l: c === 'O' ? 1.6 : 1 })); if (o.bis === 0 && loud || o.bis === 8 && loud && o.last) { const i = hat.findIndex((n) => n.s === 0); if (i >= 0) hat.splice(i, 1); hat.unshift({ s: 0, n: 49, v: 0.8, l: 4 }); } // the chorus is announced once
   return { kick: read(k, (c, i) => ({ s: i, n: 36, v: VK[c], l: 1 })), snare: read(s, (c, i) => ({ s: i, n: 38, v: VS[c], l: 1 })), hat };
 }

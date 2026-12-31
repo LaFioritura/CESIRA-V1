@@ -8,6 +8,7 @@ const ANALOG = { bass: 1.3, riff: 1, stab: 0.5, atmos: 0.6, lead: 1 }; // how of
 const LOVES = { // what suits the character of the song
   anthem: { riff: 11, stab: 11, atmos: 5, lead: 8 }, slapfunk: { bass: 12, riff: 9, stab: 2, lead: 8 }, organ: { stab: 3, atmos: 6, lead: 6 }, stomp: { riff: 9, stab: 11, lead: 10 },
   disco: { bass: 12, stab: 1, atmos: 5, riff: 2 }, slow: { stab: 1, atmos: 6, lead: 7 }, cutup: { riff: 8, stab: 4, bass: 12 }, race: { riff: 10, lead: 10, atmos: 7 },
+  iron: { riff: 9, stab: 11, atmos: 6 }, crypt: { lead: 6, stab: 1, atmos: 6 }, vertigo: { riff: 10, lead: 10, atmos: 5 }, limp: { riff: 2, stab: 1, bass: 12, atmos: 7 }, requiem: { stab: 3, lead: 6, atmos: 6 }, panic: { stab: 5, riff: 9, atmos: 5 },
 };
 export function pickBody(seed, n, agent, character) {
   const list = BODIES[agent]; if (!list) return 0; const love = (LOVES[character] || {})[agent];

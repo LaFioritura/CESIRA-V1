@@ -10,6 +10,7 @@ import { hash01 } from './colour.js';
 import { chordPcs, degreeToMidi, MODES } from './theory.js';
 import { voicing, bassCell, RANGES } from './writer.js';
 import { thirds } from './develop.js';
+import { SHADOWS, isDark, darkOf, darkChords, darkness, playDark } from './shadows.js';
 
 const mod12 = (n) => ((n % 12) + 12) % 12; const r3 = (x) => +x.toFixed(3);
 const rngOf = (key) => new Rng(Math.floor(hash01(key) * 4294967295) + 1);
@@ -66,14 +67,15 @@ export const CHARACTERS = {
     prog: { VERSE: [[0, 0, 0, 0, 5, 5, 5, 5], [0, 0, 0, 0, 3, 3, 4, 4]], CHORUS: [[0, 0, 5, 5, 3, 3, 4, 4], [5, 5, 3, 3, 0, 0, 4, 4], [0, 5, 3, 4, 0, 5, 4, 4]], BRIDGE: [[5, 5, 3, 3, 0, 0, 4, 4]] },
     forms: [[['INTRO', 16], ['VERSE', 16], ['PRE', 8], ['CHORUS', 16], ['BRIDGE', 16], ['PRE', 8], ['CHORUS', 32], ['OUTRO', 8]]] },
 };
-export const NAMES = Object.keys(CHARACTERS);
+export const NAMES = Object.keys(CHARACTERS); // the eight in the light
+Object.assign(CHARACTERS, SHADOWS); // the dark ones are found by name, but nobody meets them unless MOOD says so
 // the songs of a session walk through all the characters before one returns
-export const characterOf = (seed, n) => NAMES[(Math.floor(hash01(`${seed}:character`) * NAMES.length) + (n - 1) * 3) % NAMES.length];
-export function songForm(name, key) { const C = CHARACTERS[name]; return { name: C.label.toLowerCase(), parts: C.forms[0].map((x) => x.slice()), bpm: Math.round(C.bpm[0] + (C.bpm[1] - C.bpm[0]) * hash01(`${key}:bpm`)) }; }
+export const characterOf = (seed, n, mood) => isDark(seed, n, mood) ? darkOf(seed, n, mood) : mood === 'mixed' ? characterOf(seed, Math.ceil(n / 2)) : NAMES[(Math.floor(hash01(`${seed}:character`) * NAMES.length) + (n - 1) * 3) % NAMES.length];
+export function songForm(name, key) { const C = CHARACTERS[name]; return { name: C.label.toLowerCase(), parts: C.forms[C.dark ? Math.floor(hash01(`${key}:form`) * C.forms.length) : 0].map((x) => x.slice()), bpm: Math.round(C.bpm[0] + (C.bpm[1] - C.bpm[0]) * hash01(`${key}:bpm`)) }; }
 
 // chords of a song. A diminished chord becomes the chord a third below, which contains it
 const dimSafe = (mode, d) => { const M = MODES[mode]; return mod12(M[(d + 4) % 7] - M[d]) === 6 ? (d + 5) % 7 : d; };
-export function songChords(name, mode, part, key) { const C = CHARACTERS[name]; const r = rngOf(`${key}:chords:${part}`); const PRE = [[3, 3, 5, 5, 6, 6, 4, 4], [5, 5, 3, 3, 4, 4, 4, 4], [3, 4, 5, 6, 3, 4, 4, 4]]; return r.pick(part === 'PRE' ? PRE : C.prog[part] || C.prog.CHORUS).map((d) => ({ deg: dimSafe(mode, d), seventh: !!C.seventh })); }
+export function songChords(name, mode, part, key) { const C = CHARACTERS[name]; if (C.dark) return darkChords(name, mode, part, key); const r = rngOf(`${key}:chords:${part}`); const PRE = [[3, 3, 5, 5, 6, 6, 4, 4], [5, 5, 3, 3, 4, 4, 4, 4], [3, 4, 5, 6, 3, 4, 4, 4]]; return r.pick(part === 'PRE' ? PRE : C.prog[part] || C.prog.CHORUS).map((d) => ({ deg: dimSafe(mode, d), seventh: !!C.seventh })); }
 export function songHarmony(name, key, tonic, harmony = 0.45) {
   const mode = rngOf(`${key}:mode`).pick(CHARACTERS[name].modes); const one = (part) => { let chords = songChords(name, mode, part, key); if (harmony < 0.2) chords = chords.map((c, i) => (i < 6 ? { ...c, deg: 0 } : c)); return { id: `s:${chords.map((c) => c.deg + 1).join('-')}`, chords, barsPer: 1 }; };
   const progs = Object.fromEntries(['VERSE', 'PRE', 'CHORUS', 'BRIDGE'].map((p) => [p, one(p)])); progs.INTRO = progs.VERSE; progs.OUTRO = progs.CHORUS; return { key: { root: tonic, mode }, progs };
@@ -177,10 +179,11 @@ export function second(o0) {
   return chordal ? block(bars, o, tones) : bars;
 }
 export function pads(o) { let prev = null; return Array.from({ length: o.L }, (_, b) => (prev = voicing(o.key, chordAt(o, b), prev, ...RANGES.atmos)).map((n) => ({ s: 0, n, l: 16, v: 0.45 }))); }
-export function play(o) { const f = { B: bass, M: sing, C: second, A: comp, P: pads }[o.role]; const bars = f({ ...o, occ: o.occ || 0 }); return bars.map((b) => b.filter((n) => n.s < 16).map((n) => ({ ...n, l: r3(Math.min(n.l, o.role === 'P' ? 16 : 16 - n.s)) }))); }
+export function play(o) { if (CHARACTERS[o.name].dark) return playDark(o); const f = { B: bass, M: sing, C: second, A: comp, P: pads }[o.role]; const bars = f({ ...o, occ: o.occ || 0 }); return bars.map((b) => b.filter((n) => n.s < 16).map((n) => ({ ...n, l: r3(Math.min(n.l, o.role === 'P' ? 16 : 16 - n.s)) }))); }
 
 // ---------------------------------------------------------------- who plays, four bars at a time. K H S drums · B bass · M theme · C second line · A chords · P pad
-export function arrangement(part, { occ, last, bassLeads, len }) {
+export function arrangement(part, { occ, last, bassLeads, len, name, key, first }) {
+  if (name && CHARACTERS[name].dark) return darkness(part, { occ, last, bassLeads, len, key, first, name });
   const T = { INTRO: ['PM', 'KSB'], VERSE: bassLeads ? (occ ? ['KSBC', 'KSHBC', 'KSBAC', 'KSHBAC'] : ['KSB', 'KSBC', 'KSHBA', 'KSHBAC']) : (occ ? ['KSBM', 'KSHBMC', 'KSBAM', 'KSHBAMC'] : ['KSB', 'KSBM', 'KSHBM', 'KSHBAM']),
     PRE: ['KBA', 'SBAM'], CHORUS: last ? ['KSHBAMC', 'KSHBAM', 'KSHBAMC', 'KSHBAMC'] : occ ? ['KSHBAM', 'KSHBAMC', 'KSBAM', 'KSHBAMC'] : ['KSHBM', 'KSHBAM', 'KSBAM', 'KSHBAMC'], BRIDGE: ['PM', 'PB', 'PMB', 'PMBA'], OUTRO: ['KSBAM', 'BP'] }[part] || ['KSHBA'];
   const nb = Math.max(1, Math.ceil(len / 4)); if (part === 'CHORUS' && nb > 4) return Array.from({ length: nb }, (_, i) => T[i % 4]); return Array.from({ length: nb }, (_, i) => T[nb === 1 ? 0 : Math.floor((i * T.length) / nb)]);

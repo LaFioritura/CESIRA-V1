@@ -141,7 +141,7 @@ const OPEN = { INTRO: [-0.18, 0.02], VERSE: [-0.12, 0.04], PRE: [-0.05, 0.2], CH
 const r3 = (x) => +x.toFixed(3);
 
 export class Governor {
-  constructor(brain) { this.brain = brain; this.on = false; this.write = true; this.style = 'auto'; this.crew = false; this.pen = false; this.cache = new Map(); this.s = null; this.count = {}; this.lines = {}; this.rig = null; this.wrote = {}; this.ramps = []; this.loop = {}; this.rigKey = null; }
+  constructor(brain) { this.brain = brain; this.on = false; this.write = true; this.style = 'auto'; this.crew = false; this.pen = false; this.mood = undefined; this.cache = new Map(); this.s = null; this.count = {}; this.lines = {}; this.rig = null; this.wrote = {}; this.ramps = []; this.loop = {}; this.rigKey = null; }
   active() { const b = this.brain; return this.on && b.mode !== 'manual' && !b.freezeAll; }
   h(key) { const b = this.brain; return hash01(`${b.seed}:${b.form === 'song' && b.song.song ? b.song.song.n : b.intel && b.intel.act ? b.intel.act.n : 0}:${key}`); }
   pick(list, key) { return list[Math.min(list.length - 1, Math.floor(this.h(key) * list.length))]; }
@@ -150,7 +150,7 @@ export class Governor {
 
   // ---------------------------------------------------------------- MELODY: WRITTEN — phrases instead of one-bar loops (writer.js)
   writes() { return this.on && this.write; }
-  who(n, genre) { return this.pen && this.write && genre === 'electro' ? characterOf(this.brain.seed, n) : null; } // SONGWRITER: the character of song n
+  who(n, genre) { return this.pen && this.write && genre === 'electro' ? characterOf(this.brain.seed, n, this.mood) : null; } // SONGWRITER: the character of song n
   harmony(n, genre, key) { const b = this.brain; const c = this.who(n, genre); if (c) return songHarmony(c, `${b.seed}:${n}`, key.root, b.macros.harmony); return writeHarmony(`${b.seed}:${n}`, genre, key.root, b.macros.harmony); }
   human(id) { const b = this.brain; const a = b.agents[id]; if ((a.ownUntil || 0) > b.bar) return true; const m = a.motifId && b.memory.getMotif(a.motifId); return !!m && ['user', 'learned', 'user-derived'].includes(m.origin); } // your idea is played as you wrote it
   // the whole phrase of a voice in this part: c = its letter in the score, solo = the main voice is silent in this block
@@ -235,7 +235,7 @@ export class Governor {
     if (dna) { const hook = en(song.hook) ? song.hook : MEL.find((x) => x !== 'bass' && en(x)) || 'bass'; if (part !== 'VERSE') M = hook; else M = song.verse === 'bass' && en('bass') ? 'bass' : hook; C2 = M === 'bass' && hook !== 'bass' ? hook : ['lead', 'riff', 'acid'].find((x) => x !== M && x !== hook && en(x)) || null; A2 = [M, C2].includes('stab') || !en('stab') ? null : 'stab'; }
     const nb = Math.max(1, Math.ceil(sec.len / 4)); const blocks = [];
     for (let i = 0; i < nb; i++) blocks.push(states[Math.min(states.length - 1, nb < states.length && part !== 'INTRO' ? Math.round((i * (states.length - 1)) / Math.max(1, nb - 1)) : Math.floor((i * states.length) / nb))]);
-    if (dna) blocks.splice(0, nb, ...arrangement(part, { occ, last, bassLeads: M === 'bass', len: sec.len }));
+    if (dna) blocks.splice(0, nb, ...arrangement(part, { occ, last, bassLeads: M === 'bass', len: sec.len, name: dna, first: b.bar < 4, key: `${b.seed}:${N}` }));
     if (sec.isolated) blocks.fill('M');
     for (let i = 0; i < nb; i++) { // a voice alone says its whole sentence; stop time without a kick needs something that rings in the stops
       if (blocks[i] === 'm') blocks[i] = 'M'; if (sec.feel === 'stop' && !/[KP]/i.test(blocks[i]) && en('atmos')) blocks[i] += 'P';
@@ -247,7 +247,7 @@ export class Governor {
     if (nextPart === 'CHORUS') rests[sec.len - 1] = this.pick(G.breath, `breath:${occ}`); else if (part !== 'OUTRO' && part !== 'INTRO') { const k = this.pick(G.rests, `end:${sec.start}`); if (k !== 'none') rests[sec.len - 1] = k; }
     const sings = part === 'CHORUS';
     const mask = { M: this.pick(sings ? G.sing : G.main, `mask:${part}`), B: this.pick(G.bass, `bass:${part}`) }; mask.C = [...mask.M].map((x) => (x === '1' ? '0' : '1')).join(''); if (!mask.C.includes('1')) mask.C = '00010001';
-    if (dna) { mask.M = mask.B = mask.C = '11111111'; for (const k of Object.keys(rests)) if (+k !== sec.len - 1) delete rests[k]; if (nextPart !== 'CHORUS') delete rests[sec.len - 1]; else rests[sec.len - 1] = this.h(`breath:${occ}`) < 0.5 ? 'half' : 'beat4'; } /* the sentence has its own rests */
+    if (dna) { mask.M = mask.B = mask.C = '11111111'; for (const k of Object.keys(rests)) if (+k !== sec.len - 1) delete rests[k]; if (nextPart !== 'CHORUS') delete rests[sec.len - 1]; else rests[sec.len - 1] = this.h(`breath:${occ}`) < 0.5 ? 'half' : 'beat4'; if (CHARACTERS[dna].dark && ['VERSE', 'CHORUS'].includes(part) && sec.len > 8 && this.h(`hole:${part}`) < 0.6) rests[this.pick([4, 6, 8], `hole:${part}:at`)] = this.pick(['half', 'beat4'], `hole:${part}:how`); /* in the dark the floor can go away where nobody expects it */ } /* the sentence has its own rests */
     this.s = { id: sec.id, start: sec.start, len: sec.len, genre, part, occ, M, C: C2, blocks, rests, mask, N, ...(dna ? { song: dna, A: A2, last } : {}) };
     this.loop = {}; sec.pending = [];
     Object.assign(plan, { open: false, protagonist: M, supporters: C2 ? [C2] : [], timeline: [], spaces: [], carpet: true, foundation: blocks.some((x) => /b/i.test(x)) });
@@ -267,7 +267,7 @@ export class Governor {
     const family = ['VERSE', 'CHORUS', 'BRIDGE'].includes(s.part) ? s.part : s.part === 'PRE' ? 'VERSE' : 'CHORUS'; const mem = (this.lines[family] = this.lines[family] || {});
     if (!song) for (const [id, st] of [['kick', style.kick], ['snare', style.snare], ['hat', style.hat]]) if (this.can(id) && A[id].style !== st) { A[id].planHoldUntil = 0; A[id].ensurePattern(rng, b.contextForBar(), b, st); A[id].style = st; }
     if (this.can('bass')) { const v = A.bass.voice; if (v && v !== 'normal' && !style.bass.includes(v)) A.bass.voice = 'normal'; } // a slap bass is not a techno bass
-    if (s.genre === 'electro' && this.can('bass')) { A.bass.voice = this.h('slap') < (s.song ? CHARACTERS[s.song].slap : 0.8) ? 'slap' : 'normal'; A.bass.env = 'tight'; }
+    if (s.genre === 'electro' && this.can('bass')) { A.bass.voice = this.h('slap') < (s.song ? CHARACTERS[s.song].slap : 0.8) ? 'slap' : 'normal'; A.bass.env = s.song && CHARACTERS[s.song].long ? 'long' : 'tight'; }
     for (const id of new Set(['bass', s.M, s.C, 'atmos'].filter(Boolean))) {
       const a = A[id]; if (!this.can(id)) continue;
       const songOwns = song && song.motifs[s.part] && song.motifs[s.part].agent === id; const old = mem[id] && b.memory.getMotif(mem[id]);
@@ -436,7 +436,7 @@ export class Governor {
     // the signature gesture of house, disco and techno: the whole mix opens during the verse
     if (part === 'VERSE' && this.free('filter') && this.h(`sweep:${s.occ}`) < 0.6) { b.sound.filter = G.filter; out.push({ s: 0, key: 'm.filter', to: G.filter, dur: 4 }); this.ramps = this.ramps.filter((r) => r.k !== 'filter'); const n = Math.min(sec.len, 8); out.push({ s: 0, key: 'm.filter', to: 0.5, dur: n * 16 }); this.ramps.push({ k: 'filter', from: G.filter, to: 0.5, start: b.bar, bars: n }); moved.push(`filter ${Math.round(G.filter * 100)}→50`); }
     else this.knob('filter', 0.5, 0.5, out);
-    const [from, to] = OPEN[part] || OPEN.VERSE; for (const id of new Set([s.M, s.C])) if (['riff', 'lead', 'acid'].includes(id)) this.timbre(id, 'cutoff', from, to, sec.len, out);
+    const shade = s.song && CHARACTERS[s.song].dark ? 0.08 : 0; const [from, to] = (OPEN[part] || OPEN.VERSE).map((x) => x - shade); for (const id of new Set([s.M, s.C])) if (['riff', 'lead', 'acid'].includes(id)) this.timbre(id, 'cutoff', from, to, sec.len, out);
     this.timbre('atmos', 'cutoff', from * 0.7, to * 0.7, sec.len, out); if (s.M === 'riff') this.timbre('riff', 'release', part === 'BRIDGE' ? 0.25 : part === 'VERSE' ? -0.08 : 0, part === 'BRIDGE' ? 0.35 : 0.05, sec.len, out);
     this.timbre('snare', 'decay', part === 'CHORUS' ? 0.06 : -0.05, part === 'PRE' ? 0.2 : 0, sec.len, out);
     if (moved.length) b.say('dj', `KNOBS for the ${part.toLowerCase()}: ${moved.join(' · ')}`);
@@ -455,6 +455,6 @@ export class Governor {
   colourWeights(mode) { return this.on && this.s && mode !== 'destroyed' && this.dirtFactor() ? { ...PROFILES[this.s.genre].colours, ...(this.brain.bar < 32 || !['CHORUS', 'BRIDGE'].includes(this.s.part) ? { raw: 0 } : {}) } : null; }
 
   state() { const s = this.s; if (!this.on || !s) return null; const bis = Math.max(0, this.brain.bar - 1 - s.start); return { character: s.song ? CHARACTERS[s.song].label : null, genre: s.genre, part: s.part, melody: this.write ? 'written' : 'loops', block: Math.min(s.blocks.length, Math.floor(bis / 4) + 1), of: s.blocks.length, now: this.spell(this.blockAt(bis)), next: s.blocks[Math.floor(bis / 4) + 1] ? this.spell(s.blocks[Math.floor(bis / 4) + 1]) : null }; }
-  serialize() { const { on, write, style, crew, pen, s, count, lines, rig, wrote, ramps, loop, rigKey, ring } = this; return { on, write, style, crew, pen, s, count, lines, rig, wrote, ramps, loop, rigKey, ring }; }
+  serialize() { const { on, write, style, crew, pen, mood, s, count, lines, rig, wrote, ramps, loop, rigKey, ring } = this; return { on, write, style, crew, pen, mood, s, count, lines, rig, wrote, ramps, loop, rigKey, ring }; }
   restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); else this.on = true; } // a session saved before the governor existed: it starts governing at the next bar
 }

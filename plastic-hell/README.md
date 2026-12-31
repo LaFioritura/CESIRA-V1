@@ -157,6 +157,14 @@ SAFE (default, in MASTER) keeps about 60 ms of sound ready, so a busy device doe
 - COMPOSE uses the same author: PROPOSE, PROPOSE CHORDS, FILL. Each press is another character; the same press number in two scenes belongs to the same song.
 - Test: `npm run test:songwriter`.
 
+## MOOD
+MASTER → MOOD: **MIXED** (default: one song in the light, one in the dark), **DARK** (only dark), **CLASSIC** (the songs as they were, bar by bar). It works with SONGWRITER ON and STYLE: FRENCH ELECTRO. A change starts a new song at the end of the phrase.
+- Six dark characters in `src/brain/shadows.js`, apart from the other eight: IRON, CRYPT, VERTIGO, LIMP, REQUIEM, PANIC.
+- Dark: minor, phrygian and harmonic keys, chords that stay at home or sink (no relative major), lower tunes, endings that do not land.
+- Irregular: ideas of 7, 10, 11, 13… steps that fall each time on another place of the bar, uneven phrases, parts of 5 to 14 bars, grooves of three bars, holes.
+- COMPOSE has the same songs under STYLE: DARK. FROM MACHINE sets it when the song it takes is dark.
+- A session saved before MOOD continues with MIXED from its next song. Test: `npm run test:mood`.
+
 ## CREW (the machine) and movement (COMPOSE)
 
 - **CREW** (MASTER panel, ON for new sessions, saved with the session): `src/brain/crew.js` writes the drums genre by genre (two-bar grooves, a turn every four bars, a fill into the next part, cymbals that grow) and the accents everybody hits together; `src/brain/develop.js` develops an idea that comes back (first half recognisable, second half new, the last chorus in two voices). A locked instrument, your own steps, a roll you asked for are never touched. OFF = the machine as before, note for note.

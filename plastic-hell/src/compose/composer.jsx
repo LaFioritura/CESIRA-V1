@@ -8,7 +8,7 @@ import { TRACKS, TRACK_LABEL, SCENES, STYLES, DRUMS, VIEW, KINDS, addNote, sortN
 
 const COL = { ...AGENT_COLORS, drums: AGENT_COLORS.kick }; const KIND_IDS = ['tri', '7', '9', 'sus2', 'sus4']; const clamp = (x, a, b) => Math.max(a, Math.min(b, x)); const LANE_C = { filter: '#8cc4dd', dirt: '#e2935a', echo: '#c3a9dc' }, CUT_C = { slice: '#b9cf62', roll: '#f2b457', stick: '#7fc3c9', stop: '#ee7358' }; means(...Object.values(CUT_C));
 const LENS = [[1, '1/16'], [2, '1/8'], [4, '1/4'], [8, '1/2'], [16, '1 BAR']]; const VELS = [[0.45, 'SOFT'], [0.75, 'MID'], [1, 'HARD']];
-const STYLE_LABEL = { electro: 'FRENCH ELECTRO', house: 'HOUSE', disco: 'DISCO', techno: 'TECHNO', garage: 'GARAGE', breaks: 'BREAKS', acid: 'ACID', downtempo: 'DOWNTEMPO' };
+const STYLE_LABEL = { electro: 'FRENCH ELECTRO', house: 'HOUSE', disco: 'DISCO', techno: 'TECHNO', garage: 'GARAGE', breaks: 'BREAKS', acid: 'ACID', downtempo: 'DOWNTEMPO', dark: 'DARK' };
 
 function rowsOf(score, sid, track, all, oct, small) {
   if (track === 'drums') return DRUMS.map(([n, l]) => ({ n, l, k: true }));
