@@ -150,11 +150,11 @@ class SnareVoice extends Voice {
     this.f1 = 0; this.f2 = 0;
   }
   render(L, R, n, P) {
-    const tp = P.t[1]; const tune = 0.7 + tp.tune * 0.7; const dec = tp.decay; const g = 1 + tp.drive * 6; const norm = 1 / tanh(g * 0.7);
+    const tp = P.t[1]; const drum = this.kind === 38 && P.snr; /* SNARE: DRUM = a skin that is hit, not a clap: more body, less rattle, no bursts */ const tune = 0.7 + tp.tune * 0.7; const dec = tp.decay; const g = 1 + tp.drive * 6; const norm = 1 / tanh(g * 0.7);
     if (this.t === 0 || this.cr === undefined) {
       if (this.kind === 39) this.bp.set(1100 * tune, 0.55); else if (this.kind === 37) this.bp.set(2400 * tune, 0.75); else this.bp.set(1800 + tp.tone * 4000, 0.35);
       this.hp.set(this.kind === 37 ? 600 : 300, 0.1); this.cr = 1;
-      this.bodyC = decayCoef(0.06 + dec * 0.06); this.noiseC = decayCoef(this.kind === 39 ? 0.12 + dec * 0.35 : this.kind === 37 ? 0.05 + dec * 0.15 : 0.08 + dec * 0.25);
+      this.bodyC = decayCoef(0.06 + dec * 0.06); this.noiseC = decayCoef(this.kind === 39 ? 0.12 + dec * 0.35 : this.kind === 37 ? 0.05 + dec * 0.15 : 0.08 + dec * 0.25); if (drum) { this.bodyC = decayCoef(0.1 + dec * 0.1); this.noiseC = decayCoef(0.05 + dec * 0.13); }
     }
     if (this.kind !== 38 && this.nenv < 1e-5) { for (let i = this.delay; i < n; i++) rnd(); this.t += n - this.delay; this.delay = 0; return; } // a clap / perc that has faded out (-100 dB) costs nothing; it keeps its place and its random numbers, so everything else plays exactly as before
     for (let i = this.delay; i < n; i++) {
@@ -165,9 +165,9 @@ class SnareVoice extends Voice {
         const body = (tri(this.ph1) * 0.75 + Math.sin(this.ph2 * TAU) * 0.35) * this.env;
         const ck = P.cleanKit || 0; // CLEAN KIT: less hiss, more body
         this.hp.run(rnd()); let nz = this.bp.run(rnd()) * 1.6 + this.hp.hp * (0.3 - ck * 0.18); // the bright noise is the HIGH-pass output (run() returns the low-pass)
-        const layer = tp.layer ?? 0;
+        const layer = drum ? 0 : tp.layer ?? 0; if (drum) nz *= 0.7;
         if (layer > 0.01) { const ms = tt * 1000; const burst = ms < 26 ? Math.exp(-(ms % 9) / 1.8) : 0; nz += this.bp.bp * burst * layer * 2.2; this.ph3 = (this.ph3 || 0) + 540 * tune / SR; this.ph4 = (this.ph4 || 0) + 805 * tune / SR; nz += Math.sin(this.ph3 * TAU) * Math.sin(this.ph4 * TAU) * Math.exp(-tt / 0.05) * layer * 0.7; }
-        const snap = tp.snap ?? 0.5; s = body * (1.2 - snap * 0.7 + ck * 0.3) + nz * this.nenv * (0.6 + snap * 1.3) * (1 - ck * 0.42) + (this.t < SR * 0.003 ? rnd() * 0.8 * snap * (1 - ck * 0.5) : 0); this.env *= this.bodyC; this.nenv *= this.noiseC;
+        const snap = tp.snap ?? 0.5; s = body * (1.2 - snap * 0.7 + ck * 0.3) * (drum ? 1.45 : 1) + nz * this.nenv * (0.6 + snap * 1.3) * (1 - ck * 0.42) + (this.t < SR * 0.003 ? rnd() * 0.8 * snap * (1 - ck * 0.5) : 0); this.env *= this.bodyC; this.nenv *= this.noiseC;
       } else if (this.kind === 39) { // clap: 4 bursts then tail
         const ms = tt * 1000; let e;
         if (ms < 33) { const k = ms % 11; e = Math.exp(-k / 2.2) * 1.1; } else { e = this.nenv; this.nenv *= this.noiseC; }
@@ -853,7 +853,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     }
     const hdx = P.p.get('m.hd'), hd = hdx && hdx.v > 0.001 ? Math.min(1, hdx.v) : 0; this.P.hd = hd > 0.5; if (hd > 0) (this.hd = this.hd || new Hd()).block(N); const H = this.hd, hdG = 1 + (HD_GAIN - 1) * hd;
     const chaos = P.get('m.chaos'); this.P.bpm = this.bpm;
-    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); this.P.touch = clamp(P.get('m.touch', 0), 0, 1); /* TOUCH: how much the velocity opens the sound (0 = it only changes the volume) */ { const f = P.get('m.fine', 1); this.fine = this.P.fine = f < 0.01 ? 0 : f > 0.99 ? 1 : f; } /* DISTORTION: 0 = CLASSIC, 1 = FINE, in between only while switching (a short crossfade) */ // voices read a plain snapshot (no .get inside a voice)
+    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); this.P.snr = P.get('m.snr', 0) > 0.5; this.P.touch = clamp(P.get('m.touch', 0), 0, 1); /* TOUCH: how much the velocity opens the sound (0 = it only changes the volume) */ { const f = P.get('m.fine', 1); this.fine = this.P.fine = f < 0.01 ? 0 : f > 0.99 ? 1 : f; } /* DISTORTION: 0 = CLASSIC, 1 = FINE, in between only while switching (a short crossfade) */ // voices read a plain snapshot (no .get inside a voice)
     // render voices
     let vc = 0;
     for (let c = 0; c < NCH; c++) {

@@ -66,7 +66,7 @@ const BEAT = { // x = hit, o = soft hit. Several bars of each: another PROPOSE, 
 };
 function beat(style, len, key) {
   const B = BEAT[style] || BEAT.house; const pick = (l, k) => l[Math.floor(hash01(`${key}:${k}`) * l.length)]; const K = pick(B.k, 'k'), Sn = pick(B.s, 's'), H = pick(B.h, 'h'), O = pick(B.o, 'o'); const out = []; const put = (str, n, b, v) => [...str].forEach((c, i) => { if (c !== '.') out.push({ t: b * 16 + i, n, l: 1, v: +(c === 'o' ? v * 0.5 : v).toFixed(2) }); });
-  for (let b = 0; b < len; b++) { const last = b === len - 1; put(last ? K.slice(0, 12) + '....' : K, 36, b, 1); put(last ? Sn.slice(0, 12) + 'x.xx' : Sn, style === 'electro' || style === 'disco' || style === 'house' ? 39 : 38, b, 0.9); put([...H].map((c, i) => (O[i] === 'x' ? '.' : c)).join(''), 42, b, 0.7); put(O, 46, b, 0.75); } return sortNotes(out);
+  for (let b = 0; b < len; b++) { const last = b === len - 1; put(last ? K.slice(0, 12) + '....' : K, 36, b, 1); put(last ? Sn.slice(0, 12) + 'x.xx' : Sn, 38, b, 0.9); put([...H].map((c, i) => (O[i] === 'x' ? '.' : c)).join(''), 42, b, 0.7); put(O, 46, b, 0.75); } return sortNotes(out);
 }
 // THE SONGWRITER on the page: every idea (k) is another character with another theme, and the same k in two scenes is the same song.
 const POOL = { electro: ['anthem', 'slapfunk', 'organ', 'stomp', 'disco', 'cutup', 'race', 'slow'], house: ['disco', 'anthem', 'slapfunk'], disco: ['disco', 'slapfunk', 'anthem'], techno: ['race', 'organ', 'stomp'], garage: ['cutup', 'slapfunk', 'disco'], breaks: ['cutup', 'stomp', 'slapfunk'], acid: ['race', 'stomp', 'organ'], downtempo: ['slow', 'cutup', 'anthem'], dark: ['iron', 'crypt', 'panic', 'requiem', 'limp', 'vertigo'] };
@@ -78,7 +78,7 @@ export function propose(score, sid, track, k = 0) {
   const sc = score.scenes[sid]; const key = score.key; const L = sc.len; const chords = sc.chords.map((c) => ({ deg: c.deg, seventh: c.kind === '7' || c.kind === '9' })); const seedKey = `mine:${sid}:${k}`;
   const me = idea(score, k); const part = PART[sid];
   if (track === 'drums') { // the drummer of that character: two-bar groove, a turn, a fill at the end. Every fourth idea is the plain beat of the style
-    if (k % 4 === 3) return beat(score.style, L, seedKey); const kit = ['electro', 'dark'].includes(score.style) ? CHARACTERS[me.name].kit[part === 'CHORUS' ? 'CHORUS' : 'VERSE'] : score.style; const sn = ['electro', 'house', 'disco'].includes(kit) ? 39 : 38;
+    if (k % 4 === 3) return beat(score.style, L, seedKey); const kit = ['electro', 'dark'].includes(score.style) ? CHARACTERS[me.name].kit[part === 'CHORUS' ? 'CHORUS' : 'VERSE'] : score.style; const sn = 38; /* a snare: the CLAP lane is yours */
     return sortNotes(Array.from({ length: L }, (_, b) => { const d = drumBar({ seedKey: `${me.seedKey}:${sid}`, genre: kit, part: part === 'CHORUS' ? 'CHORUS' : 'VERSE', occ: 0, bis: b, len: L }); return [...d.kick, ...d.snare.map((n) => ({ ...n, n: sn })), ...d.hat].map((n) => ({ t: b * 16 + n.s, n: n.n, l: Math.max(1, Math.round(n.l)), v: +clamp(n.v, 0.05, 1).toFixed(2) })); }).flat());
   }
   const o = { seedKey, genre: score.style, part, id: track, key, chords }; const voice = ['lead', 'riff', 'acid'].find((t) => sc.tracks[t].length); const M = voice || 'riff'; const w = { ...me, key, chords, hookChords: chords, part, occ: 0, last: false, M, L, main: voice ? toBarList(sc.tracks[voice], L) : null }; /* bass and chords listen to the melody that is on the page */

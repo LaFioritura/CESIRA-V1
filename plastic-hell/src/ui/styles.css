@@ -203,7 +203,7 @@ body.is-desktop { overflow: hidden; }
 .is-desktop .d-rack .help { display: none; } .d-rack .zone-bare > .zone-title { margin: 8px 0 4px; }
 
 /* settings: name on the left, choices on the right */
-.is-desktop .master { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 3px 8px; align-content: start; align-items: center; }
+.is-desktop .master { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 2px 8px; align-content: start; align-items: center; }
 .is-desktop .master > .zone-title { margin: 0 !important; font-size: 12.5px; font-weight: 600; line-height: 1.05; gap: 0 4px; } .is-desktop .master > .zone-title:first-child { grid-column: 1 / -1; font-size: 14px; font-weight: 700; } .is-desktop .master > .zone-title:first-child .spacer { display: none; }
 .is-desktop .master > .zone-title > span:not(.tag):not(.spacer) { opacity: 1 !important; }
 .is-desktop .master .knob-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 2px; justify-items: center; margin-bottom: 7px; padding-bottom: 9px; border-bottom: 1px solid var(--line); } .is-desktop .master .knob { width: 100%; }

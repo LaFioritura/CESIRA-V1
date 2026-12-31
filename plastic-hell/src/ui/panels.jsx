@@ -136,6 +136,10 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row bank">
         {[['on', 'NEW', '#c6ff00', 'every song also picks electric piano, clav, organ, strings, choir, talkbox, guitar, brass. The notes do not change'], ['off', 'CLASSIC', '#ffb300', 'only the sounds the machine was born with']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={!!st.bank === (id === 'on')} onClick={() => m.act({ type: 'bank', value: id })}>{l}</Btn>)}
       </div>
+      <div className="zone-title" style={{ marginTop: 10 }}>SNARE</div>
+      <div className="btn-row snr">
+        {[['on', 'DRUM', '#c6ff00', 'a real snare with a body, and fewer hits'], ['off', 'CLASSIC', '#ffb300', 'the snare as it was, close to a clap']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={!!st.snr === (id === 'on')} onClick={() => m.act({ type: 'snr', value: id })}>{l}</Btn>)}
+      </div>
       <div className="zone-title" style={{ marginTop: 10 }}>AUDIO</div>
       <div className="btn-row audio">
         {[['safe', 'SAFE', '#c6ff00', 'more sound kept ready: it does not crackle when the device is busy. Keys played by hand answer a little later'], ['fast', 'FAST', '#ffb300', 'the shortest delay, to play by hand: as before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={m.s.audioMode === id} onClick={() => m.setAudioMode(id)}>{l}</Btn>)}

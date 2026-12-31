@@ -157,6 +157,9 @@ SAFE (default, in MASTER) keeps about 60 ms of sound ready, so a busy device doe
 - COMPOSE uses the same author: PROPOSE, PROPOSE CHORDS, FILL. Each press is another character; the same press number in two scenes belongs to the same song.
 - Test: `npm run test:songwriter`.
 
+## SNARE
+MASTER → SNARE: **DRUM** (default: a snare with a body, less rattle, no clap bursts, no ghost hits, short rolls) or **CLASSIC** (as before: close to a clap). COMPOSE proposes snares; the CLAP lane stays for your hand. Test: `npm run test:snare`.
+
 ## MOOD
 MASTER → MOOD: **MIXED** (default: one song in the light, one in the dark), **DARK** (only dark), **CLASSIC** (the songs as they were, bar by bar). It works with SONGWRITER ON and STYLE: FRENCH ELECTRO. A change starts a new song at the end of the phrase.
 - Six dark characters in `src/brain/shadows.js`, apart from the other eight: IRON, CRYPT, VERTIGO, LIMP, REQUIEM, PANIC.
