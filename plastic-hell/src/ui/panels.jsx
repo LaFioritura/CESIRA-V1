@@ -190,6 +190,7 @@ export function PersonalityMixer({ m, st, bare = false }) {
 
 // ------------------------------------------------------------------ SOUND LAB
 const SOUND_C = { distortion: '#ff2a4f', saturation: '#ff7a1a', crush: '#fff04a', filter: '#00e5ff', resonance: '#5ad1ff', feedback: '#b86bff', width: '#c6ff00', chaos: '#ff2bd6', pressure: '#ff9cf0', noise: '#ffffff' };
+const UNUSED = { kick: ['model'], snare: ['layer'], hat: ['drive', 'tone'] }; // with DRUMS: NEW these do nothing: they come back with BEFORE and CLASSIC
 export function SoundLab({ m, st, selected, setSelected, withMixer = true, bare = false }) {
   const a = st.agents.find((x) => x.id === selected) || st.agents[0];
   return (
@@ -208,7 +209,7 @@ export function SoundLab({ m, st, selected, setSelected, withMixer = true, bare 
       </div>
       <div className="muted bank-info">{a.presetCount} sounds for {a.name} · bank {st.library ? st.library.sounds : ''} sounds · library {st.library ? st.library.parts : ''} parts</div>
       <div className="knob-grid">
-        {Object.entries(a.timbre).map(([k, v]) => <Knob key={k} small size={46} label={k.toUpperCase()} value={v} c={AGENT_COLORS[a.id]} onChange={(nv) => m.timbre(a.id, k, nv)} />)}
+        {Object.entries(a.timbre).filter(([k]) => !(st.kit && (UNUSED[a.id] || []).includes(k))).map(([k, v]) => <Knob key={k} small size={46} label={k.toUpperCase()} value={v} c={AGENT_COLORS[a.id]} onChange={(nv) => m.timbre(a.id, k, nv)} />)}
       </div>
       {withMixer && <Mixer m={m} st={st} />}
     </Zone>
