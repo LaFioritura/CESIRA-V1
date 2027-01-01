@@ -216,6 +216,90 @@ class HatVoice extends Voice { // closed 42 · open 46 · ride/tin 51 · crash 4
   }
 }
 
+// ---------------------------------------------------------------- DRUMS: NEW — layered hits, drawn from nothing (no samples)
+// Each classic voice owns one of these, built once; a hit only resets it. With DRUMS: CLASSIC none of this runs.
+const SINT = new Float64Array(4098); for (let i = 0; i < 4098; i++) SINT[i] = Math.sin(TAU * i / 4096);
+function sn(x) { const y = (x + 8) * 4096, i = y | 0, j = i & 4095; return SINT[j] + (SINT[j + 1] - SINT[j]) * (y - i); } // a sine of x turns (x > -8)
+const fall = (s) => Math.exp(-1 / (s * SR)); // one sample of a decay with this time constant
+class Ring { // one ringing mode of a skin or a stick
+  constructor() { this.a = this.b = this.g = this.y1 = this.y2 = 0; }
+  set(f, t60, g) { const r = Math.pow(0.001, 1 / (t60 * SR)), w = TAU * Math.min(f, SR * 0.42) / SR; this.a = 2 * r * Math.cos(w); this.b = -r * r; this.g = g * Math.sin(w); this.y1 = this.y2 = 0; }
+  run(x) { const y = x * this.g + this.a * this.y1 + this.b * this.y2; this.y2 = this.y1; this.y1 = y; return y; }
+}
+class NewKick { // the beater, a skin that drops in two stages, the weight under it — then one saturation for all three
+  constructor() { this.os = new Os4(); this.lp = new SVF(); this.bp = new SVF(); this.e = new Float64Array(6); this.c = new Float64Array([0.011, 0.042, 0.0016, 0.05, 0.075, 0.0034].map(fall)); }
+  hit(ev, P) {
+    const tp = P.t[0], dec = tp.decay ?? 0.4, drive = tp.drive ?? 0.3; this.clk = tp.click ?? 0.5; this.f0 = 43 + (tp.tune ?? 0.45) * 16; this.drop = 2.2 + (tp.pitch ?? 0.4) * 2.4;
+    this.hold = (0.045 + dec * 0.06) * SR; this.tail = fall(0.045 + dec * 0.11); this.g = 1.5 + drive * 4.5; this.k = 1 / tanh(this.g); this.v = ev.v; this.t = 0; this.ph = 0; this.amp = 1; this.e.fill(1);
+    this.os.reset(); this.lp.reset(); this.bp.reset(); this.lp.set(5200 + this.clk * 5200, 0.05); this.bp.set(3400, 0.5);
+  }
+  run(L, R, from, n) {
+    const e = this.e, c = this.c;
+    for (let i = from; i < n; i++) {
+      const t = this.t; this.ph += (this.f0 * (1 + this.drop * e[0] + 0.95 * e[1]) + 900 * e[2]) / SR; if (this.ph > 1) this.ph -= 1;
+      if (t < this.hold) this.amp = 1 - 0.18 * t / this.hold; else this.amp = (t - this.hold < 1 ? 0.82 : this.amp) * this.tail; // the body stays up, then lets go: that is the weight
+      let s = sn(this.ph) * this.amp; if (t < SR * 0.02) { this.bp.run(rnd()); s += this.bp.bp * 4.2 * this.clk * e[5]; } // the beater is filtered: a knock, not a hiss
+      s += sn(this.ph * 3 + 0.0955) * 0.3 * e[3] + sn(this.ph * 2 + 0.0477) * 0.28 * e[4];
+      s = this.lp.run(this.os.drive(s * this.v + 0.1 * this.amp, this.g, this.k, 0.86) - 0.1 * this.amp) * 0.86; if (t < 20) s *= t / 20;
+      L[i] += s; R[i] += s; for (let k = 0; k < 6; k++) e[k] *= c[k]; this.t++; if (this.amp < 0.0006) return false;
+    }
+    return true;
+  }
+}
+const SHELL = [[0.0071, 0.5, 0.2], [0.0113, 0.2, 0.46], [0.0172, 0.4, 0.14], [0.0239, 0.14, 0.36], [0.0317, 0.28, 0.1], [0.0403, 0.09, 0.24], [0.0521, 0.17, 0.15], [0.0673, 0.1, 0.13]];
+const TOMS = { 41: 82, 43: 104, 45: 132, 47: 168 }, SKIN = [[188, 0.15, 1], [299, 0.12, 0.75], [402, 0.09, 0.6], [563, 0.07, 0.5], [811, 0.05, 0.4]], STICK = [[520, 0.05, 0.8], [1180, 0.045, 1], [1710, 0.04, 0.9], [2890, 0.022, 0.5]];
+class NewSnare { // 38 snare · 37 rim · 41 43 45 47 toms: a skin, its wires a moment later, a small hard room shut at once
+  constructor() { this.m = [0, 1, 2, 3, 4].map(() => new Ring()); this.w = new SVF(); this.w2 = new SVF(); this.ck = new SVF(); this.os = new Os4(); this.e = new Float64Array(6); this.c = new Float64Array(6); let z = 1024; while (z < SR * 0.075) z *= 2; this.rb = new Float32Array(z); this.z = z - 1; this.dl = SHELL.map((q) => Math.round(q[0] * SR)); }
+  hit(ev, P) {
+    const tp = P.t[1], k = ev.n, dec = tp.decay ?? 0.3, tone = tp.tone ?? 0.5, v = ev.v, c = this.c; this.tune = 0.8 + (tp.tune ?? 0.5) * 0.4; this.v = v; this.t = 0; this.ph = 0; this.rim = k === 37; this.tom = TOMS[k] || 0;
+    const set = this.tom ? [] : this.rim ? STICK : SKIN; this.nm = set.length; for (let j = 0; j < set.length; j++) this.m[j].set(set[j][0] * this.tune, set[j][1] + (!j && !this.rim ? dec * 0.1 : 0), set[j][2]);
+    for (const f of [this.w, this.w2, this.ck, this.os]) f.reset(); this.w.set(1150 + tone * 800 + v * 350, 0.15); this.w2.set(3600 + v * 1500, 0.1); this.ck.set(1500, 0.1); const wire = 0.034 + dec * 0.05 + v * 0.016;
+    this.e.fill(1); if (this.tom) { c[0] = fall(0.03); c[1] = fall(0.1 + dec * 0.1); c[2] = fall(0.05); c[3] = fall(0.006); } else { c[0] = fall(0.0012); c[1] = fall(wire * 0.42); c[2] = fall(wire); c[3] = 1; }
+    this.wl = 1 + (tp.snap ?? 0.5) * 1.1; this.g = 1.1 + (tp.drive ?? 0.3) * 2.6; this.k = 0.86 / tanh(this.g); this.end = Math.round(SR * (this.rim ? 0.2 : this.tom ? 0.55 : 0.34));
+  }
+  run(L, R, from, n) {
+    const e = this.e, c = this.c, rim = this.rim, tom = this.tom, stop = SR * 0.0022;
+    for (let i = from; i < n; i++) {
+      const t = this.t, nz = t < SR * 0.3 ? rnd() : 0; let s = 0;
+      if (tom) { this.ph += tom * this.tune * (1 + 0.55 * e[0]) / SR; this.ck.run(nz); s = sn(this.ph) * e[1] * 1.05 + sn(this.ph * 1.59) * 0.3 * e[2] + this.ck.bp * 0.9 * e[3]; }
+      else {
+        const hit = t < stop ? sn(t / stop * 0.5) * (rim ? 0.3 : 0.05) + nz * (rim ? 0.05 : 0.035) : 0; for (let j = 0; j < this.nm; j++) s += this.m[j].run(hit); if (rim) s *= 1.5;
+        else { this.w.run(nz); this.w2.run(this.w.hp); s += this.w2.lp * (1 - e[0]) * (0.72 * e[1] + 0.28 * e[2]) * this.wl; }
+      }
+      s = this.os.tanh(s * this.v, this.g, this.k); let l = s, r = s;
+      if (!rim) { this.rb[t & this.z] = s; const gate = t < SR * 0.1 ? 1 : 1 - (t / SR - 0.1) / 0.035; if (gate > 0) { let a = 0, b = 0; for (let j = 0; j < 8; j++) { const at = t - this.dl[j]; if (at < 0) break; const q = this.rb[at & this.z]; a += q * SHELL[j][1]; b += q * SHELL[j][2]; } const wet = (tom ? 0.3 : 0.42) * gate; l += a * wet; r += b * wet; } }
+      const f = (t > this.end - 400 ? (this.end - t) / 400 : 1) * 0.8; L[i] += l * f; R[i] += r * f; for (let k = 0; k < 4; k++) e[k] *= c[k]; if (++this.t >= this.end) return false;
+    }
+    return true;
+  }
+}
+const PLATES = [1, 1.342, 1.5, 1.84, 2.11, 2.47, 2.83, 3.37, 3.91, 4.42, 5.13, 5.87];
+class NewHat { // plates that shake each other (no square waves, hardly any noise); the top dies before the rest
+  constructor() { this.i = new Float64Array(12); this.p = new Float64Array(12); this.q = new Float64Array(12); this.pan = new Float64Array(12); for (const k of ['hl', 'hr', 'nf', 'tl', 'tr']) this[k] = new SVF(); this.e = new Float64Array(4); this.c = new Float64Array(4); }
+  hit(ev, P) {
+    const tp = P.t[2], k = ev.n, open = k === 46, crash = k === 49, ride = k === 51, v = ev.v, dec = tp.decay ?? 0.3; const base = (crash ? 1480 : ride ? 1720 : 2350) * (0.85 + (tp.tune ?? 0.5) * 0.3); this.np = crash || ride ? 12 : 8;
+    for (let j = 0; j < 12; j++) { this.i[j] = base * PLATES[j] / SR; this.p[j] = rinit(); this.q[j] = rinit(); this.pan[j] = Math.sin(j * 2.4) * (crash ? 0.7 : 0.28); } for (const f of ['hl', 'hr', 'nf', 'tl', 'tr']) this[f].reset();
+    const h = crash ? 2400 : ride ? 3600 : 6200 + (1 - v) * 900; this.hl.set(h, 0.05); this.hr.set(h * 1.03, 0.05); this.nf.set(crash ? 5200 : 8600, 0.3);
+    const d = k === 42 ? 0.017 + dec * 0.022 + v * 0.008 : open ? 0.1 + dec * 0.12 : ride ? 0.34 : 0.5 + dec * 0.3; this.end = d * 7 * SR; this.top = (crash ? 5000 : 7000) + 9500 * v; this.nz = crash ? 1.5 : 0.75; this.gn = v * (k === 42 ? 1.5 : open ? 1.35 : ride ? 0.6 : 0.8);
+    this.e.fill(1); const c = this.c; c[0] = fall(d * 0.55); c[1] = fall(d * 1.35); c[2] = fall(0.05); c[3] = fall(d * 1.1); this.t = 0; this.choke = 1; this.ch = 1;
+  }
+  run(L, R, from, n) {
+    const e = this.e, c = this.c, np = this.np, kn = 2.1 / np;
+    for (let i = from; i < n; i++) {
+      const t = this.t; if (!(t & 31)) { const f = Math.max(3500, this.top * (0.35 + 0.65 * e[3])); this.tl.set(f, 0); this.tr.set(f, 0); }
+      let a = 0, b = 0; const sh = (0.5 + 1.4 * e[2]) / TAU; this.nf.run(rnd());
+      for (let j = 0; j < np; j++) { const d = this.i[j]; let p = this.p[j] + d, q = this.q[j] + d * 0.7183; if (p > 1) p -= 1; if (q > 1) q -= 1; this.p[j] = p; this.q[j] = q; const x = sn(p + sn(q) * sh), w = x * this.pan[j]; a += x - w; b += x + w; }
+      const z = this.nf.bp * this.nz; this.hl.run(a * kn + z); this.hr.run(b * kn + z); this.tl.run(this.hl.hp); this.tr.run(this.hr.hp); this.ch *= this.choke;
+      const g = (t < 14 ? t / 14 : 1) * (0.65 * e[0] + 0.35 * e[1]) * this.gn * this.ch * (t > this.end - 300 ? (this.end - t) / 300 : 1);
+      L[i] += tanh(this.tl.lp * g * 1.5) * 0.8; R[i] += tanh(this.tr.lp * g * 1.5) * 0.8; for (let k = 0; k < 4; k++) e[k] *= c[k]; if (++this.t >= this.end || this.ch < 0.001) return false;
+    }
+    return true;
+  }
+}
+const KIT = [NewKick, NewSnare, NewHat];
+function kitStart(v, e, P) { v.nw = P.kit && v.k2 && e.n !== 39 ? v.k2 : null; if (v.nw) v.nw.hit(e, P); } // the clap lane keeps the sound it had
+function kitRender(v, L, R, n) { v.active = v.nw.run(L, R, v.delay, n); v.t = v.nw.t; v.delay = 0; }
+
 // ---------------------------------------------------------------- MOOG-STYLE MONOSYNTH (bass channel)
 // 3 drifting oscillators → soft drive → nonlinear 4-pole ladder (2× oversampled, tanh per stage) → amp.
 class MoogLadder {
@@ -711,7 +795,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     super();
     this.params = new Params();
     this.events = []; this.autos = []; this.dirty = false;
-    this.pools = VOICE_CLASS.map((C, ch) => Array.from({ length: POLY[ch] }, () => new C(ch)));
+    this.pools = VOICE_CLASS.map((C, ch) => Array.from({ length: POLY[ch] }, () => new C(ch))); for (let c = 0; c < 3; c++) for (const v of this.pools[c]) v.k2 = new KIT[c]();
     this.bufL = Array.from({ length: NCH }, () => new Float32Array(128)); this.bufR = Array.from({ length: NCH }, () => new Float32Array(128));
     this.sc = new Float32Array(128); this.scEnv = 0; this.scTrig = -1;
     this.delay = new Delay(); this.rev = new Reverb(); this.tmp = new Float32Array(2);
@@ -826,10 +910,10 @@ class PlasticProcessor extends AudioWorkletProcessor {
     if (ch === 0) this.scTrig = delay;
     let v;
     if (ch === 3 || ch === 4) { v = pool[0]; if (v.active && !e.sl) { /* retrigger mono */ } }
-    else if (ch === 2 && e.n === 42) { for (const o of pool) if (o.active && o.note === 46) o.env *= 0.15; v = pool.find((x) => !x.active); }
+    else if (ch === 2 && e.n === 42) { for (const o of pool) if (o.active && o.note === 46) { o.env *= 0.15; if (o.nw) o.nw.choke = fall(0.006); } v = pool.find((x) => !x.active); }
     else v = pool.find((x) => !x.active);
     if (!v) { v = pool[0]; for (const x of pool) if (x.t > v.t) v = x; }
-    v.start(e, delay); const sp = this.params.p.get(this.synKeys[ch]), sy = sp ? Math.round(sp.t) : 0; if (sy > 0 && BODY_GAIN[ch] && BODY_GAIN[ch][sy]) bodyStart(v, e, sy); else if (v.sy) { v.sy = 0; if (ch === 3 || ch === 4) { v.wasOn = false; v.init(e); } } // which body plays this note
+    v.start(e, delay); if (ch < 3) kitStart(v, e, this.P); const sp = this.params.p.get(this.synKeys[ch]), sy = sp ? Math.round(sp.t) : 0; if (sy > 0 && BODY_GAIN[ch] && BODY_GAIN[ch][sy]) bodyStart(v, e, sy); else if (v.sy) { v.sy = 0; if (ch === 3 || ch === 4) { v.wasOn = false; v.init(e); } } // which body plays this note
   }
 
   process(inputs, outputs) {
@@ -856,12 +940,12 @@ class PlasticProcessor extends AudioWorkletProcessor {
     }
     const hdx = P.p.get('m.hd'), hd = hdx && hdx.v > 0.001 ? Math.min(1, hdx.v) : 0; this.P.hd = hd > 0.5; if (hd > 0) (this.hd = this.hd || new Hd()).block(N); const H = this.hd, hdG = 1 + (HD_GAIN - 1) * hd;
     const chaos = P.get('m.chaos'); this.P.bpm = this.bpm;
-    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); this.P.snr = P.get('m.snr', 0) > 0.5; this.P.touch = clamp(P.get('m.touch', 0), 0, 1); /* TOUCH: how much the velocity opens the sound (0 = it only changes the volume) */ { const f = P.get('m.fine', 1); this.fine = this.P.fine = f < 0.01 ? 0 : f > 0.99 ? 1 : f; } /* DISTORTION: 0 = CLASSIC, 1 = FINE, in between only while switching (a short crossfade) */ // voices read a plain snapshot (no .get inside a voice)
+    this.chaosRW = clamp(this.chaosRW * 0.995 + rmod() * 0.08, -1, 1); this.P.chaosMod = this.chaosRW * chaos; this.P.cleanKit = P.get('m.cleanKit', 0); this.P.snr = P.get('m.snr', 0) > 0.5; this.P.kit = P.get('m.kit', 0) > 0.5; /* DRUMS: NEW */ this.P.touch = clamp(P.get('m.touch', 0), 0, 1); /* TOUCH: how much the velocity opens the sound (0 = it only changes the volume) */ { const f = P.get('m.fine', 1); this.fine = this.P.fine = f < 0.01 ? 0 : f > 0.99 ? 1 : f; } /* DISTORTION: 0 = CLASSIC, 1 = FINE, in between only while switching (a short crossfade) */ // voices read a plain snapshot (no .get inside a voice)
     // render voices
     let vc = 0;
     for (let c = 0; c < NCH; c++) {
       const L = this.bufL[c], R = this.bufR[c]; L.fill(0); R.fill(0);
-      for (const v of this.pools[c]) if (v.active) { try { if (v.sy) bodyRender(v, L, R, N, this.P); else v.render(L, R, N, this.P); } catch (err) { v.active = false; if (!this.voiceErr) { this.voiceErr = true; this.port.postMessage({ type: 'voiceError', ch: c, message: String(err && err.message) }); } } vc++; } // one broken voice must never kill the engine
+      for (const v of this.pools[c]) if (v.active) { try { if (v.nw) kitRender(v, L, R, N); else if (v.sy) bodyRender(v, L, R, N, this.P); else v.render(L, R, N, this.P); } catch (err) { v.active = false; if (!this.voiceErr) { this.voiceErr = true; this.port.postMessage({ type: 'voiceError', ch: c, message: String(err && err.message) }); } } vc++; } // one broken voice must never kill the engine
     }
     this.voiceCount = vc;
     // sidechain envelope from kick triggers

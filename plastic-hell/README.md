@@ -157,8 +157,14 @@ SAFE (default, in MASTER) keeps about 60 ms of sound ready, so a busy device doe
 - COMPOSE uses the same author: PROPOSE, PROPOSE CHORDS, FILL. Each press is another character; the same press number in two scenes belongs to the same song.
 - Test: `npm run test:songwriter`.
 
-## SNARE
-MASTER → SNARE: **DRUM** (default: a snare with a body, less rattle, no clap bursts, no ghost hits, short rolls) or **CLASSIC** (as before: close to a clap). COMPOSE proposes snares; the CLAP lane stays for your hand. Test: `npm run test:snare`.
+## DRUMS
+
+MASTER → DRUMS, three sets of sounds:
+- **NEW** (default): layered kick (beater, skin, weight), a snare with a skin, wires and a small gated room, hats and cymbals made of metal instead of noise. Synthesised, no samples. The notes are the same as BEFORE, and so is the load on the processor.
+- **BEFORE**: the drums of the previous version, sample by sample.
+- **CLASSIC**: the first drums, with a snare close to a clap and more hits.
+
+COMPOSE proposes snares; the CLAP lane stays for your hand, with the sound it had. The engine also knows a rim (37) and four toms (41 43 45 47), not on the page yet. Tests: `npm run test:kit`, `npm run test:snare`.
 
 ## PIECE
 

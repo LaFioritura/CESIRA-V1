@@ -53,7 +53,7 @@ const ap = await M(() => { const a = document.querySelector('audio'); return { p
 await M(() => document.querySelector('audio').pause());
 await M(() => { const m = window.__plasticHell; m.backToBrain(); return m.stop(); }); await page.waitForTimeout(1200);
 await page.keyboard.press('Space'); await page.waitForTimeout(3500);
-const sp = await M(() => { const m = window.__plasticHell; return { playing: m.s.playing, source: m.s.source, rms: m.s.meter ? m.s.meter.rms : 0 }; });
+const sp = await M(async () => { const m = window.__plasticHell; let rms = 0; for (let i = 0; i < 30; i++) { rms = Math.max(rms, m.s.meter ? m.s.meter.rms : 0); await new Promise((r) => setTimeout(r, 50)); } return { playing: m.s.playing, source: m.s.source, rms }; }); // over 1.5 s: one instant can fall between two short hits
 ok(sp.playing && sp.source === 'arrangement' && sp.rms > 0.01, `SPACE in the DAW tab plays the captured arrangement (source ${sp.source}, rms ${sp.rms.toFixed(3)})`);
 await page.keyboard.press('Space'); await page.waitForTimeout(600); await M(() => window.__plasticHell.backToBrain());
 ok(errors.length === 0, `no page errors ${errors.slice(0, 2).join(' / ')}`);
