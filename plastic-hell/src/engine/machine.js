@@ -330,8 +330,8 @@ Object.assign(Machine.prototype, composerMethods({ emptyDaw, compactNote: (n) =>
 function emptyDaw() {
   return { armed: false, length: 0, bars: [], tracks: AGENT_IDS.map((id) => ({ id, clips: [], mute: false, solo: false, gain: 1 })), sections: [], automation: {}, autoInterp: {}, patterns: [], nextClip: 1, nextPattern: 1 };
 }
-const compactNote = (n) => [n.ag, +n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2), n.a ? 1 : 0, n.sl ? 1 : 0, ...(n.x ? [n.x] : [])]; // the last one: how the bass is played (slap…)
-const expandNote = (c, gain = 1) => ({ ag: c[0], s: c[1], n: c[2], v: Math.min(1, c[3] * gain), l: c[4], a: c[5], sl: c[6], ...(c[7] ? { x: c[7] } : {}) });
+const compactNote = (n) => [n.ag, +n.s.toFixed(3), n.n, +n.v.toFixed(2), +(n.l || 1).toFixed(2), n.a ? 1 : 0, n.sl ? 1 : 0, ...(n.k ? [n.x || 0, n.k] : n.x ? [n.x] : [])]; // the last ones: how the bass is played (slap…), how this drum is tuned
+const expandNote = (c, gain = 1) => ({ ag: c[0], s: c[1], n: c[2], v: Math.min(1, c[3] * gain), l: c[4], a: c[5], sl: c[6], ...(c[7] ? { x: c[7] } : {}), ...(c[8] ? { k: c[8] } : {}) });
 function thinPoints(pts) { const out = []; let last = -1; for (const p of pts) { if (p.s - last >= 0.25) { out.push(p); last = p.s; } } return out; }
 export function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
 const stamp = () => new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);

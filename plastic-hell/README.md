@@ -164,7 +164,7 @@ MASTER → DRUMS, three sets of sounds:
 - **BEFORE**: the drums of the previous version, sample by sample.
 - **CLASSIC**: the first drums, with a snare close to a clap and more hits.
 
-COMPOSE proposes snares; the CLAP lane stays for your hand, with the sound it had. The engine also knows a rim (37) and four toms (41 43 45 47), not on the page yet. Tests: `npm run test:kit`, `npm run test:snare`.
+COMPOSE proposes snares; the CLAP lane stays for your hand, with the sound it had. The engine also knows a rim (37) and four toms (41 43 45 47); the DRUM MACHINE of COMPOSE has the rim and two toms (41 45). Tests: `npm run test:kit`, `npm run test:snare`.
 
 ## PIECE
 
@@ -194,6 +194,13 @@ MASTER → MOOD: **MIXED** (default: two songs in the light, one in the dark), *
 - Irregular: ideas of 7, 10, 11, 13… steps that fall each time on another place of the bar, uneven phrases, parts of 5 to 14 bars, grooves of three bars, holes.
 - COMPOSE has the same songs under STYLE: DARK. FROM MACHINE sets it when the song it takes is dark.
 - A session saved before MOOD continues with MIXED from its next song. Test: `npm run test:mood`.
+
+## COMPOSE is one rack
+
+- `src/compose/composer.jsx`: DRUM MACHINE, BASS, RIFF SYNTH, CHORD SYNTH, LEAD SYNTH, ACID BOX, PAD MACHINE, CUTTER, MASTER, all on the same time line. One is open, the others show their notes in a strip. Sound, notes and volume of an instrument live inside it.
+- DRUM MACHINE: height of a hit = strength (drag up/down), drag sideways = many hits. Each drum has TUNE, LENGTH, DIRT: `score.kit[note]`, 0.5 = as designed, sent with the hit as `k` (only with DRUMS: NEW).
+- BASS: each note can say which hand plays it, `h` 1 finger, 2 slap, 3 mute; without it `score.slap` decides, as before. ACID BOX: one note per step, ACCENT and SLIDE rows. CHORD SYNTH and PAD MACHINE: seven chords of the key, colour, WHOLE / BROKEN / STAB.
+- A page saved before the rack has none of these fields and is played with the same notes. Tests: `npm run test:rack`.
 
 ## CREW (the machine) and movement (COMPOSE)
 

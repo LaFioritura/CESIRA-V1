@@ -13,7 +13,7 @@ import { vary, lift } from '../brain/develop.js';
 export const AG = { kick: 0, snare: 1, hat: 2, bass: 3, acid: 4, riff: 5, stab: 6, atmos: 8, lead: 10 };
 export const TRACKS = ['drums', 'bass', 'riff', 'stab', 'lead', 'acid', 'atmos'];
 export const TRACK_LABEL = { drums: 'DRUMS', bass: 'BASS', riff: 'RIFF', stab: 'STABS', lead: 'LEAD', acid: 'ACID', atmos: 'PAD' };
-export const DRUMS = [[49, 'CRASH', 'hat'], [51, 'RIDE', 'hat'], [46, 'OPEN', 'hat'], [42, 'HAT', 'hat'], [39, 'CLAP', 'snare'], [37, 'PERC', 'snare'], [38, 'SNARE', 'snare'], [36, 'KICK', 'kick']];
+export const DRUMS = [[49, 'CRASH', 'hat'], [51, 'RIDE', 'hat'], [46, 'OPEN', 'hat'], [42, 'HAT', 'hat'], [45, 'TOM HI', 'snare'], [41, 'TOM LO', 'snare'], [37, 'RIM', 'snare'], [39, 'CLAP', 'snare'], [38, 'SNARE', 'snare'], [36, 'KICK', 'kick']];
 const DRUM_AG = Object.fromEntries(DRUMS.map(([n, , id]) => [n, AG[id]]));
 export const SCENES = ['A', 'B', 'C', 'D'];
 export const STYLES = ['electro', 'house', 'disco', 'techno', 'garage', 'breaks', 'acid', 'downtempo', 'dark'];
@@ -39,7 +39,7 @@ const rootLow = (key, c) => { let n = degreeToMidi(key, c.deg, 2); while (n > 47
 
 // ---------------------------------------------------------------- editing
 export const sortNotes = (list) => list.slice().sort((a, b) => a.t - b.t || a.n - b.n);
-export function addNote(list, note) { return sortNotes([...list.filter((x) => !(x.t === note.t && x.n === note.n)), { t: note.t, n: note.n, l: Math.max(1, note.l || 1), v: +clamp(note.v ?? 0.8, 0.05, 1).toFixed(2) }]); }
+export function addNote(list, note) { return sortNotes([...list.filter((x) => !(x.t === note.t && x.n === note.n)), { t: note.t, n: note.n, l: Math.max(1, note.l || 1), v: +clamp(note.v ?? 0.8, 0.05, 1).toFixed(2), ...(note.h ? { h: note.h } : {}) }]); }
 export function setLen(scene, len) { // longer: the scene is repeated, so nothing you wrote is lost and nothing is left empty; shorter: the second half goes
   if (len === scene.len) return scene; if (len > scene.len) { const k = scene.len * 16; return { len, chords: [...scene.chords, ...scene.chords].slice(0, len).map((c) => ({ ...c })), tracks: Object.fromEntries(Object.entries(scene.tracks).map(([t, l]) => [t, [...l, ...l.map((n) => ({ ...n, t: n.t + k }))]])), ...(scene.moves ? { moves: Object.fromEntries(Object.entries(scene.moves).map(([i, l]) => [i, [...l, ...l]])) } : {}), ...(scene.cuts ? { cuts: Object.fromEntries(Object.entries(scene.cuts).flatMap(([b, x]) => [[b, x], [+b + scene.len * 4, x]])) } : {}) }; }
   return { len, chords: scene.chords.slice(0, len), tracks: Object.fromEntries(Object.entries(scene.tracks).map(([t, l]) => [t, l.filter((n) => n.t < len * 16).map((n) => ({ ...n, l: Math.min(n.l, len * 16 - n.t) }))])), ...(scene.moves ? { moves: Object.fromEntries(Object.entries(scene.moves).map(([i, l]) => [i, l.slice(0, len * 16 / STEP)])) } : {}), ...(scene.cuts ? { cuts: Object.fromEntries(Object.entries(scene.cuts).filter(([b]) => +b < len * 4)) } : {}) };
@@ -158,10 +158,26 @@ function cutBar(notes, auto, cuts, b) {
   return notes;
 }
 
+// ---------------------------------------------------------------- THE INSTRUMENTS OF THE RACK
+// a drum has its own tuning, length and dirt (0.5 = as designed) · a bass note can say which hand plays it
+export const PAD_KNOBS = ['tune', 'decay', 'drive'];
+export function setPad(score, n, key, v) { const kit = { ...(score.kit || {}) }; const p = { ...(kit[n] || {}), [key]: +clamp(v, 0, 1).toFixed(3) }; if (Math.abs(p[key] - 0.5) < 0.01) delete p[key]; if (Object.keys(p).length) kit[n] = p; else delete kit[n]; const out = { ...score, kit }; if (!Object.keys(kit).length) delete out.kit; return out; }
+export const padOf = (score, n) => { const p = score.kit && score.kit[n]; return p ? PAD_KNOBS.map((k) => +((p[k] ?? 0.5) - 0.5).toFixed(3)) : null; };
+export const HANDS = [[1, 'FINGER', 'the string is plucked: round'], [2, 'SLAP', 'the string is hit by the thumb'], [3, 'MUTE', 'a dead note: only the knock of the string']];
+export const handOf = (score, n) => n.h || (score.slap ? 2 : 1);
+const played = (score, n) => { const h = handOf(score, n); return h === 3 ? { x: 1, l: 0.35, v: +(n.v * 0.7).toFixed(3) } : h === 2 ? { x: 1 } : {}; };
+// ACID: one note at a time. Each step has a note, an accent and a slide into the next one
+export const ACCENT = 0.9; export const slides = (list, i) => !!list[i + 1] && list[i].t + list[i].l > list[i + 1].t;
+export function toggleSlide(list, t) { const i = list.findIndex((n) => n.t === t); if (i < 0 || !list[i + 1]) return list; const gap = list[i + 1].t - t; return list.map((n, k) => (k === i ? { ...n, l: slides(list, i) ? Math.max(1, Math.min(2, gap)) : gap + 1 } : n)); }
+export const toggleAccent = (list, t) => list.map((n) => (n.t === t ? { ...n, v: n.v > ACCENT ? 0.7 : 1 } : n));
+// a chord from the pads: WHOLE at once, BROKEN one note after the other, STAB short
+export const SHAPES = [['whole', 'WHOLE', 'all the notes together'], ['broken', 'BROKEN', 'one note after the other'], ['stab', 'STAB', 'together, as short as possible']];
+export function chordShape(notes, shape, t, l, v, end) { return notes.map((n, i) => { const at = shape === 'broken' ? t + i * Math.max(1, Math.floor(l / 8)) : t; return at < end ? { t: at, n, l: Math.max(1, Math.min(shape === 'stab' ? 1 : t + l - at, end - at)), v } : null; }).filter(Boolean); }
+
 // ---------------------------------------------------------------- playing it
 export function sceneBars(score, sid) {
   const sc = score.scenes[sid]; const bars = Array.from({ length: sc.len }, (_, b) => ({ bpm: score.bpm, swing: score.swing, notes: [], auto: [], chord: chordLabel(score.key, sc.chords[b]), section: { type: 'ARR', barInSection: b, len: sc.len, scene: sid } }));
-  for (const t of TRACKS) { if (score.mute[t]) continue; for (const n of sc.tracks[t]) { const b = Math.floor(n.t / 16); if (b >= sc.len) continue; bars[b].notes.push({ ag: t === 'drums' ? DRUM_AG[n.n] ?? 1 : AG[t], s: n.t - b * 16, n: n.n, v: n.v, l: n.l, a: t === 'acid' && n.v > 0.9 ? 1 : 0, sl: t === 'acid' && sc.tracks.acid.some((x) => x.t < n.t && x.t + x.l > n.t) ? 1 : 0, /* ACID: a note that runs into the next one slides */ ...(t === 'bass' && score.slap ? { x: 1 } : {}) }); } }
+  for (const t of TRACKS) { if (score.mute[t]) continue; for (const n of sc.tracks[t]) { const b = Math.floor(n.t / 16); if (b >= sc.len) continue; bars[b].notes.push({ ag: t === 'drums' ? DRUM_AG[n.n] ?? 1 : AG[t], s: n.t - b * 16, n: n.n, v: n.v, l: n.l, a: t === 'acid' && n.v > 0.9 ? 1 : 0, sl: t === 'acid' && sc.tracks.acid.some((x) => x.t < n.t && x.t + x.l > n.t) ? 1 : 0, /* ACID: a note that runs into the next one slides */ ...(t === 'bass' ? played(score, n) : {}), ...(t === 'drums' && padOf(score, n.n) ? { k: padOf(score, n.n) } : {}) }); } }
   const keys = laneKeys(score); if (keys.length || sc.cuts) bars.forEach((x, b) => { x.auto = laneAuto(sc, b, keys); if (sc.cuts) x.notes = cutBar(x.notes, x.auto, sc.cuts, b); x.auto.sort((p, q) => p.s - q.s); }); return bars;
 }
 export const songBars = (score) => (score.order.length ? score.order : ['A']).flatMap((s, i) => sceneBars(score, s).map((b) => ({ ...b, section: { ...b.section, at: i } })));
@@ -177,8 +193,8 @@ export function fromMachine(plans, info) {
   if (!score.order.length) score.order = ['A']; score.slap = slaps > basses / 2; return score;
 }
 export function clean(o) { // a score read from a file or from an old session: whatever is wrong is repaired, never trusted
-  if (!o || typeof o !== 'object' || !o.scenes) return null; const e = emptyScore(o.key ? { root: +o.key.root || 0, mode: MODES[o.key.mode] ? o.key.mode : 'aeolian', bpm: clamp(+o.bpm || 118, 60, 190), swing: clamp(+o.swing || 0, 0, 0.4) } : {}); e.style = STYLES.includes(o.style) ? o.style : 'electro'; e.slap = !!o.slap; e.mute = { ...(o.mute || {}) }; e.tries = { ...(o.tries || {}) };
-  for (const s of SCENES) { const x = o.scenes[s]; if (!x) continue; const len = x.len === 8 ? 8 : 4; const sc = emptyScene(len); sc.chords = sc.chords.map((c, i) => { const y = (x.chords || [])[i]; return y ? { deg: mod(+y.deg || 0, 7), kind: KINDS[y.kind] ? String(y.kind) : 'tri' } : c; }); for (const t of TRACKS) sc.tracks[t] = sortNotes(((x.tracks || {})[t] || []).filter((n) => n && Number.isFinite(n.t) && Number.isFinite(n.n) && n.t >= 0 && n.t < len * 16).slice(0, 2000).map((n) => ({ t: Math.round(n.t), n: clamp(Math.round(n.n), 12, 108), l: clamp(Math.round(n.l) || 1, 1, 128), v: clamp(+n.v || 0.8, 0.05, 1) })));
+  if (!o || typeof o !== 'object' || !o.scenes) return null; const e = emptyScore(o.key ? { root: +o.key.root || 0, mode: MODES[o.key.mode] ? o.key.mode : 'aeolian', bpm: clamp(+o.bpm || 118, 60, 190), swing: clamp(+o.swing || 0, 0, 0.4) } : {}); e.style = STYLES.includes(o.style) ? o.style : 'electro'; e.slap = !!o.slap; e.mute = { ...(o.mute || {}) }; e.tries = { ...(o.tries || {}) }; for (const [n, p] of Object.entries(o.kit || {})) if (DRUM_AG[n] !== undefined && p) for (const k of PAD_KNOBS) if (Number.isFinite(p[k])) { const q = setPad(e, n, k, p[k]); if (q.kit) e.kit = q.kit; }
+  for (const s of SCENES) { const x = o.scenes[s]; if (!x) continue; const len = x.len === 8 ? 8 : 4; const sc = emptyScene(len); sc.chords = sc.chords.map((c, i) => { const y = (x.chords || [])[i]; return y ? { deg: mod(+y.deg || 0, 7), kind: KINDS[y.kind] ? String(y.kind) : 'tri' } : c; }); for (const t of TRACKS) sc.tracks[t] = sortNotes(((x.tracks || {})[t] || []).filter((n) => n && Number.isFinite(n.t) && Number.isFinite(n.n) && n.t >= 0 && n.t < len * 16).slice(0, 2000).map((n) => ({ t: Math.round(n.t), n: clamp(Math.round(n.n), 12, 108), l: clamp(Math.round(n.l) || 1, 1, 128), v: clamp(+n.v || 0.8, 0.05, 1), ...(t === 'bass' && [1, 2, 3].includes(n.h) ? { h: n.h } : {}) })));
     for (const [id, l] of Object.entries(x.moves || {})) { if (!laneKey(id) || (id.startsWith('cut.') ? !VIEW[id.slice(4)] : !LANES[id]) || !Array.isArray(l)) continue; const all = blankLane(id, len).map((d, i) => (Number.isFinite(l[i]) ? +clamp(l[i], 0, 1).toFixed(2) : d)); Object.assign(sc, setLane(sc, id, all)); }
     const cuts = Object.entries(x.cuts || {}).filter(([b, k]) => CUTS[k] && Number.isInteger(+b) && +b >= 0 && +b < len * 4); if (cuts.length) sc.cuts = Object.fromEntries(cuts); e.scenes[s] = sc; }
   e.order = (Array.isArray(o.order) ? o.order : ['A']).filter((s) => SCENES.includes(s)).slice(0, 64); if (!e.order.length) e.order = ['A']; return e;

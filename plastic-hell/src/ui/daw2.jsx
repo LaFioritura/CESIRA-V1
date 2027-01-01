@@ -6,7 +6,7 @@ import { T } from '../brain/patterns.js';
 import { Rng } from '../brain/rng.js';
 
 const DRUM_ROWS = { 0: [36], 1: [38, 39, 37], 2: [42, 46, 51, 49] };
-const DRUM_NAMES = { 36: 'KICK', 37: 'PERC', 38: 'SNARE', 39: 'CLAP', 42: 'HAT', 46: 'OPEN', 49: 'CRASH', 51: 'RIDE' };
+const DRUM_NAMES = { 36: 'KICK', 37: 'RIM', 41: 'TOM LO', 45: 'TOM HI', 38: 'SNARE', 39: 'CLAP', 42: 'HAT', 46: 'OPEN', 49: 'CRASH', 51: 'RIDE' };
 
 // ------------------------------------------------------------------ PIANO ROLL
 export function PianoRoll({ m, s, st, sel }) {

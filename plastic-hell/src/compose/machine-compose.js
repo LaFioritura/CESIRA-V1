@@ -1,7 +1,6 @@
 // What COMPOSE needs from the machine: the page (with undo), playing it, writing what you play, MIDI, export.
-import { BODIES } from '../library/bodies.js';
 import { AGENT_IDS } from '../brain/agents.js';
-import { AG, DRUMS, VIEW, addNote, chordNotes, clean, emptyScore, fromMachine, isEmpty, sceneBars, scaleNotes, songBars } from './score.js';
+import { AG, DRUMS, VIEW, addNote, chordNotes, handOf, padOf, clean, emptyScore, fromMachine, isEmpty, sceneBars, scaleNotes, songBars } from './score.js';
 const LS = 'plastic-hell.score.v1'; const DRUM_CH = Object.fromEntries(DRUMS.map(([n, , id]) => [n, AG[id]])); const KEYS = 'asdfghjkl', SHARP = { w: 0, e: 1, r: 2, t: 3, y: 4, u: 5, i: 6, o: 7 };
 export function loadScore() { try { return clean(JSON.parse(localStorage.getItem(LS))) || emptyScore(); } catch { return emptyScore(); } }
 const chOf = (track, n) => (track === 'drums' ? DRUM_CH[n] ?? 1 : AG[track]);
@@ -34,10 +33,10 @@ export const composerMethods = (h) => ({
   swapScore() { if (this.s.composing && this.worker) this.worker.postMessage({ type: 'swap', arrangement: { page: true, bars: this.scoreBars(this.s.composing) } }); },
   composeFocus(sid, track, vel, oct) { const moved = this.focus && this.focus.sid !== sid; this.focus = { sid, track, vel, oct }; if (moved && this.s.composing === 'scene') this.swapScore(); },
   // ---- hearing and playing notes
-  async nextBody(agent, dir) { const list = [0, ...BODIES[agent.id]]; const i = list.indexOf(agent.body || 0); await this.act({ type: 'body', agent: agent.id, value: list[(i + dir + list.length) % list.length] }); if (!(this.s.composing && this.s.playing)) this.tryOut(agent.id); },
-  preview(track, n, v = 0.8) { if (this.s.composing && this.s.playing) return; this.hitCh(track, n, v, 0.22); },
-  previewChord(c) { if (this.s.composing && this.s.playing) return; for (const n of chordNotes(this.s.score.key, c)) this.hitCh('stab', n, 0.75, 0.6); },
-  hitCh(track, n, v, sec) { if (!this.node) return; if (this.ctx.state !== 'running') this.ctx.resume(); this.node.port.postMessage({ type: 'now', list: [{ c: chOf(track, n), n, v, d: Math.round(this.sr * sec), a: 0, sl: 0, ...(track === 'bass' && this.s.score.slap ? { x: 1 } : {}) }] }); },
+  async setBody(agent, value) { await this.act({ type: 'body', agent: agent.id, value }); if (!(this.s.composing && this.s.playing)) this.tryOut(agent.id); },
+  preview(track, n, v = 0.8, h = 0) { if (this.s.composing && this.s.playing) return; this.hitCh(track, n, v, h === 3 ? 0.04 : 0.22, h); },
+  previewChord(c, track = 'stab') { if (this.s.composing && this.s.playing) return; for (const n of chordNotes(this.s.score.key, c, null, track)) this.hitCh(track, n, 0.75, 0.6); },
+  hitCh(track, n, v, sec, h = 0) { if (!this.node) return; if (this.ctx.state !== 'running') this.ctx.resume(); this.node.port.postMessage({ type: 'now', list: [{ c: chOf(track, n), n, v, d: Math.round(this.sr * sec), a: 0, sl: 0, ...(track === 'bass' && handOf(this.s.score, { h }) > 1 ? { x: 1 } : {}), ...(track === 'drums' && padOf(this.s.score, n) ? { k: padOf(this.s.score, n) } : {}) }] }); },
   liveOn(track, n, v = 0.8) {
     if (!this.node) return; this.held = this.held || new Map(); const key = `${track}:${n}`; if (this.held.has(key)) return;
     this.held.set(key, { pos: this.s.composing && this.s.playing ? this.position() : null, v, f: this.clock() }); this.hitCh(track, n, v, track === 'drums' ? 0.12 : 20);
@@ -55,7 +54,7 @@ export const composerMethods = (h) => ({
     this.keyDown = this.keyDown || {};
     if (!down) { const d = this.keyDown[k]; delete this.keyDown[k]; if (d) this.liveOff(d[0], d[1]); return; }
     if (e.repeat || e.altKey) return; let n = null; const i = KEYS.indexOf(k);
-    if (F.track === 'drums') n = i >= 0 && i < 8 ? [36, 38, 39, 42, 46, 37, 51, 49][i] : null;
+    if (F.track === 'drums') n = i >= 0 && i < 8 ? [36, 38, 39, 42, 46, 37, 41, 45][i] : null;
     else { const root = this.s.score.key.root; const sc = scaleNotes(this.s.score.key, VIEW[F.track][0], 108); const r = sc.findIndex((x) => (x - root) % 12 === 0); const q = i >= 0 ? i : SHARP[k]; if (q !== undefined && sc[r + q] !== undefined) n = sc[r + q] + F.oct * 12 + (i >= 0 ? 0 : 1); }
     if (n === null) return; e.preventDefault(); this.keyDown[k] = [F.track, n]; this.liveOn(F.track, n, e.shiftKey ? 1 : F.vel);
   },

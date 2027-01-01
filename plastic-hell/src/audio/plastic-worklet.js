@@ -252,10 +252,10 @@ class NewSnare { // 38 snare · 37 rim · 41 43 45 47 toms: a skin, its wires a 
   constructor() { this.m = [0, 1, 2, 3, 4].map(() => new Ring()); this.w = new SVF(); this.w2 = new SVF(); this.ck = new SVF(); this.os = new Os4(); this.e = new Float64Array(6); this.c = new Float64Array(6); let z = 1024; while (z < SR * 0.075) z *= 2; this.rb = new Float32Array(z); this.z = z - 1; this.dl = SHELL.map((q) => Math.round(q[0] * SR)); }
   hit(ev, P) {
     const tp = P.t[1], k = ev.n, dec = tp.decay ?? 0.3, tone = tp.tone ?? 0.5, v = ev.v, c = this.c; this.tune = 0.8 + (tp.tune ?? 0.5) * 0.4; this.v = v; this.t = 0; this.ph = 0; this.rim = k === 37; this.tom = TOMS[k] || 0;
-    const set = this.tom ? [] : this.rim ? STICK : SKIN; this.nm = set.length; for (let j = 0; j < set.length; j++) this.m[j].set(set[j][0] * this.tune, set[j][1] + (!j && !this.rim ? dec * 0.1 : 0), set[j][2]);
+    const set = this.tom ? [] : this.rim ? STICK : SKIN; this.nm = set.length; for (let j = 0; j < set.length; j++) this.m[j].set(set[j][0] * this.tune, (set[j][1] + (!j && !this.rim ? dec * 0.1 : 0)) * (this.rim ? tp.len || 1 : 1), set[j][2]);
     for (const f of [this.w, this.w2, this.ck, this.os]) f.reset(); this.w.set(1150 + tone * 800 + v * 350, 0.15); this.w2.set(3600 + v * 1500, 0.1); this.ck.set(1500, 0.1); const wire = 0.034 + dec * 0.05 + v * 0.016;
     this.e.fill(1); if (this.tom) { c[0] = fall(0.03); c[1] = fall(0.1 + dec * 0.1); c[2] = fall(0.05); c[3] = fall(0.006); } else { c[0] = fall(0.0012); c[1] = fall(wire * 0.42); c[2] = fall(wire); c[3] = 1; }
-    this.wl = 1 + (tp.snap ?? 0.5) * 1.1; this.g = 1.1 + (tp.drive ?? 0.3) * 2.6; this.k = 0.86 / tanh(this.g); this.end = Math.round(SR * (this.rim ? 0.2 : this.tom ? 0.55 : 0.34));
+    this.wl = 1 + (tp.snap ?? 0.5) * 1.1; this.g = 1.1 + (tp.drive ?? 0.3) * 2.6; this.k = 0.86 / tanh(this.g); this.end = Math.round(SR * (this.rim ? 0.2 * Math.max(1, tp.len || 1) : this.tom ? 0.55 : 0.34));
   }
   run(L, R, from, n) {
     const e = this.e, c = this.c, rim = this.rim, tom = this.tom, stop = SR * 0.0022;
@@ -280,24 +280,25 @@ class NewHat { // plates that shake each other (no square waves, hardly any nois
     const tp = P.t[2], k = ev.n, open = k === 46, crash = k === 49, ride = k === 51, v = ev.v, dec = tp.decay ?? 0.3; const base = (crash ? 1480 : ride ? 1720 : 2350) * (0.85 + (tp.tune ?? 0.5) * 0.3); this.np = crash || ride ? 12 : 8;
     for (let j = 0; j < 12; j++) { this.i[j] = base * PLATES[j] / SR; this.p[j] = rinit(); this.q[j] = rinit(); this.pan[j] = Math.sin(j * 2.4) * (crash ? 0.7 : 0.28); } for (const f of ['hl', 'hr', 'nf', 'tl', 'tr']) this[f].reset();
     const h = crash ? 2400 : ride ? 3600 : 6200 + (1 - v) * 900; this.hl.set(h, 0.05); this.hr.set(h * 1.03, 0.05); this.nf.set(crash ? 5200 : 8600, 0.3);
-    const d = k === 42 ? 0.017 + dec * 0.022 + v * 0.008 : open ? 0.1 + dec * 0.12 : ride ? 0.34 : 0.5 + dec * 0.3; this.end = d * 7 * SR; this.top = (crash ? 5000 : 7000) + 9500 * v; this.nz = crash ? 1.5 : 0.75; this.gn = v * (k === 42 ? 1.5 : open ? 1.35 : ride ? 0.6 : 0.8);
-    this.e.fill(1); const c = this.c; c[0] = fall(d * 0.55); c[1] = fall(d * 1.35); c[2] = fall(0.05); c[3] = fall(d * 1.1); this.t = 0; this.choke = 1; this.ch = 1;
+    const d = k === 42 ? 0.017 + dec * 0.022 + v * 0.008 : open ? 0.1 + dec * 0.12 : ride ? 0.34 * (tp.len || 1) : 0.5 + dec * 0.3; this.end = d * 7 * SR; this.top = (crash ? 5000 : 7000) + 9500 * v; this.nz = crash ? 1.5 : 0.75; this.gn = v * (k === 42 ? 1.5 : open ? 1.35 : ride ? 0.6 : 0.8);
+    this.e.fill(1); const c = this.c; c[0] = fall(d * 0.55); c[1] = fall(d * 1.35); c[2] = fall(0.05); c[3] = fall(d * 1.1); this.t = 0; this.choke = 1; this.ch = 1; this.dg = tp.dirt || 1; this.dl = 0.8 / Math.pow(this.dg, 0.7);
   }
   run(L, R, from, n) {
-    const e = this.e, c = this.c, np = this.np, kn = 2.1 / np;
+    const dg = this.dg, dl = this.dl, e = this.e, c = this.c, np = this.np, kn = 2.1 / np;
     for (let i = from; i < n; i++) {
       const t = this.t; if (!(t & 31)) { const f = Math.max(3500, this.top * (0.35 + 0.65 * e[3])); this.tl.set(f, 0); this.tr.set(f, 0); }
       let a = 0, b = 0; const sh = (0.5 + 1.4 * e[2]) / TAU; this.nf.run(rnd());
       for (let j = 0; j < np; j++) { const d = this.i[j]; let p = this.p[j] + d, q = this.q[j] + d * 0.7183; if (p > 1) p -= 1; if (q > 1) q -= 1; this.p[j] = p; this.q[j] = q; const x = sn(p + sn(q) * sh), w = x * this.pan[j]; a += x - w; b += x + w; }
       const z = this.nf.bp * this.nz; this.hl.run(a * kn + z); this.hr.run(b * kn + z); this.tl.run(this.hl.hp); this.tr.run(this.hr.hp); this.ch *= this.choke;
       const g = (t < 14 ? t / 14 : 1) * (0.65 * e[0] + 0.35 * e[1]) * this.gn * this.ch * (t > this.end - 300 ? (this.end - t) / 300 : 1);
-      L[i] += tanh(this.tl.lp * g * 1.5) * 0.8; R[i] += tanh(this.tr.lp * g * 1.5) * 0.8; for (let k = 0; k < 4; k++) e[k] *= c[k]; if (++this.t >= this.end || this.ch < 0.001) return false;
+      L[i] += tanh(this.tl.lp * g * 1.5 * dg) * dl; R[i] += tanh(this.tr.lp * g * 1.5 * dg) * dl; for (let k = 0; k < 4; k++) e[k] *= c[k]; if (++this.t >= this.end || this.ch < 0.001) return false;
     }
     return true;
   }
 }
 const KIT = [NewKick, NewSnare, NewHat];
-function kitStart(v, e, P) { v.nw = P.kit && v.k2 && e.n !== 39 ? v.k2 : null; if (v.nw) v.nw.hit(e, P); } // the clap lane keeps the sound it had
+const OWN = { t: [{}, {}, {}] }; // a drum tuned by hand in COMPOSE: [tune, length, dirt] away from the sound of the kit
+function kitStart(v, e, P) { v.nw = P.kit && v.k2 && e.n !== 39 ? v.k2 : null; if (!v.nw) return; if (!e.k) return v.nw.hit(e, P); const t = Object.assign(OWN.t[v.ch], P.t[v.ch]), k = e.k; t.tune = clamp((t.tune ?? 0.5) + k[0] * 2, -0.6, 1.6); t.len = Math.pow(3, k[1] * 2); t.dirt = Math.pow(6, k[2] * 2); t.decay = clamp((t.decay ?? 0.35) * Math.pow(4, k[1] * 2), 0, 2); t.drive = clamp((t.drive ?? 0.3) + k[2] * 1.6, 0, 1.4); v.nw.hit(e, OWN); } // the clap lane keeps the sound it had
 function kitRender(v, L, R, n) { v.active = v.nw.run(L, R, v.delay, n); v.t = v.nw.t; v.delay = 0; }
 
 // ---------------------------------------------------------------- MOOG-STYLE MONOSYNTH (bass channel)
