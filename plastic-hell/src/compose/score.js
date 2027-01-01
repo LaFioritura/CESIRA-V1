@@ -9,6 +9,7 @@ import { drumBar } from '../brain/crew.js';
 import { hash01 } from '../brain/colour.js';
 import { acidIdea, voiceIdea, bassIdea, stabIdea, padIdea, drumIdea } from './ideas.js';
 import { vary, lift } from '../brain/develop.js';
+import { frenchSong } from './french.js';
 
 export const AG = { kick: 0, snare: 1, hat: 2, bass: 3, acid: 4, riff: 5, stab: 6, atmos: 8, lead: 10 };
 export const TRACKS = ['drums', 'bass', 'riff', 'stab', 'lead', 'acid', 'atmos'];
@@ -74,16 +75,26 @@ const POOL = { electro: ['anthem', 'slapfunk', 'organ', 'stomp', 'disco', 'cutup
 const idea = (score, k) => { const P = POOL[score.style] || POOL.electro; return { name: P[k % P.length], seedKey: `mine:${k}` }; };
 const toList = (bars) => sortNotes(bars.flatMap((b, i) => b.map((n) => ({ t: i * 16 + Math.round(n.s), n: n.n, l: Math.max(1, Math.round(n.l + 0.15)), v: +clamp(n.v, 0.05, 1).toFixed(2) }))));
 const toBarList = (list, len) => Array.from({ length: len }, (_, b) => list.filter((n) => n.t >= b * 16 && n.t < (b + 1) * 16).map((n) => ({ s: n.t - b * 16, n: n.n, l: n.l, v: n.v })));
+// FRENCH ELECTRO: kick, bass, riff and chords share one skeleton of accents (french.js). One press out of four is still the songwriter of before
+const FRENCH = ['drums', 'bass', 'riff', 'stab']; const FIRST = [1, 5, 2]; // the three that were chosen by ear come first
+function french(score, sid, track, k) {
+  if (score.style !== 'electro' || PART[sid] === 'BRIDGE' || k % 4 === 3 || !FRENCH.includes(track)) return null; const sc = score.scenes[sid]; if (track === 'riff' && ['lead', 'acid'].some((t) => sc.tracks[t].length)) return null; // next to another voice it listens, as before
+  const o = { key: score.key, chords: sc.chords.map((c) => ({ deg: c.deg })), L: sc.len, seed: FIRST[k] ?? k + 10, part: PART[sid], again: sid === 'D' ? ':D' : '' }; let x = frenchSong(o); const mine = sc.tracks.drums.filter((n) => n.n === 36 && n.t < 32).map((n) => n.t);
+  if (track !== 'drums' && mine.length > 2 && mine.join() !== x.drums.filter((n) => n.n === 36 && n.t < 32).map((n) => n.t).join()) x = frenchSong({ ...o, page: mine });
+  if (track !== 'stab') return x[track]; let prev = null; const V = sc.chords.map((c) => (prev = chordNotes(score.key, c, prev))); return sortNotes(x.stab.flatMap((h) => V[h.bar].map((n) => ({ t: h.t, n, l: h.l, v: h.v }))));
+}
 // one track, written around what is on the page. k = which idea (every PROPOSE is another one)
 export function propose(score, sid, track, k = 0) { // two presses out of three are ideas that belong to the instrument (ideas.js), the others come from the songwriter
   const others = ['lead', 'riff', 'acid'].filter((t) => t !== track && score.scenes[sid].tracks[t].length); const only = track === 'atmos' || (others.length && ['lead', 'riff', 'acid'].includes(track)); // here the songwriter has one idea and no more
-  return k > 0 && (only || k % 3) ? own(score, sid, track, k, others[0]) : songIdea(score, sid, track, k);
+  const fr = score.style === 'electro' && PART[sid] !== 'BRIDGE' && FRENCH.includes(track) && !(track === 'riff' && others.length); // here the metre comes first: two presses out of three
+  return k > 0 && (only || (fr ? k % 3 === 2 : k % 3)) ? own(score, sid, track, k, others[0]) : songIdea(score, sid, track, k);
 }
 function own(score, sid, track, k, other) {
   const sc = score.scenes[sid]; const L = sc.len; const key = score.key; const o = { key, chords: sc.chords, L, k: k - 1, seed: `idea:${sid}:${track}:${score.style}:${k}`, other: other ? toBarList(sc.tracks[other], L) : null }; const make = { drums: () => drumIdea({ ...o, style: score.style }), bass: () => bassIdea(o), acid: () => (other && k % 3 === 0 ? voiceIdea({ ...o, id: track }) : acidIdea(o)), stab: () => stabIdea({ ...o, chord: (b, prev) => chordNotes(key, sc.chords[b], prev) }), atmos: () => padIdea({ ...o, low: (b) => rootLow(key, sc.chords[b]), pitches: (b) => chordPitches(key, sc.chords[b]) }) }[track];
   if (!make && !other) return songIdea(score, sid, track, k); return sortNotes(make ? make() : voiceIdea({ ...o, id: track }));
 }
 function songIdea(score, sid, track, k) {
+  const fr = french(score, sid, track, k); if (fr) return fr;
   const sc = score.scenes[sid]; const key = score.key; const L = sc.len; const chords = sc.chords.map((c) => ({ deg: c.deg, seventh: c.kind === '7' || c.kind === '9' })); const seedKey = `mine:${sid}:${k}`;
   const me = idea(score, k); const part = PART[sid];
   if (track === 'drums') { // the drummer of that character: two-bar groove, a turn, a fill at the end. Every fourth idea is the plain beat of the style

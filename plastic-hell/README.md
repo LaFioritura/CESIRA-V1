@@ -195,6 +195,12 @@ MASTER → MOOD: **MIXED** (default: two songs in the light, one in the dark), *
 - COMPOSE has the same songs under STYLE: DARK. FROM MACHINE sets it when the song it takes is dark.
 - A session saved before MOOD continues with MIXED from its next song. Test: `npm run test:mood`.
 
+## French metre (COMPOSE, style FRENCH ELECTRO)
+
+- `src/compose/french.js`: one skeleton of accents over two bars (5 5 6, 3 3 4 6, 7 against 8…) shared by kick, bass, riff and chords. The snare holds 2 and 4, everybody stops before bar five, bar eight breaks. The riff turns on a length that is not the bar.
+- PROPOSE and FILL THE REST use it for DRUMS, BASS, RIFF and CHORDS in parts A, B, D; one press out of four is still the songwriter of before. With a kick of yours on the page, bass and chords lean on your kick. Other styles do not change. Tests: `npm run test:french`.
+- GUITAR (body 9): chosen rarely by the machine (`rare` in `src/library/bodies.js`), always available by hand.
+
 ## COMPOSE is one rack
 
 - `src/compose/composer.jsx`: DRUM MACHINE, BASS, RIFF SYNTH, CHORD SYNTH, LEAD SYNTH, ACID BOX, PAD MACHINE, CUTTER, MASTER, all on the same time line. One is open, the others show their notes in a strip. Sound, notes and volume of an instrument live inside it.

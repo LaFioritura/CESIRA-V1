@@ -12,8 +12,10 @@ const LOVES = { // what suits the character of the song
 };
 const STRING = { slapfunk: 12, disco: 13, cutup: 12, limp: 14, crypt: 15, slow: 15, iron: 13 };
 const stringOf = (seed, n, character) => (hash01(`${seed}:${n}:string`) < 0.5 && STRING[character]) || BODIES.bass[Math.floor(hash01(`${seed}:${n}:which`) * 4)]; // when a song wants a bass with strings, which one
+// GUITAR is short, thin and bright: the machine keeps it for one song in six of those it would have given it, the others go to fuller sounds. By hand it is always there
+const FULL = [0, 11, 8, 0, 10]; const rare = (seed, n, agent) => (hash01(`${seed}:${n}:guitar:${agent}`) < 0.16 ? 9 : FULL[Math.floor(hash01(`${seed}:${n}:instead:${agent}`) * FULL.length)]);
 export function pickBody(seed, n, agent, character) {
   const list = agent === 'bass' ? [12] : BODIES[agent]; if (!list || agent === 'acid') return 0; /* ACID changes instrument only by your hand */ const love = (LOVES[character] || {})[agent];
   const w = [[0, ANALOG[agent]], ...list.map((id) => [id, id === love ? 2.6 : 0.5])]; let x = hash01(`${seed}:${n}:body:${agent}`) * w.reduce((s, [, a]) => s + a, 0);
-  for (const [id, a] of w) { x -= a; if (x < 0) return id === 12 ? stringOf(seed, n, character) : id; } return 0;
+  for (const [id, a] of w) { x -= a; if (x < 0) return id === 12 ? stringOf(seed, n, character) : id === 9 ? rare(seed, n, agent) : id; } return 0;
 }
