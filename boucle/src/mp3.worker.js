@@ -1,0 +1,3 @@
+// MP3 is made away from the page, so nothing stutters while you play. Encoder: LAME, through wasm-media-encoders.
+import { createMp3Encoder } from 'wasm-media-encoders';
+onmessage = async ({ data: { L, R, rate, kbps } }) => { try { const e = await createMp3Encoder(); e.configure({ sampleRate: rate, channels: 2, bitrate: kbps }); const out = []; const N = 65536; for (let i = 0; i < L.length; i += N) { out.push(e.encode([L.subarray(i, i + N), R.subarray(i, i + N)]).slice()); if (!((i / N) & 7)) postMessage({ at: i / L.length }); } out.push(e.finalize().slice()); postMessage({ blob: new Blob(out, { type: 'audio/mpeg' }) }); } catch (x) { postMessage({ error: String(x) }); } };
