@@ -759,6 +759,36 @@ function wideRender(v, L, R, n, P) {
   v.delay = 0;
 }
 
+// ---------------------------------------------------------------- SOUNDS OF THE FORGE (src/audio/forge.js): built before, read here
+const BANKS = new Map();
+const BANK_GAIN = [1, 1, 1, 1.5, 1.2, 1.5, 0.9, 0.9, 0.8, 1, 1.2];
+function bankStart(v, ev, b, P) {
+  const w = v.b0 || (v.b0 = { f: [new SVF(), new SVF(), new SVF(), new SVF()], pos: 0, z: null, fr: 0, to: 0, a: 0, e: 1, d: 1, c: 0, s: 0, l: 0, r: 0, cl: 0, cr: 0, ph: 0, k: null }); const mono = v.ch === 3 || v.ch === 4; const live = v.bon && v.wd === 2;
+  let z = b.zones[0]; for (const x of b.zones) if (Math.abs(x.n - ev.n) < Math.abs(z.n - ev.n)) z = x; const fr = mtof(ev.n);
+  if (mono && live && v.slide && w.z && w.b === b) { w.to = fr; return; } // a slide: the same note bends, it does not start again
+  w.cl = live ? w.l : 0; w.cr = live ? w.r : 0; /* what was sounding fades in a moment: no click */ w.b = b; w.z = z; w.base = mtof(z.n); w.fr = w.to = fr; w.pos = b.kit ? 0 : rinit() * 90; w.a = b.kit ? 1 : 0; w.e = 1; w.d = 1; w.c = 0; w.k = b.kit ? ev.k || [0, 0, 0] : null; w.cents = b.kit ? 0 : (rinit() - 0.5) * 5; w.lfo = rinit(); for (const f of w.f) f.reset(); void P; v.bon = true;
+}
+function bankRender(v, L, R, n, P) {
+  const ch = v.ch, tp = P.t[ch], w = v.b0, b = w.b, z = w.z, A = z.l, B = z.r, end = A.length - 3, f = w.f; const kit = b.kit, held = b.held; const step0 = b.rate / SR * Math.pow(2, w.cents / 1200) * P.bend[ch];
+  const cut = clamp((tp.cutoff ?? 0.8) + P.ac[ch], 0, 1), res = (tp.res ?? 0.2) * 0.75, pl = ch === 3 ? (tp.env ?? 0) : 0; const open = 260 * Math.pow(2, cut * 6.4 + (v.vel - 0.8) * 2.2), full = kit || cut > 0.97; const mot = ch === 8 ? (tp.motion ?? 0.3) : 0;
+  const at = 1 - Math.exp(-1 / ((0.0008 + (ch === 3 ? 0 : dbl2(tp.attack ?? 0)) * (ch === 8 ? 1.6 : 0.5)) * SR)), rl = 1 - Math.exp(-1 / ((ch === 3 ? 0.018 : ch === 5 || ch === 4 ? 0.02 + (tp.release ?? 0.2) * 0.35 : 0.03 + dbl2(tp.release ?? 0.35) * (ch === 8 ? 2.6 : 1.3)) * SR));
+  const len = kit ? 0 : tp.decay ?? 1; const dec = kit || (ch !== 3 && ch !== 6 && ch !== 7) ? 1 : decayCoef(0.07 + len * len * 3.4); const eC = decayCoef(0.05 + len * 0.3); const subA = ch === 3 ? (tp.sub ?? 0) * 0.5 : 0; const gl = 1 - Math.exp(-1 / ((0.02 + (tp.glide ?? 0.1) * 0.12) * SR));
+  const q = w.k; const tune = kit ? Math.pow(2, ((tp.tune ?? 0.5) - 0.5 + q[0]) * 1.1) : 1, kd = kit ? (tp.decay ?? 0.5) + q[1] : 0.5, dirt = kit ? clamp((tp.drive ?? 0.5) - 0.3 + q[2], 0, 1) : 0; const kC = kit && kd < 0.5 ? decayCoef((v.note === 49 ? 0.5 : 0.16) * Math.pow(Math.max(0.02, kd * 2), 1.6)) : 1; const dg = 1 + dirt * 5, dn = 1 / Math.pow(dg, 0.55);
+  const g0 = BANK_GAIN[ch] * (kit ? v.vel : 0.25 + 0.75 * v.vel * v.vel) / 32768; const cd = Math.exp(-1 / (0.0016 * SR));
+  for (let i = v.delay; i < n; i++) {
+    if ((w.c++ & 15) === 0 && !full) { const c = Math.min(19000, open * Math.pow(2, pl * 2.6 * (w.e - 0.35) + mot * 0.9 * Math.sin(TAU * (w.lfo + v.t / SR * 0.19)))); f[0].set(c, res); f[1].set(c, res); f[2].set(c * 1.25, 0); f[3].set(c * 1.25, 0); }
+    const on = kit ? !v.cho : v.t < v.gate; w.a += ((on ? 1 : 0) - w.a) * (on ? at : kit ? 0.0035 : rl); w.fr += (w.to - w.fr) * gl; w.d *= kit ? (v.t > 0.012 * SR ? kC : 1) : dec; w.e *= eC;
+    const j = w.pos | 0, t = w.pos - j; if (!held && j >= end) { v.active = false; v.bon = false; break; }
+    const jm = j > 0 ? j - 1 : 0; let l, r; { const y0 = A[jm], y1 = A[j], y2 = A[j + 1], y3 = A[j + 2]; const c1 = (y2 - y0) * 0.5, c2 = y0 - 2.5 * y1 + 2 * y2 - 0.5 * y3, c3 = (y3 - y0) * 0.5 + 1.5 * (y1 - y2); l = ((c3 * t + c2) * t + c1) * t + y1; } { const y0 = B[jm], y1 = B[j], y2 = B[j + 1], y3 = B[j + 2]; const c1 = (y2 - y0) * 0.5, c2 = y0 - 2.5 * y1 + 2 * y2 - 0.5 * y3, c3 = (y3 - y0) * 0.5 + 1.5 * (y1 - y2); r = ((c3 * t + c2) * t + c1) * t + y1; }
+    w.pos += step0 * (kit ? tune : w.fr / w.base); if (held && w.pos >= z.le) w.pos -= z.le - z.ls;
+    l *= g0; r *= g0; if (!full) { f[0].run(l); f[1].run(r); f[2].run(f[0].lp); f[3].run(f[1].lp); l = f[2].lp; r = f[3].lp; } if (dirt > 0.01) { l = tanh(l * dg) * dn; r = tanh(r * dg) * dn; }
+    if (subA) { w.ph += w.fr / SR; if (w.ph >= 1) w.ph -= 1; const s = Math.sin(w.ph * TAU) * subA * 0.3 * v.vel; l += s; r += s; }
+    const g = w.a * w.d; w.cl *= cd; w.cr *= cd; w.l = l * g + w.cl; w.r = r * g + w.cr; L[i] += w.l; R[i] += w.r; v.t++;
+    if ((!on && w.a < 0.0004) || w.d < 0.0004) { v.active = false; v.bon = false; break; }
+  }
+  v.delay = 0;
+}
+function dbl2(x) { return x * x; }
 const TKEYS = ['dark', 'tune', 'decay', 'drive', 'click', 'tone', 'cutoff', 'res', 'env', 'detune', 'crush', 'motion', 'size', 'fm', 'pitch', 'snap', 'wave', 'sub', 'glide', 'oct', 'attack', 'release', 'ftype', 'model', 'layer'];
 const VOICE_CLASS = [KickVoice, SnareVoice, HatVoice, BassVoice, AcidVoice, RiffVoice, StabVoice, StabVoice, PadVoice, FxVoice, LeadVoice];
 const POLY = [2, 6, 8, 1, 1, 6, 12, 6, 8, 4, 10]; /* lead: 10 voices (chords + long tails) */
@@ -903,6 +933,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     this.port.onmessage = (e) => this.onMsg(e.data, true);
     const po = options && options.processorOptions;
     if (po) {
+      if (po.banks) for (const b of po.banks) BANKS.set(b.id, b);
       if (po.params) for (const p of po.params) this.params.jump(p.key, p.value);
       if (po.events) this.addEvents(po.events);
       if (po.autos) for (const a of po.autos) this.autos.push(a);
@@ -934,6 +965,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     switch (m.type) {
       case 'connect': this.schedPort = m.port; this.schedPort.onmessage = (e) => this.onMsg(e.data, false); break;
       case 'events': this.addEvents(m.list); break;
+      case 'bank': BANKS.set(m.bank.id, m.bank); break; case 'unbank': BANKS.delete(m.id); break;
       case 'autos': for (const a of m.list) this.autos.push(a); this.autos.sort((a, b) => a.f - b.f); break;
       case 'param': if (m.key.startsWith('fx.')) { this.fxSet(m.key, m.value, m.dur || 0); break; } this.params.set(m.key, m.value); if (m.key === 'bpm') this.bpm = m.value; break;
       case 'params': for (const p of m.list) { this.params.set(p.key, p.value); if (p.key === 'bpm') this.bpm = p.value; } break;
@@ -989,10 +1021,10 @@ class PlasticProcessor extends AudioWorkletProcessor {
     if (ch === 0) this.scTrig = delay;
     let v;
     if (ch === 3 || ch === 4) { v = pool[0]; if (v.active && !e.sl) { /* retrigger mono */ } }
-    else if (ch === 2 && e.n === 42) { for (const o of pool) if (o.active && o.note === 46) { o.env *= 0.15; if (o.nw) o.nw.choke = fall(0.006); } v = pool.find((x) => !x.active); }
+    else if (ch === 2 && e.n === 42) { for (const o of pool) if (o.active && o.note === 46) { o.env *= 0.15; if (o.nw) o.nw.choke = fall(0.006); o.cho = true; } v = pool.find((x) => !x.active); }
     else v = pool.find((x) => !x.active);
     if (!v) { v = pool[0]; for (const x of pool) if (x.t > v.t) v = x; }
-    v.start(e, delay); if (ch < 3) kitStart(v, e, this.P); const sp = this.params.p.get(this.synKeys[ch]), sy = sp ? Math.round(sp.t) : 0; v.wd = 0; if (WIDE_SY.has(sy) && ROLE_GAIN[ch]) wideStart(v, e, sy); else if (sy > 0 && BODY_GAIN[ch] && BODY_GAIN[ch][sy]) bodyStart(v, e, sy); else if (v.sy) { v.sy = 0; if (ch === 3 || ch === 4) { v.wasOn = false; v.init(e); } } // which body plays this note
+    v.start(e, delay); if (ch < 3) kitStart(v, e, this.P); const sp = this.params.p.get(this.synKeys[ch]), sy = sp ? Math.round(sp.t) : 0; const bk = sy > 100 ? BANKS.get(sy) : null; if (bk) { v.cho = false; v.nw = null; bankStart(v, e, bk, this.P); v.wd = 2; return; } v.wd = 0; if (WIDE_SY.has(sy) && ROLE_GAIN[ch]) wideStart(v, e, sy); else if (sy > 0 && BODY_GAIN[ch] && BODY_GAIN[ch][sy]) bodyStart(v, e, sy); else if (v.sy) { v.sy = 0; if (ch === 3 || ch === 4) { v.wasOn = false; v.init(e); } } // which body plays this note
   }
 
   process(inputs, outputs) {
@@ -1024,7 +1056,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     let vc = 0;
     for (let c = 0; c < NCH; c++) {
       const L = this.bufL[c], R = this.bufR[c]; L.fill(0); R.fill(0);
-      for (const v of this.pools[c]) if (v.active) { try { if (v.nw) kitRender(v, L, R, N); else if (v.wd) wideRender(v, L, R, N, this.P); else if (v.sy) bodyRender(v, L, R, N, this.P); else v.render(L, R, N, this.P); } catch (err) { v.active = false; if (!this.voiceErr) { this.voiceErr = true; this.port.postMessage({ type: 'voiceError', ch: c, message: String(err && err.message) }); } } vc++; } // one broken voice must never kill the engine
+      for (const v of this.pools[c]) if (v.active) { try { if (v.wd === 2) bankRender(v, L, R, N, this.P); else if (v.nw) kitRender(v, L, R, N); else if (v.wd) wideRender(v, L, R, N, this.P); else if (v.sy) bodyRender(v, L, R, N, this.P); else v.render(L, R, N, this.P); } catch (err) { v.active = false; if (!this.voiceErr) { this.voiceErr = true; this.port.postMessage({ type: 'voiceError', ch: c, message: String(err && err.message) }); } } vc++; } // one broken voice must never kill the engine
     }
     this.voiceCount = vc;
     // sidechain envelope from kick triggers

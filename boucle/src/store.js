@@ -27,6 +27,8 @@ class Studio {
   setClip(id, clip, o) { this.edit((p) => { const L = this.loop; const clips = { ...L.clips }; if (clip) clips[id] = clip; else delete clips[id]; return this.withLoop(p, { ...L, clips }); }, o); }
 
   // ---- what you press
+  octaveOk(id, d) { const c = this.loop.clips[id]; return !!c && id !== 'drums' && c.notes.length > 0 && c.notes.every((n) => n.n + d * 12 >= 24 && n.n + d * 12 <= 103); }
+  octave(id, d) { if (!this.octaveOk(id, d)) return; const c = this.loop.clips[id]; this.setClip(id, { ...c, id: newId(), notes: c.notes.map((n) => ({ ...n, n: n.n + d * 12 })) }); } // the whole loop up or down, while it plays
   select(id) { this.set({ sel: id }); }
   propose(id) {
     const old = this.loop.clips[id]; const p = this.proj; const locked = old && old.snd.locked ? old.snd : null; const { clip, print } = propose(p, this.loop, id, { snd: locked }); const key = `${this.s.side}:${id}`; const T = (this.trail[key] ??= { l: [], i: -1 }); if (old && !T.l.some((c) => c.id === old.id)) T.l.push(old); T.l = [...T.l, clip].slice(-16); T.i = T.l.length - 1;
