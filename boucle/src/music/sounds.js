@@ -33,7 +33,8 @@ export const TRACKS = [
 export const track = (id) => TRACKS.find((t) => t.id === id);
 const TRIM = {}; export const setTrim = (o) => Object.assign(TRIM, o); // measured, see trim.js
 export const bodyOf = (id, name) => { const t = track(id); return t.bodies.find((b) => b[0] === name) || t.bodies[0]; };
-export function baseSound(id, name) { const b = bodyOf(id, name); return { body: b[0], k: { ...b[3] } }; }
+export const made = (id) => track(id).bodies.filter((b) => b[1] > 100).map((b) => b[0]);
+export function baseSound(id, name) { const b = bodyOf(id, name || made(id)[0]); return { body: b[0], k: { ...b[3] } }; }
 // the sounds of the forge are built before they play: which ones does this loop need?
 export const bankOf = (id, snd) => { const n = bodyOf(id, snd.body)[1]; return n > 100 ? n : 0; };
 export const banksOf = (loop) => TRACKS.map((t) => (loop && loop.clips[t.id] ? bankOf(t.id, loop.clips[t.id].snd) : 0)).filter(Boolean);

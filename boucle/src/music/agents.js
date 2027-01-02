@@ -5,7 +5,7 @@
 import { clamp } from './rng.js'; import { MODES, mod } from './theory.js';
 import { WAYS, write, rngOf } from './writers.js';
 import { makeClip, STEP, scale, inKey, sortN, VIEW, pcsOf } from './model.js';
-import { track, TRACKS, baseSound } from './sounds.js';
+import { track, TRACKS, baseSound, made } from './sounds.js';
 
 // ---------------------------------------------------------------- the ear
 export function printOf(id, notes) { // what you would recognise: where it hits, and the shape it draws
@@ -32,8 +32,11 @@ const LIKED = { 'THE LONG METRE': 1, 'THE DRUMMER': 1.1, 'MACHINE GUN': 0.9, STU
 const EIGHT = (loop) => (loop.chords.length > 4 ? 8 : 4);
 // which voice suits which way of playing (the others stay possible)
 const SUITS = { 'SLAP TALK': 'SLAP', 'OCTAVE POP': 'SLAP', 'LONG DIRT': 'FOLD', 'NIGHT DRIVE': 'RUBBER', 'THE HOLE': 'TORN SAW', 'DISCO WALK': 'SLAP', GALLOP: 'TORN SAW', TALK: 'ROBOT', SIREN: 'SYNC', 'MACHINE GUN': 'METAL', 'CUT-UP': 'SAW WALL', STADIUM: 'SEVEN SAWS', 'ONE HIT': 'BRASS', 'THE PUSH': 'BRASS', CHOPPED: 'SEVEN SAWS', 'HELD AND CUT': 'VOICES', PRELUDE: 'ORGAN', 'THE TOLL': 'CHURCH BELLS', 'MUSIC BOX': 'MARIMBA', COMPING: 'ELECTRIC PIANO', OSTINATO: 'CLAV', 'BROKEN CHORD': 'GRAND PIANO', 'LEFT AND RIGHT': 'GRAND PIANO', 'COUNTER LINE': 'REEDS', 'THE RISE': 'STRINGS', 'ONE BREATH': 'STRINGS', SUSPENDED: 'CHOIR', 'OPEN FIFTHS': 'DREAM', 'IN AND OUT': 'CHOIR', 'FIVE NOTES': 'TALKBOX', 'NIGHT TRILL': 'SCREAM', 'LONG SONG': 'DARK LEAD', 'BIG STOMP': 'HEAVY', 'HALF TIME': 'HEAVY', 'DRY FUNK': 'DRY', 'BROKEN ROCK': 'BROKEN', NAKED: 'DRY' };
+const FITS = { 'BIG STOMP': 'ARENA', 'HALF TIME': 'MIDNIGHT', 'DRY FUNK': 'DUSTY BREAK', 'BROKEN ROCK': 'CONCRETE', 'FOUR ON THE FLOOR': 'MAISON KIT', 'DISCO RUN': 'MAISON KIT', NAKED: 'DUSTY BREAK', TOMS: 'ARENA', 'LONG DIRT': 'CRUSHED STACK', 'NIGHT DRIVE': 'NIGHT GROWL', 'THE HOLE': 'TUBE BASS', 'DISCO WALK': 'DISCO FINGER', GALLOP: 'CRUSHED STACK', 'OCTAVE POP': 'DISCO FINGER', 'PEDAL AND FALL': 'MONO SEVENTY', TALK: 'ROBOT CHOIR', SIREN: 'RAZOR', 'MACHINE GUN': 'BURNING ORGAN', 'CUT-UP': 'CUT FROM VINYL', STUTTER: 'CUT FROM VINYL', 'BAROQUE ARP': 'BAROQUE WIRE', 'GLUED HOOK': 'BURNING ORGAN', STADIUM: 'POLY EIGHTY-TWO', 'ONE HIT': 'BIG BAND HIT', 'THE PUSH': 'BIG BAND HIT', CHOPPED: 'FILTER HOUSE', 'DISCO GUITARIST': 'FILTER HOUSE', 'HELD AND CUT': 'STRING MACHINE', 'CALL AND CHORUS': 'GOSPEL STAB', PRELUDE: 'HARPSICHORD', 'THE TOLL': 'PIPES', 'MUSIC BOX': 'HARPSICHORD', COMPING: 'TINES', OSTINATO: 'REED ELECTRIC', 'BROKEN CHORD': 'DARK GRAND', 'LEFT AND RIGHT': 'DARK GRAND', 'COUNTER LINE': 'DRAWBARS', 'THE RISE': 'TAPE STRINGS', 'ONE BREATH': 'VELVET', SUSPENDED: 'BLACK CHOIR', 'OPEN FIFTHS': 'FROZEN', 'IN AND OUT': 'BLACK GLASS', 'THE PEDAL': 'TAPE STRINGS', 'FIVE NOTES': 'TALKING LEAD', 'NIGHT TRILL': 'FIRE STRINGS', 'LONG SONG': 'WEEPING WIRE', 'AFTER THE SILENCE': 'LONELY SQUARE' };
+// the voices of before the agents still choose now and then. All the others are one press away, for you
+const STILL = { drums: ['HEAVY', 'BROKEN'], bass: ['TORN SAW', 'SLAP', 'RUBBER', 'FOLD'], riff: ['SAW WALL', 'SYNC', 'ROBOT', 'METAL'], chords: ['SEVEN SAWS', 'HOLLOW'], keys: ['CLAV'], pad: ['CHOIR', 'DREAM', 'WARM'], lead: ['DARK LEAD', 'TALKBOX', 'SCREAM'] };
 export function newSound(id, r, way = null, avoid = null) {
-  const T = track(id); let list = T.bodies.map((b) => b[0]).filter((b) => b !== avoid && b !== 'GUITAR'); let body = way && SUITS[way] && SUITS[way] !== avoid && r.chance(0.6) ? SUITS[way] : r.pick(list); const snd = baseSound(id, body);
+  const T = track(id); const no = (b) => b !== avoid; const fresh = made(id).filter(no), old = (STILL[id] || T.bodies.map((b) => b[0])).filter(no); const suit = [FITS[way], SUITS[way]].find((b) => b && no(b) && (fresh.includes(b) || way === 'SLAP TALK')); const body = suit && r.chance(0.5) ? suit : r.pick(fresh.length && (!old.length || r.chance(0.82)) ? fresh : old); const snd = baseSound(id, body);
   for (const [k] of T.knobs) snd.k[k] = +clamp(snd.k[k] + (r.next() - 0.5) * (k === 'echo' || k === 'room' ? 0.25 : 0.34), 0.02, 0.98).toFixed(2); return snd;
 }
 export function propose(p, loop, id, { k = (p.tries[id] || 0), snd = null, bars = null } = {}) {

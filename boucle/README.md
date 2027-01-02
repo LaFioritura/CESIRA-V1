@@ -13,7 +13,8 @@ Make your own French electro, loop by loop. Its own app, at `/boucle/`; it share
 | `src/music/maison.js` | MACHINE and ARRANGE |
 | `src/music/sounds.js`, `trim.js` | voices, knobs, measured levels |
 | `src/audio/worklet.js` | the sound engine, no samples |
+| `src/audio/forge.js`, `forge.worker.js`, `src/banks.js` | 36 layered sounds the app builds by itself before playing, kept on the device; add new ones at the end |
 | `src/store.js`, `render.js` | player, actions, WAV/MIDI/project files |
 
-Tests: `npm run test:boucle` (music, sounds, whole pieces, mixer). In a browser, on a built and served app: `node boucle/tests/ui.mjs <url> layout|press|flow` and `node boucle/tests/offline.mjs <url>`.
+Tests: `npm run test:boucle` (music, sounds, whole pieces, mixer). In a browser, on a built and served app: `node boucle/tests/ui.mjs <url> layout|press|flow` `node boucle/tests/forge-ui.mjs <url>` and `node boucle/tests/offline.mjs <url>`.
 After changing a voice: `node boucle/tests/sounds.mjs --trim`.

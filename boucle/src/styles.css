@@ -37,3 +37,4 @@ select { background: var(--p2); border: 0; border-radius: 2px; min-height: 30px;
 @media (max-width: 1000px) and (min-width: 600px) { .small .sends .knob { max-width: none; } }
 @media (max-width: 1240px) and (min-width: 1001px) { .tools { gap: 3px; } .tools button, .tools select { padding-left: 7px; padding-right: 7px; } .tools .seg > span { padding: 0 4px; font-size: 11px; } }
 @media (max-width: 1000px) and (max-height: 720px) { .small .bodies { flex-wrap: nowrap; overflow-x: auto; } }
+.bodies select { flex: none; min-height: 26px; font-size: 11px; padding: 0 8px; } .bodies select.on { background: var(--c); color: #17181d; }
