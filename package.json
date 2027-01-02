@@ -11,7 +11,7 @@
     "test:e2e": "node plastic-hell/tests/e2e.mjs",
     "test:render": "node plastic-hell/tests/render-offline.mjs 900 23 destroyer .",
     "test": "npm run test:brain && npm run -s test:voices && npm run test:e2e && npm run test:layout && npm run test:daw && npm run -s test:silence && npm run -s test:mysound && npm run -s test:distortion && npm run -s test:governor && npm run -s test:writer && npm run -s test:electro && npm run -s test:compose && npm run -s test:mask && npm run -s test:crew && npm run -s test:songwriter && npm run -s test:audio && npm run -s test:quality && npm run -s test:mood && npm run -s test:snare && npm run -s test:kit && npm run -s test:rack && npm run -s test:french && npm run -s test:truth && npm run -s test:tempo && npm run -s test:ideas && npm run -s test:newseed && npm run -s test:piece && npm run -s test:knobs && npm run -s test:press",
-    "test:boucle": "node boucle/tests/music.mjs && node boucle/tests/sounds.mjs && node boucle/tests/loops.mjs",
+    "test:boucle": "node boucle/tests/music.mjs && node boucle/tests/sounds.mjs && node boucle/tests/loops.mjs && node boucle/tests/mixer.mjs",
     "test:voices": "node plastic-hell/tests/voices.mjs",
     "test:layout": "node plastic-hell/tests/layout.mjs",
     "test:daw": "node plastic-hell/tests/daw.mjs",

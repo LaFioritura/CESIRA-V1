@@ -15,5 +15,5 @@ Make your own French electro, loop by loop. Its own app, at `/boucle/`; it share
 | `src/audio/worklet.js` | the sound engine, no samples |
 | `src/store.js`, `render.js` | player, actions, WAV/MIDI/project files |
 
-Tests: `npm run test:boucle` (music, sounds, whole pieces). In a browser, on a built and served app: `node boucle/tests/ui.mjs <url> layout|press|flow` and `node boucle/tests/offline.mjs <url>`.
+Tests: `npm run test:boucle` (music, sounds, whole pieces, mixer). In a browser, on a built and served app: `node boucle/tests/ui.mjs <url> layout|press|flow` and `node boucle/tests/offline.mjs <url>`.
 After changing a voice: `node boucle/tests/sounds.mjs --trim`.

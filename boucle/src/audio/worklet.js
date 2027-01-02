@@ -896,7 +896,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
     capInit();
     this.vol = new Float32Array(NCH); this.ds = new Float32Array(NCH); this.rs = new Float32Array(NCH); this.pl = new Float32Array(NCH); this.pr = new Float32Array(NCH); this.drv = new Float32Array(NCH); this.sca = new Float32Array(NCH);
     this.eqH = AG.map(() => [new SVF(), new SVF()]); this.eqL = AG.map(() => [new SVF(), new SVF()]); this.hpOn = new Uint8Array(NCH); this.lpOn = new Uint8Array(NCH); this.rvHp = 0; this.rvX = 0;
-    this.tkeys = AG.map((a) => TKEYS.map((k) => [k, `${a}.${k}`])); this.ckeys = AG.map((a) => ({ acut: `${a}.acut`, vol: `${a}.vol`, pan: `${a}.pan`, drive: `${a}.drive`, ds: `${a}.dsend`, rs: `${a}.rsend`, hp: `${a}.hp`, lp: `${a}.lp`, ag: `${a}.again` }));
+    this.tkeys = AG.map((a) => TKEYS.map((k) => [k, `${a}.${k}`])); this.ckeys = AG.map((a) => ({ acut: `${a}.acut`, vol: `${a}.vol`, pan: `${a}.pan`, drive: `${a}.drive`, ds: `${a}.dsend`, rs: `${a}.rsend`, me: `${a}.mecho`, mr: `${a}.mroom`, hp: `${a}.hp`, lp: `${a}.lp`, ag: `${a}.again` }));
     this.synKeys = AG.map((a) => `${a}.syn`); this.hd = null;
     this.defaults();
     this.schedPort = null;
@@ -1043,6 +1043,7 @@ class PlasticProcessor extends AudioWorkletProcessor {
       const hpf = P.get(ck.hp, 0), lpf = P.get(ck.lp, 0); if (c === 8 && carve > 0.01) vol[c] *= Math.pow(10, -1 * carve / 20); /* CARVE: the pad dips 1 dB and opens a hole around 450 Hz (below) for the lead / riff; its low warmth stays */ this.hpOn[c] = hpf > 15 ? 1 : 0; this.lpOn[c] = lpf > 100 ? 1 : 0;
       if (this.hpOn[c]) { this.eqH[c][0].set(hpf, 0.15); this.eqH[c][1].set(hpf, 0.15); } if (this.lpOn[c]) { this.eqL[c][0].set(lpf, 0.15); this.eqL[c][1].set(lpf, 0.15); }
       this.ds[c] = DLY_SEND[c] * 2 * P.get(ck.ds, 0.5) + (P.get(ck.ds, 0.5) > 0.75 && DLY_SEND[c] === 0 ? (P.get(ck.ds) - 0.75) : 0); this.rs[c] = REV_SEND[c] * 2 * P.get(ck.rs, 0.5) + (P.get(ck.rs, 0.5) > 0.75 && REV_SEND[c] < 0.05 ? (P.get(ck.rs) - 0.75) : 0); if (c === 10) { const dk = P.get('lead.dark', 1); this.rs[c] *= 1 + dk * 0.7; this.ds[c] *= 1 + dk * 0.3; } /* DARK LEAD: it lives in the room */
+      const me = P.get(ck.me, 0.5), mr = P.get(ck.mr, 0.5); if (me !== 0.5) this.ds[c] = me < 0.5 ? this.ds[c] * me * 2 : this.ds[c] + (me - 0.5); if (mr !== 0.5) this.rs[c] = mr < 0.5 ? this.rs[c] * mr * 2 : this.rs[c] + (mr - 0.5); // the MIXER: in the middle, what the sound asks for
     }
     const wet = clamp(P.get('auto.wet', 1), 0, 1.5); const dlySend = wet * (1 + P.get('auto.delay') * 2.5) + P.get('user.delay', 0) * 2.5, revSend = wet * (1 + P.get('auto.reverb') * 2.5) + P.get('user.reverb', 0) * 2.5; /* wet = the section colour (scales the machine's own sends and throws); user.* = the human's throws, always at full strength */
     const fb = clamp(0.2 + P.get('m.feedback') * 0.68 + P.get('auto.fb', 0), 0, 0.92); const dTime = (60 / this.bpm) * 0.75;

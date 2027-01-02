@@ -10,7 +10,7 @@ const LS = 'boucle.v1', LSM = 'boucle.machine.v1'; const load = (k) => { try { r
 const LOOK = 0.2; const FIRST = ['drums', 'bass', 'chords', 'riff', 'pad'];
 
 class Studio {
-  constructor() { const p = load(LS) || emptyProject(); const m = load(LSM); let plan = null; try { plan = JSON.parse(localStorage.getItem(`${LSM}.plan`)); } catch { /* none */ } this.s = { p, m, plan, side: 'compose', sel: 'drums', playing: false, what: 'loop', at: 0, hold: true, msg: null, busy: null, rec: null, takes: [], exporting: false, ready: false, solo: null }; this.subs = new Set(); this.past = []; this.future = []; this.trail = {}; this.beats = []; this.meter = {}; }
+  constructor() { const p = load(LS) || emptyProject(); const m = load(LSM); let plan = null; try { plan = JSON.parse(localStorage.getItem(`${LSM}.plan`)); } catch { /* none */ } this.s = { p, m, plan, side: 'compose', sel: 'drums', playing: false, what: 'loop', at: 0, hold: true, msg: null, busy: null, rec: null, takes: [], exporting: false, mixing: false, ready: false, solo: null }; this.subs = new Set(); this.past = []; this.future = []; this.trail = {}; this.beats = []; this.meter = {}; }
   sub = (f) => { this.subs.add(f); return () => this.subs.delete(f); }; get = () => this.s;
   set(x) { this.s = { ...this.s, ...x }; for (const f of this.subs) f(); } say(t) { this.set({ msg: { t, at: Date.now() } }); }
   // ---- two desks: COMPOSE (your page) and MACHINE (its piece). Every action works on the one you are looking at
@@ -47,7 +47,9 @@ class Studio {
   recall(id, c) { const old = this.loop.clips[id]; const n = follow(c, id, this.loop.chords, this.proj.key); if (old) this.push(id, old, n); this.setClip(id, n); this.hear(); }
   drop(id, c) { this.edit((p) => ({ ...p, shelf: { ...p.shelf, [id]: (p.shelf[id] || []).filter((x) => x.id !== c.id) } })); }
   mute(id) { this.edit((p) => ({ ...p, mix: { ...p.mix, [id]: { ...p.mix[id], mute: !p.mix[id].mute } } })); } solo(id) { this.set({ solo: this.s.solo === id ? null : id }); }
-  vol(id, v) { this.edit((p) => ({ ...p, mix: { ...p.mix, [id]: { ...p.mix[id], vol: v } } }), { merge: `vol:${id}` }); this.desk(); } master(k, v) { this.edit((p) => ({ ...p, master: { ...p.master, [k]: v } }), { merge: `m:${k}` }); this.desk(); }
+  vol(id, v) { this.edit((p) => ({ ...p, mix: { ...p.mix, [id]: { ...p.mix[id], vol: v } } }), { merge: `vol:${id}` }); this.desk(); } chan(id, k, v) { this.edit((p) => ({ ...p, mix: { ...p.mix, [id]: { ...p.mix[id], [k]: v } } }), { merge: `${k}:${id}` }); this.desk(); }
+  flat() { const e = emptyProject(); this.edit((p) => ({ ...p, mix: e.mix, master: { ...p.master, vol: e.master.vol } })); this.desk(); this.set({ solo: null }); } // the desk as it was at the start
+  master(k, v) { this.edit((p) => ({ ...p, master: { ...p.master, [k]: v } }), { merge: `m:${k}` }); this.desk(); }
   desk() { const p = this.proj; if (p) this.post({ type: 'params', list: deskParams(p.mix, p.master) }); }
   bpm(v) { this.edit((p) => ({ ...p, bpm: Math.max(70, Math.min(180, Math.round(v))) }), { merge: 'bpm' }); if (this.proj) this.post({ type: 'param', key: 'bpm', value: this.proj.bpm }); } swing(v) { this.edit((p) => ({ ...p, swing: v }), { merge: 'swing' }); }
   // chords and key: the loops follow
@@ -74,7 +76,7 @@ class Studio {
 
   // ---- sound
   async boot() {
-    if (this.booting) return this.booting; return (this.booting = (async () => { const ctx = new AudioContext({ latencyHint: 0.05 }); this.ctx = ctx; await addWorklet(ctx); this.node = new AudioWorkletNode(ctx, 'boucle', { numberOfInputs: 0, outputChannelCount: [2] }); this.node.connect(ctx.destination); this.node.port.onmessage = (e) => { if (e.data.type === 'meter') this.meter = e.data; if (e.data.type === 'rec') this.tape(e.data.data); if (e.data.type === 'recStopped') this.taken(); if (e.data.type === 'voiceError') console.error('voice', e.data.message); };
+    if (this.booting) return this.booting; return (this.booting = (async () => { const ctx = new AudioContext({ latencyHint: 0.05 }); this.ctx = ctx; await addWorklet(ctx); this.node = new AudioWorkletNode(ctx, 'boucle', { numberOfInputs: 0, outputChannelCount: [2] }); this.node.connect(ctx.destination); this.node.port.onmessage = (e) => { if (e.data.type === 'meter') { this.meter = e.data; this.meterAt = performance.now(); } if (e.data.type === 'rec') this.tape(e.data.data); if (e.data.type === 'recStopped') this.taken(); if (e.data.type === 'voiceError') console.error('voice', e.data.message); };
       const w = new Worker(URL.createObjectURL(new Blob(['let t;onmessage=e=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),25)}'], { type: 'text/javascript' }))); w.onmessage = () => this.tick(); this.timer = w; document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.saveNow(); else if (this.s.playing) { ctx.resume().catch(() => {}); this.awake(); } }); this.set({ ready: true }); })());
   }
   post(m) { if (this.node) this.node.port.postMessage(m); }
