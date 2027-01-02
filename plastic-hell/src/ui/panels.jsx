@@ -108,7 +108,7 @@ export function MasterPanel({ m, st, bare = false }) {
       </div></>}
       {U.mood && <><div className="zone-title" style={{ marginTop: 10 }}>MOOD</div>
       <div className="btn-row mood">
-        {[['mixed', 'MIXED', '#c6ff00', 'one song in the light, one in the dark. A new song starts at the end of the phrase'], ['dark', 'DARK', '#b86bff', 'only dark songs: low, uneven, with holes and endings that do not land'], ['classic', 'CLASSIC', '#ffb300', 'the songs as they were before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.mood || 'classic') === id} onClick={() => m.act({ type: 'mood', value: id })}>{l}</Btn>)}
+        {[['mixed', 'MIXED', '#c6ff00', 'two songs in the light, one in the dark. A new song starts at the end of the phrase'], ['dark', 'DARK', '#b86bff', 'only dark songs: low, uneven, with holes and endings that do not land'], ['classic', 'CLASSIC', '#ffb300', 'the songs as they were before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.mood || 'classic') === id} onClick={() => m.act({ type: 'mood', value: id })}>{l}</Btn>)}
       </div></>}
       {U.crew && <><div className="zone-title" style={{ marginTop: 10 }}>CREW</div>
       <div className="btn-row crew">
