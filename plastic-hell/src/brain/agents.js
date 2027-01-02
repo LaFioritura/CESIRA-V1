@@ -30,9 +30,9 @@ export const AGENT_DEFS = [
   { id: 'bass', name: 'BASS', band: 'low', kind: 'mel', oct: 1, color: '#00e5ff', relations: ['avoid', 'follow', 'syncopate', 'contradict'] },
   { id: 'acid', name: 'ACID', band: 'lowmid', kind: 'mel', oct: 2, color: '#a6ff4d', relations: ['root', 'dissonant', 'sequence'] },
   { id: 'riff', name: 'RIFF', band: 'mid', kind: 'mel', oct: 3, color: '#ff4f8b', relations: ['respond', 'gaps', 'counter', 'displace'] },
-  { id: 'stab', name: 'STABS', band: 'mid', kind: 'chord', oct: 4, color: '#b86bff', relations: ['complement', 'unison', 'push'] },
+  { id: 'stab', name: 'CHORDS', band: 'mid', kind: 'chord', oct: 4, color: '#b86bff', relations: ['complement', 'unison', 'push'] },
   { id: 'noise', name: 'NOISE', band: 'high', kind: 'fx', color: '#ff7a1a', relations: ['transition', 'burst', 'silence'] },
-  { id: 'atmos', name: 'ATMOS', band: 'wide', kind: 'chord', oct: 3, color: '#5ad1ff', relations: ['drone', 'swell', 'shimmer'] },
+  { id: 'atmos', name: 'PAD', band: 'wide', kind: 'chord', oct: 3, color: '#5ad1ff', relations: ['drone', 'swell', 'shimmer'] },
   { id: 'fx', name: 'FX', band: 'wide', kind: 'fx', color: '#fff04a', relations: ['narrative', 'destroy', 'minimal'] },
   { id: 'lead', name: 'LEAD', band: 'highmid', kind: 'mel', oct: 4, color: '#ff9cf0', relations: ['answer', 'unison', 'free'] },
 ];

@@ -1,0 +1,12 @@
+// EVERY SWITCH ON THE PANEL DOES SOMETHING: in every FORM a switch that is shown changes the music, one that is hidden does not. And one knob has one name.
+import { Brain } from '../src/brain/brain.js'; import { useful, silent, knobName } from '../src/ui/names.js'; import { DESIGN } from '../src/brain/mysounds.js';
+let fails = 0; const ok = (c, m, d = '') => { console.log(c ? 'PASS' : 'FAIL', m, d); if (!c) fails++; }; const J = JSON.stringify;
+const base = { gov: 'governed', style: 'electro', crew: 'on', pen: 'on', touch: 'live', hd: 'on', bank: 'on', snr: 'on', kit: 'on', mood: 'mixed' };
+const ACT = { gov: { type: 'gov', value: 'free' }, style: { type: 'style', value: 'auto' }, melody: { type: 'melody', value: 'loops' }, pen: { type: 'pen', value: 'off' }, crew: { type: 'crew', value: 'off' }, mood: { type: 'mood', value: 'dark' }, noise: { type: 'macro', key: 'noise', value: 1 }, chaosMode: { type: 'mode', value: 'chaos' } };
+const states = [['SONG', { form: 'song' }], ['PIECE', { form: 'piece' }], ['FLOW', { form: 'flow' }], ['SONG, every genre', { form: 'song', style: 'auto' }], ['SONG, free bots', { form: 'song', gov: 'free' }]];
+for (const [name, o] of states) { const wrong = []; const diff = {}; let U = null;
+  for (const seed of [5, 18, 49]) { const mk = () => { const b = new Brain({ seed, ...base, ...o }); for (let i = 0; i < 9; i++) b.nextBar(); return b; }; const line = (b) => Array.from({ length: 56 }, () => { const p = b.nextBar(); return J([p.notes.map((n) => [n.ag, n.s, n.n, n.l]), p.bpm]); }); const a = mk(); U ??= useful(a.uiState()); const ref = line(a);
+    for (const [k, act] of Object.entries(ACT)) { const b = mk(); b.act(act.type === 'style' && o.style === 'auto' ? { type: 'style', value: 'electro' } : act.type === 'gov' && o.gov === 'free' ? { type: 'gov', value: 'governed' } : act); diff[k] = (diff[k] || 0) + line(b).filter((x, i) => x !== ref[i]).length; } }
+  for (const k of Object.keys(ACT)) if (U[k] !== diff[k] > 0) wrong.push(`${k} ${U[k] ? 'shown' : 'hidden'}, ${diff[k]} bars of 168 change`); ok(!wrong.length, `${name}: what you see is what works`, wrong.join(' · ')); }
+ok(silent({ kit: true }, 'kick', 'model') && !silent({ kit: false }, 'kick', 'model') && 'model' in DESIGN.kick, 'a knob the new drums do not use is not shown'); ok(new Set(['cutoff', 'res', 'drive', 'decay', 'release', 'oct', 'ftype', 'fm', 'env', 'attack', 'wave'].map(knobName)).size === 11, 'two knobs never share a name');
+console.log(fails ? `TRUTH: ${fails} FAILED` : 'TRUTH OK'); process.exit(fails ? 1 : 0);

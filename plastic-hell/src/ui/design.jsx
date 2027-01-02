@@ -2,14 +2,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Knob, Btn, Zone, AGENT_COLORS } from './controls.jsx';
 import { DESIGN } from '../brain/mysounds.js';
+import { knobName, silent } from './names.js';
 
 const GROUPS = [['ATTACK', '#ff7a1a'], ['BODY', '#c6ff00'], ['TAIL', '#00e5ff'], ['COLOUR', '#ff2bd6']];
 const WHERE = { click: 0, pitch: 0, snap: 0, attack: 0, env: 0, glide: 0, decay: 2, release: 2, size: 2, drive: 3, res: 3, crush: 3, motion: 3, ftype: 3 }; // everything else is BODY
 const third = (a, b, c) => (v) => (v < 0.34 ? a : v > 0.66 ? c : b);
 const NAMES = { // [label, value text]
-  kick: { click: ['CLICK'], pitch: ['PUNCH'], tune: ['TUNE'], model: ['TYPE', third('808', '909', 'FRENCH')], decay: ['LENGTH'], drive: ['DIRT'] },
-  bass: { env: ['PLUCK'], glide: ['GLIDE'], cutoff: ['BRIGHT'], sub: ['SUB'], wave: ['WAVE'], model: ['TYPE', third('MOOG', 'FM', 'FOLD')], decay: ['LENGTH'], drive: ['DIRT'], res: ['RESO'] },
-  lead: { attack: ['SOFT'], cutoff: ['BRIGHT'], wave: ['SAW'], fm: ['METAL'], release: ['LENGTH'], drive: ['DIRT'], res: ['RESO'] },
+  kick: { click: ['CLICK'], pitch: ['PUNCH'], model: ['TYPE', third('808', '909', 'FRENCH')] },
+  bass: { model: ['TYPE', third('MOOG', 'FM', 'FOLD')], },
+  lead: { attack: ['SOFT'], wave: ['SAW'] },
 };
 const MAIN = ['kick', 'bass', 'lead'];
 const USES = [['off', 'ITS OWN', 'the machine never uses your sounds'], ['mix', 'BOTH', 'about half the times it changes a sound, it takes one of yours'], ['only', 'ONLY MINE', 'every instrument with a sound of yours always plays yours']];
@@ -50,9 +51,9 @@ export function MySound({ m, st, bare = false }) {
             <Btn size="sm" c="#5ad1ff" on={side === 'A'} disabled={!orig.current} title="switch between the sound you started from and yours" onClick={compare}>{side === 'A' ? 'A · BEFORE' : 'B · MINE'}</Btn>
           </div>
           <div className="ds-groups">
-            {GROUPS.map(([g, c], gi) => { const ks = keys.filter((k) => (WHERE[k] ?? 1) === gi); return ks.length ? (
+            {GROUPS.map(([g, c], gi) => { const ks = keys.filter((k) => !silent(st, id, k) && (WHERE[k] ?? 1) === gi); return ks.length ? (
               <div className="ds-group" key={g}><b>{g}</b><div>
-                {ks.map((k) => { const [label, fmt] = (NAMES[id] && NAMES[id][k]) || [k.toUpperCase()]; return <Knob key={id + k} small size={46} label={label} fmt={fmt} value={shown(k) ?? 0.5} def={orig.current ? orig.current[k] ?? 0.5 : val[k] ?? 0.5} c={c} onChange={(v) => turn(k, v)} />; })}
+                {ks.map((k) => { const [label, fmt] = (NAMES[id] && NAMES[id][k]) || [knobName(k)]; return <Knob key={id + k} small size={46} label={label} fmt={fmt} value={shown(k) ?? 0.5} def={orig.current ? orig.current[k] ?? 0.5 : val[k] ?? 0.5} c={c} onChange={(v) => turn(k, v)} />; })}
               </div></div>) : null; })}
           </div>
         </div>

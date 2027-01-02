@@ -1,4 +1,5 @@
 import { BODIES, BODY_NAMES } from '../library/bodies.js';
+import { knobName, SEND_NAME, silent, useful } from './names.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { Btn, Knob, Led, Slider, Zone, HoldPad, AGENT_COLORS, SECTION_COLORS, useFrame } from './controls.jsx';
 import { PERSONALITIES } from '../brain/personalities.js';
@@ -73,14 +74,15 @@ export function SeedBox({ m, seed }) {
   return <label className="seed" title="the number of this piece. Write the same number on another device: same piece, same notes, same knobs">seed <input inputMode="numeric" aria-label="seed" maxLength={9} value={v ?? seed ?? ''} onFocus={(e) => e.target.select()} onChange={(e) => setV(e.target.value.replace(/\D/g, ''))} onKeyDown={(e) => { if (e.key === 'Enter') { go(); e.target.blur(); } if (e.key === 'Escape') { setV(null); } }} onBlur={go} /></label>;
 }
 export function MasterPanel({ m, st, bare = false }) {
+  const U = useful(st);
   return (
     <Zone title="MASTER ENERGY" bare={bare} className="master">
       <div className="knob-grid">
-        {Object.keys(MACRO_C).map((k) => <Knob key={k} label={k.toUpperCase()} title={MACRO_T[k]} value={st.macros[k]} def={(st.macroRest || {})[k] ?? 0.5} c={MACRO_C[k]} onChange={(v) => m.act({ type: 'macro', key: k, value: v })} />)}
+        {Object.keys(MACRO_C).filter((k) => k !== 'noise' || U.noise).map((k) => <Knob key={k} label={k.toUpperCase()} title={MACRO_T[k]} value={st.macros[k]} def={(st.macroRest || {})[k] ?? 0.5} c={MACRO_C[k]} onChange={(v) => m.act({ type: 'macro', key: k, value: v })} />)}
       </div>
       <div className="zone-title" style={{ marginTop: 10 }}>MODE</div>
       <div className="btn-row">
-        {[['autonomous', 'AUTO', '#c6ff00'], ['collaborative', 'COLLAB', '#00e5ff'], ['manual', 'MANUAL', '#ffffff'], ['chaos', 'CHAOS', '#ff2a4f']].map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.mode === id} onClick={() => m.act({ type: 'mode', value: id })}>{l}</Btn>)}
+        {[['autonomous', 'AUTO', '#c6ff00'], ['collaborative', 'COLLAB', '#00e5ff'], ['manual', 'MANUAL', '#ffffff'], ['chaos', 'CHAOS', '#ff2a4f']].filter(([id]) => id !== 'chaos' || U.chaosMode || st.mode === 'chaos').map(([id, l, c]) => <Btn key={id} size="sm" c={c} on={st.mode === id} onClick={() => m.act({ type: 'mode', value: id })}>{l}</Btn>)}
       </div>
       <div className="zone-title" style={{ marginTop: 10 }}>SOUND MASK</div>
       <MaskBar m={m} st={st} />
@@ -100,23 +102,23 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row touch">
         {[['live', 'LIVE', '#fff04a', 'a note played harder is brighter, not only louder'], ['flat', 'FLAT', '#ffb300', 'velocity only changes the volume, as before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.touch || 'flat') === id} onClick={() => m.act({ type: 'touch', value: id })}>{l}</Btn>)}
       </div>
-      <div className="zone-title" style={{ marginTop: 10 }}>SONGWRITER</div>
+      {U.pen && <><div className="zone-title" style={{ marginTop: 10 }}>SONGWRITER</div>
       <div className="btn-row pen">
         {[['on', 'ON', '#c6ff00', 'every song has its own character, tempo, chords and one theme that is said, developed and closed. Works with STYLE: FRENCH ELECTRO. A new song starts at the end of the phrase'], ['off', 'OFF', '#ffb300', 'the machine as it was before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={!!st.pen === (id === 'on')} onClick={() => m.act({ type: 'pen', value: id })}>{l}</Btn>)}
-      </div>
-      <div className="zone-title" style={{ marginTop: 10 }}>MOOD</div>
+      </div></>}
+      {U.mood && <><div className="zone-title" style={{ marginTop: 10 }}>MOOD</div>
       <div className="btn-row mood">
         {[['mixed', 'MIXED', '#c6ff00', 'one song in the light, one in the dark. A new song starts at the end of the phrase'], ['dark', 'DARK', '#b86bff', 'only dark songs: low, uneven, with holes and endings that do not land'], ['classic', 'CLASSIC', '#ffb300', 'the songs as they were before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.mood || 'classic') === id} onClick={() => m.act({ type: 'mood', value: id })}>{l}</Btn>)}
-      </div>
-      <div className="zone-title" style={{ marginTop: 10 }}>CREW</div>
+      </div></>}
+      {U.crew && <><div className="zone-title" style={{ marginTop: 10 }}>CREW</div>
       <div className="btn-row crew">
         {[['on', 'ON', '#c6ff00', 'a drummer and a band who know the genre: written grooves and fills, ideas that develop, everybody together on the accents'], ['off', 'OFF', '#ffb300', 'the machine as it was before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={!!st.crew === (id === 'on')} onClick={() => m.act({ type: 'crew', value: id })}>{l}</Btn>)}
-      </div>
-      <div className="zone-title" style={{ marginTop: 10 }}>BOTS</div>
+      </div></>}
+      {U.gov && <><div className="zone-title" style={{ marginTop: 10 }}>BOTS</div>
       <div className="btn-row gov">
         {[['governed', 'GOVERNED', '#c6ff00', 'one score decides who plays, who rests and where the knobs go'], ['free', 'FREE', '#ffb300', 'every bot decides for itself: the behaviour before the governor']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.gov || 'free') === id} onClick={() => m.act({ type: 'gov', value: id })}>{l}</Btn>)}
-      </div>
-      {st.gov === 'governed' && <><div className="zone-title" style={{ marginTop: 10 }}>STYLE</div>
+      </div></>}
+      {U.style && <><div className="zone-title" style={{ marginTop: 10 }}>STYLE</div>
       <div className="btn-row style">
         {[['electro', 'FRENCH ELECTRO', '#ff2bd6', 'slap bass in front, broken chords, cuts and sudden silence'], ['auto', 'ALL GENRES', '#00e5ff', 'house, techno, disco, garage, breaks, acid, downtempo: as before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.style || 'auto') === id} onClick={() => m.act({ type: 'style', value: id })}>{l}</Btn>)}
       </div>
@@ -124,13 +126,14 @@ export function MasterPanel({ m, st, bare = false }) {
       <div className="btn-row melody">
         {[['written', 'WRITTEN', '#c6ff00', 'whole phrases: an idea, its repeat, its answer and an ending'], ['loops', 'LOOPS', '#ffb300', 'one-bar ideas moved under the chords: the behaviour before the writer']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.melody || 'written') === id} onClick={() => m.act({ type: 'melody', value: id })}>{l}</Btn>)}
       </div></>}
-      {st.govState && <div className="help">now {st.govState.now}{st.govState.next ? ` · then ${st.govState.next}` : ''}</div>}
+      {!U.gov && <div className="help">PIECE writes everything by itself. BOTS, SONGWRITER, CREW, STYLE and MELODY come back with SONG.</div>}
+      {U.gov && st.govState && <div className="help">now {st.govState.now}{st.govState.next ? ` · then ${st.govState.next}` : ''}</div>}
       <div className="zone-title form-title" style={{ marginTop: 10 }}>FORM <SeedBox m={m} seed={st.seed} /></div>
       <div className="btn-row">
         {[['song', 'SONG', '#c6ff00', 'verses and choruses'], ['piece', 'PIECE', '#ff2bd6', 'a written piece: one idea is born, grows, breaks and ends. Opening, odd measures, tempo that moves, silence'], ['flow', 'FLOW', '#00e5ff', 'one long club form, as before']].map(([id, l, c, t]) => <Btn key={id} size="sm" c={c} title={t} on={(st.form || 'flow') === id} onClick={() => m.act({ type: 'form', value: id })}>{l}</Btn>)}
       </div>
       {st.piece && <div className="help">PIECE {st.piece.n} · {st.piece.label} · {st.piece.bpm} BPM · <b>{st.piece.part}</b> {st.piece.meter}{st.piece.of ? ` · part ${st.piece.i + 1} of ${st.piece.of}` : ''}</div>}
-      {st.song && <div className="help">SONG {st.song.n} · {st.song.genre} · {st.song.bpm} BPM · <b>{st.song.part}</b>{st.song.feel && st.song.feel !== 'straight' ? ` (${st.song.feel === 'half' ? 'tempo disteso' : st.song.feel === 'stop' ? 'tempo interrotto' : 'finale'})` : ''}{st.song.partGenre && st.song.partGenre !== st.song.genre ? ` · ${st.song.partGenre}` : ''}<br />{st.song.parts.map((p, i) => i === st.song.at ? `[${p}]` : p).join(' → ')}</div>}
+      {st.song && <div className="help">SONG {st.song.n} · {st.song.genre} · {st.song.bpm} BPM · <b>{st.song.part}</b>{st.song.feel && st.song.feel !== 'straight' ? ` (${st.song.feel === 'half' ? 'half time' : st.song.feel === 'stop' ? 'stop time' : 'ending'})` : ''}{st.song.partGenre && st.song.partGenre !== st.song.genre ? ` · ${st.song.partGenre}` : ''}<br />{st.song.parts.map((p, i) => i === st.song.at ? `[${p}]` : p).join(' → ')}</div>}
       <div className="zone-title" style={{ marginTop: 10 }}>NOISE</div>
       <div className="btn-row">
         {[[false, 'OFF · CLEAN KIT', '#5ad1ff'], [true, 'ON', '#ff7a1a']].map(([v, l, c]) => <Btn key={l} size="sm" c={c} on={!!st.drumNoise === v} onClick={() => m.act({ type: 'drumNoise', value: v })}>{l}</Btn>)}
@@ -190,7 +193,6 @@ export function PersonalityMixer({ m, st, bare = false }) {
 
 // ------------------------------------------------------------------ SOUND LAB
 const SOUND_C = { distortion: '#ff2a4f', saturation: '#ff7a1a', crush: '#fff04a', filter: '#00e5ff', resonance: '#5ad1ff', feedback: '#b86bff', width: '#c6ff00', chaos: '#ff2bd6', pressure: '#ff9cf0', noise: '#ffffff' };
-const UNUSED = { kick: ['model'], snare: ['layer'], hat: ['drive', 'tone'] }; // with DRUMS: NEW these do nothing: they come back with BEFORE and CLASSIC
 export function SoundLab({ m, st, selected, setSelected, withMixer = true, bare = false }) {
   const a = st.agents.find((x) => x.id === selected) || st.agents[0];
   return (
@@ -209,7 +211,7 @@ export function SoundLab({ m, st, selected, setSelected, withMixer = true, bare 
       </div>
       <div className="muted bank-info">{a.presetCount} sounds for {a.name} · bank {st.library ? st.library.sounds : ''} sounds · library {st.library ? st.library.parts : ''} parts</div>
       <div className="knob-grid">
-        {Object.entries(a.timbre).filter(([k]) => !(st.kit && (UNUSED[a.id] || []).includes(k))).map(([k, v]) => <Knob key={k} small size={46} label={k.toUpperCase()} value={v} c={AGENT_COLORS[a.id]} onChange={(nv) => m.timbre(a.id, k, nv)} />)}
+        {Object.entries(a.timbre).filter(([k]) => !silent(st, a.id, k)).map(([k, v]) => <Knob key={k} small size={46} label={knobName(k)} value={v} c={AGENT_COLORS[a.id]} onChange={(nv) => m.timbre(a.id, k, nv)} />)}
       </div>
       {withMixer && <Mixer m={m} st={st} />}
     </Zone>
@@ -233,8 +235,8 @@ export function Mixer({ m, st }) {
             </div>
             <input type="range" min="-1" max="1" step="0.05" value={mx.pan} style={{ width: '100%' }} aria-label={`${a.name} pan`} onChange={(e) => m.act({ type: 'mix', agent: a.id, prop: 'pan', value: Number(e.target.value) })} onDoubleClick={() => m.act({ type: 'mix', agent: a.id, prop: 'pan', value: 0 })} />
             <div className="strip-sends">
-              <Knob small size={26} label="DLY" value={mx.dly ?? 0.5} c="#b86bff" onChange={(v) => m.act({ type: 'mix', agent: a.id, prop: 'dly', value: v })} />
-              <Knob small size={26} label="REV" value={mx.rev ?? 0.5} c="#5ad1ff" onChange={(v) => m.act({ type: 'mix', agent: a.id, prop: 'rev', value: v })} />
+              <Knob small size={26} label={SEND_NAME.dly} title={`${a.name}: echo`} value={mx.dly ?? 0.5} c="#b86bff" onChange={(v) => m.act({ type: 'mix', agent: a.id, prop: 'dly', value: v })} />
+              <Knob small size={26} label={SEND_NAME.rev} title={`${a.name}: room`} value={mx.rev ?? 0.5} c="#5ad1ff" onChange={(v) => m.act({ type: 'mix', agent: a.id, prop: 'rev', value: v })} />
             </div>
             <div className="btn-row" style={{ justifyContent: 'center', gap: 2 }}>
               <Btn size="xs" c="#ff2a4f" on={mx.mute} onClick={() => m.act({ type: 'mix', agent: a.id, prop: 'mute', value: !mx.mute })}>M</Btn>

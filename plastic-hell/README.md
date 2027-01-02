@@ -201,6 +201,11 @@ MASTER → MOOD: **MIXED** (default: two songs in the light, one in the dark), *
 - PROPOSE and FILL THE REST use it for DRUMS, BASS, RIFF and CHORDS in parts A, B, D; one press out of four is still the songwriter of before. With a kick of yours on the page, bass and chords lean on your kick. Other styles do not change. Tests: `npm run test:french`.
 - GUITAR (body 9): chosen rarely by the machine (`rare` in `src/library/bodies.js`), always available by hand.
 
+## What you see is what works
+
+- `src/ui/names.js`: one name for one knob in SOUND LAB, MY SOUND, COMPOSE and MIXER; `useful(st)` says which switches can be heard in the FORM that is on, the others are not on the panel (their value is kept). `npm run test:truth` checks both directions.
+- COMPOSE on a low screen (760 px or less) shows the closed instruments as tabs and gives the grid their room; BIG GRID does it at every size. The mouse wheel moves the notes up and down.
+
 ## COMPOSE is one rack
 
 - `src/compose/composer.jsx`: DRUM MACHINE, BASS, RIFF SYNTH, CHORD SYNTH, LEAD SYNTH, ACID BOX, PAD MACHINE, CUTTER, MASTER, all on the same time line. One is open, the others show their notes in a strip. Sound, notes and volume of an instrument live inside it.

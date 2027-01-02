@@ -83,7 +83,7 @@ export class ConflictEngine {
       else if (c.phase === 2 && b.canModify('stab')) { // independence: the drifted stab becomes its own motif
         const p = A.stab.generate(rng, b.contextForBar(), 'push') || A.stab.pattern; const m = b.memory.addMotif({ kind: 'stab', agent: 'stab', pattern: p, bar: b.bar, origin: 'conflict', transform: 'stabs became independent' });
         A.stab.setPattern(p, m.id, b, 'independent motif'); A.stab.level = 2; b.rel.stab = { mode: 'REINFORCE', target: 'snare' }; b.obsession.promote(m.id, 'stab', 1.1); c.material = m.id;
-        c.events.push('new motif'); this.say(`STABS are independent now — their own motif ${m.id} is born from the conflict`); c.nextAt = b.bar + 4;
+        c.events.push('new motif'); this.say(`CHORDS are independent now — their own motif ${m.id} is born from the conflict`); c.nextAt = b.bar + 4;
       } else this.decide(sec, rng, true);
     } else if (c.kind === 'noiseVsArrangement') { // last bar of the section: the noise breaks the transition and redirects the next section
       const next = b.director.queue[0];

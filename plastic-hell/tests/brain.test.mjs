@@ -264,7 +264,7 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
         if (/^RIFF proposes PRESERVE_CURRENT_MOTIF .*→ ACCEPTED/.test(e.msg)) { r.riffKeep++; watch.push({ k: 'riff', until: p.bar + 8, fp: JSON.stringify(A.riff.pattern && A.riff.pattern.lanes.n), ok: true }); }
         if (/^BASS proposes (CREATE_COUNTER_RHYTHM|INTRODUCE_NEW_PATTERN|DEVELOP_MOTIF) .*→ (ACCEPTED|COMBINED)/.test(e.msg)) { r.bassChange++; const before = plans.slice(-3, -1).flatMap((x) => x.notes.filter((n) => n.ag === 3).map((n) => Math.floor(n.s))); watch.push({ k: 'bass', until: p.bar + 2, before: new Set(before) }); }
         if (/^ACID proposes INCREASE_TENSION .*→ (ACCEPTED|COMBINED)/.test(e.msg)) { r.acidTension++; watch.push({ k: 'acid', until: p.bar + 8, out: 0 }); }
-        if (/^STABS proposes ANSWER_ANOTHER_AGENT .*→ (ACCEPTED|COMBINED)/.test(e.msg)) { r.stabAnswer++; watch.push({ k: 'stab', until: p.bar + 4, hits: 0, clash: 0 }); }
+        if (/^CHORDS proposes ANSWER_ANOTHER_AGENT .*→ (ACCEPTED|COMBINED)/.test(e.msg)) { r.stabAnswer++; watch.push({ k: 'stab', until: p.bar + 4, hits: 0, clash: 0 }); }
       }
       for (const w of watch) {
         if (w.k === 'riff' && A.riff.pattern && JSON.stringify(A.riff.pattern.lanes.n) !== w.fp && !(A.riff.motifId && b.memory.getMotif(A.riff.motifId) && b.memory.getMotif(A.riff.motifId).origin === 'user')) w.ok = false;

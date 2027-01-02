@@ -13,7 +13,7 @@ import { frenchSong } from './french.js';
 
 export const AG = { kick: 0, snare: 1, hat: 2, bass: 3, acid: 4, riff: 5, stab: 6, atmos: 8, lead: 10 };
 export const TRACKS = ['drums', 'bass', 'riff', 'stab', 'lead', 'acid', 'atmos'];
-export const TRACK_LABEL = { drums: 'DRUMS', bass: 'BASS', riff: 'RIFF', stab: 'STABS', lead: 'LEAD', acid: 'ACID', atmos: 'PAD' };
+export const TRACK_LABEL = { drums: 'DRUMS', bass: 'BASS', riff: 'RIFF', stab: 'CHORD SYNTH', lead: 'LEAD', acid: 'ACID', atmos: 'PAD' };
 export const DRUMS = [[49, 'CRASH', 'hat'], [51, 'RIDE', 'hat'], [46, 'OPEN', 'hat'], [42, 'HAT', 'hat'], [45, 'TOM HI', 'snare'], [41, 'TOM LO', 'snare'], [37, 'RIM', 'snare'], [39, 'CLAP', 'snare'], [38, 'SNARE', 'snare'], [36, 'KICK', 'kick']];
 const DRUM_AG = Object.fromEntries(DRUMS.map(([n, , id]) => [n, AG[id]]));
 export const SCENES = ['A', 'B', 'C', 'D'];
