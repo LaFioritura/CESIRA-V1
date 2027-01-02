@@ -1,7 +1,7 @@
 // THE HANDS. Every instrument has its own ways of playing French electro. Each way is a small piece of knowledge: a rhythm that works, what the notes do, and why it is there.
 // Patterns are sixteenths. Bass: R root · O octave · F fifth · S seventh · T third · N step into the next chord · r o soft · - the note goes on · . silence
 import { Rng, clamp } from './rng.js'; import { hash01 } from './colour.js'; import { degreeToMidi, mod } from './theory.js'; import { voicing } from './writer.js'; import { frenchSong } from './french.js'; import { drumBar } from './crew.js';
-import { scale, pcsOf, sortN, VIEW } from './model.js';
+import { scale, pcsOf, sortN, VIEW } from './model.js'; import { MORE, TRIAL, more, again } from './hands.js';
 export const rngOf = (k) => new Rng(Math.floor(hash01(k) * 4294967295) + 1);
 const near = (l, m) => l.reduce((b, x) => (Math.abs(x - m) < Math.abs(b - m) ? x : b), l[0]); const r2 = (x) => +clamp(x, 0.05, 1).toFixed(2); const ch = (o, b) => o.chords[b % o.chords.length];
 const once = (l) => sortN(l.filter((n, i) => l.findIndex((x) => x.t === n.t && x.n === n.n) === i));
@@ -100,6 +100,7 @@ function acid(o, r, name) {
   for (let b = 0; b < o.bars; b++) { const str = cell(b % 2 ? C : A); const i0 = S.indexOf(near(S.filter((n) => mod(n, 12) === pcsOf(o.key, ch(o, b))[0]), 45)) + (name === 'THE CLIMB' ? b % 4 : 0); let k = 0; str.forEach((c, i) => { if (c === '.' || c === '-' || c === '~') return; let l = 1; while (str[i + l] === '-') l++; const sl = str[i + l] === '~'; if (sl) { while (str[i + l] === '~' || str[i + l] === '-') l++; l += 1; } const d = oc ? (c === 'X' ? 7 : 0) + (st[k % 7] === 2 ? 2 : 0) : st[k % 7]; k++; out.push({ t: b * 16 + i, n: S[clamp(i0 + d, 0, S.length - 1)], l: Math.min(l, o.bars * 16 - b * 16 - i), v: c === 'X' ? 1 : 0.66 }); }); }
   return sortN(out.filter((n, i, L) => L.findIndex((x) => x.t === n.t) === i));
 }
-export const WAYS = { drums: [...BEATS.map((b) => [b[0], b[1]]), ['THE LONG METRE', 'groups of three, five and seven: the bar and the accents meet again every two bars'], ['THE DRUMMER', 'a player with habits: ghosts, turns, a breath']], bass: BASS.map((b) => [b[0], b[1]]), riff: RIFFS.map((b) => [b[0], b[1]]), chords: HITS.map((b) => [b[0], b[1]]), keys: KEYS, pad: PADS, lead: LEADS.map((b) => [b[0], b[1]]), acid: ACIDS.map((b) => [b[0], b[1]]) };
-const HAND = { drums, riff, chords, keys, pad, lead, acid, bass: (o, r, n) => bass(o, r, n).notes };
+export const WAYS = { drums: [...BEATS.map((b) => [b[0], b[1]]), ['THE LONG METRE', 'groups of three, five and seven: the bar and the accents meet again every two bars'], ['THE DRUMMER', 'a player with habits: ghosts, turns, a breath']], bass: BASS.map((b) => [b[0], b[1]]), riff: RIFFS.map((b) => [b[0], b[1]]), chords: [...HITS.map((b) => [b[0], b[1]]), ...(TRIAL ? MORE.chords : [])], keys: [...KEYS, ...(TRIAL ? MORE.keys : [])], pad: [...PADS, ...(TRIAL ? MORE.pad : [])], lead: LEADS.map((b) => [b[0], b[1]]), acid: ACIDS.map((b) => [b[0], b[1]]) };
+const two = (id, f) => !TRIAL ? f : (o, r, n) => once(MORE[id].some(([w]) => w === n) ? more(id, o, r, n) : again(id, f(o, r, n), o, r)).filter((n) => inK(o, n));
+const HAND = { drums, riff, chords: two('chords', chords), keys: two('keys', keys), pad: two('pad', pad), lead, acid, bass: (o, r, n) => bass(o, r, n).notes };
 export function write(track, way, o, seed) { const L = o.bars; return HAND[track](o, rngOf(seed), way).filter((n) => n.t >= 0 && n.t < L * 16).map((n) => ({ ...n, l: Math.max(1, Math.min(n.l, L * 16 - n.t)) })).filter((n) => track === 'drums' || (n.n >= VIEW[track][0] - 2 && n.n <= VIEW[track][1] + 6)); }
