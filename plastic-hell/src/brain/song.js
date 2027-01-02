@@ -42,19 +42,19 @@ export const PART_NAMES = { INTRO: 'INTRO', VERSE: 'STROFA', PRE: 'PRE-RIT.', CH
 const MEL = ['riff', 'stab', 'lead', 'acid', 'bass'];
 
 export class SongForm {
-  constructor(brain) { this.brain = brain; this.song = null; this.pend = null; this.n = 0; this.qi = 0; this.lastGenre = null; }
+  constructor(brain) { this.brain = brain; this.song = null; this.pend = null; this.n = 0; this.qi = 0; this.lastGenre = null; this.home = null; } // home = the genre and the tempo of this seed: every song keeps them
   of(sec) { return sec && this.song && sec.songN === this.song.n ? this.song : sec && this.pend && sec.songN === this.pend.n ? this.pend : null; }
 
   // ---------------------------------------------------------------- a new song
   newSong(rng) {
     const b = this.brain; const P = b.P; const dom = P.dominant || 'destroyer';
-    const gw = { ...(GENRE_W[dom] || GENRE_W.destroyer) }; if (this.lastGenre && gw[this.lastGenre]) gw[this.lastGenre] *= 0.25; // the next song changes genre
+    const gw = { ...(GENRE_W[dom] || GENRE_W.destroyer) };
     const gov = b.gov && b.gov.on ? b.gov : null; // GOVERNED: the genre also decides the form, the tempo and the feels of the song
-    const genre = gov && gov.style === 'electro' ? 'electro' : rng.weighted(gov ? gov.genreWeights(gw) : gw); const alts = Object.keys(gw).filter((g) => g !== genre);
-    const alt = genre === 'electro' ? 'electro' : rng.weighted(Object.fromEntries(alts.map((g) => [g, gw[g] + (g === 'downtempo' ? 0.5 : 0)])));
+    const drawn = rng.weighted(gov ? gov.genreWeights(gw) : gw); const genre = gov && gov.style === 'electro' ? 'electro' : (this.home && this.home.genre) || drawn; 
     let tpl = TEMPLATES[(this.n === 0 ? rng.int(0, 1) : rng.int(0, TEMPLATES.length - 1))];
     const G = GENRES[genre]; let bpm = rng.int(G.bpm[0], G.bpm[1]);
     if (gov) { const f = gov.shape(genre, this.n + 1); tpl = { name: f.name, parts: f.parts }; if (f.bpm) bpm = f.bpm; }
+    if (this.home && this.home.bpm) bpm = this.home.bpm;
     const en = (id) => b.agents[id] && b.agents[id].enabled;
     const hookW = Object.fromEntries(MEL.filter((id) => en(id) && id !== 'bass').map((id) => [id, ((P.focus[id] ?? 0.3) + 0.05 + (G.hook.includes(id) ? 0.6 : 0) + (id === 'lead' && (P.focus.lead ?? 0) < 0.5 ? -0.2 : 0)) * (id === 'acid' && genre !== 'acid' ? 0.35 : 1)]));
     if (genre === 'electro') { delete hookW.acid; if (hookW.lead) hookW.lead *= 0.4; } /* this language is bass, chords and a torn riff */
@@ -65,19 +65,19 @@ export class SongForm {
     let verse = Object.keys(verseW).length ? rng.weighted(verseW) : 'bass';
     const who = gov ? gov.who(this.n + 1, genre) : null; if (who) { const H = CHARACTERS[who].hook.filter(en); if (H.length) hook = H[Math.floor(hash01(`${b.seed}:${this.n + 1}:hook`) * H.length)]; verse = en('bass') && hash01(`${b.seed}:${this.n + 1}:verse`) < (CHARACTERS[who].bassLed ?? (['slapfunk', 'stomp', 'cutup', 'race'].includes(who) ? 0.85 : 0.35)) ? 'bass' : hook; }
     const parts = tpl.parts.map(([part, len], i) => {
-      let feel = 'straight', g = genre, type = PART_TYPE[part];
+      let feel = 'straight', type = PART_TYPE[part];
       if (part === 'VERSE' && rng.chance(0.25)) feel = 'half';
       if (part === 'INTRO' && rng.chance(0.25)) feel = 'half';
       if (part === 'PRE' && rng.chance(0.35)) feel = 'stop';
       if (part === 'OUTRO') feel = 'outro';
       if (part === 'BRIDGE') {
         const k = rng.weighted({ half: 1, stop: 0.7, strip: 0.6 });
-        if (k === 'half') { feel = 'half'; g = alt; type = 'DEVELOPMENT'; } // genre change + "tempo disteso"
+        if (k === 'half') { feel = 'half'; type = 'DEVELOPMENT'; } // half time, in the same genre
         else if (k === 'stop') { feel = 'stop'; type = 'GROOVE'; }
         else { feel = 'straight'; type = 'BREAKDOWN'; }
       }
       if (gov) { feel = gov.feelFor(genre, part, feel); if (part === 'BRIDGE' && feel === 'straight') type = 'BREAKDOWN'; }
-      return { part, len, type, feel, genre: g, i };
+      return { part, len, type, feel, genre, i };
     });
     // harmony per part: the verse and the chorus have their own progressions, the bridge goes elsewhere
     const key = this.n === 0 ? b.key : { root: (b.key.root + rng.pick([2, 5, 7, 9, 10, 3])) % 12, mode: rng.weighted(P.modes) }; // the key changes when the song starts
@@ -85,8 +85,8 @@ export class SongForm {
     progs.VERSE = rng.chance(0.4) ? progs.CHORUS : buildProgression(rng, key, P, b.macros.harmony, progs.CHORUS.id);
     progs.BRIDGE = buildProgression(rng, key, P, Math.min(1, b.macros.harmony + 0.3), progs.CHORUS.id);
     const W = gov && gov.writes() ? gov.harmony(this.n + 1, genre, key) : null; if (W) { Object.assign(progs, W.progs); } /* WRITTEN: chords in the language of the genre */
-    this.n++; this.lastGenre = genre;
-    return { ...(W ? { written: true } : {}), ...(who ? { character: who } : {}), n: this.n, template: tpl.name, genre, alt, bpm, hook, verse, parts, progs, key: W ? W.key : key, motifs: {}, started: false };
+    this.n++; this.lastGenre = genre; this.home = { genre, bpm };
+    return { ...(W ? { written: true } : {}), ...(who ? { character: who } : {}), n: this.n, template: tpl.name, genre, bpm, hook, verse, parts, progs, key: W ? W.key : key, motifs: {}, started: false };
   }
 
   // ---------------------------------------------------------------- the director asks for the next section
@@ -135,7 +135,7 @@ export class SongForm {
     if (s === this.pend) { this.song = s; this.pend = null; } // the prepared song begins
     const A = b.agents; const can = (id) => b.canModify(id) && A[id].enabled;
     if (!s.started) {
-      s.started = true; b.targetBpm = s.bpm; if (s.character) b.bpm = s.bpm; /* the tempo of a song starts with the song: it does not slide through it */ b.homeProg = s.progs.CHORUS; if (s.n > 1 || s.written) b.key = s.key;
+      s.started = true; if (this.home && this.home.bpm) s.bpm = this.home.bpm; b.bpm = b.targetBpm = s.bpm; /* the tempo of a song starts with the song: it does not slide through it */ b.homeProg = s.progs.CHORUS; if (s.n > 1 || s.written) b.key = s.key;
       // the song is an act: its own energy arc and its own themes
       const songLen = s.parts.reduce((t, p) => t + p.len, 0);
       if (b.intel) { b.intel.acts = (b.intel.acts || 0) + 1; b.intel.act = { n: b.intel.acts, start: b.bar, len: songLen, shape: 'arch', theme: { riff: null, bass: null, prog: s.progs.CHORUS.id } }; }
@@ -151,7 +151,6 @@ export class SongForm {
     // genre → drum styles (only when the genre changes, or at the song start)
     const G = GENRES[sec.genre] || GENRES.house; const ctx = b.contextForBar();
     for (const [id, st] of [['kick', G.kick], ['snare', G.snare], ['hat', G.hat]]) if (can(id) && A[id].style !== st) { A[id].planHoldUntil = 0; A[id].ensurePattern(rng, ctx, b, st); A[id].style = st; }
-    if (sec.genre !== s.genre && sec.part === 'BRIDGE') b.say('song', `BRIDGE changes genre: ${GENRES[s.genre].label} → ${G.label}${sec.feel === 'half' ? ', half-time' : ''}`);
     // the part's lead: the verse voice in the verses, the hook voice in the choruses
     if (sec.part === 'VERSE' && A[s.verse] && A[s.verse].enabled) sec.fgHint = s.verse;
     if (sec.part === 'CHORUS' && A[s.hook] && A[s.hook].enabled) sec.fgHint = s.hook;
@@ -204,6 +203,6 @@ export class SongForm {
   }
 
   state() { const s = this.song; const sec = this.brain.director.section; if (!s) return null; return { n: s.n, genre: GENRES[s.genre].label, bpm: s.bpm, template: s.template, hook: s.hook, verse: s.verse, part: sec && sec.part ? PART_NAMES[sec.part] : null, feel: sec && sec.feel, partGenre: sec && sec.genre ? GENRES[sec.genre].label : null, parts: s.parts.map((p) => PART_NAMES[p.part]), at: sec && sec.partIdx !== undefined ? sec.partIdx : -1 }; }
-  serialize() { return { song: this.song, pend: this.pend, n: this.n, qi: this.qi, lastGenre: this.lastGenre }; }
-  restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); }
+  serialize() { return { song: this.song, pend: this.pend, n: this.n, qi: this.qi, lastGenre: this.lastGenre, home: this.home }; }
+  restore(o) { if (o) Object.assign(this, JSON.parse(JSON.stringify(o))); if (!this.home && this.song) this.home = { genre: this.song.genre, bpm: this.song.bpm }; /* saved before the rule */ }
 }

@@ -519,7 +519,7 @@ export class Brain {
     // temporary loss of harmonic stability: a different chord every bar for a few bars
     if ((this.unstableUntil || 0) > this.bar && this.mode !== 'manual' && !(this.forcedChord && this.forcedChord.until > this.bar)) { this.forcedChord = { deg: (this.chordAt(0).deg + this.rng.pick([1, 2, 4, 5, 6])) % 7, seventh: this.rng.chance(0.5), from: this.bar, until: this.bar + 1, unstable: true }; }
     // tempo glides toward its target
-    if (Math.abs(this.targetBpm - this.bpm) > 0.01) this.bpm = +(this.bpm + clamp(this.targetBpm - this.bpm, -0.25, 0.25)).toFixed(2);
+    if (Math.abs(this.targetBpm - this.bpm) > 0.01) this.bpm = +(this.bpm + clamp(this.targetBpm - this.bpm, -1, 1)).toFixed(2);
     // intro layering
     if (sec.pending && sec.pending.length && bis > 0 && bis % 4 === 0) { const [id, lvl] = sec.pending.shift(); if (this.canModify(id)) { this.agents[id].level = lvl; this.say('arrange', `${this.agents[id].name} enters`); } }
     // scheduled actions
@@ -1156,7 +1156,7 @@ export class Brain {
       case 'mood': case 'pen': case 'style': { // the song that is playing gives way at the end of its phrase, a new one starts in the chosen language
         const kind = action.type; const v = kind === 'pen' ? action.value === 'on' : kind === 'mood' ? (MOODS.includes(action.value) ? action.value : 'classic') : action.value === 'electro' ? 'electro' : 'auto'; const old = this.gov[kind] ?? (kind === 'mood' ? 'classic' : null); this.gov[kind] = v; if (v === old) break; const d = this.director; const sec = d.section;
         if (kind === 'mood') this.say('human', `MOOD → ${{ mixed: 'MIXED: two songs in the light, one in the dark', dark: 'DARK: low, uneven, with holes and endings that do not land', classic: 'CLASSIC: the songs as they were' }[v]}`);
-        const matters = kind === 'mood' ? this.gov.who(1, sec && sec.genre) : this.gov.on && (kind === 'style' || (this.gov.style === 'electro' && this.gov.write)); /* a switch that changes nothing now does not throw the song away */ if (this.form === 'song' && this.song.song && sec && matters) { const played = this.bar - sec.start; sec.len = Math.max(played, Math.min(sec.len, Math.ceil(Math.max(1, played) / 4) * 4)); d.clearQueue(); this.song.pend = null; this.song.n = this.song.song.n; this.song.qi = this.song.song.parts.length; d.ensureQueue(rng); let s0 = sec.start + sec.len; for (const q of d.queue) { q.start = s0; s0 += q.len; } }
+        const matters = kind === 'mood' ? this.gov.who(1, sec && sec.genre) : this.gov.on && (kind === 'style' || (this.gov.style === 'electro' && this.gov.write)); /* a switch that changes nothing now does not throw the song away */ if (matters) this.song.home = null; if (this.form === 'song' && this.song.song && sec && matters) { const played = this.bar - sec.start; sec.len = Math.max(played, Math.min(sec.len, Math.ceil(Math.max(1, played) / 4) * 4)); d.clearQueue(); this.song.pend = null; this.song.n = this.song.song.n; this.song.qi = this.song.song.parts.length; d.ensureQueue(rng); let s0 = sec.start + sec.len; for (const q of d.queue) { q.start = s0; s0 += q.len; } }
         if (kind === 'mood') { if (this.piece.on) this.piece.another('MOOD'); break; }
         if (action.type === 'pen') { this.say('human', `SONGWRITER → ${v ? 'ON: every song has a character and one theme, and tells it for sixteen bars' : 'OFF: the machine as before'}`); break; }
         this.say('human', `STYLE → ${v === 'electro' ? 'FRENCH ELECTRO: slap bass in front, broken chords, cuts and sudden silence' : 'ALL GENRES'}`); break;
@@ -1169,14 +1169,14 @@ export class Brain {
       case 'policy': { this.policy = action.value; this.say('brain', `Interventions now ${action.value.toUpperCase()}`); break; }
       case 'personality': {
         this.mix = action.mix; this.P = blendPersonality(this.mix);
-        const [lo, hi] = this.P.bpm; this.targetBpm = Math.round((lo + hi) / 2); this.swing = this.P.swing;
+        const [lo, hi] = this.P.bpm; if (this.form === 'flow') this.targetBpm = Math.round((lo + hi) / 2); else if (this.form === 'song' && this.gov.style !== 'electro' && this.song.home) this.song.home = { bpm: this.song.home.bpm }; /* a song never changes tempo while it plays */ this.swing = this.P.swing;
         if (action.applySound !== false) { this.sound = { ...this.sound, ...this.P.sound }; for (const k of Object.keys(this.P.sound)) out.params.push({ key: `m.${k}`, value: this.sound[k] }); }
         this.macros.chaos = this.P.chaos; this.macros.aggression = this.P.aggression; this.macros.density = this.P.density;
         this.applyRig(); out.params.push(...this.mixModeParams());
         this.director.replan(rng);
-        this.say('brain', `Personality → ${this.P.name} · tempo drifting to ${this.targetBpm} · upcoming: ${this.director.queue.map((s) => s.type).join(' → ')}`); break;
+        this.say('brain', `Personality → ${this.P.name} · upcoming: ${this.director.queue.map((s) => s.type).join(' → ')}`); break;
       }
-      case 'tempo': { this.targetBpm = clamp(action.value, 70, 180); if (action.jump) this.bpm = this.targetBpm; break; }
+      case 'tempo': { this.targetBpm = clamp(action.value, 70, 180); this.song.home = { ...this.song.home, bpm: this.targetBpm }; if (this.song.song) this.song.song.bpm = this.targetBpm; /* your tempo is the tempo of the next songs too */ if (action.jump) this.bpm = this.targetBpm; break; }
       case 'swing': { this.userTouched.swing = this.bar; this.swing = clamp(action.value, 0, 0.4); break; }
       case 'undo': {
         const u = this.undoStack.pop(); if (!u) { this.say('brain', 'Nothing to undo'); break; }
@@ -1241,7 +1241,7 @@ export class Brain {
     for (const id of AGENT_IDS) if (st.agents[id]) this.agents[id].restore(st.agents[id]);
     this.key = { ...st.key }; this.prog = JSON.parse(JSON.stringify(st.prog)); this.homeProg = this.prog;
     this.macros = { ...this.macros, ...st.macros }; this.sound = { ...st.sound }; this.mixer = JSON.parse(JSON.stringify(st.mixer));
-    this.mix = { ...st.mix }; this.P = blendPersonality(this.mix); this.targetBpm = st.bpm; this.swing = st.swing; if (this.form === 'piece') this.piece.recall(st.piece);
+    this.mix = { ...st.mix }; this.P = blendPersonality(this.mix); this.targetBpm = st.bpm; if (this.song.home) this.song.home.bpm = st.bpm; this.swing = st.swing; if (this.form === 'piece') this.piece.recall(st.piece);
     for (const p of this.allParams()) this.pendingParams.push(p);
     this.say('memory', `Snapshot ${s.id} "${s.label}" recalled`);
   }

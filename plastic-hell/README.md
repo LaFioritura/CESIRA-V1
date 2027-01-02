@@ -171,7 +171,7 @@ COMPOSE proposes snares; the CLAP lane stays for your hand, with the sound it ha
 MASTER → FORM: **SONG** (default: verses and choruses), **PIECE** (an experiment, only if you choose it), **FLOW** (one long club form, exactly as before).
 
 - A piece is written whole before it is played (`src/brain/piece.js`) and performed bar by bar (`src/brain/pieceform.js`). One idea of a few notes is born in the opening, speaks, meets a second idea, is squeezed, peaks and goes home. Then silence, then another piece.
-- Six plans (IGNITION, TRIPTYCH, MACHINE, COLLAPSE, SPIRAL, DIALOGUE) and five openings. Meters: 4/4, 7/8, 5/4, 3/4, 9/8, 11/8, 5/8, 13/8, with measures that are shorter or longer on purpose. The tempo moves between parts.
+- Six plans (IGNITION, TRIPTYCH, MACHINE, COLLAPSE, SPIRAL, DIALOGUE) and five openings. Meters: 4/4, 7/8, 5/4, 3/4, 9/8, 11/8, 5/8, 13/8, with measures that are shorter or longer on purpose. One seed has one tempo: it stands still or, in one piece out of three, climbs slowly (6%) to the peak. It never falls inside a piece.
 - The transport still counts sixteen steps: the music is written on one long line and cut afterwards, so the grid, the DAW, MIDI and COMPOSE work as before. BAR on the display is sixteen steps, not a measure of the piece.
 - Your hands: what you edit plays until the end of the part, then the piece goes on. The section pads go to the part that does that job. EXTEND and FREEZE go round on whole measures.
 - **seed** (next to NEW SEED; on the phone in MACRO → FORM): the same number is the same piece on every device. Your own saved sounds and switches still belong to the device.
@@ -200,6 +200,10 @@ MASTER → MOOD: **MIXED** (default: two songs in the light, one in the dark), *
 - `src/compose/french.js`: one skeleton of accents over two bars (5 5 6, 3 3 4 6, 7 against 8…) shared by kick, bass, riff and chords. The snare holds 2 and 4, everybody stops before bar five, bar eight breaks. The riff turns on a length that is not the bar.
 - PROPOSE and FILL THE REST use it for DRUMS, BASS, RIFF and CHORDS in parts A, B, D; one press out of four is still the songwriter of before. With a kick of yours on the page, bass and chords lean on your kick. Other styles do not change. Tests: `npm run test:french`.
 - GUITAR (body 9): chosen rarely by the machine (`rare` in `src/library/bodies.js`), always available by hand.
+
+## One seed, one genre, one tempo
+
+- SONG: every song of a seed keeps the genre and the BPM of the first one; the next character is chosen among those that live at that tempo (`companion` in `songwriter.js`). Bridges go half time, they do not change genre. FLOW: one genre, no drift. Your own BPM is kept by the next songs. `npm run test:tempo` guards it.
 
 ## What you see is what works
 

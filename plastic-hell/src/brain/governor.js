@@ -19,7 +19,7 @@ import { GENRES, GENRE_W } from './song.js';
 import { drumBar, accents, together } from './crew.js';
 import { vary, thirds, swell } from './develop.js';
 import { turn } from './knobs.js';
-import { CHARACTERS, arrangement, characterOf, play, songForm, songHarmony } from './songwriter.js';
+import { CHARACTERS, arrangement, characterOf, companion, play, songForm, songHarmony } from './songwriter.js';
 
 const MEL = ['riff', 'bass', 'acid', 'stab', 'lead'];
 const DRUM_OF = { K: 'kick', S: 'snare', H: 'hat' };
@@ -150,7 +150,7 @@ export class Governor {
 
   // ---------------------------------------------------------------- MELODY: WRITTEN — phrases instead of one-bar loops (writer.js)
   writes() { return this.on && this.write; }
-  who(n, genre) { return this.pen && this.write && genre === 'electro' ? characterOf(this.brain.seed, n, this.mood) : null; } // SONGWRITER: the character of song n
+  who(n, genre) { if (!(this.pen && this.write && genre === 'electro')) return null; const S = this.brain.song; const bpm = S && S.home && S.home.bpm; return bpm ? companion(this.brain.seed, n, this.mood, bpm, S.song && S.song.n < n ? S.song.character : null) : characterOf(this.brain.seed, n, this.mood); } // SONGWRITER: the character of song n
   harmony(n, genre, key) { const b = this.brain; const c = this.who(n, genre); if (c) return songHarmony(c, `${b.seed}:${n}`, key.root, b.macros.harmony); return writeHarmony(`${b.seed}:${n}`, genre, key.root, b.macros.harmony); }
   human(id) { const b = this.brain; const a = b.agents[id]; if ((a.ownUntil || 0) > b.bar) return true; const m = a.motifId && b.memory.getMotif(a.motifId); return !!m && ['user', 'learned', 'user-derived'].includes(m.origin); } // your idea is played as you wrote it
   // the whole phrase of a voice in this part: c = its letter in the score, solo = the main voice is silent in this block
@@ -217,7 +217,7 @@ export class Governor {
     const b = this.brain; const A = b.agents; const plan = b.composer.plan; if (!plan) return;
     const song = b.form === 'song' && b.song.song; const act = b.intel.act ? b.intel.act.n : 0; const N = song ? `s${song.n}` : `a${act}`;
     let genre = sec.genre;
-    if (this.style === 'electro') genre = 'electro'; else if (!genre || !PROFILES[genre] || (genre === 'electro' && !song)) { const w = Object.entries(this.genreWeights(GENRE_W[b.P.dominant] || GENRE_W.destroyer)); const tot = w.reduce((t, x) => t + x[1], 0); let r = this.h('genre') * tot; genre = w[0][0]; for (const [k, v] of w) { r -= v; if (r <= 0) { genre = k; break; } } }
+    if (this.style === 'electro') genre = 'electro'; else if (!genre || !PROFILES[genre] || (genre === 'electro' && !song)) { const w = Object.entries(this.genreWeights(GENRE_W[b.P.dominant] || GENRE_W.destroyer)); const tot = w.reduce((t, x) => t + x[1], 0); let r = (song ? this.h('genre') : hash01(`${b.seed}:1:genre`)) * tot; /* FLOW is one long piece: one genre */ genre = w[0][0]; for (const [k, v] of w) { r -= v; if (r <= 0) { genre = k; break; } } }
     const part = sec.part || ROLE[sec.type] || 'VERSE'; const G = PROFILES[genre];
     if (this.count.N !== N) { this.count = { N }; this.lines = {}; } const occ = this.count[part] || 0; this.count[part] = occ + 1;
     this.newRig(N, genre, song);

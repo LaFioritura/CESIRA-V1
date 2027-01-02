@@ -29,8 +29,7 @@ export class GlobalIntelligence {
       }
       const prog = buildProgression(rng, b.key, P, b.macros.harmony, b.prog && b.prog.id);
       b.prog = prog; msgs.push(`new progression ${prog.id}`);
-      const [lo, hi] = P.bpm; const drift = rng.range(-2, 2.5);
-      b.targetBpm = clamp(Math.round((b.targetBpm + drift) * 2) / 2, lo - 2, hi + 3);
+      rng.range(-2, 2.5); // the tempo does not drift: it is one for the whole piece
     }
     this.act = { n: this.acts, start: bar, len, shape, theme: { riff: null, bass: null, prog: b.prog ? b.prog.id : null } };
     b.homeProg = b.prog;

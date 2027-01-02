@@ -71,6 +71,11 @@ export const NAMES = Object.keys(CHARACTERS); // the eight in the light
 Object.assign(CHARACTERS, SHADOWS); // the dark ones are found by name, but nobody meets them unless MOOD says so
 // the songs of a session walk through all the characters before one returns
 export const characterOf = (seed, n, mood) => isDark(seed, n, mood) ? darkOf(seed, n, mood) : mood === 'mixed' ? characterOf(seed, lightAt(seed, n)) : NAMES[(Math.floor(hash01(`${seed}:character`) * NAMES.length) + (n - 1) * 3) % NAMES.length];
+// the next songs of the same seed: same side (light or dark), but only characters that live at the tempo of the first one. At least three, so that they are not always the same
+export function companion(seed, n, mood, bpm, prev) {
+  const own = characterOf(seed, n, mood); const far = (k) => { const R = [...CHARACTERS[k].bpm, ...(mood === 'mixed' || mood === 'dark' ? RUN[k] || [] : [])]; return Math.max(0, Math.min(...R) - bpm, bpm - Math.max(...R)); };
+  const side = Object.keys(CHARACTERS).filter((k) => !!CHARACTERS[k].dark === !!CHARACTERS[own].dark).sort((a, b) => far(a) - far(b)); const pool = side.filter((k, i) => i < 3 || far(k) <= 4).filter((k) => k !== prev); return pool.includes(own) ? own : pool[Math.floor(hash01(`${seed}:${n}:companion`) * pool.length)];
+}
 // MOOD: MIXED and DARK also have a wider tempo: two songs out of three may run. CLASSIC keeps the old one
 const RUN = { anthem: [120, 134], slapfunk: [114, 126], organ: [122, 138], stomp: [108, 124], disco: [118, 130], slow: [94, 106], cutup: [114, 130], race: [134, 150], iron: [110, 126], vertigo: [130, 146], panic: [126, 144], limp: [92, 106] };
 export function songForm(name, key, mood) { const C = CHARACTERS[name]; const fast = (mood === 'mixed' || mood === 'dark') && RUN[name] && hash01(`${key}:run`) < 0.67 ? RUN[name] : C.bpm; return { name: C.label.toLowerCase(), parts: C.forms[C.dark ? Math.floor(hash01(`${key}:form`) * C.forms.length) : 0].map((x) => x.slice()), bpm: Math.round(fast[0] + (fast[1] - fast[0]) * hash01(`${key}:bpm`)) }; }

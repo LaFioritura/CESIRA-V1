@@ -383,7 +383,7 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
   check('T song: the verse idea comes back in the next verse', r.verseN >= 5 && r.verseOk / r.verseN >= 0.8, `${r.verseOk}/${r.verseN} repeated verses with their idea`);
   check('T song: TEMPO DISTESO — half-time bars really have kick on 1 and the "and" of 2, snare on 3', r.halfN >= 16 && r.halfOk / r.halfN >= 0.95, `${r.halfOk}/${r.halfN} half-time bars`);
   check('T song: TEMPO INTERROTTO — stop-time hits only on the planned hits, the answer bars without drums', r.stopN >= 4 && r.stopOk / r.stopN >= 0.95 && r.ansOk / Math.max(1, r.ansN) >= 0.95, `${r.stopOk}/${r.stopN} hit bars · ${r.ansOk}/${r.ansN} answer bars`);
-  check('T song: GENRE CHANGES — between songs and in bridges', r.genres.size >= 3 && r.genreBridges >= 2 && r.bpms.size >= 3, `genres ${[...r.genres].join(', ')} · ${r.genreBridges}/${r.bridges} bridges change genre · ${r.bpms.size} tempos`);
+  check('T song: a seed keeps its genre and its tempo', r.genreBridges === 0 && r.genres.size <= 4 && r.bpms.size <= 4, /* four seeds */ `genres ${[...r.genres].join(', ')} · ${r.genreBridges}/${r.bridges} bridges change genre · ${r.bpms.size} tempos`);
   check('T song: every song really ends (last bar: one downbeat, then nothing)', r.endN >= 6 && r.endOk === r.endN, `${r.endOk}/${r.endN}`);
   // recovery mid-song
   const b = new Brain({ seed: 31, form: 'song' }); run(b, 150); const json = JSON.parse(JSON.stringify(b.serialize()));
@@ -425,7 +425,7 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
     let held = 0, changes = 0; const last = {}; for (let i = 0; i < 128; i++) { b.nextBar(); for (const id of AG) { if (b.agents[id].enabled && !b.canModify(id)) held++; if (last[id] !== undefined && last[id] !== b.agents[id].motifId) changes++; last[id] = b.agents[id].motifId; } }
     check('U human: after a burst of edits the brain keeps composing (voices not locked)', held <= 40 && changes >= 10, `${held} locked agent-bars · ${changes} brain changes in the next 128 bars`); }
   // U4 balance: pad, bass and drums carry the songs; acid is a colour; no noise with the clean kit
-  { const cnt = {}; let bars = 0; for (const seed of [23, 7, 101, 202]) { const b = new Brain({ seed, form: 'song' }); for (let i = 0; i < 500; i++) { const p = b.nextBar(); bars++; for (const id of new Set(p.notes.map((n) => AG[n.ag]))) cnt[id] = (cnt[id] || 0) + 1; } }
+  { const cnt = {}; let bars = 0; /* a seed is one genre now: many seeds, fewer bars each */ for (let k = 1; k <= 24; k++) { const b = new Brain({ seed: k * 13, form: 'song' }); for (let i = 0; i < 120; i++) { const p = b.nextBar(); bars++; for (const id of new Set(p.notes.map((n) => AG[n.ag]))) cnt[id] = (cnt[id] || 0) + 1; } }
     const pc = (id) => Math.round(100 * (cnt[id] || 0) / bars);
     check('U balance: drums and bass almost always, acid rare, no noise (clean kit), pads present', pc('kick') >= 70 && pc('bass') >= 75 && pc('acid') <= 20 && pc('noise') === 0 && pc('atmos') >= 15, `kick ${pc('kick')}% · bass ${pc('bass')}% · pad ${pc('atmos')}% · acid ${pc('acid')}% · noise ${pc('noise')}% of bars`); }
   // U5 a stored identity that drifted toward acid / noise is brought back on restore, and playing acid no longer feeds itself
@@ -464,8 +464,8 @@ for (const policy of ['temporary', 'persistent', 'learned']) {
 // ---------------------------------------------------------------- TEST W — DARK LEAD: dragged, polyphonic, darker — and the composition is untouched
 {
   const LD = AGENT_IDS.indexOf('lead'); let diffOther = 0, chordT = 0, mel = 0, lenD = 0, lenC = 0, nC = 0, high = 0, onTop = 0, bars = 0;
-  for (const seed of [23, 101]) { const a = new Brain({ seed, form: 'song' }), c = new Brain({ seed, form: 'song' }); c.act({ type: 'leadStyle', value: 'classic' });
-    for (let i = 0; i < 400; i++) { const pa = a.nextBar().notes, pc = c.nextBar().notes; if (JSON.stringify(pa.filter((n) => n.ag !== LD)) !== JSON.stringify(pc.filter((n) => n.ag !== LD))) diffOther++;
+  for (const seed of [23, 101, 5, 7, 42, 64, 88, 202]) { const a = new Brain({ seed, form: 'song' }), c = new Brain({ seed, form: 'song' }); c.act({ type: 'leadStyle', value: 'classic' });
+    for (let i = 0; i < 200; i++) { const pa = a.nextBar().notes, pc = c.nextBar().notes; if (JSON.stringify(pa.filter((n) => n.ag !== LD)) !== JSON.stringify(pc.filter((n) => n.ag !== LD))) diffOther++;
       const la = pa.filter((n) => n.ag === LD), lc = pc.filter((n) => n.ag === LD); if (la.length) bars++;
       for (const n of la) { if (n.h) chordT++; else { mel++; lenD += n.l; if (n.n > 70 || n.n < 48) high++; } }
       for (const n of lc) { lenC += n.l; nC++; }
